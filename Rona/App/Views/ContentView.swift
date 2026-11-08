@@ -46,6 +46,9 @@ struct ContentView: View {
             HomeView(router: router, auth: auth).transition(.opacity)
         case .performanceGate:
             PerformanceGateView(router: router).transition(.opacity)
+        case .report:
+            ReportView(router: router, gallery: AppServices.shared.localStore, stats: AppServices.shared.localStore)
+                .transition(.opacity)
         default:
             PlaceholderPage(router: router).transition(.opacity)
         }
