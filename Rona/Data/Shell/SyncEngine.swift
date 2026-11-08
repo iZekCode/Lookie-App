@@ -17,6 +17,7 @@ actor SyncEngine {
     private let sleep: @Sendable (TimeInterval) async -> Void
 
     private var enabled = false
+    private var generation = 0
     private var running = false
     private var again = false
     private var uploadFailures: [Painting.ID: Int] = [:]
@@ -39,9 +40,10 @@ actor SyncEngine {
         enabled = true
     }
 
-    // Stops the backup, for example after the account is deleted.
+    // Stops the backup, for example after the account is deleted or changed; a round in progress stops before its next step.
     func disable() {
         enabled = false
+        generation += 1
     }
 
     // Backs up now, or asks the current backup to do one more round; safe to call any time.
@@ -85,11 +87,13 @@ actor SyncEngine {
 
     // Does one round of backup; true when everything went through.
     private func syncOnce() async -> Bool {
+        let started = generation
         do {
             let theirs = try await remote.allPaintings()
             let snapshot = try await currentSnapshot()
             var succeeded = true
             for action in SyncPlan.actions(local: snapshot, remote: theirs) {
+                guard generation == started else { return true }
                 do {
                     try await perform(action, snapshot: snapshot, remote: theirs)
                 } catch {

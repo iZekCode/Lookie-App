@@ -33,6 +33,12 @@ nonisolated struct SupabaseAuthService: AuthService {
         }
     }
 
+    // Replaces the guest login with the existing account of this Apple ID; a failure keeps the guest login.
+    func signInWithApple(idToken: String, nonce: String) async throws -> AuthState {
+        let credentials = OpenIDConnectCredentials(provider: .apple, idToken: idToken, nonce: nonce)
+        return Self.state(of: try await client.auth.signInWithIdToken(credentials: credentials))
+    }
+
     // Asks the server to erase the account, then forgets the login on this iPad.
     func deleteAccount() async throws {
         try await client.functions.invoke("delete-account")

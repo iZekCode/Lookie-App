@@ -250,6 +250,25 @@ struct LocalGalleryStoreTests {
         #expect(try await store.syncSnapshot().first?.sync == SyncState(imageUploaded: true, imageInFlight: false, statsPushed: true))
     }
 
+    @Test func resettingTheSyncStateMakesEveryPaintingNewToTheServerAgain() async throws {
+        let folder = makeFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = LocalGalleryStore(folder: folder)
+        let mine = painting(at: 100)
+        let fromServer = painting(at: 200)
+        try await store.save(mine, png: Data([1]))
+        try await store.markImageUploaded(for: mine.id)
+        try await store.markStatsPushed(for: mine.id)
+        try await store.saveFromRemote(fromServer, png: Data([2]), stats: nil)
+
+        try await store.resetSyncState()
+
+        let snapshot = try await store.syncSnapshot()
+        #expect(snapshot.map(\.sync) == [SyncState(), SyncState()])
+        #expect(try await store.paintings().count == 2)
+        #expect(try await store.imageData(for: fromServer.id) == Data([2]))
+    }
+
     @Test func aRemoteTombstoneDeletesLocally() async throws {
         let folder = makeFolder()
         defer { try? FileManager.default.removeItem(at: folder) }

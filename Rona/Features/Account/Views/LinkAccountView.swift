@@ -17,6 +17,7 @@ struct LinkAccountView: View {
     @State private var message: String?
     @State private var confirmDelete = false
     @State private var deleting = false
+    @State private var signingIn = false
 
     var body: some View {
         ZStack {
@@ -26,6 +27,7 @@ struct LinkAccountView: View {
                     .font(.system(size: 40, weight: .black, design: .rounded))
                     .foregroundStyle(Theme.ink)
                 content
+                if auth.existingAccountOffer != nil { existingAccountChoice }
                 if let message {
                     Text(message)
                         .font(.system(size: 22, weight: .bold, design: .rounded))
@@ -76,8 +78,42 @@ struct LinkAccountView: View {
         }
     }
 
+    // Shown after the Apple account turned out to be used already: sign in to it, or stay as a guest.
+    private var existingAccountChoice: some View {
+        VStack(spacing: 16) {
+            Text("Akun Apple ini sudah punya lukisan. Lukisan di iPad ini ikut disimpan ke sana.")
+                .font(.system(size: 24, weight: .semibold, design: .rounded))
+                .foregroundStyle(Theme.ink)
+                .multilineTextAlignment(.center)
+            Button("Masuk ke akun ini") { signInToExisting() }
+                .font(.system(size: 26, weight: .black, design: .rounded))
+                .buttonStyle(.borderedProminent)
+                .frame(minHeight: Theme.minTap)
+                .disabled(signingIn)
+            Button("Batal") { auth.dismissExistingAccountOffer() }
+                .font(.system(size: 24, weight: .bold, design: .rounded))
+                .foregroundStyle(Theme.ink)
+                .frame(minHeight: Theme.minTap)
+                .disabled(signingIn)
+        }
+    }
+
+    private func signInToExisting() {
+        signingIn = true
+        message = nil
+        Task {
+            do {
+                try await auth.signInToExistingAccount()
+            } catch {
+                message = "Gagal masuk. Coba lagi nanti."
+            }
+            signingIn = false
+        }
+    }
+
     private func prepare(_ request: ASAuthorizationAppleIDRequest) {
         message = nil
+        auth.dismissExistingAccountOffer()
         nonce = AppleNonce.make()
         request.requestedScopes = []
         request.nonce = AppleNonce.sha256(nonce)
@@ -98,7 +134,7 @@ struct LinkAccountView: View {
                 do {
                     try await auth.linkApple(idToken: token, nonce: nonce)
                 } catch AccountLinkError.alreadyUsed {
-                    message = "Akun Apple ini sudah dipakai di akun lain."
+                    message = nil
                 } catch {
                     message = "Gagal menyimpan akun. Coba lagi nanti."
                 }

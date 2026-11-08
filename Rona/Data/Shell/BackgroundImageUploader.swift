@@ -73,6 +73,12 @@ nonisolated final class BackgroundImageUploader: NSObject, ImageUploader, URLSes
         task.resume()
     }
 
+    // Stops every upload in progress, for example when the account changes under them.
+    func cancelAll() async {
+        let tasks = await session.allTasks
+        for task in tasks { task.cancel() }
+    }
+
     func activePaintingIDs() async -> Set<Painting.ID> {
         let tasks = await session.allTasks
         return Set(tasks.filter { $0.state == .running || $0.state == .suspended }
