@@ -164,6 +164,6 @@ struct GalleryHallView: View {
 
     private func openCurrent() {
         guard let current, !stage.removal.isAsking else { return }
-        router.go(.viewPainting(id: current.id, origin: .gallery3D(index: index)))
+        router.go(Flow.open(current.id, from: .gallery3D(index: index)))
     }
 }

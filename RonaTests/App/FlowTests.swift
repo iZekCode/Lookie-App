@@ -53,6 +53,39 @@ struct FlowTests {
         #expect(Flow.afterReview(.saved(UUID()), templateID: "x") == .gallery3D(start: 0, justHung: true))
     }
 
+    // MARK: Looking at one painting
+
+    @Test func aPaintingOpensFromEachPageAndGoesBackToThatPage() {
+        let id = UUID()
+        let origins: [ViewOrigin] = [.gallery3D(index: 3), .gallery2D, .report]
+        for origin in origins {
+            let router = AppRouter()
+            router.go(origin.route)
+            router.go(Flow.open(id, from: origin))
+            #expect(router.route == .viewPainting(id: id, origin: origin))
+            router.go(Flow.closed(origin))
+            #expect(router.route == origin.route)
+        }
+    }
+
+    @Test func backFromThePaintingReturnsToTheHallOnTheSamePicture() {
+        #expect(Flow.closed(.gallery3D(index: 3)) == .gallery3D(start: 3, justHung: false))
+        #expect(Flow.closed(.gallery2D) == .gallery2D)
+        #expect(Flow.closed(.report) == .report)
+    }
+
+    @Test func removingAPaintingReturnsToWhereTheChildCameFrom() {
+        #expect(Flow.afterRemoval(.gallery3D(index: 2)) == .gallery3D(start: 2, justHung: false))
+        #expect(Flow.afterRemoval(.gallery2D) == .gallery2D)
+        #expect(Flow.afterRemoval(.report) == .report)
+    }
+
+    @Test func thePaintingPageKeepsTheCameraOff() {
+        for origin in [ViewOrigin.gallery3D(index: 0), .gallery2D, .report] {
+            #expect(!Flow.open(UUID(), from: origin).usesCamera)
+        }
+    }
+
     // MARK: The camera
 
     @Test func onlyGetReadyTheCanvasAndReviewUseTheCamera() {

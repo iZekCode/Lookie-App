@@ -28,4 +28,13 @@ nonisolated enum Flow {
         case .again: .canvas(templateID: templateID)
         }
     }
+
+    // A painting was touched in the gallery or the report: show it full size, remembering the way back.
+    static func open(_ id: UUID, from origin: ViewOrigin) -> Route { .viewPainting(id: id, origin: origin) }
+
+    // The back button of the painting page: the page the child came from.
+    static func closed(_ origin: ViewOrigin) -> Route { origin.route }
+
+    // The painting was removed: the same page, which shows what is left (the hall stands on the next painting or the last one).
+    static func afterRemoval(_ origin: ViewOrigin) -> Route { origin.route }
 }

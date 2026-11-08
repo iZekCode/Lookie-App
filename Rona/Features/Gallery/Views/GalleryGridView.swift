@@ -95,7 +95,7 @@ struct GalleryGridView: View {
                         if removing {
                             stage.ask(about: tile.id)
                         } else {
-                            router.go(.viewPainting(id: tile.id, origin: .gallery2D))
+                            router.go(Flow.open(tile.id, from: .gallery2D))
                         }
                     } label: {
                         GalleryTileView(tile: tile, thumbnails: stage.thumbnails, removing: removing)

@@ -66,20 +66,10 @@ struct ContentView: View {
                 .transition(.opacity)
         case .review(let draftID):
             ReviewHost(router: router, draftID: draftID, sync: sync, relay: AppServices.shared.camera.hands).transition(.opacity)
-        case .viewPainting:
-            PlaceholderPage(router: router).transition(.opacity)
-        }
-    }
-}
-
-// Fills in for the page that shows one painting full size, which is not built yet.
-private struct PlaceholderPage: View {
-    let router: AppRouter
-
-    var body: some View {
-        ZStack {
-            PageBackground()
-            BigButton(title: "Beranda", symbol: "house.fill", tint: Theme.paint, action: router.home)
+        case .viewPainting(let id, let origin):
+            PaintingView(router: router, repository: AppServices.shared.localStore, id: id, origin: origin)
+                .id(id)
+                .transition(.opacity)
         }
     }
 }
