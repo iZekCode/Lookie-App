@@ -15,6 +15,9 @@ import simd
 @Observable
 final class Playground {
     var hasDrawing = false
+    var settings = CanvasSettings() {
+        didSet { apply(settings, was: oldValue) }
+    }
     var isAway = false {
         didSet {
             guard isAway, !oldValue else { return }
@@ -33,6 +36,8 @@ final class Playground {
     @ObservationIgnored private let frameDriver = FrameDriver()
     @ObservationIgnored private let paintLayer: PaintLayer
     @ObservationIgnored private(set) var buddies: [Buddy] = []
+    @ObservationIgnored private(set) var perches: [CharacterPerch] = []
+    @ObservationIgnored private var lastGurgle: [Int: Double] = [:]
     @ObservationIgnored private var strokeBook = StrokeBook()
     @ObservationIgnored private var outline: TemplateOutline?
     @ObservationIgnored private var lastHoldSound: Double = 0
@@ -53,8 +58,9 @@ final class Playground {
         self.paintLayer = paintLayer
         easel = EaselScene(scene: effects.scene, paint: paintLayer.node)
         addBuddies()
+        addPerches()
         showOutline(for: templateID)
-        frameDriver.onFrame = { [weak self] dt in self?.tick(dt: Float(dt)) }
+        frameDriver.onFrame = { [weak self] dt in self?.step(dt: Float(dt)) }
     }
 
     func start() {
@@ -67,8 +73,23 @@ final class Playground {
         audio.stop()
     }
 
-    // Fills any window shape with canvas.
-    func layout(size: CGSize) { easel.fit(size: size) }
+    // Fills any window shape with canvas and lines the four sleeping characters up along its bottom edge.
+    func layout(size: CGSize) {
+        easel.fit(size: size)
+        placePerches()
+    }
+
+    private func apply(_ settings: CanvasSettings, was old: CanvasSettings) {
+        if settings.soundOn != old.soundOn { audio.setSoundOn(settings.soundOn) }
+        if settings.showOutline != old.showOutline { outline?.setVisible(settings.showOutline) }
+    }
+
+    // Wipes the paint but keeps the dotted outline.
+    func restartCanvas() {
+        strokeBook.clear()
+        paintLayer.clear()
+        audio.play(.pop)
+    }
 
     private func addBuddies() {
         let starting: [PaintTool] = [.ladybug, .butterfly]
@@ -77,6 +98,23 @@ final class Playground {
             let buddy = Buddy(slot: slot, tool: starting[slot], start: start)
             scene.rootNode.addChildNode(buddy.critter.root)
             buddies.append(buddy)
+        }
+    }
+
+    private func addPerches() {
+        let slots = easel.layout.characterSlots(count: PaintTool.allCases.count)
+        for (tool, slot) in zip(PaintTool.allCases, slots) {
+            let perch = CharacterPerch(tool: tool, at: SIMD3(slot.x, slot.y, CanvasLayout.characterZ))
+            scene.rootNode.addChildNode(perch.root)
+            scene.rootNode.addChildNode(perch.residentRoot)
+            perches.append(perch)
+        }
+    }
+
+    private func placePerches() {
+        let slots = easel.layout.characterSlots(count: perches.count)
+        for (perch, slot) in zip(perches, slots) {
+            perch.place(at: SIMD3(slot.x, slot.y, CanvasLayout.characterZ))
         }
     }
 
@@ -90,7 +128,7 @@ final class Playground {
 
     // MARK: Frame loop
 
-    private func tick(dt rawDT: Float) {
+    func step(dt rawDT: Float) {
         let dt = FrameTiming.clampedDT(rawDT)
         let now = CACurrentMediaTime()
         clock += dt
@@ -105,7 +143,7 @@ final class Playground {
             buddy.setMode(mode)
             if mode != .paint { finishStroke(slot: buddy.slot) }
 
-            let size = CanvasLayout.characterScale
+            let size = CanvasLayout.characterScale * settings.characterSize
             let buddyZ = CanvasLayout.buddyZ(painting: mode == .paint, brushSize: size)
             buddy.critter.sizeScale = size
             let target = hand.map { easel.layout.worldPoint($0.position, z: buddyZ) }
@@ -114,7 +152,9 @@ final class Playground {
 
             movement += min(buddy.toolSpeed, 4) * (hand == nil ? 0 : 1)
             if mode == .paint { paint(with: buddy, now: now) }
+            rubPerches(buddy, dt: dt, now: now)
         }
+        updatePerches(dt: dt, beatPulse: beatPulse)
 
         paintLayer.update(dt: dt)
         effects.update(dt: dt)
@@ -139,7 +179,7 @@ final class Playground {
         }
 
         let from = strokeBook.stampStart(slot: slot, at: p)
-        let radius = CanvasLayout.strokeRadius * (buddy.tool == .ladybug ? 1 : settingsSize)
+        let radius = CanvasLayout.strokeRadius * (buddy.tool == .ladybug ? 1 : settings.characterSize)
         let dabs = buddy.tool == .ladybug
             ? buddy.critter.dabs(from: from, to: p, radius: CanvasLayout.strokeRadius, speed: buddy.critter.speed)
             : buddy.tool.dabs(from: from, to: p, radius: radius, speed: buddy.critter.speed)
@@ -168,9 +208,9 @@ final class Playground {
         }
     }
 
-    private var settingsSize: Float { 1 }
-
-    private func isOverShelf(_ p: SIMD2<Float>) -> Bool { false }
+    private func isOverShelf(_ p: SIMD2<Float>) -> Bool {
+        perches.contains { CanvasLayout.touches(p, characterAt: $0.root.simdPosition) }
+    }
 
     private func lay(_ dabs: [BrushDab], color: SIMD3<Float>, ncaModel: Int, seed: Float) {
         for (k, dab) in dabs.enumerated() {
@@ -184,5 +224,49 @@ final class Playground {
         if strokeBook.finish(slot: slot), slot < buddies.count {
             buddies[slot].critter.react(.happy, for: 0.7)
         }
+    }
+
+    // MARK: Sleeping characters
+
+    private func updatePerches(dt: Float, beatPulse: Float) {
+        let rubs = buddies.map { (target: $0.rubbingTool, amount: $0.rubAmount) }
+        for perch in perches {
+            let progress = CharacterRub.progress(of: perch.tool, rubs: rubs)
+            let spot = SIMD2(perch.root.simdPosition.x, perch.root.simdPosition.y)
+            let nearest = buddies.map { simd_distance(SIMD2($0.toolPosition.x, $0.toolPosition.y), spot) }.min() ?? .infinity
+            perch.update(dt: dt, beatPulse: beatPulse, rubProgress: min(progress, 1), buddyDistance: nearest)
+        }
+    }
+
+    // Rub a buddy over a sleeping character and the buddy turns into that character, colour and all.
+    private func rubPerches(_ buddy: Buddy, dt: Float, now: Double) {
+        let p = buddy.toolPosition
+        let rubber = CharacterRub.Rubber(idle: buddy.mode == .idle, position: SIMD2(p.x, p.y), tool: buddy.tool,
+                                         speed: buddy.critter.speed)
+        let step = CharacterRub.step(target: buddy.rubbingTool, amount: buddy.rubAmount, rubber: rubber,
+                                     perches: perches.map { CharacterRub.Perch(tool: $0.tool, position: $0.root.simdPosition) },
+                                     dt: dt)
+        buddy.rubbingTool = step.target
+        buddy.rubAmount = step.amount
+        guard let perch = step.perch else { return }
+        if step.started { bounce(perch.tool, 0.6) }
+        let sound = pan(forX: perch.position.x)
+        if now - (lastGurgle[buddy.slot] ?? 0) > 0.11 {
+            lastGurgle[buddy.slot] = now
+            audio.play(.gurgle, a: step.progress, pan: sound)
+        }
+        guard step.picked else { return }
+        bounce(perch.tool, 1.5)
+        finishStroke(slot: buddy.slot)
+        if let old = buddy.equip(perch.tool) {
+            old.root.removeFromParentNode()
+            scene.rootNode.addChildNode(buddy.critter.root)
+        }
+        effects.colorSplash(at: perch.position + SIMD3(0, 0.15, 0.1), color: perch.tool.color)
+        audio.play(.pick, a: Float(perch.tool.colorIndex), pan: sound)
+    }
+
+    private func bounce(_ tool: PaintTool, _ strength: Float) {
+        perches.first { $0.tool == tool }?.bounce(strength)
     }
 }
