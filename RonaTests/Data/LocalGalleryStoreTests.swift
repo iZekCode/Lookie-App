@@ -281,6 +281,70 @@ struct LocalGalleryStoreTests {
 
         #expect(try await store.paintings().isEmpty)
     }
+
+    // MARK: Paint and canvas layers
+
+    @Test func layersComeBackAfterSavingThem() async throws {
+        let folder = makeFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = LocalGalleryStore(folder: folder)
+        let saved = painting(at: 100)
+        try await store.save(saved, png: Data([1]))
+
+        try await store.saveLayers(PaintingLayers(paint: Data([2, 2]), canvas: Data([3, 3, 3])), for: saved.id)
+
+        #expect(try await store.layers(for: saved.id) == PaintingLayers(paint: Data([2, 2]), canvas: Data([3, 3, 3])))
+        #expect(try await store.imageData(for: saved.id) == Data([1]))
+    }
+
+    @Test func layersAreMissingForAPaintingSavedWithoutThem() async throws {
+        let folder = makeFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = LocalGalleryStore(folder: folder)
+        let saved = painting(at: 100)
+        try await store.save(saved, png: Data([1]))
+
+        #expect(try await store.layers(for: saved.id) == nil)
+        #expect(try await store.layers(for: UUID()) == nil)
+    }
+
+    @Test func layersOfAnUnknownPaintingAreNotSaved() async throws {
+        let store = LocalGalleryStore(folder: makeFolder())
+        let id = UUID()
+        await #expect(throws: GalleryStoreError.notFound(id)) {
+            try await store.saveLayers(PaintingLayers(paint: Data([1]), canvas: Data([2])), for: id)
+        }
+    }
+
+    @Test func deletingAPaintingErasesItsLayers() async throws {
+        let folder = makeFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = LocalGalleryStore(folder: folder)
+        let saved = painting(at: 100)
+        try await store.save(saved, png: Data([1]))
+        try await store.saveLayers(PaintingLayers(paint: Data([2]), canvas: Data([3])), for: saved.id)
+
+        try await store.delete(id: saved.id)
+
+        #expect(try await store.layers(for: saved.id) == nil)
+        let files = try FileManager.default.contentsOfDirectory(atPath: folder.appending(path: saved.id.uuidString).path)
+        #expect(!files.contains("paint.png") && !files.contains("canvas.png"))
+    }
+
+    @Test func savingAgainKeepsTheLayersUntilNewOnesArrive() async throws {
+        let folder = makeFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = LocalGalleryStore(folder: folder)
+        let saved = painting(at: 100)
+        try await store.save(saved, png: Data([1]))
+        try await store.saveLayers(PaintingLayers(paint: Data([2]), canvas: Data([3])), for: saved.id)
+
+        try await store.save(saved, png: Data([9]))
+        #expect(try await store.layers(for: saved.id) == PaintingLayers(paint: Data([2]), canvas: Data([3])))
+
+        try await store.saveLayers(PaintingLayers(paint: Data([4]), canvas: Data([5])), for: saved.id)
+        #expect(try await store.layers(for: saved.id) == PaintingLayers(paint: Data([4]), canvas: Data([5])))
+    }
 }
 
 // A pretend clock that moves one second each time it is read.
