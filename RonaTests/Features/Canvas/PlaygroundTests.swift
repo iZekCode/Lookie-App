@@ -201,4 +201,40 @@ struct PlaygroundTests {
         for _ in 0..<20 { playground.ingest(body(raisedElbow: SIMD2(0.75, 0.4))) }
         #expect(playground.sessionStats() == nil)
     }
+
+    @Test func savingAnEmptyCanvasGivesNoDraft() {
+        #expect(playground().finishPainting() == nil)
+    }
+
+    @Test func savingAPaintingBuildsADraftWithTheTemplateAndDates() throws {
+        let id = TemplateCatalog.authored[0].id
+        let playground = playground(id)
+        playground.pointer.touch(at: SIMD2(0.5, 0.4))
+        run(playground, seconds: 3)
+        let end = playground.startedAt.addingTimeInterval(60)
+        let draft = try #require(playground.finishPainting(now: end))
+        #expect(draft.templateID == id)
+        #expect(draft.stats == nil)
+        #expect(draft.startedAt == playground.startedAt)
+        #expect(draft.endedAt == end)
+        #expect(draft.photos.whole.width > 0)
+        #expect(draft.painting.templateID == id)
+    }
+
+    @Test func aCameraPaintingCarriesItsMovementStatsIntoTheDraft() throws {
+        let playground = playground()
+        feedCamera(playground, fist: true, palm: SIMD2(0.7, 0.45), seconds: 3)
+        let draft = try #require(playground.finishPainting())
+        #expect(draft.stats?.sideHeatmaps[.right] != nil)
+        #expect(draft.templateID == nil)
+    }
+
+    @Test func thePaintStaysOnTheEaselAfterSaving() throws {
+        let playground = playground()
+        playground.pointer.touch(at: SIMD2(0.5, 0.4))
+        run(playground, seconds: 3)
+        _ = try #require(playground.finishPainting())
+        playground.step(dt: frame)
+        #expect(playground.hasDrawing)
+    }
 }

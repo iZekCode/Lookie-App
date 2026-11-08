@@ -60,7 +60,7 @@ struct ContentView: View {
             ReportView(router: router, gallery: AppServices.shared.localStore, stats: AppServices.shared.localStore)
                 .transition(.opacity)
         case .review(let draftID):
-            ReviewHost(router: router, draftID: draftID, sync: sync).transition(.opacity)
+            ReviewHost(router: router, draftID: draftID, sync: sync, relay: AppServices.shared.camera.hands).transition(.opacity)
         default:
             PlaceholderPage(router: router).transition(.opacity)
         }

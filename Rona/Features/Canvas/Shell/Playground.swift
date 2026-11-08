@@ -131,6 +131,24 @@ final class Playground {
         self.outline = outline
     }
 
+    // MARK: Save
+
+    // Photographs the finished painting into an unsaved draft for the review page. The paint stays on the easel. Nil when nothing is painted yet.
+    func finishPainting(now: Date = Date()) -> ReviewDraft? {
+        guard !strokeBook.isEmpty else {
+            audio.play(.swap)
+            return nil
+        }
+        for slot in strokeBook.activeSlots { finishStroke(slot: slot) }
+        guard let photos = easel.photoBooth(paint: paintLayer.node)?.photos() else {
+            audio.play(.fizzle)
+            return nil
+        }
+        audio.play(.fanfare)
+        for buddy in buddies { buddy.critter.react(.happy, for: 1.2) }
+        return ReviewDraft(photos: photos, stats: sessionStats(), templateID: templateID, startedAt: startedAt, endedAt: now)
+    }
+
     // MARK: Camera
 
     // A camera reading of the child's hands; ignored while another page is up.

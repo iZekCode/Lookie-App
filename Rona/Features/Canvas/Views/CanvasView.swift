@@ -16,6 +16,7 @@ struct CanvasView: View {
     @State private var showingSettings = false
     @State private var confirmingRestart = false
     @State private var confirmingQuit = false
+    @State private var keepsCamera = false
 
     init(router: AppRouter, camera: CameraStage, templateID: String?) {
         self.router = router
@@ -40,6 +41,7 @@ struct CanvasView: View {
             playground.stop()
             camera.hands.stopListening(owner: playground)
             camera.stopListeningToBody(owner: playground)
+            if !keepsCamera { camera.stop() }
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active, camera.status.isBlocked else { return }
@@ -110,13 +112,24 @@ struct CanvasView: View {
         .allowsHitTesting(false)
     }
 
+    // Photographs the painting and takes it to the review page; the camera stays on for the hands there.
+    private func saveImage() {
+        guard let draft = playground.finishPainting() else { return }
+        ReviewDraftShelf.shared.put(draft)
+        keepsCamera = true
+        router.go(.review(draftID: draft.id))
+    }
+
     private var settingsPanel: some View {
         @Bindable var playground = playground
         return CanvasSettingsPanel(
             settings: $playground.settings,
             hasDrawing: playground.hasDrawing,
             hasGuide: playground.templateID != nil,
-            saveImage: {},
+            saveImage: {
+                showingSettings = false
+                saveImage()
+            },
             restart: {
                 showingSettings = false
                 confirmingRestart = true
