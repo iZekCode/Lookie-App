@@ -30,6 +30,9 @@ struct ContentView: View {
             await sync.enable()
             await sync.run()
         }
+        .onChange(of: router.route) { _, route in
+            if !route.usesCamera { AppServices.shared.camera.stop() }
+        }
         .onChange(of: auth.accountsDeleted) { _, _ in consent.reset() }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
@@ -49,6 +52,8 @@ struct ContentView: View {
                 .transition(.opacity)
         case .gallery2D:
             GalleryGridView(router: router, repository: AppServices.shared.localStore).transition(.opacity)
+        case .templates:
+            TemplatePickerView(router: router, quests: AppServices.shared.quests).transition(.opacity)
         case .instruction(let templateID):
             GetReadyView(router: router, camera: AppServices.shared.camera, templateID: templateID)
                 .transition(.opacity)
@@ -61,13 +66,13 @@ struct ContentView: View {
                 .transition(.opacity)
         case .review(let draftID):
             ReviewHost(router: router, draftID: draftID, sync: sync, relay: AppServices.shared.camera.hands).transition(.opacity)
-        default:
+        case .viewPainting:
             PlaceholderPage(router: router).transition(.opacity)
         }
     }
 }
 
-// Fills in for a page we have not built yet.
+// Fills in for the page that shows one painting full size, which is not built yet.
 private struct PlaceholderPage: View {
     let router: AppRouter
 

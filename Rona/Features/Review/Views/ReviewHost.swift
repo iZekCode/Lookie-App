@@ -49,10 +49,7 @@ struct ReviewHost: View {
         let router = router
         stage.onFinish = { outcome in
             ReviewDraftShelf.shared.remove(draft.id)
-            switch outcome {
-            case .saved: router.go(.gallery3D(start: 0, justHung: true))
-            case .again: router.go(.canvas(templateID: draft.templateID))
-            }
+            router.go(Flow.afterReview(outcome, templateID: draft.templateID))
         }
         return stage
     }

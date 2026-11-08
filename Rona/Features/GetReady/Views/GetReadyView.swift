@@ -20,7 +20,7 @@ struct GetReadyView: View {
         self.router = router
         self.templateID = templateID
         _stage = State(initialValue: GetReadyStage(camera: camera) {
-            router.go(.canvas(templateID: templateID))
+            router.go(Flow.ready(templateID: templateID))
         })
     }
 
