@@ -78,17 +78,21 @@ struct CanvasView: View {
                 }
             }
             Spacer()
-            if let note = CameraNote(status: camera.status) {
-                Label(note.text, systemImage: note.symbol)
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Theme.ink)
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 12)
-                    .background(.white.opacity(0.9), in: Capsule())
-                    .allowsHitTesting(false)
-            }
         }
+        .overlay(alignment: .top) { cameraNote }
         .padding(20)
+    }
+
+    @ViewBuilder private var cameraNote: some View {
+        if let note = CameraNote(status: camera.status) {
+            Label(note.text, systemImage: note.symbol)
+                .font(.system(size: 22, weight: .heavy, design: .rounded))
+                .foregroundStyle(Theme.ink)
+                .padding(.horizontal, 24)
+                .padding(.vertical, 12)
+                .background(.white.opacity(0.9), in: Capsule())
+                .allowsHitTesting(false)
+        }
     }
 
     private var cameraCard: some View {
