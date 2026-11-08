@@ -15,6 +15,8 @@ import simd
 @Observable
 final class Playground {
     var hasDrawing = false
+    var previewHands: [[CGPoint]] = []
+    var imageAspect: CGFloat = 4.0 / 3.0
     var settings = CanvasSettings() {
         didSet { apply(settings, was: oldValue) }
     }
@@ -23,6 +25,7 @@ final class Playground {
             guard isAway, !oldValue else { return }
             input.reset()
             pointer.lift()
+            previewHands = []
             for slot in strokeBook.activeSlots { finishStroke(slot: slot) }
         }
     }
@@ -124,6 +127,23 @@ final class Playground {
                                       z: CanvasLayout.canvasZ + 0.0008)
         scene.rootNode.addChildNode(outline.node)
         self.outline = outline
+    }
+
+    // MARK: Camera
+
+    // A camera reading of the child's hands; ignored while another page is up.
+    func ingest(_ frame: HandFrame) {
+        guard !isAway else { return }
+        input.ingest(frame)
+        let aspect = CGFloat(frame.imageAspect)
+        if abs(aspect - imageAspect) > 0.001 { imageAspect = aspect }
+        if settings.showCamera {
+            previewHands = frame.hands.map { hand in
+                hand.joints.compactMap { joint in joint.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.y)) } }
+            }
+        } else if !previewHands.isEmpty {
+            previewHands = []
+        }
     }
 
     // MARK: Frame loop

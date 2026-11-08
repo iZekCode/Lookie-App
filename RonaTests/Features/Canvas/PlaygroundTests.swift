@@ -106,4 +106,54 @@ struct PlaygroundTests {
         playground.isAway = true
         #expect(!playground.pointer.isTouching)
     }
+
+    // A camera reading with one hand at `palm`, open or as a fist.
+    private func cameraFrame(palm: SIMD2<Float>, fist: Bool) -> HandFrame {
+        var joints = [SIMD2<Float>?](repeating: nil, count: HandJoint.allCases.count)
+        joints[HandJoint.wrist.rawValue] = palm + SIMD2(0, 0.1)
+        for (mcp, pip, tip, dx) in [(HandJoint.indexMCP, HandJoint.indexPIP, HandJoint.indexTip, Float(-0.03)),
+                                    (.middleMCP, .middlePIP, .middleTip, 0.0),
+                                    (.ringMCP, .ringPIP, .ringTip, 0.03),
+                                    (.littleMCP, .littlePIP, .littleTip, 0.06)] {
+            joints[mcp.rawValue] = palm + SIMD2(dx, -0.02)
+            joints[pip.rawValue] = palm + SIMD2(dx, -0.1)
+            joints[tip.rawValue] = palm + SIMD2(dx, fist ? -0.08 : -0.2)
+        }
+        return HandFrame(hands: [HandObservation(joints: joints, confidence: 1)], imageAspect: 0.75)
+    }
+
+    private func feedCamera(_ playground: Playground, fist: Bool, palm: SIMD2<Float>, seconds: Float) {
+        for _ in 0..<Int(seconds / frame) {
+            playground.ingest(cameraFrame(palm: palm, fist: fist))
+            playground.step(dt: frame)
+        }
+    }
+
+    @Test func aFistInTheCameraPaintsLikeATouch() {
+        let playground = playground()
+        feedCamera(playground, fist: true, palm: SIMD2(0.7, 0.45), seconds: 3)
+        #expect(playground.hasDrawing)
+    }
+
+    @Test func anOpenHandMovesTheBuddyButDoesNotPaint() {
+        let playground = playground()
+        feedCamera(playground, fist: false, palm: SIMD2(0.7, 0.45), seconds: 3)
+        #expect(!playground.hasDrawing)
+    }
+
+    @Test func theCameraPicturesHandDotsOnlyShowWhileTheEyeIsOn() {
+        let playground = playground()
+        playground.ingest(cameraFrame(palm: SIMD2(0.5, 0.5), fist: true))
+        #expect(playground.previewHands.count == 1)
+        playground.settings.showCamera = false
+        playground.ingest(cameraFrame(palm: SIMD2(0.5, 0.5), fist: true))
+        #expect(playground.previewHands.isEmpty)
+    }
+
+    @Test func handsAreIgnoredWhileAnotherPageIsUp() {
+        let playground = playground()
+        playground.isAway = true
+        feedCamera(playground, fist: true, palm: SIMD2(0.7, 0.45), seconds: 3)
+        #expect(!playground.hasDrawing)
+    }
 }
