@@ -23,7 +23,6 @@ nonisolated enum ViewOrigin: Hashable, Sendable {
 // Every full-screen page in the app; each one carries only ids, not pictures.
 nonisolated enum Route: Hashable, Sendable {
     case home
-    case modePicker
     case templates
     case instruction(templateID: String?)
     case canvas(templateID: String?)
@@ -37,5 +36,13 @@ nonisolated enum Route: Hashable, Sendable {
     var isCanvas: Bool {
         if case .canvas = self { return true }
         return false
+    }
+
+    // The pages that read the camera; the app turns it off everywhere else.
+    var usesCamera: Bool {
+        switch self {
+        case .instruction, .canvas, .review: true
+        default: false
+        }
     }
 }

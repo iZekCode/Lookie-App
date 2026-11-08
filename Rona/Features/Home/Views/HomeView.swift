@@ -29,7 +29,7 @@ struct HomeView: View {
                         .foregroundStyle(Theme.ink.opacity(0.7))
                 }
                 BigButton(title: "Mulai menggambar", symbol: "paintbrush.pointed.fill", tint: Theme.paint) {
-                    router.go(.modePicker)
+                    router.go(Flow.paint)
                 }
                 HStack(spacing: 24) {
                     BigButton(title: "Lihat galeri", symbol: "building.columns.fill", tint: Theme.gallery) {

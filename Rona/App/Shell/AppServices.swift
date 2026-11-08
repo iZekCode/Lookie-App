@@ -18,6 +18,7 @@ final class AppServices {
     let uploader: BackgroundImageUploader
     let sync: SyncEngine
     let camera = CameraStage(source: PoseTracker())
+    let quests: any QuestSource = DailyQuestSource()
 
     private let monitor = NWPathMonitor()
 
