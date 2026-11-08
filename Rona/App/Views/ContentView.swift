@@ -52,13 +52,15 @@ struct ContentView: View {
         case .instruction(let templateID):
             GetReadyView(router: router, camera: AppServices.shared.camera, templateID: templateID)
                 .transition(.opacity)
+        case .canvas(let templateID):
+            CanvasView(router: router, camera: AppServices.shared.camera, templateID: templateID).transition(.opacity)
         case .performanceGate:
             PerformanceGateView(router: router).transition(.opacity)
         case .report:
             ReportView(router: router, gallery: AppServices.shared.localStore, stats: AppServices.shared.localStore)
                 .transition(.opacity)
         case .review(let draftID):
-            ReviewHost(router: router, draftID: draftID, sync: sync).transition(.opacity)
+            ReviewHost(router: router, draftID: draftID, sync: sync, relay: AppServices.shared.camera.hands).transition(.opacity)
         default:
             PlaceholderPage(router: router).transition(.opacity)
         }
