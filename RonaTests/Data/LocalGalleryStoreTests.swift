@@ -364,6 +364,86 @@ struct LocalGalleryStoreTests {
         try await store.saveLayers(PaintingLayers(paint: Data([4]), canvas: Data([5])), for: saved.id)
         #expect(try await store.layers(for: saved.id) == PaintingLayers(paint: Data([4]), canvas: Data([5])))
     }
+
+    // MARK: Recordings
+
+    @Test func recordingsComeBackAfterSavingThem() async throws {
+        let folder = makeFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = LocalGalleryStore(folder: folder)
+        let saved = painting(at: 100)
+        try await store.save(saved, png: Data([1]))
+
+        try await store.saveRecording(Data([4, 4]), for: saved.id)
+        try await store.saveCameraRecording(Data([5, 5, 5]), for: saved.id)
+
+        #expect(try await store.recording(for: saved.id) == Data([4, 4]))
+        #expect(try await store.cameraRecording(for: saved.id) == Data([5, 5, 5]))
+        #expect(try await store.imageData(for: saved.id) == Data([1]))
+    }
+
+    @Test func recordingsAreMissingForAPaintingSavedWithoutThem() async throws {
+        let folder = makeFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = LocalGalleryStore(folder: folder)
+        let saved = painting(at: 100)
+        try await store.save(saved, png: Data([1]))
+
+        #expect(try await store.recording(for: saved.id) == nil)
+        #expect(try await store.cameraRecording(for: saved.id) == nil)
+        #expect(try await store.recording(for: UUID()) == nil)
+    }
+
+    @Test func recordingsOfAnUnknownPaintingAreNotSaved() async throws {
+        let store = LocalGalleryStore(folder: makeFolder())
+        let id = UUID()
+        await #expect(throws: GalleryStoreError.notFound(id)) { try await store.saveRecording(Data([1]), for: id) }
+        await #expect(throws: GalleryStoreError.notFound(id)) { try await store.saveCameraRecording(Data([1]), for: id) }
+    }
+
+    @Test func deletingAPaintingErasesBothRecordings() async throws {
+        let folder = makeFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = LocalGalleryStore(folder: folder)
+        let saved = painting(at: 100)
+        try await store.save(saved, png: Data([1]))
+        try await store.saveRecording(Data([2]), for: saved.id)
+        try await store.saveCameraRecording(Data([3]), for: saved.id)
+
+        try await store.delete(id: saved.id)
+
+        #expect(try await store.recording(for: saved.id) == nil)
+        #expect(try await store.cameraRecording(for: saved.id) == nil)
+        let files = try FileManager.default.contentsOfDirectory(atPath: folder.appending(path: saved.id.uuidString).path)
+        #expect(files.sorted() == ["painting.json", "sync.json"])
+    }
+
+    @Test func aPaintingRestoredFromTheServerHasNoRecording() async throws {
+        let folder = makeFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = LocalGalleryStore(folder: folder)
+        let restored = painting(at: 100)
+
+        try await store.saveFromRemote(restored, png: Data([1]), stats: nil)
+
+        #expect(try await store.recording(for: restored.id) == nil)
+        #expect(try await store.cameraRecording(for: restored.id) == nil)
+    }
+
+    @Test func recordingsAreNotPartOfWhatTheBackupSees() async throws {
+        let folder = makeFolder()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let store = LocalGalleryStore(folder: folder)
+        let saved = painting(at: 100)
+        try await store.save(saved, png: Data([1]))
+        let before = try await store.syncSnapshot()
+
+        try await store.saveRecording(Data([2]), for: saved.id)
+        try await store.saveCameraRecording(Data([3]), for: saved.id)
+
+        #expect(try await store.syncSnapshot() == before)
+        #expect(await store.imageFileURL(for: saved.id).lastPathComponent == "image.png")
+    }
 }
 
 // A pretend clock that moves one second each time it is read.

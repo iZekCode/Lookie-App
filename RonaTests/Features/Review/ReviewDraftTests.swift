@@ -18,7 +18,7 @@ struct ReviewDraftTests {
         let draft = ReviewDraft.sample(templateID: "cat", now: end, id: id)
         var changed = draft
         changed.startedAt = start
-        changed.hasRecording = true
+        changed.recording = StrokeRecording(events: [])
 
         #expect(draft.painting.id == id)
         #expect(draft.painting.templateID == "cat")

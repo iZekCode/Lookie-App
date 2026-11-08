@@ -15,18 +15,20 @@ nonisolated struct ReviewDraft {
     var templateID: String?
     var startedAt: Date
     var endedAt: Date
-    var hasRecording: Bool
+    var recording: StrokeRecording?
 
     init(id: UUID = UUID(), photos: CanvasPhotos, stats: SessionStats? = nil, templateID: String? = nil,
-         startedAt: Date, endedAt: Date, hasRecording: Bool = false) {
+         startedAt: Date, endedAt: Date, recording: StrokeRecording? = nil) {
         self.id = id
         self.photos = photos
         self.stats = stats
         self.templateID = templateID
         self.startedAt = startedAt
         self.endedAt = endedAt
-        self.hasRecording = hasRecording
+        self.recording = recording
     }
+
+    var hasRecording: Bool { recording != nil }
 
     // The gallery record this draft becomes when it is saved; the painting is dated by when it ended.
     var painting: Painting {

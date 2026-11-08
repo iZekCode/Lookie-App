@@ -48,6 +48,7 @@ final class Playground {
     @ObservationIgnored private var clock: Float = 0
     @ObservationIgnored private var energy: Float = 0
     @ObservationIgnored private var recorder = SessionRecorder(mirrored: PoseTracker.mirrored)
+    @ObservationIgnored private let timelapse = TimelapseRecorder()
     @ObservationIgnored let startedAt = Date()
 
     var scene: SCNScene { effects.scene }
@@ -93,6 +94,7 @@ final class Playground {
     func restartCanvas() {
         strokeBook.clear()
         paintLayer.clear()
+        timelapse.reset()
         audio.play(.pop)
     }
 
@@ -146,7 +148,8 @@ final class Playground {
         }
         audio.play(.fanfare)
         for buddy in buddies { buddy.critter.react(.happy, for: 1.2) }
-        return ReviewDraft(photos: photos, stats: sessionStats(), templateID: templateID, startedAt: startedAt, endedAt: now)
+        return ReviewDraft(photos: photos, stats: sessionStats(), templateID: templateID, startedAt: startedAt, endedAt: now,
+                           recording: timelapse.snapshot())
     }
 
     // MARK: Camera
@@ -239,7 +242,7 @@ final class Playground {
             ? buddy.critter.dabs(from: from, to: p, radius: CanvasLayout.strokeRadius, speed: buddy.critter.speed)
             : buddy.tool.dabs(from: from, to: p, radius: radius, speed: buddy.critter.speed)
         lay(dabs, color: buddy.color, ncaModel: buddy.colorIndex,
-            seed: Float(slot) * 13.7 + Float(strokeBook.count) * 2.3)
+            seed: Float(slot) * 13.7 + Float(strokeBook.count) * 2.3, brush: buddy.critter.kind)
         strokeBook.stamped(slot: slot, at: p)
         if let hold = buddy.critter.holdProgress {
             if now - lastHoldSound > 0.45 {
@@ -267,7 +270,8 @@ final class Playground {
         perches.contains { CanvasLayout.touches(p, characterAt: $0.root.simdPosition) }
     }
 
-    private func lay(_ dabs: [BrushDab], color: SIMD3<Float>, ncaModel: Int, seed: Float) {
+    private func lay(_ dabs: [BrushDab], color: SIMD3<Float>, ncaModel: Int, seed: Float, brush: CritterKind) {
+        timelapse.record(dabs: dabs, color: color, ncaModel: ncaModel, seed: seed, brush: brush)
         for (k, dab) in dabs.enumerated() {
             paintLayer.stamp(from: dab.from, to: dab.to, radius: dab.radius, color: color, speed: dab.speed,
                              seed: seed + Float(k) * 5.1, style: dab.style, drag: dab.drag, strokeSeed: seed,

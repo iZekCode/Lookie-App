@@ -8,7 +8,7 @@
 import CoreGraphics
 import Foundation
 
-// Keeps a finished painting: the picture and the movement stats go to the gallery, then the backup is told.
+// Keeps a finished painting: the picture and the movement stats go to the gallery, the extra pictures and the replay stay on this iPad (a painting without them is still complete), then the backup is told.
 struct ReviewSaver {
     enum SaveError: Error, Equatable {
         case imageEncoding
@@ -17,6 +17,7 @@ struct ReviewSaver {
     let gallery: GalleryRepository
     let stats: StatsRepository
     let layers: PaintingLayerStore
+    var recordings: (any PaintingRecordingStore)?
     var afterSave: @Sendable () async -> Void = {}
     var encode: @Sendable (CGImage) -> Data? = PNGEncoder.data(from:)
 
@@ -25,7 +26,8 @@ struct ReviewSaver {
     func save(_ draft: ReviewDraft) async throws -> Painting {
         let encode = encode
         let (whole, paint, canvas) = (draft.photos.whole, draft.photos.paint, draft.photos.canvas)
-        let png = await Task.detached { (encode(whole), encode(paint), encode(canvas)) }.value
+        let recording = draft.recording
+        let (png, recordingData) = await Task.detached { ((encode(whole), encode(paint), encode(canvas)), recording?.encoded()) }.value
         guard let wholePNG = png.0 else { throw SaveError.imageEncoding }
 
         let painting = draft.painting
@@ -35,6 +37,7 @@ struct ReviewSaver {
         if let paintPNG = png.1, let canvasPNG = png.2 {
             try? await layers.saveLayers(PaintingLayers(paint: paintPNG, canvas: canvasPNG), for: painting.id)
         }
+        if let recordingData { try? await recordings?.saveRecording(recordingData, for: painting.id) }
         await afterSave()
         return painting
     }
