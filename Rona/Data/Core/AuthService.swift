@@ -12,4 +12,6 @@ nonisolated protocol AuthService: Sendable {
     func signInAnonymously() async throws -> AuthState
     // Connects an Apple account to the guest account, keeping the same user.
     func linkApple(idToken: String, nonce: String) async throws -> AuthState
+    // Deletes the account and everything saved online.
+    func deleteAccount() async throws
 }

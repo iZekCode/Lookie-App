@@ -33,6 +33,12 @@ nonisolated struct SupabaseAuthService: AuthService {
         }
     }
 
+    // Asks the server to erase the account, then forgets the login on this iPad.
+    func deleteAccount() async throws {
+        try await client.functions.invoke("delete-account")
+        try? await client.auth.signOut(scope: .local)
+    }
+
     // The user id and a fresh pass that a background upload needs.
     func uploadCredentials() async throws -> BackgroundImageUploader.Credentials {
         let session = try await client.auth.session

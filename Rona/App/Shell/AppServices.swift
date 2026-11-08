@@ -23,8 +23,8 @@ final class AppServices {
     private init() {
         let client = SupabaseConfig.makeClient()
         let service = SupabaseAuthService(client: client)
-        auth = AuthStage(service: service, profiles: SupabaseProfileRepository(client: client))
-        localStore = LocalGalleryStore()
+        let store = LocalGalleryStore()
+        localStore = store
         uploader = BackgroundImageUploader(baseURL: SupabaseConfig.url, apiKey: SupabaseConfig.key) {
             try await service.uploadCredentials()
         }
@@ -34,6 +34,10 @@ final class AppServices {
                                           stats: SupabaseStatsRepository(client: client)),
             uploader: uploader)
         sync = engine
+        auth = AuthStage(service: service, profiles: SupabaseProfileRepository(client: client)) {
+            await engine.disable()
+            try? await store.deleteAll()
+        }
         uploader.setOnFinish { id, success in
             Task { await engine.imageUploadFinished(id, success: success) }
         }

@@ -18,6 +18,7 @@ private struct PreviewAuth: AuthService {
     func restore() async throws -> AuthState { .signedOut }
     func signInAnonymously() async throws -> AuthState { .signedOut }
     func linkApple(idToken: String, nonce: String) async throws -> AuthState { .signedOut }
+    func deleteAccount() async throws {}
 }
 
 private struct PreviewProfiles: ProfileRepository {
