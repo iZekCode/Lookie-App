@@ -39,4 +39,15 @@ struct StatsRowTests {
 
         #expect(back == row)
     }
+
+    @Test func rowKeepsTheHeatmapPerHand() throws {
+        var stats = SessionStats()
+        stats.sideHeatmaps = [.left: Array(repeating: 2, count: 640)]
+        let row = StatsRow(stats, paintingID: UUID(), userID: UUID())
+
+        let back = try JSONDecoder().decode(StatsRow.self, from: JSONEncoder().encode(row))
+
+        #expect(back.stats.sideHeatmaps[.left]?.count == 640)
+        #expect(back == row)
+    }
 }

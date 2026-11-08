@@ -12,7 +12,7 @@ nonisolated enum Side: String, Codable, CaseIterable, CodingKeyRepresentable, Se
     case left, right
 }
 
-// How the child moved during one painting, saved together with that painting.
+// How the child moved during one painting, saved together with that painting. Painting time is in hundredths of a second per canvas cell (32 by 20, row by row from the top left); sideHeatmaps is the same split per hand, and is empty for paintings saved before it existed.
 nonisolated struct SessionStats: Codable, Equatable, Sendable {
     static let schemaVersion = 1
     static let heatmapColumns = 32
@@ -21,6 +21,7 @@ nonisolated struct SessionStats: Codable, Equatable, Sendable {
     var duration: TimeInterval = 0
     var romDegrees: [Side: Double] = [:]
     var heatmap: [UInt16] = Array(repeating: 0, count: heatmapColumns * heatmapRows)
+    var sideHeatmaps: [Side: [UInt16]] = [:]
     var pinchSeconds: [Side: Double] = [:]
     var elbowExtension: [Side: Double] = [:]
     var reachHeight: [Side: Double] = [:]
@@ -36,6 +37,7 @@ nonisolated struct SessionStats: Codable, Equatable, Sendable {
         duration = try c.decodeIfPresent(TimeInterval.self, forKey: .duration) ?? 0
         romDegrees = try c.decodeIfPresent([Side: Double].self, forKey: .romDegrees) ?? [:]
         heatmap = try c.decodeIfPresent([UInt16].self, forKey: .heatmap) ?? heatmap
+        sideHeatmaps = try c.decodeIfPresent([Side: [UInt16]].self, forKey: .sideHeatmaps) ?? [:]
         pinchSeconds = try c.decodeIfPresent([Side: Double].self, forKey: .pinchSeconds) ?? [:]
         elbowExtension = try c.decodeIfPresent([Side: Double].self, forKey: .elbowExtension) ?? [:]
         reachHeight = try c.decodeIfPresent([Side: Double].self, forKey: .reachHeight) ?? [:]
