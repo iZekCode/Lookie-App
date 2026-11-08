@@ -9,3 +9,10 @@ supabase/.temp/
 supabase/.branches/
 .env
 .env.local
+
+# NCA tools: virtual environment, training runs and checkpoints stay local
+tools/nca/.venv/
+tools/nca/runs/
+tools/nca/**/__pycache__/
+tools/nca/**/*.pt
+tools/nca/**/*.pth
