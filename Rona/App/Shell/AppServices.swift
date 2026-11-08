@@ -17,6 +17,7 @@ final class AppServices {
     let localStore: LocalGalleryStore
     let uploader: BackgroundImageUploader
     let sync: SyncEngine
+    let camera = CameraStage(source: PoseTracker())
 
     private let monitor = NWPathMonitor()
 
