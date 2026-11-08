@@ -130,7 +130,7 @@ struct GalleryHallView: View {
                 .font(.system(size: 36, weight: .black, design: .rounded))
                 .foregroundStyle(Theme.ink)
             BigButton(title: "Mulai menggambar", symbol: "paintbrush.pointed.fill", tint: Theme.paint) {
-                router.go(.modePicker)
+                router.go(Flow.paint)
             }
             BigButton(title: "Beranda", symbol: "house.fill", tint: Theme.report, action: router.home)
         }

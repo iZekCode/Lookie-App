@@ -121,7 +121,7 @@ struct CanvasView: View {
         guard let draft = playground.finishPainting() else { return }
         ReviewDraftShelf.shared.put(draft)
         keepsCamera = true
-        router.go(.review(draftID: draft.id))
+        router.go(Flow.saved(draftID: draft.id))
     }
 
     private var settingsPanel: some View {
