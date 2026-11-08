@@ -1,0 +1,59 @@
+//
+//  ReviewHost.swift
+//  Rona
+//
+//  Created by Filbert Naldo Wijaya on 08/11/26.
+//
+
+import SwiftUI
+
+// Finds the unsaved painting for the review page and sends the child on when they choose; with no painting it offers home.
+struct ReviewHost: View {
+    let router: AppRouter
+    let draftID: UUID
+    var sync: SyncEngine?
+
+    @State private var relay: HandFrameRelay
+    @State private var audio: GrooveEngine
+    @State private var stage: ReviewStage?
+
+    init(router: AppRouter, draftID: UUID, sync: SyncEngine? = nil, relay: HandFrameRelay = HandFrameRelay(),
+         audio: GrooveEngine = GrooveEngine()) {
+        self.router = router
+        self.draftID = draftID
+        self.sync = sync
+        _relay = State(initialValue: relay)
+        _audio = State(initialValue: audio)
+    }
+
+    var body: some View {
+        Group {
+            if let stage {
+                ReviewView(stage: stage, relay: relay, audio: audio)
+            } else {
+                ZStack {
+                    PageBackground()
+                    BigButton(title: "Beranda", symbol: "house.fill", tint: Theme.paint, action: router.home)
+                }
+            }
+        }
+        .onAppear { if stage == nil { stage = makeStage() } }
+    }
+
+    private func makeStage() -> ReviewStage? {
+        guard let draft = ReviewDraftShelf.shared.draft(for: draftID) else { return nil }
+        let store = AppServices.shared.localStore
+        let sync = sync
+        let saver = ReviewSaver(gallery: store, stats: store, layers: store, afterSave: { await sync?.run() })
+        let stage = ReviewStage(draft: draft, saver: saver, audio: audio)
+        let router = router
+        stage.onFinish = { outcome in
+            ReviewDraftShelf.shared.remove(draft.id)
+            switch outcome {
+            case .saved: router.go(.gallery3D(start: 0, justHung: true))
+            case .again: router.go(.canvas(templateID: draft.templateID))
+            }
+        }
+        return stage
+    }
+}

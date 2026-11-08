@@ -44,11 +44,21 @@ struct ContentView: View {
         switch router.route {
         case .home:
             HomeView(router: router, auth: auth).transition(.opacity)
+        case .gallery3D(let start, let justHung):
+            GalleryHallView(router: router, repository: AppServices.shared.localStore, start: start, justHung: justHung)
+                .transition(.opacity)
+        case .gallery2D:
+            GalleryGridView(router: router, repository: AppServices.shared.localStore).transition(.opacity)
+        case .instruction(let templateID):
+            GetReadyView(router: router, camera: AppServices.shared.camera, templateID: templateID)
+                .transition(.opacity)
         case .performanceGate:
             PerformanceGateView(router: router).transition(.opacity)
         case .report:
             ReportView(router: router, gallery: AppServices.shared.localStore, stats: AppServices.shared.localStore)
                 .transition(.opacity)
+        case .review(let draftID):
+            ReviewHost(router: router, draftID: draftID, sync: sync).transition(.opacity)
         default:
             PlaceholderPage(router: router).transition(.opacity)
         }
