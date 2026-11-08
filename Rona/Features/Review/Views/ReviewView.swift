@@ -31,6 +31,9 @@ struct ReviewView: View {
                     Text("✊ Genggam lukisanmu!")
                         .font(.system(size: 24, weight: .heavy, design: .rounded))
                         .foregroundStyle(Theme.ink.opacity(0.7))
+                    if stage.canReplay {
+                        button(.replay, "Lihat prosesnya", "play.fill", Theme.report)
+                    }
                     Spacer()
                     if stage.flow.step == .failed {
                         Text("Belum berhasil. Coba lagi ya!")
@@ -39,9 +42,6 @@ struct ReviewView: View {
                             .padding(.horizontal, 22)
                             .padding(.vertical, 10)
                             .background(.white.opacity(0.9), in: Capsule())
-                    }
-                    if stage.canReplay {
-                        button(.replay, "Lihat prosesnya", "play.fill", Theme.report)
                     }
                     HStack(spacing: 24) {
                         button(.again, "Lagi", "paintbrush.pointed.fill", Theme.gallery)

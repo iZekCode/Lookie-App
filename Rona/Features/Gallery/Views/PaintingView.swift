@@ -36,10 +36,12 @@ struct PaintingView: View {
                             .disabled(stage.page.isBusy)
                     }
                 }
-                Spacer()
-                if stage.canReplay {
-                    BigButton(title: "Lihat prosesnya", symbol: "play.fill", tint: Theme.report, action: stage.startReplay)
+                .overlay {
+                    if stage.canReplay {
+                        BigButton(title: "Lihat prosesnya", symbol: "play.fill", tint: Theme.report, action: stage.startReplay)
+                    }
                 }
+                Spacer()
                 if stage.page.removal == .failed {
                     Text("Belum bisa dihapus. Coba lagi ya!")
                         .font(.system(size: 24, weight: .heavy, design: .rounded))
