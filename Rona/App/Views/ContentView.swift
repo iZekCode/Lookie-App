@@ -52,6 +52,8 @@ struct ContentView: View {
         case .instruction(let templateID):
             GetReadyView(router: router, camera: AppServices.shared.camera, templateID: templateID)
                 .transition(.opacity)
+        case .canvas(let templateID):
+            CanvasView(router: router, templateID: templateID).transition(.opacity)
         case .performanceGate:
             PerformanceGateView(router: router).transition(.opacity)
         case .report:
