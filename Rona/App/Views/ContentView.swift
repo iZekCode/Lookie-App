@@ -44,6 +44,9 @@ struct ContentView: View {
         switch router.route {
         case .home:
             HomeView(router: router, auth: auth).transition(.opacity)
+        case .instruction(let templateID):
+            GetReadyView(router: router, camera: AppServices.shared.camera, templateID: templateID)
+                .transition(.opacity)
         case .performanceGate:
             PerformanceGateView(router: router).transition(.opacity)
         case .review(let draftID):
