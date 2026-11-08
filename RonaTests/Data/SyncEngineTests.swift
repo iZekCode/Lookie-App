@@ -170,6 +170,47 @@ struct SyncEngineTests {
 
     // MARK: failing
 
+    @Test func afterTheAccountChangesPaintingsTheNewAccountLacksAreUploadedAgain() async throws {
+        let p = painting()
+        let local = FakeLocal([p], states: [p.id: SyncState(imageUploaded: true, imageInFlight: false, statsPushed: true)])
+        let uploader = FakeUploader()
+        let engine = makeEngine(local: local, remote: FakeRemote(), uploader: uploader)
+        await engine.enable()
+
+        try await local.resetSyncState()
+        await engine.run()
+
+        #expect(await uploader.started == [p.id])
+    }
+
+    @Test func aRoundInProgressStopsOnceTheBackupIsDisabled() async {
+        let p = painting()
+        let local = FakeLocal([p])
+        let uploader = FakeUploader()
+        let remote = FakeRemote()
+        let engine = makeEngine(local: local, remote: remote, uploader: uploader)
+        await remote.setAfterList { await engine.disable() }
+        await engine.enable()
+
+        await engine.run()
+
+        #expect(await uploader.started.isEmpty)
+    }
+
+    @Test func aPaintingOfTheNewAccountIsDownloadedNextToTheOnesOnThisIPad() async {
+        let mine = painting(100)
+        let theirs = painting(200)
+        let local = FakeLocal([mine])
+        let remote = FakeRemote(rows: [theirs], images: [theirs.id: Data([5])])
+        let engine = makeEngine(local: local, remote: remote)
+        await engine.enable()
+
+        await engine.run()
+
+        #expect(await local.downloaded.map(\.painting) == [theirs])
+        #expect(await local.downloaded.first?.png == Data([5]))
+    }
+
     @Test func aFailedRunIsRepeatedWithGrowingWaitsThenGivesUp() async {
         let local = FakeLocal([])
         let remote = FakeRemote(failing: true)
@@ -225,6 +266,9 @@ private actor FakeRemote: RemoteGallery {
     private let images: [Painting.ID: Data]
     private var failing: Bool
     private let recoversAfter: Int?
+    private var afterList: (@Sendable () async -> Void)?
+
+    func setAfterList(_ hook: @escaping @Sendable () async -> Void) { afterList = hook }
 
     init(rows: [Painting] = [], images: [Painting.ID: Data] = [:], stats: [Painting.ID: SessionStats] = [:],
          failing: Bool = false, recoversAfter: Int? = nil) {
@@ -239,6 +283,7 @@ private actor FakeRemote: RemoteGallery {
         listCalls += 1
         if let recoversAfter, listCalls > recoversAfter { failing = false }
         if failing { throw URLError(.notConnectedToInternet) }
+        if let afterList { await afterList() }
         return rows
     }
 
@@ -301,4 +346,5 @@ private actor FakeLocal: LocalSyncStore {
     }
 
     func applyRemoteTombstone(for id: Painting.ID) async throws { tombstoned.append(id) }
+    func resetSyncState() async throws { states = [:] }
 }

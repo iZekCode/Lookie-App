@@ -127,6 +127,12 @@ actor LocalGalleryStore: GalleryRepository, StatsRepository, PaintingLayerStore,
         try JSONEncoder().encode(painting).write(to: recordURL(painting.id), options: .atomic)
     }
 
+    func resetSyncState() async throws {
+        for painting in try await allPaintings() {
+            try writeSyncState(SyncState(), for: painting.id)
+        }
+    }
+
     func applyRemoteTombstone(for id: Painting.ID) async throws {
         try await delete(id: id)
     }

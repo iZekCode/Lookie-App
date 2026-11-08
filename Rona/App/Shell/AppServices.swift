@@ -27,20 +27,32 @@ final class AppServices {
         let service = SupabaseAuthService(client: client)
         let store = LocalGalleryStore()
         localStore = store
-        uploader = BackgroundImageUploader(baseURL: SupabaseConfig.url, apiKey: SupabaseConfig.key) {
+        let imageUploader = BackgroundImageUploader(baseURL: SupabaseConfig.url, apiKey: SupabaseConfig.key) {
             try await service.uploadCredentials()
         }
+        uploader = imageUploader
         let engine = SyncEngine(
             local: localStore,
             remote: SupabaseRemoteGallery(gallery: SupabaseGalleryRepository(client: client),
                                           stats: SupabaseStatsRepository(client: client)),
-            uploader: uploader)
+            uploader: imageUploader)
         sync = engine
-        auth = AuthStage(service: service, profiles: SupabaseProfileRepository(client: client)) {
-            await engine.disable()
-            try? await store.deleteAll()
-        }
-        uploader.setOnFinish { id, success in
+        auth = AuthStage(
+            service: service, profiles: SupabaseProfileRepository(client: client),
+            pauseBackup: { await engine.disable() },
+            forgetBackupState: {
+                await imageUploader.cancelAll()
+                try? await store.resetSyncState()
+            },
+            resumeBackup: {
+                await engine.enable()
+                await engine.run()
+            },
+            clearLocalData: {
+                await engine.disable()
+                try? await store.deleteAll()
+            })
+        imageUploader.setOnFinish { id, success in
             Task { await engine.imageUploadFinished(id, success: success) }
         }
         monitor.pathUpdateHandler = { path in

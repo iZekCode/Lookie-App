@@ -20,6 +20,8 @@ nonisolated protocol LocalSyncStore: Sendable {
     func markStatsPushed(for id: Painting.ID) async throws
     // Saves a painting that came from the server as already backed up.
     func saveFromRemote(_ painting: Painting, png: Data, stats: SessionStats?) async throws
+    // Forgets what was backed up, because the account changed and the new one has none of it.
+    func resetSyncState() async throws
     // The server says this painting was deleted, so delete it here too.
     func applyRemoteTombstone(for id: Painting.ID) async throws
 }
