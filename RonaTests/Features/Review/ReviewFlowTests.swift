@@ -78,4 +78,12 @@ struct ReviewFlowTests {
         #expect(ReviewChoice(rawValue: "again") == .again)
         #expect(ReviewChoice(rawValue: "x") == nil)
     }
+
+    @Test func watchingTheReplayChangesNothing() {
+        var flow = ReviewFlow()
+        let started = flow.choose(.replay)
+        #expect(!started)
+        #expect(flow.step == .choosing)
+        #expect(flow.canChoose)
+    }
 }

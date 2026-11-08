@@ -14,10 +14,11 @@ struct PaintingView: View {
 
     @State private var stage: PaintingStage
 
-    init(router: AppRouter, repository: any GalleryRepository, id: Painting.ID, origin: ViewOrigin) {
+    init(router: AppRouter, repository: any GalleryRepository, recordings: (any PaintingRecordingStore)? = nil,
+         id: Painting.ID, origin: ViewOrigin) {
         self.router = router
         self.origin = origin
-        _stage = State(initialValue: PaintingStage(id: id, repository: repository))
+        _stage = State(initialValue: PaintingStage(id: id, repository: repository, recordings: recordings))
     }
 
     var body: some View {
@@ -35,6 +36,11 @@ struct PaintingView: View {
                             .disabled(stage.page.isBusy)
                     }
                 }
+                .overlay {
+                    if stage.canReplay {
+                        BigButton(title: "Lihat prosesnya", symbol: "play.fill", tint: Theme.report, action: stage.startReplay)
+                    }
+                }
                 Spacer()
                 if stage.page.removal == .failed {
                     Text("Belum bisa dihapus. Coba lagi ya!")
@@ -47,6 +53,9 @@ struct PaintingView: View {
                 }
             }
             .padding(20)
+            if let replay = stage.replay {
+                TimelapseView(stage: replay).transition(.opacity)
+            }
             if stage.page.isAsking {
                 PaintingRemovalCard(stage: stage) {
                     Task {
@@ -57,7 +66,9 @@ struct PaintingView: View {
             }
         }
         .animation(.easeInOut(duration: 0.2), value: stage.page.isAsking)
+        .animation(.easeInOut(duration: 0.25), value: stage.replay == nil)
         .task { await stage.load() }
+        .onDisappear { stage.endReplay() }
     }
 
     @ViewBuilder private var picture: some View {

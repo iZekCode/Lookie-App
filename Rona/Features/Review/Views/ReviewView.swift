@@ -31,6 +31,9 @@ struct ReviewView: View {
                     Text("✊ Genggam lukisanmu!")
                         .font(.system(size: 24, weight: .heavy, design: .rounded))
                         .foregroundStyle(Theme.ink.opacity(0.7))
+                    if stage.canReplay {
+                        button(.replay, "Lihat prosesnya", "play.fill", Theme.report)
+                    }
                     Spacer()
                     if stage.flow.step == .failed {
                         Text("Belum berhasil. Coba lagi ya!")
@@ -48,6 +51,10 @@ struct ReviewView: View {
                 .padding(24)
                 .opacity(stage.flow.canChoose || stage.flow.isBusy ? 1 : 0.4)
 
+                if let replay = stage.replay {
+                    TimelapseView(stage: replay).transition(.opacity)
+                }
+
                 ForEach(stage.cursors) { cursor in
                     HandCursor(fist: cursor.fist)
                         .position(x: CGFloat(cursor.position.x) * proxy.size.width,
@@ -55,6 +62,7 @@ struct ReviewView: View {
                         .allowsHitTesting(false)
                 }
             }
+            .animation(.easeInOut(duration: 0.25), value: stage.replay == nil)
             .coordinateSpace(.named(Self.space))
             .onAppear {
                 stage.layout(size: proxy.size)

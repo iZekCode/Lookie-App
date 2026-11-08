@@ -31,6 +31,8 @@ nonisolated struct ReviewFlow: Equatable, Sendable {
         case .again:
             step = .finished(.again)
             return false
+        case .replay:
+            return false
         }
     }
 

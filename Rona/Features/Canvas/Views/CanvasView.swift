@@ -36,8 +36,11 @@ struct CanvasView: View {
             camera.hands.listen(owner: playground) { [playground] frame in playground.ingest(frame) }
             camera.listenToBody(owner: playground) { [playground] frame in playground.ingest(frame) }
             camera.start()
+            camera.timelapse.reset()
+            camera.timelapse.isRecording = true
         }
         .onDisappear {
+            camera.timelapse.isRecording = false
             playground.stop()
             camera.hands.stopListening(owner: playground)
             camera.stopListeningToBody(owner: playground)
@@ -48,7 +51,10 @@ struct CanvasView: View {
             camera.start()
         }
         .confirmationDialog("Ulangi kanvas?", isPresented: $confirmingRestart, titleVisibility: .visible) {
-            Button("Ulangi", role: .destructive, action: playground.restartCanvas)
+            Button("Ulangi", role: .destructive) {
+                camera.timelapse.reset()
+                playground.restartCanvas()
+            }
             Button("Batal", role: .cancel) {}
         } message: {
             Text("Semua cat di kanvas akan dihapus.")
@@ -118,7 +124,8 @@ struct CanvasView: View {
 
     // Photographs the painting and takes it to the review page; the camera stays on for the hands there.
     private func saveImage() {
-        guard let draft = playground.finishPainting() else { return }
+        guard var draft = playground.finishPainting() else { return }
+        draft.cameraTimelapse = camera.timelapse.snapshot()
         ReviewDraftShelf.shared.put(draft)
         keepsCamera = true
         router.go(Flow.saved(draftID: draft.id))

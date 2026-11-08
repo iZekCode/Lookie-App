@@ -61,4 +61,13 @@ struct PaintingRowTests {
 
         #expect(try decoder.decode(PaintingRow.self, from: Data(json.utf8)).painting.hasRecording)
     }
+
+    @Test func aLocalReplayIsNeverAnnouncedToTheServer() {
+        let painting = Painting(paintedAt: Date(timeIntervalSince1970: 100), hasRecording: true)
+
+        let row = PaintingRow(painting, userID: user)
+
+        #expect(row.recordingPath == nil)
+        #expect(!row.painting.hasRecording)
+    }
 }

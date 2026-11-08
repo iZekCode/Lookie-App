@@ -26,6 +26,7 @@ final class ReviewStage {
     private(set) var flow = ReviewFlow()
     private(set) var cursors: [Cursor] = []
     private(set) var dwell: (id: String, progress: Double)?
+    private(set) var replay: TimelapseStage?
 
     @ObservationIgnored var onFinish: ((ReviewOutcome) -> Void)?
     @ObservationIgnored var targets: [HoverTarget] = []
@@ -80,6 +81,8 @@ final class ReviewStage {
     func start() { frameDriver.start() }
 
     func stop() {
+        replay?.stop()
+        replay = nil
         frameDriver.stop()
         hands.reset()
         pointer = nil
@@ -90,9 +93,15 @@ final class ReviewStage {
 
     func ingest(_ frame: HandFrame) { hands.ingest(frame) }
 
+    var canReplay: Bool { draft.recording?.canReplay == true }
+
     // Takes a choice from a touch or a finished hover-and-hold; the first one wins and later ones do nothing.
     func choose(_ choice: ReviewChoice) {
-        guard flow.canChoose else { return }
+        guard flow.canChoose, replay == nil else { return }
+        if choice == .replay {
+            startReplay()
+            return
+        }
         let startsSave = flow.choose(choice)
         audio?.play(.honk)
         if startsSave {
@@ -100,6 +109,15 @@ final class ReviewStage {
         } else if case .finished(let outcome) = flow.step {
             onFinish?(outcome)
         }
+    }
+
+    private func startReplay() {
+        guard let recording = draft.recording, recording.canReplay else { return }
+        audio?.play(.honk)
+        let replay = TimelapseStage(recording: recording, finalImage: UIImage(cgImage: draft.photos.whole), audio: audio,
+                                    camera: draft.cameraTimelapse)
+        replay.onFinish = { [weak self] in self?.replay = nil }
+        self.replay = replay
     }
 
     private func save() async {
@@ -140,6 +158,7 @@ final class ReviewStage {
                                         velocity: pointerVelocity * viewToSheetScale, tracking: true))
         }
 
+        if replay != nil { sheetHands = [] }
         let hovering = updateDwell(states, dt: Double(dt))
         if hovering { sheetHands.removeAll { $0.slot < 2 && $0.pose != .fist } }
 

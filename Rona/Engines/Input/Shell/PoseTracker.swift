@@ -58,6 +58,7 @@ nonisolated final class PoseTracker: NSObject, AVCaptureVideoDataOutputSampleBuf
 
     let session = AVCaptureSession()
     let previewLayer = CameraPreviewLayer()
+    let timelapse = CameraTimelapseRecorder()
     var onFrame: (@MainActor @Sendable (HandFrame) -> Void)?
     var onBody: (@MainActor @Sendable (BodyFrame) -> Void)?
     var bodyPoseEnabled: Bool {
@@ -194,6 +195,7 @@ nonisolated final class PoseTracker: NSObject, AVCaptureVideoDataOutputSampleBuf
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
         guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        timelapse.offer(pixelBuffer, at: CMSampleBufferGetPresentationTimeStamp(sampleBuffer).seconds)
         let width = CVPixelBufferGetWidth(pixelBuffer)
         let height = CVPixelBufferGetHeight(pixelBuffer)
         let aspect = Float(width) / Float(max(height, 1))
