@@ -54,6 +54,9 @@ struct ContentView: View {
                 .transition(.opacity)
         case .performanceGate:
             PerformanceGateView(router: router).transition(.opacity)
+        case .report:
+            ReportView(router: router, gallery: AppServices.shared.localStore, stats: AppServices.shared.localStore)
+                .transition(.opacity)
         case .review(let draftID):
             ReviewHost(router: router, draftID: draftID, sync: sync).transition(.opacity)
         default:

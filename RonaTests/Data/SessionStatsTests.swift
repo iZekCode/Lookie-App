@@ -35,6 +35,23 @@ struct SessionStatsTests {
         #expect(s.heatmap.count == SessionStats.heatmapColumns * SessionStats.heatmapRows)
     }
 
+    @Test func sideHeatmapsRoundTrip() throws {
+        var s = SessionStats()
+        s.sideHeatmaps = [.left: Array(repeating: 3, count: 640), .right: Array(repeating: 7, count: 640)]
+        let data = try JSONEncoder().encode(s)
+        let back = try JSONDecoder().decode(SessionStats.self, from: data)
+        #expect(back == s)
+        #expect(back.sideHeatmaps[.right]?.first == 7)
+    }
+
+    @Test func documentSavedBeforeSideHeatmapsStillLoadsWithNoSideHeatmaps() throws {
+        let old = #"{"duration": 30, "romDegrees": {"left": 80}, "gripCycles": {"right": 2}, "maxTrunkLean": 5}"#
+        let s = try JSONDecoder().decode(SessionStats.self, from: Data(old.utf8))
+        #expect(s.sideHeatmaps.isEmpty)
+        #expect(s.romDegrees[.left] == 80)
+        #expect(s.gripCycles[.right] == 2)
+    }
+
     @Test func schemaVersionStartsAtOne() {
         #expect(SessionStats.schemaVersion == 1)
     }
