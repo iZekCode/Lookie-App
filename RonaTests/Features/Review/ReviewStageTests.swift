@@ -119,4 +119,58 @@ struct ReviewStageTests {
         #expect(stage.cursors.isEmpty)
         #expect(stage.dwell == nil)
     }
+
+    @Test func theReplayOpensOnlyForADraftWithARecording() {
+        let (plain, _, plainFolder) = makeStage()
+        defer { try? FileManager.default.removeItem(at: plainFolder) }
+        plain.choose(.replay)
+        #expect(!plain.canReplay)
+        #expect(plain.replay == nil)
+
+        var draft = ReviewDraft.sample()
+        draft.recording = .sample()
+        let (stage, _, folder) = makeStage(draft: draft)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        stage.choose(.replay)
+        #expect(stage.canReplay)
+        #expect(stage.replay != nil)
+    }
+
+    @Test func aRecordingOfOneMomentIsNotOfferedAsAReplay() {
+        var draft = ReviewDraft.sample()
+        draft.recording = .sample(dabs: 1)
+        let (stage, _, folder) = makeStage(draft: draft)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        #expect(!stage.canReplay)
+    }
+
+    @Test func nothingElseIsChosenWhileTheReplayPlaysAndItGivesTheSheetBack() async throws {
+        var draft = ReviewDraft.sample()
+        draft.recording = .sample()
+        let (stage, store, folder) = makeStage(draft: draft)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var outcomes: [ReviewOutcome] = []
+        stage.onFinish = { outcomes.append($0) }
+
+        stage.choose(.replay)
+        stage.choose(.save)
+        stage.choose(.again)
+        #expect(outcomes.isEmpty)
+        #expect(try await store.paintings().isEmpty)
+
+        stage.replay?.finish()
+        #expect(stage.replay == nil)
+        stage.choose(.again)
+        #expect(outcomes == [.again])
+    }
+
+    @Test func leavingThePageStopsTheReplay() {
+        var draft = ReviewDraft.sample()
+        draft.recording = .sample()
+        let (stage, _, folder) = makeStage(draft: draft)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        stage.choose(.replay)
+        stage.stop()
+        #expect(stage.replay == nil)
+    }
 }

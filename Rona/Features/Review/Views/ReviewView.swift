@@ -40,6 +40,9 @@ struct ReviewView: View {
                             .padding(.vertical, 10)
                             .background(.white.opacity(0.9), in: Capsule())
                     }
+                    if stage.canReplay {
+                        button(.replay, "Lihat prosesnya", "play.fill", Theme.report)
+                    }
                     HStack(spacing: 24) {
                         button(.again, "Lagi", "paintbrush.pointed.fill", Theme.gallery)
                         button(.save, stage.flow.isBusy ? "Menyimpan…" : "Simpan", "square.and.arrow.down.fill", Theme.paint)
@@ -48,6 +51,10 @@ struct ReviewView: View {
                 .padding(24)
                 .opacity(stage.flow.canChoose || stage.flow.isBusy ? 1 : 0.4)
 
+                if let replay = stage.replay {
+                    TimelapseView(stage: replay).transition(.opacity)
+                }
+
                 ForEach(stage.cursors) { cursor in
                     HandCursor(fist: cursor.fist)
                         .position(x: CGFloat(cursor.position.x) * proxy.size.width,
@@ -55,6 +62,7 @@ struct ReviewView: View {
                         .allowsHitTesting(false)
                 }
             }
+            .animation(.easeInOut(duration: 0.25), value: stage.replay == nil)
             .coordinateSpace(.named(Self.space))
             .onAppear {
                 stage.layout(size: proxy.size)

@@ -87,4 +87,71 @@ struct PaintingStageTests {
         #expect(await stage.confirmRemoval() == false)
         #expect(stage.page.removal == .failed)
     }
+
+    private struct Recordings: PaintingRecordingStore {
+        var data: Data?
+        func saveRecording(_ data: Data, for id: Painting.ID) async throws {}
+        func recording(for id: Painting.ID) async throws -> Data? { data }
+        func saveCameraRecording(_ data: Data, for id: Painting.ID) async throws {}
+        func cameraRecording(for id: Painting.ID) async throws -> Data? { nil }
+    }
+
+    private func stage(recording: Data?, png: Data? = nil) -> PaintingStage {
+        PaintingStage(id: UUID(), repository: Repo(png: png ?? self.png()), recordings: Recordings(data: recording),
+                      makeAudio: { nil })
+    }
+
+    @Test func aPaintingWithARecordingOffersTheReplay() async {
+        let stage = stage(recording: StrokeRecording.sample().encoded())
+        await stage.load()
+        #expect(stage.canReplay)
+    }
+
+    @Test func aPaintingWithoutARecordingOffersNoReplay() async {
+        let stage = stage(recording: nil)
+        await stage.load()
+        #expect(!stage.canReplay)
+    }
+
+    @Test func aRecordingThatDoesNotReadBackOffersNoReplay() async {
+        let stage = stage(recording: Data([1, 2, 3]))
+        await stage.load()
+        #expect(!stage.canReplay)
+    }
+
+    @Test func aPageWithNoRecordingStoreOffersNoReplay() async {
+        let stage = PaintingStage(id: UUID(), repository: Repo(png: png()))
+        await stage.load()
+        #expect(!stage.canReplay)
+    }
+
+    @Test func aPaintingThatCannotBeOpenedOffersNoReplay() async {
+        let stage = PaintingStage(id: UUID(), repository: Repo(), recordings: Recordings(data: StrokeRecording.sample().encoded()))
+        await stage.load()
+        #expect(!stage.canReplay)
+    }
+
+    @Test func theReplayStartsOnceAndGoesAwayWhenItEnds() async {
+        let stage = stage(recording: StrokeRecording.sample().encoded())
+        await stage.load()
+
+        stage.startReplay()
+        let first = stage.replay
+        stage.startReplay()
+
+        #expect(first != nil)
+        #expect(stage.replay === first)
+        #expect(!stage.canReplay)
+        stage.replay?.finish()
+        #expect(stage.replay == nil)
+        #expect(stage.canReplay)
+    }
+
+    @Test func removingThePaintingTakesTheReplayAway() async {
+        let stage = stage(recording: StrokeRecording.sample().encoded())
+        await stage.load()
+        stage.askToRemove()
+        #expect(await stage.confirmRemoval())
+        #expect(!stage.canReplay)
+    }
 }

@@ -117,4 +117,46 @@ struct ReviewSaverTests {
 
         #expect(try await store.paintings().count == 1)
     }
+
+    @Test func aRecordingIsKeptNextToThePainting() async throws {
+        let (store, folder) = makeStore()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var draft = ReviewDraft.sample()
+        draft.recording = .sample()
+
+        let painting = try await ReviewSaver(gallery: store, stats: store, layers: store, recordings: store).save(draft)
+
+        #expect(painting.hasRecording)
+        let data = try #require(try await store.recording(for: draft.id))
+        #expect(StrokeRecording(data: data) == draft.recording)
+    }
+
+    @Test func aDraftWithoutARecordingLeavesNoFile() async throws {
+        let (store, folder) = makeStore()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let draft = ReviewDraft.sample()
+
+        let painting = try await ReviewSaver(gallery: store, stats: store, layers: store, recordings: store).save(draft)
+
+        #expect(!painting.hasRecording)
+        #expect(try await store.recording(for: draft.id) == nil)
+    }
+
+    @Test func aRecordingThatCannotBeWrittenDoesNotStopTheSave() async throws {
+        struct NoRecordings: PaintingRecordingStore {
+            struct Failure: Error {}
+            func saveRecording(_ data: Data, for id: Painting.ID) async throws { throw Failure() }
+            func recording(for id: Painting.ID) async throws -> Data? { nil }
+            func saveCameraRecording(_ data: Data, for id: Painting.ID) async throws { throw Failure() }
+            func cameraRecording(for id: Painting.ID) async throws -> Data? { nil }
+        }
+        let (store, folder) = makeStore()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        var draft = ReviewDraft.sample()
+        draft.recording = .sample()
+
+        try await ReviewSaver(gallery: store, stats: store, layers: store, recordings: NoRecordings()).save(draft)
+
+        #expect(try await store.paintings().count == 1)
+    }
 }

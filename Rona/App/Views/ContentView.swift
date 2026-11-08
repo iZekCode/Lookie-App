@@ -67,7 +67,8 @@ struct ContentView: View {
         case .review(let draftID):
             ReviewHost(router: router, draftID: draftID, sync: sync, relay: AppServices.shared.camera.hands).transition(.opacity)
         case .viewPainting(let id, let origin):
-            PaintingView(router: router, repository: AppServices.shared.localStore, id: id, origin: origin)
+            PaintingView(router: router, repository: AppServices.shared.localStore, recordings: AppServices.shared.localStore,
+                         id: id, origin: origin)
                 .id(id)
                 .transition(.opacity)
         }

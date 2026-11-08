@@ -44,7 +44,8 @@ struct ReviewHost: View {
         guard let draft = ReviewDraftShelf.shared.draft(for: draftID) else { return nil }
         let store = AppServices.shared.localStore
         let sync = sync
-        let saver = ReviewSaver(gallery: store, stats: store, layers: store, afterSave: { await sync?.run() })
+        let saver = ReviewSaver(gallery: store, stats: store, layers: store, recordings: store,
+                            afterSave: { await sync?.run() })
         let stage = ReviewStage(draft: draft, saver: saver, audio: audio)
         let router = router
         stage.onFinish = { outcome in
