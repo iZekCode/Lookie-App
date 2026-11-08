@@ -37,10 +37,18 @@ struct NCAModelFileTests {
         return Array(all[start..<start + meanFloats])
     }
 
-    private func source(_ path: String) throws -> String {
+    private static let shaderPath = "Rona/Engines/Paint/Shell/PaintShaders.metal"
+    private static let paintLayerPath = "Rona/Engines/Paint/Shell/PaintLayer.swift"
+
+    private static func sourceURL(_ path: String) -> URL {
         var url = URL(fileURLWithPath: #filePath)
         for _ in 0..<4 { url.deleteLastPathComponent() }
-        return try String(contentsOf: url.appendingPathComponent(path), encoding: .utf8)
+        return url.appendingPathComponent(path)
+    }
+
+    // On Xcode Cloud the tests run without the source files, so the source check is skipped there.
+    private static var sourcesAreOnDisk: Bool {
+        [shaderPath, paintLayerPath].allSatisfy { FileManager.default.fileExists(atPath: sourceURL($0).path) }
     }
 
     @Test func oneModelIs5856Weights() {
@@ -99,12 +107,13 @@ struct NCAModelFileTests {
         }
     }
 
-    // The numbers inside the shader and PaintLayer cannot be read from a test, so the test reads their source text.
-    @Test func shaderAndPaintLayerAgreeWithTheFile() throws {
-        let shader = try source("Rona/Engines/Paint/Shell/PaintShaders.metal")
+    // The numbers inside the shader and PaintLayer cannot be read from a test, so the test reads their source text. Local runs only.
+    @Test(.enabled(if: NCAModelFileTests.sourcesAreOnDisk))
+    func shaderAndPaintLayerAgreeWithTheFile() throws {
+        let shader = try String(contentsOf: Self.sourceURL(Self.shaderPath), encoding: .utf8)
         #expect(shader.contains("constant int kNCAChannels = \(channels);"))
         #expect(shader.contains("constant int kNCAHidden = \(hidden);"))
-        let layer = try source("Rona/Engines/Paint/Shell/PaintLayer.swift")
+        let layer = try String(contentsOf: Self.sourceURL(Self.paintLayerPath), encoding: .utf8)
         #expect(layer.contains("ncaModelCount = \(modelCount)"))
         #expect(layer.contains("ncaWeightCount = \(weightsPerModel)"))
         #expect(layer.contains("ncaStride: Float = 1"))
