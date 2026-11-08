@@ -8,7 +8,7 @@
 import Foundation
 
 // Keeps paintings as files on the iPad, one folder each; a folder without painting.json is an unfinished save.
-actor LocalGalleryStore: GalleryRepository, StatsRepository, LocalSyncStore {
+actor LocalGalleryStore: GalleryRepository, StatsRepository, PaintingLayerStore, LocalSyncStore {
     private let folder: URL
     private let now: @Sendable () -> Date
 
@@ -50,6 +50,8 @@ actor LocalGalleryStore: GalleryRepository, StatsRepository, LocalSyncStore {
         painting.deletedAt = now()
         try FileManager.default.removeItem(at: imageURL(id))
         try? FileManager.default.removeItem(at: statsURL(id))
+        try? FileManager.default.removeItem(at: paintLayerURL(id))
+        try? FileManager.default.removeItem(at: canvasLayerURL(id))
         try JSONEncoder().encode(painting).write(to: recordURL(id), options: .atomic)
     }
 
@@ -67,6 +69,21 @@ actor LocalGalleryStore: GalleryRepository, StatsRepository, LocalSyncStore {
         var state = syncState(of: id)
         state.statsPushed = false
         try writeSyncState(state, for: id)
+    }
+
+    // MARK: PaintingLayerStore
+
+    func saveLayers(_ layers: PaintingLayers, for id: Painting.ID) async throws {
+        try requireLive(id)
+        try layers.paint.write(to: paintLayerURL(id), options: .atomic)
+        try layers.canvas.write(to: canvasLayerURL(id), options: .atomic)
+    }
+
+    func layers(for id: Painting.ID) async throws -> PaintingLayers? {
+        guard let painting = try? record(of: id), !painting.isDeleted,
+              let paint = try? Data(contentsOf: paintLayerURL(id)),
+              let canvas = try? Data(contentsOf: canvasLayerURL(id)) else { return nil }
+        return PaintingLayers(paint: paint, canvas: canvas)
     }
 
     // MARK: LocalSyncStore
@@ -126,6 +143,8 @@ actor LocalGalleryStore: GalleryRepository, StatsRepository, LocalSyncStore {
     private func recordURL(_ id: UUID) -> URL { directory(id).appending(path: "painting.json") }
     private func imageURL(_ id: UUID) -> URL { directory(id).appending(path: "image.png") }
     private func statsURL(_ id: UUID) -> URL { directory(id).appending(path: "stats.json") }
+    private func paintLayerURL(_ id: UUID) -> URL { directory(id).appending(path: "paint.png") }
+    private func canvasLayerURL(_ id: UUID) -> URL { directory(id).appending(path: "canvas.png") }
 
     private func syncURL(_ id: UUID) -> URL { directory(id).appending(path: "sync.json") }
 
