@@ -46,6 +46,8 @@ struct ContentView: View {
             HomeView(router: router, auth: auth).transition(.opacity)
         case .performanceGate:
             PerformanceGateView(router: router).transition(.opacity)
+        case .review(let draftID):
+            ReviewHost(router: router, draftID: draftID, sync: sync).transition(.opacity)
         default:
             PlaceholderPage(router: router).transition(.opacity)
         }
