@@ -28,6 +28,11 @@ struct AuthStageTests {
         return (AuthStage(service: service, profiles: profiles), service, profiles)
     }
 
+    private actor CallCounter {
+        private(set) var count = 0
+        func bump() { count += 1 }
+    }
+
     @Test func nothingHappensBeforeConsent() async {
         let (stage, service, profiles) = makeStage()
 
@@ -163,6 +168,49 @@ struct AuthStageTests {
         #expect(await service.signInCalls == 1)
         #expect(await profiles.recorded.map(\.consent) == [agreement, newer])
     }
+
+    @Test func deletingTheAccountSignsOutAndClearsThisIPad() async throws {
+        let wipes = CallCounter()
+        let service = FakeAuth(restored: .success(.signedOut), signedIn: .success(anonymous))
+        let stage = AuthStage(service: service, profiles: FakeProfiles(fails: false)) { await wipes.bump() }
+        await stage.start(agreement: agreement)
+
+        try await stage.deleteAccount()
+
+        #expect(stage.state == .signedOut)
+        #expect(!stage.isReady)
+        #expect(stage.accountsDeleted == 1)
+        #expect(await service.deleteCalls == 1)
+        #expect(await wipes.count == 1)
+    }
+
+    @Test func aFailedDeleteChangesNothing() async {
+        let wipes = CallCounter()
+        let service = FakeAuth(restored: .success(.signedOut), signedIn: .success(anonymous))
+        let stage = AuthStage(service: service, profiles: FakeProfiles(fails: false)) { await wipes.bump() }
+        await stage.start(agreement: agreement)
+        await service.setDelete(.failure(Offline()))
+
+        await #expect(throws: Offline.self) { try await stage.deleteAccount() }
+
+        #expect(stage.state == anonymous)
+        #expect(stage.isReady)
+        #expect(stage.accountsDeleted == 0)
+        #expect(await wipes.count == 0)
+    }
+
+    @Test func afterDeletingANewConsentCreatesAFreshUserAndRecordsIt() async throws {
+        let service = FakeAuth(restored: .success(.signedOut), signedIn: .success(anonymous))
+        let profiles = FakeProfiles(fails: false)
+        let stage = AuthStage(service: service, profiles: profiles)
+        await stage.start(agreement: agreement)
+        try await stage.deleteAccount()
+
+        await stage.start(agreement: agreement)
+
+        #expect(await service.signInCalls == 2)
+        #expect(await profiles.recorded.count == 2)
+    }
 }
 
 // A pretend login that answers what the test tells it and counts its calls.
@@ -171,6 +219,7 @@ actor FakeAuth: AuthService {
     private var signedIn: Result<AuthState, Error>
     private(set) var restoreCalls = 0
     private(set) var signInCalls = 0
+    private(set) var deleteCalls = 0
 
     init(restored: Result<AuthState, Error>, signedIn: Result<AuthState, Error>) {
         self.restored = restored
@@ -183,10 +232,12 @@ actor FakeAuth: AuthService {
     }
 
     private var linkResult: Result<AuthState, Error> = .failure(URLError(.badServerResponse))
+    private var deleteResult: Result<Void, Error> = .success(())
     private(set) var linked: [Link] = []
 
     func setSignIn(_ result: Result<AuthState, Error>) { signedIn = result }
     func setLink(_ result: Result<AuthState, Error>) { linkResult = result }
+    func setDelete(_ result: Result<Void, Error>) { deleteResult = result }
 
     func restore() async throws -> AuthState {
         restoreCalls += 1
@@ -201,6 +252,11 @@ actor FakeAuth: AuthService {
     func linkApple(idToken: String, nonce: String) async throws -> AuthState {
         linked.append(Link(idToken: idToken, nonce: nonce))
         return try linkResult.get()
+    }
+
+    func deleteAccount() async throws {
+        deleteCalls += 1
+        try deleteResult.get()
     }
 }
 

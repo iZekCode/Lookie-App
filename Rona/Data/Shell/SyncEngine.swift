@@ -39,6 +39,11 @@ actor SyncEngine {
         enabled = true
     }
 
+    // Stops the backup, for example after the account is deleted.
+    func disable() {
+        enabled = false
+    }
+
     // Backs up now, or asks the current backup to do one more round; safe to call any time.
     func run() async {
         guard enabled else { return }
@@ -59,7 +64,7 @@ actor SyncEngine {
                 await sleep(backoff.delay(afterFailures: failures))
                 again = true
             }
-        } while again
+        } while again && enabled
     }
 
     // Hears that a picture finished uploading, even if the app was just woken up for it.

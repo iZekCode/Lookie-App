@@ -114,6 +114,12 @@ actor LocalGalleryStore: GalleryRepository, StatsRepository, LocalSyncStore {
         try await delete(id: id)
     }
 
+    // Erases every painting on this iPad; used when the account is deleted.
+    func deleteAll() throws {
+        guard FileManager.default.fileExists(atPath: folder.path) else { return }
+        try FileManager.default.removeItem(at: folder)
+    }
+
     // MARK: Files
 
     private func directory(_ id: UUID) -> URL { folder.appending(path: id.uuidString, directoryHint: .isDirectory) }

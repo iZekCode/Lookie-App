@@ -15,6 +15,8 @@ struct LinkAccountView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var nonce = ""
     @State private var message: String?
+    @State private var confirmDelete = false
+    @State private var deleting = false
 
     var body: some View {
         ZStack {
@@ -29,6 +31,19 @@ struct LinkAccountView: View {
                         .font(.system(size: 22, weight: .bold, design: .rounded))
                         .foregroundStyle(.red)
                         .multilineTextAlignment(.center)
+                }
+                if case .signedIn(_, isAnonymous: false) = auth.state {
+                    Button("Hapus akun", role: .destructive) { confirmDelete = true }
+                        .font(.system(size: 24, weight: .bold, design: .rounded))
+                        .frame(minHeight: Theme.minTap)
+                        .disabled(deleting)
+                        .confirmationDialog("Hapus akun dan semua lukisan?",
+                                            isPresented: $confirmDelete, titleVisibility: .visible) {
+                            Button("Hapus", role: .destructive) { deleteAccount() }
+                            Button("Batal", role: .cancel) {}
+                        } message: {
+                            Text("Tidak bisa dibatalkan.")
+                        }
                 }
                 Button("Tutup") { dismiss() }
                     .font(.system(size: 24, weight: .bold, design: .rounded))
@@ -87,6 +102,20 @@ struct LinkAccountView: View {
                 } catch {
                     message = "Gagal menyimpan akun. Coba lagi nanti."
                 }
+            }
+        }
+    }
+
+    // Deletes the account after the parent confirms; shows a message if the server says no.
+    private func deleteAccount() {
+        deleting = true
+        message = nil
+        Task {
+            do {
+                try await auth.deleteAccount()
+            } catch {
+                message = "Gagal menghapus akun. Coba lagi nanti."
+                deleting = false
             }
         }
     }

@@ -30,6 +30,7 @@ struct ContentView: View {
             await sync.enable()
             await sync.run()
         }
+        .onChange(of: auth.accountsDeleted) { _, _ in consent.reset() }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active else { return }
             Task {
