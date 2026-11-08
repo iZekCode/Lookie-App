@@ -72,4 +72,16 @@ struct TimelapseStageTests {
 
         #expect(stage.showsFinal)
     }
+
+    @Test func theCameraWindowShowsOnlyWhenTheFeatureIsOnAndThereAreFrames() {
+        let frames = CameraTimelapse(frames: [Data([1])])
+        func camera(_ timelapse: CameraTimelapse?, enabled: Bool) -> CameraTimelapse? {
+            TimelapseStage(recording: .sample(), finalImage: nil, audio: nil, camera: timelapse, cameraEnabled: enabled).camera
+        }
+        #expect(camera(frames, enabled: false) == nil)
+        #expect(camera(frames, enabled: true) == frames)
+        #expect(camera(CameraTimelapse(), enabled: true) == nil)
+        #expect(camera(nil, enabled: true) == nil)
+        #expect(TimelapseStage(recording: .sample(), finalImage: nil, audio: nil, camera: frames).camera == nil)
+    }
 }

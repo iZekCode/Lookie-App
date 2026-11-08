@@ -114,7 +114,8 @@ final class ReviewStage {
     private func startReplay() {
         guard let recording = draft.recording, recording.canReplay else { return }
         audio?.play(.honk)
-        let replay = TimelapseStage(recording: recording, finalImage: UIImage(cgImage: draft.photos.whole), audio: audio)
+        let replay = TimelapseStage(recording: recording, finalImage: UIImage(cgImage: draft.photos.whole), audio: audio,
+                                    camera: draft.cameraTimelapse)
         replay.onFinish = { [weak self] in self?.replay = nil }
         self.replay = replay
     }

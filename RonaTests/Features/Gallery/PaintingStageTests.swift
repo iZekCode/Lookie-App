@@ -154,4 +154,22 @@ struct PaintingStageTests {
         #expect(await stage.confirmRemoval())
         #expect(!stage.canReplay)
     }
+
+    private struct CameraRecordings: PaintingRecordingStore {
+        func saveRecording(_ data: Data, for id: Painting.ID) async throws {}
+        func recording(for id: Painting.ID) async throws -> Data? { StrokeRecording.sample().encoded() }
+        func saveCameraRecording(_ data: Data, for id: Painting.ID) async throws {}
+        func cameraRecording(for id: Painting.ID) async throws -> Data? { CameraTimelapse(frames: [Data([1])]).encoded() }
+    }
+
+    @Test func theCameraTimelapseIsLoadedOnlyWhenTheFeatureIsOn() async {
+        for enabled in [false, true] {
+            let stage = PaintingStage(id: UUID(), repository: Repo(png: png()), recordings: CameraRecordings(),
+                                      makeAudio: { nil }, cameraEnabled: enabled)
+            await stage.load()
+            #expect((stage.camera != nil) == enabled)
+            stage.startReplay()
+            #expect((stage.replay?.camera != nil) == enabled)
+        }
+    }
 }

@@ -18,6 +18,7 @@ final class TimelapseStage {
 
     @ObservationIgnored var onFinish: (() -> Void)?
     @ObservationIgnored let finalImage: UIImage?
+    @ObservationIgnored let camera: CameraTimelapse?
     @ObservationIgnored let scene = SCNScene()
     @ObservationIgnored private let easel: EaselScene
     @ObservationIgnored private let replayer: PaintLayerReplayer?
@@ -30,8 +31,10 @@ final class TimelapseStage {
 
     var cameraNode: SCNNode { easel.cameraNode }
 
-    init(recording: StrokeRecording, finalImage: UIImage?, audio: GrooveEngine?) {
+    init(recording: StrokeRecording, finalImage: UIImage?, audio: GrooveEngine?, camera: CameraTimelapse? = nil,
+         cameraEnabled: Bool = CameraTimelapse.isEnabled) {
         self.finalImage = finalImage
+        self.camera = cameraEnabled && camera?.isEmpty == false ? camera : nil
         self.audio = audio
         timeline = recording.timeline
         replayer = PaintLayerReplayer(recording: recording, timeline: timeline)

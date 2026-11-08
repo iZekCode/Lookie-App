@@ -16,9 +16,11 @@ nonisolated struct ReviewDraft {
     var startedAt: Date
     var endedAt: Date
     var recording: StrokeRecording?
+    var cameraTimelapse: CameraTimelapse?
 
     init(id: UUID = UUID(), photos: CanvasPhotos, stats: SessionStats? = nil, templateID: String? = nil,
-         startedAt: Date, endedAt: Date, recording: StrokeRecording? = nil) {
+         startedAt: Date, endedAt: Date, recording: StrokeRecording? = nil,
+         cameraTimelapse: CameraTimelapse? = nil) {
         self.id = id
         self.photos = photos
         self.stats = stats
@@ -26,6 +28,7 @@ nonisolated struct ReviewDraft {
         self.startedAt = startedAt
         self.endedAt = endedAt
         self.recording = recording
+        self.cameraTimelapse = cameraTimelapse
     }
 
     var hasRecording: Bool { recording != nil }

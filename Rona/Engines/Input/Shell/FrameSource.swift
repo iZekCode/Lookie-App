@@ -11,6 +11,7 @@ nonisolated protocol FrameSource: AnyObject {
     var onFrame: (@MainActor @Sendable (HandFrame) -> Void)? { get set }
     var onBody: (@MainActor @Sendable (BodyFrame) -> Void)? { get set }
     var bodyPoseEnabled: Bool { get set }
+    var timelapse: CameraTimelapseRecorder { get }
 
     func startCamera(completion: @escaping @MainActor @Sendable (CameraStatus) -> Void)
     func stopCamera()

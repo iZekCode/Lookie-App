@@ -27,6 +27,16 @@ struct TimelapseView: View {
                         .animation(.easeInOut(duration: 0.7), value: stage.showsFinal)
                         .allowsHitTesting(false)
                 }
+                if let camera = stage.camera {
+                    CameraTimelapseView(timelapse: camera)
+                        .frame(width: 240, height: 180)
+                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(.white, lineWidth: 4))
+                        .shadow(color: .black.opacity(0.2), radius: 8, y: 3)
+                        .padding(24)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                        .allowsHitTesting(false)
+                }
                 Button(action: stage.showsFinal ? stage.finish : stage.skip) {
                     Image(systemName: stage.showsFinal ? "xmark" : "forward.fill")
                         .font(.system(size: 34, weight: .bold))

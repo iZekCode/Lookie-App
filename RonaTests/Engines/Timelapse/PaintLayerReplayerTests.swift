@@ -84,11 +84,14 @@ struct PaintLayerReplayerTests {
         let replayer = try #require(PaintLayerReplayer(recording: recording, timeline: timeline))
         let easel = easel(for: replayer)
         replayer.advance(to: timeline.duration)
+        let painted = meanRGB(try snapshot(easel), x: 250, y: 190, w: 140, h: 20)
 
         replayer.reset()
         replayer.advance(to: 0)
-
+        for _ in 0..<10 { replayer.layer.update(dt: 1.0 / 60) }
         let bare = meanRGB(try snapshot(easel), x: 250, y: 190, w: 140, h: 20)
-        #expect(abs(bare.x - bare.z) < 40)
+
+        #expect(painted.x > painted.z + 60)
+        #expect(bare.y > painted.y + 60)
     }
 }

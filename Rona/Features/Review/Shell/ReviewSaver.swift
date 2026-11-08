@@ -18,6 +18,7 @@ struct ReviewSaver {
     let stats: StatsRepository
     let layers: PaintingLayerStore
     var recordings: (any PaintingRecordingStore)?
+    var keepsCameraTimelapse = CameraTimelapse.isEnabled
     var afterSave: @Sendable () async -> Void = {}
     var encode: @Sendable (CGImage) -> Data? = PNGEncoder.data(from:)
 
@@ -27,7 +28,10 @@ struct ReviewSaver {
         let encode = encode
         let (whole, paint, canvas) = (draft.photos.whole, draft.photos.paint, draft.photos.canvas)
         let recording = draft.recording
-        let (png, recordingData) = await Task.detached { ((encode(whole), encode(paint), encode(canvas)), recording?.encoded()) }.value
+        let camera = keepsCameraTimelapse ? draft.cameraTimelapse : nil
+        let (png, recordingData, cameraData) = await Task.detached {
+            ((encode(whole), encode(paint), encode(canvas)), recording?.encoded(), camera.flatMap { $0.isEmpty ? nil : $0.encoded() })
+        }.value
         guard let wholePNG = png.0 else { throw SaveError.imageEncoding }
 
         let painting = draft.painting
@@ -38,6 +42,7 @@ struct ReviewSaver {
             try? await layers.saveLayers(PaintingLayers(paint: paintPNG, canvas: canvasPNG), for: painting.id)
         }
         if let recordingData { try? await recordings?.saveRecording(recordingData, for: painting.id) }
+        if let cameraData { try? await recordings?.saveCameraRecording(cameraData, for: painting.id) }
         await afterSave()
         return painting
     }
