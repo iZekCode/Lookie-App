@@ -11,11 +11,13 @@ import Foundation
 nonisolated enum ViewOrigin: Hashable, Sendable {
     case gallery3D(index: Int)
     case gallery2D
+    case report
 
     var route: Route {
         switch self {
         case .gallery3D(let index): .gallery3D(start: index, justHung: false)
         case .gallery2D: .gallery2D
+        case .report: .report
         }
     }
 }

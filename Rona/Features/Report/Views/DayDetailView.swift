@@ -76,7 +76,7 @@ private struct PaintingStrip: View {
                     HStack(spacing: 14) {
                         ForEach(report.paintings) { painting in
                             Button {
-                                router.go(.viewPainting(id: painting.id, origin: .gallery2D))
+                                router.go(Flow.open(painting.id, from: .report))
                             } label: {
                                 StripThumbnail(painting: painting, stage: stage)
                             }
