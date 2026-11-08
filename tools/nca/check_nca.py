@@ -3,6 +3,7 @@
 Usage:
   python3 -I tools/nca/check_nca.py Rona/Resources/nca.bin
   python3 -I tools/nca/check_nca.py Rona/Resources/nca.bin --split /tmp/nca-runs   # also cut it into run folders
+  python3 -I tools/nca/check_nca.py Rona/Resources/nca.bin --verify-models tools/nca/models
 
 What it checks (the same things RonaTests/Engines/Paint/NCAModelFileTests.swift checks):
   - the size is exactly 6 models * 5856 weights + 6 means * 4 floats, in float32, 140640 bytes
@@ -14,6 +15,7 @@ What it checks (the same things RonaTests/Engines/Paint/NCAModelFileTests.swift 
 
 --split writes <dir>/model0 ... model5, each with nca.bin and nca.json (meanRGB), the same shape train_nca.py
 writes, so pack_models.py can pack them again. Packing the result must give the same bytes back.
+--verify-models DIR packs DIR/model0 ... model5 the way pack_models.py does and says whether the bytes equal the file.
 """
 import json
 import struct
@@ -31,6 +33,7 @@ MODELS = 6
 MEAN_FLOATS = 4
 EXPECTED_BYTES = (MODELS * WEIGHTS + MODELS * MEAN_FLOATS) * 4
 SLOT_NAMES = ["red", "blue", "yellow", "orange", "green", "purple"]
+SLOT_USERS = ["Ladybug", "Butterfly", "unused", "Snail", "Frog", "unused"]
 # Paint.colors in Rona/Engines/Paint/Core/Paint.swift
 PAINT_COLORS = [
     (0.97, 0.38, 0.40),
@@ -86,8 +89,25 @@ def split(floats, out_dir):
         w = floats[m * WEIGHTS:(m + 1) * WEIGHTS]
         (run / "nca.bin").write_bytes(struct.pack(f"<{WEIGHTS}f", *w))
         mean = floats[MODELS * WEIGHTS + m * MEAN_FLOATS:MODELS * WEIGHTS + m * MEAN_FLOATS + 3]
-        (run / "nca.json").write_text(json.dumps({"meanRGB": [float(c) for c in mean]}))
+        meta = {"slot": m, "colour": SLOT_NAMES[m], "character": SLOT_USERS[m],
+                "meanRGB": [round(float(c), 4) for c in mean]}  # the training run rounded the mean to 4 places too
+        (run / "nca.json").write_text(json.dumps(meta, indent=2) + "\n")
     print(f"wrote {MODELS} run folders under {out_dir}")
+
+
+def verify_models(packed, models_dir):
+    parts, means = [], []
+    for m in range(MODELS):
+        run = Path(models_dir) / f"model{m}"
+        weights = (run / "nca.bin").read_bytes()
+        if len(weights) != WEIGHTS * 4:
+            sys.exit(f"{run}: {len(weights)} bytes, expected {WEIGHTS * 4}")
+        parts.append(weights)
+        mean = json.loads((run / "nca.json").read_text())["meanRGB"]
+        means.append(struct.pack("<4f", *mean, 0.0))
+    if b"".join(parts + means) != packed:
+        sys.exit(f"{models_dir}: packing model0 to model5 does NOT give the same bytes as the file")
+    print(f"{models_dir}: packing model0 to model5 gives the same {len(packed)} bytes")
 
 
 def main():
@@ -103,6 +123,8 @@ def main():
     print(f"{args[0]}: ok ({len(data)} bytes, {MODELS} models of {WEIGHTS} weights, {MODELS} means)")
     if "--split" in args:
         split(floats, args[args.index("--split") + 1])
+    if "--verify-models" in args:
+        verify_models(data, args[args.index("--verify-models") + 1])
 
 
 if __name__ == "__main__":

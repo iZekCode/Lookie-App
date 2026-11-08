@@ -60,7 +60,15 @@ python3 -I check_nca.py ../../Rona/Resources/nca.bin
 xcodebuild test -scheme Rona -only-testing:RonaTests/NCAModelFileTests -destination 'platform=iOS Simulator,name=iPad mini (A17 Pro)'
 ```
 
-`check_nca.py --split DIR` goes the other way: it cuts a packed file into six run folders (`DIR/model0` to `DIR/model5`). Packing those again gives the same bytes back.
+`check_nca.py --split DIR` goes the other way: it cuts a packed file into six run folders (`DIR/model0` to `DIR/model5`). Packing those again gives the same bytes back. The shipped six are kept in `models/` (see `models/README.md`); `check_nca.py Rona/Resources/nca.bin --verify-models tools/nca/models` checks that they still pack to the shipped file.
+
+## Look at the models
+
+```bash
+.venv/bin/python preview_nca.py models models/previews
+```
+
+Grows each shipped model from a blank grid with the app's settings and writes one PNG per model plus a contact sheet (`models/previews/`, committed). Needs `numpy` only.
 
 ## Byte layout of `nca.bin`
 
@@ -105,6 +113,6 @@ Change one of these on one side and you must change the other, then pack again. 
 
 The weights and the run folders (`nca.json`, `model.pt`) are in no repository; only the packed `nca.bin` survives. The ten training target pictures (about 620 KB: `butterfly/{blue,green}.jpeg`, `ladybug/{orange,red}.jpeg` and six `octopus/*-texture.*`) exist only inside a git stash entry of the PuffyPond2 clone (commit `693a8c0f`, path `tools/nca/targets/`), never on a branch. They were not copied here: their source and licence are not recorded, and the clone's stash is the owner's local state. Neither `torch` nor a GPU was used in this chunk, so nothing was retrained.
 
-So the six models cannot be retrained to the same weights today (training also starts from random numbers). What was done instead: the shipped `nca.bin` was cut into six run folders with `check_nca.py --split` and packed again with `pack_models.py`, and the result is byte-identical to the shipped file. That proves the packer and the layout above; it does not prove how the weights were trained.
+So the six models cannot be retrained to the same weights today (training also starts from random numbers). What is kept instead: the shipped `nca.bin` cut into six run folders in `models/` (no `model.pt` among them), which pack back to the shipped file byte for byte. That proves the packer and the layout above; it does not prove how the weights were trained. The training targets are still not in Rona; the owner decides whether they should be.
 
 To make a new texture you need your own target pictures.
