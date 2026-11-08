@@ -56,6 +56,11 @@ struct GalleryGridView: View {
                 .font(.system(size: 44, weight: .black, design: .rounded))
                 .foregroundStyle(Theme.titleGradient)
             Spacer()
+            GalleryRoundButton(symbol: "building.columns.fill", tint: Theme.gallery, label: "Lorong 3D") {
+                router.go(.gallery3D(start: 0, justHung: false))
+            }
+            .opacity(stage.paintings.isEmpty ? 0 : 1)
+            .disabled(stage.paintings.isEmpty)
             GalleryRoundButton(symbol: removing ? "checkmark" : "trash.fill",
                                tint: removing ? .green : .red,
                                label: removing ? "Selesai" : "Hapus lukisan") {

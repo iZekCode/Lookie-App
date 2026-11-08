@@ -14,7 +14,7 @@ final class GalleryThumbnails {
     private let repository: any GalleryRepository
     private let cache = NSCache<NSString, UIImage>()
 
-    init(repository: any GalleryRepository, memoryLimit: Int = 48 * 1024 * 1024) {
+    init(repository: any GalleryRepository, memoryLimit: Int = 96 * 1024 * 1024) {
         self.repository = repository
         cache.totalCostLimit = memoryLimit
     }

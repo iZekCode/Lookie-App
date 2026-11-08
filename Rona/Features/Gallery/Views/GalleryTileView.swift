@@ -25,7 +25,7 @@ struct GalleryTileView: View {
                     ProgressView()
                 }
             }
-            .aspectRatio(4.0 / 3.0, contentMode: .fit)
+            .aspectRatio(16.0 / 10.0, contentMode: .fit)
             .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
             .padding(8)
             .background(.white, in: RoundedRectangle(cornerRadius: 22, style: .continuous))

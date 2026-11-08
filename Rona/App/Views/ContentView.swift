@@ -44,7 +44,10 @@ struct ContentView: View {
         switch router.route {
         case .home:
             HomeView(router: router, auth: auth).transition(.opacity)
-        case .gallery3D, .gallery2D:
+        case .gallery3D(let start, let justHung):
+            GalleryHallView(router: router, repository: AppServices.shared.localStore, start: start, justHung: justHung)
+                .transition(.opacity)
+        case .gallery2D:
             GalleryGridView(router: router, repository: AppServices.shared.localStore).transition(.opacity)
         case .performanceGate:
             PerformanceGateView(router: router).transition(.opacity)
