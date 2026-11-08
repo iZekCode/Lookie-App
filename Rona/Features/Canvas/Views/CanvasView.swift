@@ -33,11 +33,13 @@ struct CanvasView: View {
         .onAppear {
             playground.start()
             camera.hands.listen(owner: playground) { [playground] frame in playground.ingest(frame) }
+            camera.listenToBody(owner: playground) { [playground] frame in playground.ingest(frame) }
             camera.start()
         }
         .onDisappear {
             playground.stop()
             camera.hands.stopListening(owner: playground)
+            camera.stopListeningToBody(owner: playground)
         }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active, camera.status.isBlocked else { return }

@@ -156,4 +156,49 @@ struct PlaygroundTests {
         feedCamera(playground, fist: true, palm: SIMD2(0.7, 0.45), seconds: 3)
         #expect(!playground.hasDrawing)
     }
+
+    private func body(raisedElbow: SIMD2<Float>) -> BodyFrame {
+        var points = [BodyPoint?](repeating: nil, count: BodyJoint.allCases.count)
+        func put(_ joint: BodyJoint, _ p: SIMD2<Float>) { points[joint.rawValue] = BodyPoint(location: p, confidence: 0.9) }
+        put(.leftShoulder, SIMD2(0.4, 0.4))
+        put(.rightShoulder, SIMD2(0.6, 0.4))
+        put(.rightElbow, raisedElbow)
+        put(.rightWrist, raisedElbow + (raisedElbow - SIMD2(0.6, 0.4)))
+        return BodyFrame(points: points, imageAspect: 1)
+    }
+
+    @Test func aTouchOnlyPaintingHasNoMovementStats() {
+        let playground = playground()
+        playground.pointer.touch(at: SIMD2(0.5, 0.4))
+        run(playground, seconds: 3)
+        #expect(playground.sessionStats() == nil)
+    }
+
+    @Test func aFistPaintingRecordsTimeAndHeatmapForTheRightHand() throws {
+        let playground = playground()
+        feedCamera(playground, fist: true, palm: SIMD2(0.7, 0.45), seconds: 3)
+        let stats = try #require(playground.sessionStats())
+        #expect(stats.duration > 2.5)
+        #expect((stats.pinchSeconds[.right] ?? 0) > 0.5)
+        #expect(stats.pinchSeconds[.left] == nil)
+        #expect(stats.heatmap.reduce(0) { $0 + Int($1) } > 50)
+        #expect(stats.sideHeatmaps[.right]?.reduce(0) { $0 + Int($1) } == stats.heatmap.reduce(0) { $0 + Int($1) })
+    }
+
+    @Test func bodyFramesFillTheArmNumbers() throws {
+        let playground = playground()
+        for _ in 0..<20 {
+            playground.ingest(body(raisedElbow: SIMD2(0.75, 0.4)))
+            Thread.sleep(forTimeInterval: 0.01)
+        }
+        let stats = try #require(playground.sessionStats())
+        #expect(stats.romDegrees[.right] != nil)
+    }
+
+    @Test func bodyFramesAreIgnoredWhileAnotherPageIsUp() {
+        let playground = playground()
+        playground.isAway = true
+        for _ in 0..<20 { playground.ingest(body(raisedElbow: SIMD2(0.75, 0.4))) }
+        #expect(playground.sessionStats() == nil)
+    }
 }

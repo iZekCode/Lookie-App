@@ -47,6 +47,8 @@ final class Playground {
     @ObservationIgnored private var lastPourSound: Double = 0
     @ObservationIgnored private var clock: Float = 0
     @ObservationIgnored private var energy: Float = 0
+    @ObservationIgnored private var recorder = SessionRecorder(mirrored: PoseTracker.mirrored)
+    @ObservationIgnored let startedAt = Date()
 
     var scene: SCNScene { effects.scene }
     var cameraNode: SCNNode { easel.cameraNode }
@@ -146,6 +148,15 @@ final class Playground {
         }
     }
 
+    // The body pose for the arm-movement numbers; only counts while the canvas is up.
+    func ingest(_ body: BodyFrame) {
+        guard !isAway else { return }
+        recorder.record(body: body, at: CACurrentMediaTime())
+    }
+
+    // The movement numbers so far; nil when only touch drew.
+    func sessionStats() -> SessionStats? { recorder.finish() }
+
     // MARK: Frame loop
 
     func step(dt rawDT: Float) {
@@ -157,6 +168,7 @@ final class Playground {
         let hands = HandMerge.merge(camera: input.advance(dt: dt, now: now), pointer: pointer.hand(now: now))
 
         var movement: Float = 0
+        var recorded: [SessionRecorder.Hand] = []
         for buddy in buddies {
             let hand = hands.first { $0.slot == buddy.slot && $0.tracking }
             let mode = BuddyMode.mode(for: hand?.pose)
@@ -173,7 +185,12 @@ final class Playground {
             movement += min(buddy.toolSpeed, 4) * (hand == nil ? 0 : 1)
             if mode == .paint { paint(with: buddy, now: now) }
             rubPerches(buddy, dt: dt, now: now)
+            if let hand, !hand.isPointer {
+                recorded.append(SessionRecorder.Hand(slot: hand.slot, pose: hand.pose, painting: mode == .paint,
+                                                     canvas: CanvasLayout.canvasUV(buddy.toolPosition)))
+            }
         }
+        if !isAway { recorder.record(hands: recorded, dt: Double(dt)) }
         updatePerches(dt: dt, beatPulse: beatPulse)
 
         paintLayer.update(dt: dt)
