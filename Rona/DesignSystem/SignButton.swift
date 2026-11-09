@@ -39,7 +39,7 @@ struct SignButton: View {
                 }
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tapSound)
     }
 }
 

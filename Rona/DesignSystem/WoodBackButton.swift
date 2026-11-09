@@ -21,7 +21,7 @@ struct WoodBackButton: View {
                 .frame(minHeight: Theme.minTap)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tapSound)
         .accessibilityLabel("Kembali")
     }
 }

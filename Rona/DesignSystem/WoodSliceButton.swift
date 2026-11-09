@@ -20,7 +20,7 @@ struct WoodSliceButton: View {
                 .frame(minWidth: Theme.minTap, minHeight: Theme.minTap)
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tapSound)
         .accessibilityLabel("Pengaturan")
     }
 }

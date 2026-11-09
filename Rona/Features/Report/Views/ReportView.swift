@@ -80,7 +80,7 @@ struct RoundIconButton: View {
                 .overlay(Circle().stroke(.white, lineWidth: 3))
                 .shadow(color: tint.opacity(0.35), radius: 6, y: 3)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tapSound)
         .accessibilityLabel(label)
     }
 }

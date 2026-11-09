@@ -8,12 +8,12 @@
 import AVFoundation
 import os
 
-// Owns the audio graph (synth, small room reverb, speakers). Nothing starts until `start()` is called.
+// Owns the audio graph (synth, small room reverb, speakers). Nothing starts until `start()` is called. The synth tune starts muted because the recorded songs play behind the pages; the beat clock still runs.
 final class GrooveEngine {
     private let engine = AVAudioEngine()
     private let reverb = AVAudioUnitReverb()
     private var dsp: GrooveDSP?
-    private var musicMuted = false
+    private var musicMuted = true
     private var effectsMuted = false
     private var tune = Tune.groove
     private var wantsRunning = false

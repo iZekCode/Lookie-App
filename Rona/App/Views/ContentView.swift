@@ -24,6 +24,10 @@ struct ContentView: View {
             }
         }
         .immersive()
+        .environment(\.onButtonPress) { AppServices.shared.sound.tap() }
+        .onChange(of: consent.needsConsent ? nil : router.route.music, initial: true) { _, track in
+            AppServices.shared.sound.playMusic(track)
+        }
         .task(id: consent.agreement) { await auth.start(agreement: consent.agreement) }
         .task(id: auth.isReady) {
             guard auth.isReady, let sync else { return }
@@ -35,6 +39,7 @@ struct ContentView: View {
         }
         .onChange(of: auth.accountsDeleted) { _, _ in consent.reset() }
         .onChange(of: scenePhase) { _, phase in
+            AppServices.shared.sound.setActive(phase == .active)
             guard phase == .active else { return }
             Task {
                 await auth.start(agreement: consent.agreement)
@@ -59,7 +64,7 @@ struct ContentView: View {
             GetReadyView(router: router, camera: AppServices.shared.camera, templateID: templateID)
                 .transition(.opacity)
         case .canvas(let templateID):
-            CanvasView(router: router, camera: AppServices.shared.camera, templateID: templateID).transition(.opacity)
+            CanvasView(router: router, camera: AppServices.shared.camera, sound: AppServices.shared.sound, templateID: templateID).transition(.opacity)
         case .performanceGate:
             PerformanceGateView(router: router).transition(.opacity)
         case .report:

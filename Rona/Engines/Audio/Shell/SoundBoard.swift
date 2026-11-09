@@ -1,0 +1,118 @@
+//
+//  SoundBoard.swift
+//  Rona
+//
+//  Created by Filbert Naldo Wijaya on 09/11/26.
+//
+
+import AVFoundation
+import os
+
+// Plays the recorded sounds: the songs behind the pages, the brush while painting, and the tap on a button.
+@MainActor
+final class SoundBoard {
+    private var music: AVAudioPlayer?
+    private var track: MusicTrack?
+    private let brush: AVAudioPlayer?
+    private let taps: [AVAudioPlayer]
+    private var nextTap = 0
+    private var brushFade = SoundFade()
+    private var volume: Float = 1
+    private var isActive = true
+
+    private static let musicGain: Float = 0.1
+    private static let brushGain: Float = 0.9
+    private static let tapGain: Float = 1
+    private static let songFade: TimeInterval = 0.6
+
+    init() {
+        #if os(iOS)
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+        try? session.setActive(true)
+        #endif
+        brush = Self.player("sound_brush", "wav", loops: -1)
+        taps = (0..<3).compactMap { _ in Self.player("sound_button", "mp3", loops: 0) }
+    }
+
+    // Starts the song for a page (nil for none) with a short cross-fade; asking for the song already playing does nothing.
+    func playMusic(_ next: MusicTrack?) {
+        guard next != track else { return }
+        track = next
+        if let old = music {
+            old.setVolume(0, fadeDuration: Self.songFade)
+            Task { [weak old] in
+                try? await Task.sleep(for: .seconds(Self.songFade + 0.1))
+                old?.stop()
+            }
+        }
+        music = nil
+        guard let next, let player = Self.player(next.fileName, next.fileExtension, loops: -1) else { return }
+        player.volume = 0
+        music = player
+        if isActive { player.play() }
+        player.setVolume(Self.musicGain * volume, fadeDuration: Self.songFade)
+    }
+
+    // The settings board's volume slider, 0 (silent) to 1 (normal); it covers the songs, the brush and the taps.
+    func setVolume(_ level: Float) {
+        volume = min(max(level, 0), 1)
+        music?.volume = Self.musicGain * volume
+        brush?.volume = Self.brushGain * volume * brushFade.level
+    }
+
+    // Short tap sound for a pressed button.
+    func tap() {
+        guard isActive, !taps.isEmpty else { return }
+        let player = taps[nextTap]
+        nextTap = (nextTap + 1) % taps.count
+        player.currentTime = 0
+        player.volume = Self.tapGain * volume
+        player.play()
+    }
+
+    // Call every frame while painting: the brush sound swells in while `painting` is true and fades away after.
+    func updateBrush(painting: Bool, dt: Float) {
+        guard let brush else { return }
+        brushFade.step(active: painting && isActive, dt: dt)
+        brush.volume = Self.brushGain * volume * brushFade.level
+        if brushFade.isSilent {
+            if brush.isPlaying { brush.pause() }
+        } else if !brush.isPlaying {
+            brush.play()
+        }
+    }
+
+    // Stops the brush straight away (leaving the canvas).
+    func silenceBrush() {
+        brushFade = SoundFade()
+        brush?.pause()
+    }
+
+    // The app going to the background pauses the song; coming back resumes it.
+    func setActive(_ active: Bool) {
+        isActive = active
+        if active {
+            music?.play()
+        } else {
+            music?.pause()
+            silenceBrush()
+        }
+    }
+
+    private static func player(_ name: String, _ ext: String, loops: Int) -> AVAudioPlayer? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: ext) else {
+            Logger(subsystem: "Rona", category: "Audio").error("Missing sound file \(name).\(ext)")
+            return nil
+        }
+        do {
+            let player = try AVAudioPlayer(contentsOf: url)
+            player.numberOfLoops = loops
+            player.prepareToPlay()
+            return player
+        } catch {
+            Logger(subsystem: "Rona", category: "Audio").error("Cannot play \(name).\(ext): \(error.localizedDescription)")
+            return nil
+        }
+    }
+}

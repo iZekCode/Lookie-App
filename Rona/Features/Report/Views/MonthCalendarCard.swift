@@ -90,7 +90,7 @@ private struct DayCell: View {
             }
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tapSound)
         .accessibilityLabel(day.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "id_ID"))))
         .accessibilityValue(hasPaintings ? "Ada lukisan" : "Tidak ada lukisan")
     }

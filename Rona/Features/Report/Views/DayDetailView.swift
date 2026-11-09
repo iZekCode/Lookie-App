@@ -80,7 +80,7 @@ private struct PaintingStrip: View {
                             } label: {
                                 StripThumbnail(painting: painting, stage: stage)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(.tapSound)
                         }
                     }
                     .padding(.vertical, 4)

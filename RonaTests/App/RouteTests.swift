@@ -31,4 +31,11 @@ struct RouteTests {
         #expect(Route.canvas(templateID: "a") != .canvas(templateID: "b"))
         #expect(Route.gallery3D(start: 0, justHung: true) != .gallery3D(start: 0, justHung: false))
     }
+
+    @Test func homeHasItsOwnSongAndTheGateHasNone() {
+        #expect(Route.home.music == .home)
+        #expect(Route.templates.music == .everywhere)
+        #expect(Route.canvas(templateID: nil).music == .everywhere)
+        #expect(Route.performanceGate.music == nil)
+    }
 }

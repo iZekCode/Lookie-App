@@ -18,10 +18,10 @@ struct CanvasView: View {
     @State private var confirmingQuit = false
     @State private var keepsCamera = false
 
-    init(router: AppRouter, camera: CameraStage, templateID: String?) {
+    init(router: AppRouter, camera: CameraStage, sound: SoundBoard? = nil, templateID: String?) {
         self.router = router
         self.camera = camera
-        _playground = State(initialValue: Playground(templateID: templateID))
+        _playground = State(initialValue: Playground(templateID: templateID, sound: sound))
     }
 
     var body: some View {

@@ -107,7 +107,7 @@ struct GalleryGridView: View {
                                 } label: {
                                     GalleryTileView(tile: tile, thumbnails: stage.thumbnails, removing: removing)
                                 }
-                                .buttonStyle(.plain)
+                                .buttonStyle(.tapSound)
                                 .accessibilityLabel(removing ? "Hapus lukisan" : "Buka lukisan")
                             }
                         }
@@ -138,7 +138,7 @@ struct GalleryRoundButton: View {
                 .shadow(color: tint.opacity(0.4), radius: 10, y: 5)
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tapSound)
         .accessibilityLabel(label)
     }
 }
