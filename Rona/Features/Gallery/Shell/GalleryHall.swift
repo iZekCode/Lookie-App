@@ -5,10 +5,12 @@
 //  Created by Filbert Naldo Wijaya on 08/11/26.
 //
 
+import Observation
 import SceneKit
 import UIKit
 
-// A quiet treehouse walk: every painting hangs on its own wooden partition in one long row, and the camera walks along it while the four animals watch from the bottom.
+// A quiet treehouse walk: every painting hangs on its own wooden partition in one long row, and the camera walks along it while the four animals watch from the bottom. Camera hands can swipe along the row, rest on a button, or hold a fist over the painting.
+@Observable
 final class GalleryHall {
     private struct Slot {
         let id: Painting.ID
@@ -17,32 +19,67 @@ final class GalleryHall {
         var generation = 0
     }
 
-    let scene = SCNScene()
-    let cameraNode = SCNNode()
+    // A camera hand drawn over the hall, in view UV.
+    struct Cursor: Identifiable, Equatable {
+        var slot: Int
+        var position: SIMD2<Float>
+        var fist: Bool
+        var id: Int { slot }
+    }
 
-    private let row = SCNNode()
-    private let rig = SCNNode()
-    private let thumbnails: GalleryThumbnails
-    private let frameDriver = FrameDriver()
-    private var slots: [Slot] = []
-    private var visitors: [(critter: Critter, home: SIMD3<Float>)] = []
-    private var walk = HallWalk()
-    private var clock: Float = 0
-    private var cameraDistance: Float = 9.2
+    // The id `onPress` gets when a fist is held over the painting.
+    static let paintingID = HallHands.paintingID
 
-    private let tanHalfFOV = Float(tan(17.0 * Double.pi / 180))
+    private(set) var cursors: [Cursor] = []
+    private(set) var paintingFrame = CGRect.zero
+    private(set) var fistProgress: Double?
+    private(set) var dwell: (id: String, progress: Double)?
+
+    @ObservationIgnored var onSwipe: ((SwipeDetector.Swipe) -> Void)?
+    @ObservationIgnored var onPress: ((String) -> Void)?
+    @ObservationIgnored var targets: [HoverTarget] = []
+
+    @ObservationIgnored let scene = SCNScene()
+    @ObservationIgnored let cameraNode = SCNNode()
+
+    @ObservationIgnored private let row = SCNNode()
+    @ObservationIgnored private let rig = SCNNode()
+    @ObservationIgnored private let thumbnails: GalleryThumbnails
+    @ObservationIgnored private let frameDriver = FrameDriver()
+    @ObservationIgnored private let hands = HandInput()
+    @ObservationIgnored private var hallHands = HallHands()
+    @ObservationIgnored private var slots: [Slot] = []
+    @ObservationIgnored private var visitors: [(critter: Critter, home: SIMD3<Float>)] = []
+    @ObservationIgnored private var walk = HallWalk()
+    @ObservationIgnored private var clock: Float = 0
+    @ObservationIgnored private var cameraDistance: Float = 9.2
+
+    @ObservationIgnored private let tanHalfFOV = Float(tan(17.0 * Double.pi / 180))
     private static let cameraY: Float = 0.15
     private static let visitorZ: Float = 2.6
 
     init(thumbnails: GalleryThumbnails) {
         self.thumbnails = thumbnails
         build()
+        hallHands.reset()
         frameDriver.onFrame = { [weak self] dt in self?.tick(dt: Float(dt)) }
     }
 
-    func start() { frameDriver.start() }
+    func start() {
+        hallHands.reset()
+        frameDriver.start()
+    }
 
-    func stop() { frameDriver.stop() }
+    func stop() {
+        frameDriver.stop()
+        hands.reset()
+        hallHands.reset()
+        dwell = nil
+        fistProgress = nil
+        cursors = []
+    }
+
+    func ingest(_ frame: HandFrame) { hands.ingest(frame) }
 
     // Keeps the framed painting and the row of animals in view for any screen shape; the animals stand along the bottom edge, cut off a little.
     func layout(size: CGSize) {
@@ -52,6 +89,13 @@ final class GalleryHall {
         let needHalfH: Float = 2.75
         cameraDistance = max(needHalfH / tanHalfFOV, needHalfW / (tanHalfFOV * aspect))
         placeCamera()
+        let artHalfH = cameraDistance * tanHalfFOV
+        let artHalfW = artHalfH * aspect
+        let artCenterV = 0.5 - (HallPartition.artY - Self.cameraY) / (2 * artHalfH)
+        paintingFrame = CGRect(x: CGFloat(0.5 - HallPartition.artSize.x / (4 * artHalfW)),
+                               y: CGFloat(artCenterV - HallPartition.artSize.y / (4 * artHalfH)),
+                               width: CGFloat(HallPartition.artSize.x / (2 * artHalfW)),
+                               height: CGFloat(HallPartition.artSize.y / (2 * artHalfH)))
         let halfH = (cameraDistance - Self.visitorZ) * tanHalfFOV
         let halfW = halfH * aspect
         let bottom = Self.cameraY - halfH
@@ -186,12 +230,31 @@ final class GalleryHall {
         rig.simdPosition = SIMD3(walk.x, 0, 0)
     }
 
+    private func readHands(dt: Float) {
+        let now = CACurrentMediaTime()
+        let states = hands.advance(dt: dt, now: now)
+        let events = hallHands.update(states, dt: Double(dt), now: now, targets: targets, paintingFrame: paintingFrame,
+                                      settled: walk.isSettled && !slots.isEmpty)
+        let ring = hallHands.dwell
+        if ring?.id != dwell?.id || ring?.progress != dwell?.progress { dwell = ring }
+        if hallHands.fistProgress != fistProgress { fistProgress = hallHands.fistProgress }
+        let next = states.filter(\.tracking).map { Cursor(slot: $0.slot, position: $0.position, fist: $0.pose == .fist) }
+        if next != cursors { cursors = next }
+        for event in events {
+            switch event {
+            case .swipe(let direction): onSwipe?(direction)
+            case .press(let id): onPress?(id)
+            }
+        }
+    }
+
     private func tick(dt: Float) {
         clock += dt
         if !walk.isSettled {
             walk.advance(dt: dt)
             placeCamera()
         }
+        readHands(dt: dt)
         let pulse = exp(-(clock * 2).truncatingRemainder(dividingBy: 1) * 6)
         let follow = SIMD3<Float>(walk.x, 0, 0)
         for (k, visitor) in visitors.enumerated() {

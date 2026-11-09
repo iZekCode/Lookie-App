@@ -44,6 +44,18 @@ struct GalleryStageTests {
         #expect(stage.tiles.map(\.id) == [new.id, old.id])
     }
 
+    @Test func groupsPaintingsByDayNewestFirst() async {
+        let day: Double = 86_400
+        let old = painting(10), new = painting(10 + 5 * day), newer = painting(10 + 5 * day + 60)
+        let stage = GalleryStage(repository: FakeGallery([old, new, newer]))
+
+        await stage.load()
+
+        #expect(stage.days.map(\.tiles.count) == [2, 1])
+        #expect(stage.days[0].tiles.map(\.id) == [newer.id, new.id])
+        #expect(stage.days[1].tiles.map(\.id) == [old.id])
+    }
+
     @Test func emptyGalleryStillCountsAsLoaded() async {
         let stage = GalleryStage(repository: FakeGallery([]))
         await stage.load()

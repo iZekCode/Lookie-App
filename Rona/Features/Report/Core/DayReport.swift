@@ -61,6 +61,13 @@ nonisolated struct DayReport: Equatable, Sendable {
         return found ? cells : nil
     }
 
+    // The same, for the whole day (`painting` nil) or for one painting of it; nil when that painting is not among the sessions.
+    static func heatmap(of sessions: [PaintingSession], painting: Painting.ID?, side: Side?) -> [Double]? {
+        guard let painting else { return heatmap(of: sessions.map(\.stats), side: side) }
+        guard let one = sessions.first(where: { $0.id == painting }) else { return nil }
+        return heatmap(of: [one.stats], side: side)
+    }
+
     private static func merge(_ sessions: [SessionStats]) -> Stats? {
         guard !sessions.isEmpty else { return nil }
         var stats = Stats()

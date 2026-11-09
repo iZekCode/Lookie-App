@@ -51,8 +51,8 @@ final class ReportStage {
     }
 
     // The stats of the chosen day's paintings that have any, newest first.
-    var daySessions: [SessionStats] {
-        report.paintings.compactMap { sessions[$0.id] }
+    var daySessions: [PaintingSession] {
+        report.paintings.compactMap { painting in sessions[painting.id].map { PaintingSession(painting: painting, stats: $0) } }
     }
 
     func load() async {
