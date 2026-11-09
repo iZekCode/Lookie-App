@@ -20,7 +20,7 @@ final class SoundBoard {
     private var volume: Float = 1
     private var isActive = true
 
-    private static let musicGain: Float = 0.1
+    private static let musicGain: Float = 0.25
     private static let brushGain: Float = 0.9
     private static let tapGain: Float = 1
     private static let songFade: TimeInterval = 0.6
