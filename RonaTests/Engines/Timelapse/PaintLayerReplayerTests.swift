@@ -54,10 +54,10 @@ struct PaintLayerReplayerTests {
         return easel
     }
 
-    @Test func longerSittingsGetSmallerLayers() {
-        let sizes = [1.0, 2, 3, 5, 6, 14, 15, 40].map { PaintLayerReplayer.resolution(forSpeedUp: $0) }
-        #expect(sizes == [768, 768, 512, 512, 384, 384, 256, 256])
-        #expect(sizes == sizes.sorted(by: >))
+    @Test func theReplayLayerHasTheSameResolutionAsThePaintingCanvas() throws {
+        let recording = StrokeRecording(events: stroke(from: -2, to: 2, at: 0, color: SIMD3(0.9, 0.1, 0.1)))
+        let replayer = try #require(PaintLayerReplayer(recording: recording, timeline: recording.timeline))
+        #expect(replayer.pixelsAcross == PaintLayer.defaultResolution)
     }
 
     @Test func theReplayShowsThePaintingAsItWasAtEachMomentNotTheFinishedPicture() throws {

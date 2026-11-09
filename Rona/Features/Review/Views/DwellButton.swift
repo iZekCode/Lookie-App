@@ -9,7 +9,7 @@ import SwiftUI
 
 // A big button that a finger can tap, or an open hand can rest on while a ring fills.
 struct DwellButton: View {
-    let title: String
+    let title: LocalizedStringKey
     let symbol: String
     let tint: Color
     let progress: Double

@@ -14,7 +14,7 @@ struct LinkAccountView: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var nonce = ""
-    @State private var message: String?
+    @State private var message: LocalizedStringKey?
     @State private var confirmDelete = false
     @State private var deleting = false
     @State private var signingIn = false

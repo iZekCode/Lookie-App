@@ -56,10 +56,10 @@ struct GetReadyView: View {
             ZStack(alignment: .topLeading) {
                 picture(scale: scale)
                 guides(scale: scale)
-                note(stage.hint.text, scale: scale)
+                note(LocalizedStringKey(stage.hint.text), scale: scale)
             }
         } else if mode == .waking {
-            note(mode.title, scale: scale)
+            note(LocalizedStringKey(mode.title), scale: scale)
         } else {
             CameraNoticeView(mode: mode, scale: scale, openSettings: openSettings, carryOn: stage.skip)
                 .frame(width: size.width, height: size.height)
@@ -102,7 +102,7 @@ struct GetReadyView: View {
         .allowsHitTesting(false)
     }
 
-    private func note(_ text: String, scale: CGFloat) -> some View {
+    private func note(_ text: LocalizedStringKey, scale: CGFloat) -> some View {
         ZStack {
             Image("noteSign").resizable().frame(width: 1106 * scale, height: 137 * scale)
             Text(text)

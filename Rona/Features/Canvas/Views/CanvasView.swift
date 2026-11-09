@@ -118,7 +118,7 @@ struct CanvasView: View {
 
     @ViewBuilder private var cameraNote: some View {
         if let note = CameraNote(status: camera.status) {
-            Label(note.text, systemImage: note.symbol)
+            Label(LocalizedStringKey(note.text), systemImage: note.symbol)
                 .font(.system(size: 22, weight: .heavy, design: .rounded))
                 .foregroundStyle(Theme.ink)
                 .padding(.horizontal, 24)

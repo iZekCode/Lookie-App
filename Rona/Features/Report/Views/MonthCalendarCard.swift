@@ -22,7 +22,7 @@ struct MonthCalendarCard: View {
                         withAnimation(.easeInOut(duration: 0.2)) { stage.shiftMonth(by: -1) }
                     }
                     Spacer()
-                    Text(stage.month.formatted(.dateTime.month(.wide).year().locale(Locale(identifier: "id_ID"))))
+                    Text(stage.month.formatted(.dateTime.month(.wide).year()))
                         .font(.system(size: 26, weight: .heavy, design: .rounded))
                         .foregroundStyle(Theme.ink)
                     Spacer()
@@ -91,7 +91,7 @@ private struct DayCell: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.tapSound)
-        .accessibilityLabel(day.formatted(.dateTime.day().month(.wide).locale(Locale(identifier: "id_ID"))))
+        .accessibilityLabel(day.formatted(.dateTime.day().month(.wide)))
         .accessibilityValue(hasPaintings ? "Ada lukisan" : "Tidak ada lukisan")
     }
 }

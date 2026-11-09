@@ -29,7 +29,7 @@ struct TemplateModeView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    private func slice<Art: View>(_ image: String, title: String, origin: CGPoint, size: CGSize, textCenter: CGPoint,
+    private func slice<Art: View>(_ image: String, title: LocalizedStringKey, origin: CGPoint, size: CGSize, textCenter: CGPoint,
                                   action: @escaping () -> Void, @ViewBuilder art: () -> Art) -> some View {
         Button(action: action) {
             ZStack(alignment: .topLeading) {

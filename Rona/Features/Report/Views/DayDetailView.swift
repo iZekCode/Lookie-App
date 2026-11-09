@@ -16,7 +16,7 @@ struct DayDetailView: View {
         let report = stage.report
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
-                Text(report.day.formatted(.dateTime.weekday(.wide).day().month(.wide).year().locale(Locale(identifier: "id_ID"))))
+                Text(report.day.formatted(.dateTime.weekday(.wide).day().month(.wide).year()))
                     .font(.system(size: 26, weight: .heavy, design: .rounded))
                     .foregroundStyle(Theme.ink)
                 if !stage.isDayReady {
@@ -116,7 +116,8 @@ private struct StripThumbnail: View {
     }
 
     private var title: String {
-        let name = painting.templateID.flatMap { TemplateCatalog.design(id: $0)?.title } ?? "Bebas"
+        let design = painting.templateID.flatMap { TemplateCatalog.design(id: $0)?.title }
+        let name = design.map { String(localized: String.LocalizationValue($0)) } ?? String(localized: "Bebas")
         return "\(name) · \(painting.paintedAt.formatted(.dateTime.hour().minute()))"
     }
 }

@@ -48,7 +48,7 @@ struct ConsentView: View {
         }
     }
 
-    private func point(_ symbol: String, _ text: String) -> some View {
+    private func point(_ symbol: String, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 18) {
             Image(systemName: symbol)
                 .font(.system(size: 28, weight: .bold))

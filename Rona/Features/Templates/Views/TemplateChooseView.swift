@@ -50,7 +50,7 @@ struct TemplateChooseView: View {
                 }
                 .overlay(Rectangle().strokeBorder(Color(red: 0.94, green: 0.82, blue: 0.67), lineWidth: 12 * scale))
             HStack {
-                Text(selected.title)
+                Text(LocalizedStringKey(selected.title))
                     .font(Theme.signFont(size: Theme.FontSize.title * scale))
                     .foregroundStyle(.white)
                     .lineLimit(1)
@@ -78,7 +78,7 @@ struct TemplateChooseView: View {
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.tapSound)
-                .accessibilityLabel(design.title)
+                .accessibilityLabel(LocalizedStringKey(design.title))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

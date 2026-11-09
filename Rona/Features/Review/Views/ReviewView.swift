@@ -89,7 +89,7 @@ struct ReviewView: View {
         }
     }
 
-    private func button(_ choice: ReviewChoice, _ title: String, _ symbol: String, _ tint: Color) -> some View {
+    private func button(_ choice: ReviewChoice, _ title: LocalizedStringKey, _ symbol: String, _ tint: Color) -> some View {
         let progress = stage.dwell?.id == choice.rawValue ? stage.dwell?.progress ?? 0 : 0
         return DwellButton(title: title, symbol: symbol, tint: tint, progress: progress) { stage.choose(choice) }
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frames[choice.rawValue] = $0 }

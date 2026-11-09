@@ -12,7 +12,7 @@ struct WoodSlider: View {
     @Binding var value: Float
     let range: ClosedRange<Float>
     var scale: CGFloat = 1
-    var label = ""
+    var label: LocalizedStringKey = ""
 
     var body: some View {
         GeometryReader { proxy in

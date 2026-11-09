@@ -1,0 +1,24 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "comment" : "Camera permission prompt",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rona uses the front camera to see your hand and arm so you can paint in the air. Pictures never leave this iPad."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rona memakai kamera depan untuk melihat tangan dan lenganmu supaya kamu bisa melukis di udara. Gambar tidak pernah keluar dari iPad ini."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}
