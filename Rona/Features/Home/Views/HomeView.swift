@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The home page: paint, see the gallery or the report; uses touch, since hands are not tracked here.
+// The home page: a treehouse with three wooden signs to paint, see the report or open the gallery; uses touch, since hands are not tracked here.
 struct HomeView: View {
     let router: AppRouter
     let auth: AuthStage
@@ -16,32 +16,29 @@ struct HomeView: View {
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            PageBackground()
-            VStack(spacing: 40) {
-                VStack(spacing: 8) {
-                    Text("Rona")
-                        .font(.system(size: 76, weight: .black, design: .rounded))
-                        .foregroundStyle(Theme.titleGradient)
-                        .shadow(color: .white, radius: 0, x: 0, y: 3)
-                        .shadow(color: .black.opacity(0.15), radius: 8, y: 4)
-                    Text("Melukis dengan tanganmu")
-                        .font(.system(size: 24, weight: .bold, design: .rounded))
-                        .foregroundStyle(Theme.ink.opacity(0.7))
-                }
-                BigButton(title: "Mulai menggambar", symbol: "paintbrush.pointed.fill", tint: Theme.paint) {
-                    router.go(Flow.paint)
-                }
-                HStack(spacing: 24) {
-                    BigButton(title: "Lihat galeri", symbol: "building.columns.fill", tint: Theme.gallery) {
-                        router.go(.gallery3D(start: 0, justHung: false))
+            GeometryReader { proxy in
+                let signWidth = proxy.size.width * 371 / 1561
+                ZStack {
+                    Image("treehouseScenery")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: proxy.size.width, height: proxy.size.height)
+                        .clipped()
+                    VStack(spacing: 0) {
+                        SignButton(title: "Mulai", width: signWidth) {
+                            router.go(Flow.paint)
+                        }
+                        SignButton(title: "Galeri", width: signWidth) {
+                            router.go(.gallery3D(start: 0, justHung: false))
+                        }
+                        SignButton(title: "Laporan", width: signWidth) {
+                            router.go(.report)
+                        }
                     }
-                    BigButton(title: "Laporan", symbol: "calendar", tint: Theme.report) {
-                        router.go(.report)
-                    }
+                    .position(x: proxy.size.width * 1236.5 / 1561, y: proxy.size.height * 764 / 1090)
                 }
             }
-            .padding(28)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .ignoresSafeArea()
 
             Button { showAccount = true } label: {
                 Image(systemName: "person.crop.circle")
