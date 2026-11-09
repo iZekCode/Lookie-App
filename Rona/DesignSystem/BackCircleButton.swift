@@ -11,7 +11,7 @@ import SwiftUI
 struct BackCircleButton: View {
     var size: CGFloat = 100
     var symbol = "chevron.left"
-    var label = "Kembali"
+    var label: LocalizedStringKey = "Kembali"
     let action: () -> Void
 
     var body: some View {

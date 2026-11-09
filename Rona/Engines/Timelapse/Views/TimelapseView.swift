@@ -48,7 +48,7 @@ struct TimelapseView: View {
                         .contentShape(Circle())
                 }
                 .buttonStyle(.tapSound)
-                .accessibilityLabel(stage.showsFinal ? "Tutup" : "Lewati")
+                .accessibilityLabel(stage.showsFinal ? LocalizedStringKey("Tutup") : LocalizedStringKey("Lewati"))
                 .padding(24)
             }
             .onAppear { stage.layout(size: proxy.size) }

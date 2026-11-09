@@ -19,11 +19,11 @@ struct CameraNoticeView: View {
             Image(systemName: mode.symbol)
                 .font(.system(size: 96 * scale, weight: .bold))
                 .foregroundStyle(.white.opacity(0.8))
-            Text(mode.title)
+            Text(LocalizedStringKey(mode.title))
                 .font(Theme.signFont(size: Theme.FontSize.title * scale))
                 .foregroundStyle(.white)
             if !mode.message.isEmpty {
-                Text(mode.message)
+                Text(LocalizedStringKey(mode.message))
                     .font(Theme.signFont(size: Theme.FontSize.body * scale))
                     .multilineTextAlignment(.center)
                     .foregroundStyle(.white.opacity(0.9))

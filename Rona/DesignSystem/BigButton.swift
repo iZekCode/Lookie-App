@@ -9,7 +9,7 @@ import SwiftUI
 
 // A big rounded button with a colour fade, a white edge and a soft shadow.
 struct BigButton: View {
-    let title: String
+    let title: LocalizedStringKey
     let symbol: String
     let tint: Color
     let action: () -> Void

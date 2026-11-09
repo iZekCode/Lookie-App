@@ -66,7 +66,7 @@ struct ReportView: View {
 // A round icon button, big enough for a finger.
 struct RoundIconButton: View {
     let symbol: String
-    let label: String
+    let label: LocalizedStringKey
     let tint: Color
     let action: () -> Void
 

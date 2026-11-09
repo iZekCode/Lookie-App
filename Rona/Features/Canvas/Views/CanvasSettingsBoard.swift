@@ -39,7 +39,7 @@ struct CanvasSettingsBoard: View {
                 WoodSlider(value: $settings.volume, range: CanvasSettings.volumeRange, scale: scale, label: "Volume")
             }
             row(1, symbol: .system("paintbrush.pointed"), title: "Ukuran Kuas") {
-                WoodSlider(value: $settings.characterSize, range: CanvasLayout.brushSizeRange, scale: scale, label: "Ukuran kuas")
+                WoodSlider(value: $settings.characterSize, range: CanvasLayout.brushSizeRange, scale: scale, label: "Ukuran Kuas")
             }
             row(2, symbol: .asset("iconMouse"), title: "Sensitivitas") {
                 WoodSlider(value: $settings.sensitivity, range: CanvasSettings.sensitivityRange, scale: scale, label: "Sensitivitas")
@@ -87,7 +87,7 @@ struct CanvasSettingsBoard: View {
     }
 
     // A strip with one setting: an icon on a wooden tile, the name, and the control on the right.
-    private func row<Control: View>(_ index: Int, symbol: Symbol, title: String, @ViewBuilder control: () -> Control) -> some View {
+    private func row<Control: View>(_ index: Int, symbol: Symbol, title: LocalizedStringKey, @ViewBuilder control: () -> Control) -> some View {
         strip(index) {
             HStack(spacing: 0) {
                 tile(symbol)
@@ -102,7 +102,7 @@ struct CanvasSettingsBoard: View {
     }
 
     // A switch with its icon and name, for a strip that holds only this one.
-    private func toggle(symbol: Symbol, title: String, isOn: Binding<Bool>) -> some View {
+    private func toggle(symbol: Symbol, title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
         HStack(spacing: 0) {
             tile(symbol)
                 .padding(.leading, 28 * scale)
@@ -117,7 +117,7 @@ struct CanvasSettingsBoard: View {
     }
 
     // Every setting name is written at the same size.
-    private func label(_ title: String) -> some View {
+    private func label(_ title: LocalizedStringKey) -> some View {
         Text(title)
             .font(Theme.signFont(size: Theme.FontSize.body * scale))
             .foregroundStyle(.white)

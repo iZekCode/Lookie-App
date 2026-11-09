@@ -9,7 +9,7 @@ import SwiftUI
 
 // A cream paper sign you tap, with a short word on it; `scale` turns Figma points into screen points.
 struct PaperButton: View {
-    let title: String
+    let title: LocalizedStringKey
     var scale: CGFloat = 1
     let action: () -> Void
 

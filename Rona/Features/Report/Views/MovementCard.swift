@@ -62,7 +62,7 @@ struct MovementCard: View {
 extension Side {
     // Colour and Indonesian name used on the report for each of the child's hands.
     var reportTint: Color { self == .left ? .teal : .pink }
-    var reportName: String { self == .left ? "Kiri" : "Kanan" }
+    var reportName: LocalizedStringKey { self == .left ? "Kiri" : "Kanan" }
 }
 
 private struct SideValue: View {
@@ -85,8 +85,8 @@ private struct SideValue: View {
 }
 
 private struct StatRow: View {
-    let title: String
-    let value: String
+    let title: LocalizedStringKey
+    let value: LocalizedStringKey
 
     var body: some View {
         HStack {

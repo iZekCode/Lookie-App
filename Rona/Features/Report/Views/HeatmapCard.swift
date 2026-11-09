@@ -60,7 +60,7 @@ struct HeatmapCard: View {
         }
     }
 
-    private func chip(_ title: String, selected: Bool, tint: Color, action: @escaping () -> Void) -> some View {
+    private func chip(_ title: LocalizedStringKey, selected: Bool, tint: Color, action: @escaping () -> Void) -> some View {
         Button {
             withAnimation(.easeInOut(duration: 0.2)) { action() }
         } label: {

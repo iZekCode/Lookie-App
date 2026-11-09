@@ -108,7 +108,7 @@ struct GalleryGridView: View {
                                     GalleryTileView(tile: tile, thumbnails: stage.thumbnails, removing: removing)
                                 }
                                 .buttonStyle(.tapSound)
-                                .accessibilityLabel(removing ? "Hapus lukisan" : "Buka lukisan")
+                                .accessibilityLabel(removing ? LocalizedStringKey("Hapus lukisan") : LocalizedStringKey("Buka lukisan"))
                             }
                         }
                     }
@@ -124,7 +124,7 @@ struct GalleryGridView: View {
 struct GalleryRoundButton: View {
     let symbol: String
     let tint: Color
-    let label: String
+    let label: LocalizedStringKey
     let action: () -> Void
 
     var body: some View {

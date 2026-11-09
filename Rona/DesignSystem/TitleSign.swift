@@ -9,7 +9,7 @@ import SwiftUI
 
 // A cream wooden sign hanging from two ropes at the top of a page, with the title written on it.
 struct TitleSign: View {
-    let title: String
+    let title: LocalizedStringKey
     var scale: CGFloat = 1
 
     static let size = CGSize(width: 500, height: 133.2)

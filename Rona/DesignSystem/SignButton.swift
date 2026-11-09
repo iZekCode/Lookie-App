@@ -10,7 +10,7 @@ import CoreText
 
 // A wooden sign you tap, with the title painted on it in the hand-written font.
 struct SignButton: View {
-    let title: String
+    let title: LocalizedStringKey
     let width: CGFloat
     let action: () -> Void
 
