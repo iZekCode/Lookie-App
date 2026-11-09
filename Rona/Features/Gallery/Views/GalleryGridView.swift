@@ -89,19 +89,29 @@ struct GalleryGridView: View {
 
     private var grid: some View {
         ScrollView {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 20)], spacing: 20) {
-                ForEach(stage.tiles) { tile in
-                    Button {
-                        if removing {
-                            stage.ask(about: tile.id)
-                        } else {
-                            router.go(Flow.open(tile.id, from: .gallery2D))
+            LazyVStack(alignment: .leading, spacing: 24) {
+                ForEach(stage.days) { day in
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text(day.day.formatted(.dateTime.weekday(.wide).day().month(.wide).year()))
+                            .font(.system(size: 24, weight: .heavy, design: .rounded))
+                            .foregroundStyle(Theme.ink)
+                            .accessibilityAddTraits(.isHeader)
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 20)], spacing: 20) {
+                            ForEach(day.tiles) { tile in
+                                Button {
+                                    if removing {
+                                        stage.ask(about: tile.id)
+                                    } else {
+                                        router.go(Flow.open(tile.id, from: .gallery2D))
+                                    }
+                                } label: {
+                                    GalleryTileView(tile: tile, thumbnails: stage.thumbnails, removing: removing)
+                                }
+                                .buttonStyle(.plain)
+                                .accessibilityLabel(removing ? "Hapus lukisan" : "Buka lukisan")
+                            }
                         }
-                    } label: {
-                        GalleryTileView(tile: tile, thumbnails: stage.thumbnails, removing: removing)
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel(removing ? "Hapus lukisan" : "Buka lukisan")
                 }
             }
             .padding(.vertical, 8)

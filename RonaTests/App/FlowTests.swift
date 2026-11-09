@@ -88,13 +88,13 @@ struct FlowTests {
 
     // MARK: The camera
 
-    @Test func onlyGetReadyTheCanvasAndReviewUseTheCamera() {
+    @Test func onlyGetReadyTheCanvasReviewAndTheHallUseTheCamera() {
         #expect(Route.instruction(templateID: nil).usesCamera)
         #expect(Route.canvas(templateID: "a").usesCamera)
         #expect(Route.review(draftID: UUID()).usesCamera)
         #expect(!Route.home.usesCamera)
         #expect(!Route.templates.usesCamera)
-        #expect(!Route.gallery3D(start: 0, justHung: true).usesCamera)
+        #expect(Route.gallery3D(start: 0, justHung: true).usesCamera)
         #expect(!Route.gallery2D.usesCamera)
         #expect(!Route.report.usesCamera)
         #expect(!Route.viewPainting(id: UUID(), origin: .gallery2D).usesCamera)
@@ -109,7 +109,7 @@ struct FlowTests {
             (Flow.ready(templateID: nil), true),
             (Flow.saved(draftID: draftID), true),
             (Flow.afterReview(.again, templateID: nil), true),
-            (Flow.afterReview(.saved(draftID), templateID: nil), false),
+            (Flow.afterReview(.saved(draftID), templateID: nil), true),
         ]
         for (route, camera) in trip { #expect(route.usesCamera == camera, "\(route)") }
     }

@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// One painting in a white frame, with its day underneath and a star when it came from a template.
+// One painting in a white frame, with its time underneath and a star when it came from a template.
 struct GalleryTileView: View {
     let tile: GalleryTile
     let thumbnails: GalleryThumbnails
@@ -48,7 +48,7 @@ struct GalleryTileView: View {
                         .padding(10)
                 }
             }
-            Text(tile.paintedAt, format: .dateTime.day().month(.abbreviated))
+            Text(tile.paintedAt, format: .dateTime.hour().minute())
                 .font(.system(size: 18, weight: .bold, design: .rounded))
                 .foregroundStyle(Theme.ink.opacity(0.7))
         }

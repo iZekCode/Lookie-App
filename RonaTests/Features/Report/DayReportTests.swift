@@ -117,4 +117,29 @@ struct DayReportTests {
         #expect(DayReport.heatmap(of: [b], side: nil)?.first == 2)
         #expect(DayReport.heatmap(of: [], side: nil) == nil)
     }
+
+    @Test func heatmapCanBeFilteredByPainting() {
+        let count = SessionStats.heatmapColumns * SessionStats.heatmapRows
+        var a = SessionStats()
+        a.heatmap = Array(repeating: 100, count: count)
+        a.sideHeatmaps = [.left: Array(repeating: 100, count: count)]
+        var b = SessionStats()
+        b.heatmap = Array(repeating: 200, count: count)
+        b.sideHeatmaps = [.right: Array(repeating: 200, count: count)]
+        let first = PaintingSession(painting: painting(date(1, hour: 10)), stats: a)
+        let second = PaintingSession(painting: painting(date(1, hour: 11)), stats: b)
+        let both = [second, first]
+
+        #expect(DayReport.heatmap(of: both, painting: nil, side: nil)?.first == 3)
+        #expect(DayReport.heatmap(of: both, painting: first.id, side: nil)?.first == 1)
+        #expect(DayReport.heatmap(of: both, painting: second.id, side: nil)?.first == 2)
+        #expect(DayReport.heatmap(of: both, painting: first.id, side: .left)?.first == 1)
+        #expect(DayReport.heatmap(of: both, painting: first.id, side: .right) == nil)
+        #expect(DayReport.heatmap(of: both, painting: second.id, side: .right)?.first == 2)
+    }
+
+    @Test func aPaintingThatIsNotInTheSessionsHasNoHeatmap() {
+        let session = PaintingSession(painting: painting(date(1, hour: 10)), stats: SessionStats())
+        #expect(DayReport.heatmap(of: [session], painting: UUID(), side: nil) == nil)
+    }
 }

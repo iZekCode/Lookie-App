@@ -7,12 +7,13 @@
 
 import SwiftUI
 
-// Where the hands painted on the canvas: both hands, or the left or right one alone.
+// Where the hands painted on the canvas: both hands or one, for the whole day or for one painting.
 struct HeatmapCard: View {
-    let sessions: [SessionStats]
+    let sessions: [PaintingSession]
     @State private var side: Side?
+    @State private var painting: Painting.ID?
 
-    private var cells: [Double]? { DayReport.heatmap(of: sessions, side: side) }
+    private var cells: [Double]? { DayReport.heatmap(of: sessions, painting: painting, side: side) }
 
     var body: some View {
         ReportCard {
@@ -28,6 +29,7 @@ struct HeatmapCard: View {
                     chip("Kiri", selected: side == .left, tint: Side.left.reportTint) { side = .left }
                     chip("Kanan", selected: side == .right, tint: Side.right.reportTint) { side = .right }
                 }
+                paintingChips
                 if let cells, let image = HeatmapImage.make(cells: cells, tint: side) {
                     HeatmapPicture(image: image)
                 } else if cells == nil {
@@ -38,6 +40,21 @@ struct HeatmapCard: View {
                     Text("Belum ada waktu melukis yang tercatat.")
                         .font(.system(size: 17, weight: .semibold, design: .rounded))
                         .foregroundStyle(.secondary)
+                }
+            }
+        }
+    }
+
+    @ViewBuilder private var paintingChips: some View {
+        let chips = HeatmapChip.chips(for: sessions)
+        if !chips.isEmpty {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    chip("Semua gambar", selected: painting == nil, tint: .indigo) { painting = nil }
+                    ForEach(chips) { item in
+                        chip("Gambar \(item.number) · \(item.paintedAt.formatted(.dateTime.hour().minute()))",
+                             selected: painting == item.id, tint: .indigo) { painting = item.id }
+                    }
                 }
             }
         }

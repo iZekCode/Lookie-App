@@ -8,17 +8,24 @@
 import SceneKit
 import SwiftUI
 
-// The 3D treehouse gallery: swipe or use the arrows to walk past the paintings, touch the middle to open one.
+// The 3D treehouse gallery: swipe or use the arrows to walk past the paintings, touch the middle to open one. Camera hands work too: swipe an open palm to walk, rest it on "Buka", or hold a fist over the painting.
 struct GalleryHallView: View {
     let router: AppRouter
+    let camera: CameraStage
     let justHung: Bool
 
     @State private var stage: GalleryStage
     @State private var hall: GalleryHall?
     @State private var index: Int
+    @State private var viewSize = CGSize.zero
+    @State private var openFrame = CGRect.zero
 
-    init(router: AppRouter, repository: any GalleryRepository, start: Int, justHung: Bool) {
+    private static let space = "hall"
+    private static let openID = "open"
+
+    init(router: AppRouter, repository: any GalleryRepository, camera: CameraStage, start: Int, justHung: Bool) {
         self.router = router
+        self.camera = camera
         self.justHung = justHung
         _stage = State(initialValue: GalleryStage(repository: repository))
         _index = State(initialValue: max(start, 0))
@@ -47,6 +54,11 @@ struct GalleryHallView: View {
                 RemovalCard(stage: stage).transition(.opacity)
             }
         }
+        .coordinateSpace(.named(Self.space))
+        .onGeometryChange(for: CGSize.self) { $0.size } action: {
+            viewSize = $0
+            updateTargets()
+        }
         .environment(\.locale, Locale(identifier: "id_ID"))
         .animation(.easeInOut(duration: 0.2), value: stage.removal.isAsking)
         .task { await open() }
@@ -54,16 +66,39 @@ struct GalleryHallView: View {
             guard new < old else { return }
             index = GalleryOrder.indexAfterRemoving(at: index, countBefore: old) ?? 0
             rehang()
+            updateTargets()
         }
-        .onDisappear { hall?.stop() }
+        .onChange(of: stage.removal.isAsking) { _, _ in updateTargets() }
+        .onDisappear {
+            if let hall { camera.hands.stopListening(owner: hall) }
+            hall?.onSwipe = nil
+            hall?.onPress = nil
+            hall?.stop()
+        }
     }
 
     private func scene(_ hall: GalleryHall) -> some View {
         GeometryReader { proxy in
-            SceneView(scene: hall.scene, pointOfView: hall.cameraNode, options: [.rendersContinuously],
-                      antialiasingMode: .multisampling4X)
-                .onAppear { hall.layout(size: proxy.size) }
-                .onChange(of: proxy.size) { _, size in hall.layout(size: size) }
+            ZStack {
+                SceneView(scene: hall.scene, pointOfView: hall.cameraNode, options: [.rendersContinuously],
+                          antialiasingMode: .multisampling4X)
+                ForEach(hall.cursors) { cursor in
+                    HandCursor(fist: cursor.fist)
+                        .scaleEffect(0.6)
+                        .opacity(0.8)
+                        .position(x: CGFloat(cursor.position.x) * proxy.size.width,
+                                  y: CGFloat(cursor.position.y) * proxy.size.height)
+                }
+                .allowsHitTesting(false)
+                if let progress = hall.fistProgress {
+                    HoldRing(progress: progress)
+                        .scaleEffect(1.8)
+                        .position(x: hall.paintingFrame.midX * proxy.size.width,
+                                  y: hall.paintingFrame.midY * proxy.size.height)
+                }
+            }
+            .onAppear { hall.layout(size: proxy.size) }
+            .onChange(of: proxy.size) { _, size in hall.layout(size: size) }
         }
         .ignoresSafeArea()
         .contentShape(Rectangle())
@@ -91,7 +126,15 @@ struct GalleryHallView: View {
                         router.go(.gallery2D)
                     }
                     Spacer()
-                    BigButton(title: "Buka", symbol: "eye.fill", tint: Theme.paint, action: openCurrent)
+                    VStack(spacing: 10) {
+                        if camera.status.isRunning { handHint }
+                        DwellButton(title: "Buka", symbol: "eye.fill", tint: Theme.paint, progress: openProgress,
+                                    action: openCurrent)
+                            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: {
+                                openFrame = $0
+                                updateTargets()
+                            }
+                    }
                     Spacer()
                     Color.clear.frame(width: Theme.minTap, height: Theme.minTap)
                 }
@@ -105,6 +148,24 @@ struct GalleryHallView: View {
             }
         }
         .padding(20)
+    }
+
+    private var openProgress: Double {
+        hall?.dwell?.id == Self.openID ? hall?.dwell?.progress ?? 0 : 0
+    }
+
+    private var handHint: some View {
+        HStack(spacing: 8) {
+            Text("🖐️").font(.system(size: 26))
+            Image(systemName: "arrow.left.arrow.right").font(.system(size: 20, weight: .bold))
+            Text("✊").font(.system(size: 26))
+            Image(systemName: "eye.fill").font(.system(size: 20, weight: .bold))
+        }
+        .foregroundStyle(Theme.ink.opacity(0.7))
+        .padding(.horizontal, 18)
+        .padding(.vertical, 8)
+        .background(.white.opacity(0.88), in: Capsule())
+        .accessibilityLabel("Gesek telapak tangan untuk jalan. Tahan kepalan di lukisan untuk membuka.")
     }
 
     private var titleCapsule: some View {
@@ -142,12 +203,33 @@ struct GalleryHallView: View {
 
     private func open() async {
         await stage.load()
+        guard !Task.isCancelled else { return }
         let hall = self.hall ?? GalleryHall(thumbnails: stage.thumbnails)
         self.hall = hall
         index = min(index, max(stage.paintings.count - 1, 0))
         rehang()
         if justHung { hall.cheer() }
+        hall.onSwipe = { if !stage.removal.isAsking { step($0 == .next ? 1 : -1) } }
+        hall.onPress = { id in
+            if id == Self.openID || id == GalleryHall.paintingID { openCurrent() }
+        }
+        updateTargets()
+        camera.hands.listen(owner: hall) { [hall] frame in hall.ingest(frame) }
+        camera.start()
         hall.start()
+    }
+
+    // The "Buka" button in view UV, so a camera hand can rest on it; none while a question is open.
+    private func updateTargets() {
+        guard let hall else { return }
+        guard current != nil, !stage.removal.isAsking, viewSize.width > 0, viewSize.height > 0, !openFrame.isEmpty else {
+            hall.targets = []
+            return
+        }
+        hall.targets = [HoverTarget(id: Self.openID,
+                                    frame: CGRect(x: openFrame.minX / viewSize.width, y: openFrame.minY / viewSize.height,
+                                                  width: openFrame.width / viewSize.width,
+                                                  height: openFrame.height / viewSize.height))]
     }
 
     private func rehang() {
@@ -160,6 +242,7 @@ struct GalleryHallView: View {
         guard next != index else { return }
         index = next
         hall?.focus(next)
+        updateTargets()
     }
 
     private func openCurrent() {
