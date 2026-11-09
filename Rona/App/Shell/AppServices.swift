@@ -19,6 +19,7 @@ final class AppServices {
     let sync: SyncEngine
     let camera = CameraStage(source: PoseTracker())
     let quests: any QuestSource = DailyQuestSource()
+    let sound = SoundBoard()
 
     private let monitor = NWPathMonitor()
 

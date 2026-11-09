@@ -20,7 +20,8 @@ struct TemplateChooseView: View {
         ScrollViewReader { reader in
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
-                    hero.id(topID)
+                    Color.clear.frame(height: 165 * scale).id(topID)
+                    hero
                     Text("Coba Template Lainnya")
                         .font(Theme.signFont(size: Theme.FontSize.title * scale))
                         .foregroundStyle(.white)
@@ -33,7 +34,6 @@ struct TemplateChooseView: View {
                         withAnimation { reader.scrollTo(topID, anchor: .top) }
                     }
                 }
-                .padding(.top, 165 * scale)
                 .padding(.bottom, 60 * scale)
             }
         }
@@ -77,7 +77,7 @@ struct TemplateChooseView: View {
                         .overlay(Rectangle().strokeBorder(Color(red: 0.94, green: 0.82, blue: 0.67), lineWidth: 8 * scale))
                         .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.tapSound)
                 .accessibilityLabel(design.title)
             }
         }

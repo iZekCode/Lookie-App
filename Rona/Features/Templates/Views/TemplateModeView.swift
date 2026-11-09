@@ -46,7 +46,7 @@ struct TemplateModeView: View {
             .frame(width: size.width * scale, height: size.height * scale, alignment: .topLeading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tapSound)
         .accessibilityLabel(title)
         .offset(x: origin.x * scale, y: origin.y * scale)
     }

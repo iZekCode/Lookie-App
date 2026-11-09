@@ -47,7 +47,7 @@ struct TimelapseView: View {
                         .shadow(color: Theme.report.opacity(0.4), radius: 10, y: 5)
                         .contentShape(Circle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.tapSound)
                 .accessibilityLabel(stage.showsFinal ? "Tutup" : "Lewati")
                 .padding(24)
             }

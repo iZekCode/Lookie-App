@@ -25,7 +25,7 @@ struct BackCircleButton: View {
                 .shadow(color: .black.opacity(0.25), radius: 2, x: 5, y: 5)
                 .contentShape(Circle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tapSound)
         .accessibilityLabel(label)
     }
 }

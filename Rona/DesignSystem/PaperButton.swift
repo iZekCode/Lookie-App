@@ -31,7 +31,7 @@ struct PaperButton: View {
             .frame(minHeight: Theme.minTap)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tapSound)
     }
 }
 

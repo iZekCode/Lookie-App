@@ -34,6 +34,8 @@ final class Playground {
     @ObservationIgnored let effects: Effects
     @ObservationIgnored let easel: EaselScene
     @ObservationIgnored let audio = GrooveEngine()
+    @ObservationIgnored private let sound: SoundBoard?
+    @ObservationIgnored private var paintedThisFrame = false
     @ObservationIgnored let pointer = PointerInput()
     @ObservationIgnored private let input = HandInput()
     @ObservationIgnored private let frameDriver = FrameDriver()
@@ -43,8 +45,6 @@ final class Playground {
     @ObservationIgnored private var lastGurgle: [Int: Double] = [:]
     @ObservationIgnored private var strokeBook = StrokeBook()
     @ObservationIgnored private var outline: TemplateOutline?
-    @ObservationIgnored private var lastHoldSound: Double = 0
-    @ObservationIgnored private var lastPourSound: Double = 0
     @ObservationIgnored private var clock: Float = 0
     @ObservationIgnored private var energy: Float = 0
     @ObservationIgnored private var recorder = SessionRecorder(mirrored: PoseTracker.mirrored)
@@ -55,8 +55,9 @@ final class Playground {
     var cameraNode: SCNNode { easel.cameraNode }
 
     // pixelsAcross is the paint resolution; the performance gate (C4) decides the value per iPad.
-    init(templateID: String?, pixelsAcross: Int = PaintLayer.defaultResolution) {
+    init(templateID: String?, sound: SoundBoard? = nil, pixelsAcross: Int = PaintLayer.defaultResolution) {
         self.templateID = templateID
+        self.sound = sound
         let effects = Effects(scene: SCNScene())
         let paintLayer = PaintLayer(center: CanvasLayout.canvasCenter, size: CanvasLayout.canvasSize,
                                     z: CanvasLayout.canvasZ + 0.0015, pixelsAcross: pixelsAcross)
@@ -71,12 +72,15 @@ final class Playground {
 
     func start() {
         audio.start()
+        sound?.setVolume(settings.volume)
         frameDriver.start()
     }
 
     func stop() {
         frameDriver.stop()
         audio.stop()
+        sound?.silenceBrush()
+        sound?.setVolume(1)
     }
 
     // Fills any window shape with canvas and lines the four sleeping characters up along its bottom edge.
@@ -86,7 +90,10 @@ final class Playground {
     }
 
     private func apply(_ settings: CanvasSettings, was old: CanvasSettings) {
-        if settings.volume != old.volume { audio.setVolume(settings.volume) }
+        if settings.volume != old.volume {
+            audio.setVolume(settings.volume)
+            sound?.setVolume(settings.volume)
+        }
         if settings.showOutline != old.showOutline { outline?.setVisible(settings.showOutline) }
     }
 
@@ -219,6 +226,8 @@ final class Playground {
         effects.update(dt: dt)
         energy = FrameTiming.energy(energy, movement: movement, dt: dt)
         audio.update(energy: energy, now: now)
+        sound?.updateBrush(painting: paintedThisFrame && !isAway, dt: dt)
+        paintedThisFrame = false
 
         let drawingExists = !strokeBook.isEmpty
         if drawingExists != hasDrawing { hasDrawing = drawingExists }
@@ -245,24 +254,12 @@ final class Playground {
         lay(dabs, color: buddy.color, ncaModel: buddy.colorIndex,
             seed: Float(slot) * 13.7 + Float(strokeBook.count) * 2.3, brush: buddy.critter.kind)
         strokeBook.stamped(slot: slot, at: p)
-        if let hold = buddy.critter.holdProgress {
-            if now - lastHoldSound > 0.45 {
-                lastHoldSound = now
-                audio.play(.ooze, a: hold, pan: pan(forX: p.x))
-            }
-            if now - lastPourSound > 0.1 {
-                lastPourSound = now
-                audio.play(.pour, a: hold, pan: pan(forX: p.x))
-            }
-        }
+        paintedThisFrame = true
         switch strokeBook.paint(slot: slot, at: p, now: now, color: buddy.color, brush: buddy.critter.kind,
                                 spacing: CanvasLayout.strokeRadius * 0.6) {
         case .started:
             buddy.critter.gulp()
-            audio.play(.blip, a: CanvasLayout.blipHeight(p), pan: pan(forX: p.x))
-        case .blip:
-            audio.play(.blip, a: CanvasLayout.blipHeight(p), pan: pan(forX: p.x))
-        case nil:
+        case .blip, nil:
             break
         }
     }

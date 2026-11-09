@@ -71,7 +71,7 @@ struct HeatmapCard: View {
                 .foregroundStyle(selected ? .white : tint)
                 .background(selected ? tint : tint.opacity(0.12), in: Capsule())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tapSound)
     }
 }
 

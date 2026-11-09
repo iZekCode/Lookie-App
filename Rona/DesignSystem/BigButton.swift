@@ -31,7 +31,7 @@ struct BigButton: View {
             .shadow(color: tint.opacity(0.4), radius: 12, y: 6)
             .contentShape(shape)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.tapSound)
     }
 }
 
