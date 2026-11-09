@@ -1,12 +1,15 @@
 {
   "images" : [
     {
-      "filename" : "woodBack.png",
+      "filename" : "woodBack.svg",
       "idiom" : "universal"
     }
   ],
   "info" : {
     "author" : "xcode",
     "version" : 1
+  },
+  "properties" : {
+    "preserves-vector-representation" : true
   }
 }
