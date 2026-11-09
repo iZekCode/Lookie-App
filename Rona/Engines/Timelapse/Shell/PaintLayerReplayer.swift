@@ -14,6 +14,7 @@ final class PaintLayerReplayer {
     private static let settleFrames = 120
 
     let layer: PaintLayer
+    let pixelsAcross: Int
     var node: SCNNode { layer.node }
 
     private let events: [RecordedEvent]
@@ -22,22 +23,13 @@ final class PaintLayerReplayer {
     private var recordedCursor = 0.0
     private var settled = false
 
-    // A long sitting is replayed faster, so it gets fewer texels to keep each frame cheap.
-    static func resolution(forSpeedUp speedUp: Double) -> Int {
-        switch speedUp {
-        case ...2: 768
-        case ...5: 512
-        case ...14: 384
-        default: 256
-        }
-    }
-
     // Nil when the paint layer cannot run (no Metal); the page then shows the finished picture only.
-    init?(recording: StrokeRecording, timeline: ReplayTimeline) {
+    init?(recording: StrokeRecording, timeline: ReplayTimeline, pixelsAcross: Int = PaintLayer.defaultResolution) {
         events = recording.events
         self.timeline = timeline
+        self.pixelsAcross = pixelsAcross
         layer = PaintLayer(center: CanvasLayout.canvasCenter, size: CanvasLayout.canvasSize,
-                           z: CanvasLayout.canvasZ + 0.0015, pixelsAcross: Self.resolution(forSpeedUp: timeline.speedUp))
+                           z: CanvasLayout.canvasZ + 0.0015, pixelsAcross: pixelsAcross)
         guard layer.isAvailable else { return nil }
     }
 
