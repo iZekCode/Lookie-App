@@ -86,7 +86,7 @@ final class Playground {
     }
 
     private func apply(_ settings: CanvasSettings, was old: CanvasSettings) {
-        if settings.soundOn != old.soundOn { audio.setSoundOn(settings.soundOn) }
+        if settings.volume != old.volume { audio.setVolume(settings.volume) }
         if settings.showOutline != old.showOutline { outline?.setVisible(settings.showOutline) }
     }
 
@@ -186,7 +186,8 @@ final class Playground {
         clock += dt
         let beatPulse = FrameTiming.beatPulse(beat: audio.beat)
 
-        let hands = HandMerge.merge(camera: input.advance(dt: dt, now: now), pointer: pointer.hand(now: now))
+        let hands = HandGain.apply(HandMerge.merge(camera: input.advance(dt: dt, now: now), pointer: pointer.hand(now: now)),
+                                   gain: settings.sensitivity)
 
         var movement: Float = 0
         var recorded: [SessionRecorder.Hand] = []

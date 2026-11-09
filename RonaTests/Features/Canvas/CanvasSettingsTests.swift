@@ -9,10 +9,13 @@ import Testing
 @testable import Rona
 
 struct CanvasSettingsTests {
-    @Test func startsWithSoundCameraAndGuideOn() {
+    @Test func startsWithFullSoundNormalReachAndTheCameraPictureHidden() {
         let settings = CanvasSettings()
         #expect(settings.characterSize == 1)
-        #expect(settings.soundOn && settings.showCamera && settings.showOutline)
+        #expect(settings.sensitivity == 1)
+        #expect(settings.volume == 1)
+        #expect(settings.showOutline)
+        #expect(!settings.showCamera)
     }
 
     @Test func characterSizeStaysInRange() {
@@ -23,5 +26,23 @@ struct CanvasSettingsTests {
         #expect(settings.characterSize == CanvasLayout.brushSizeRange.lowerBound)
         settings.characterSize = 1.5
         #expect(settings.characterSize == 1.5)
+    }
+
+    @Test func sensitivityStaysInRange() {
+        var settings = CanvasSettings()
+        settings.sensitivity = 9
+        #expect(settings.sensitivity == CanvasSettings.sensitivityRange.upperBound)
+        settings.sensitivity = 0.2
+        #expect(settings.sensitivity == CanvasSettings.sensitivityRange.lowerBound)
+        settings.sensitivity = 2
+        #expect(settings.sensitivity == 2)
+    }
+
+    @Test func volumeStaysInRange() {
+        var settings = CanvasSettings()
+        settings.volume = 4
+        #expect(settings.volume == 1)
+        settings.volume = -1
+        #expect(settings.volume == 0)
     }
 }

@@ -44,6 +44,12 @@ struct TemplateMenuTests {
         #expect(menu.levels.map(\.number) == [1, 2, 3, 4])
     }
 
+    @Test func designsListsEveryTemplateOnceWithoutLevels() {
+        let menu = TemplateMenu(quest: anyQuest)
+        #expect(Set(menu.designs.map(\.id)) == Set(TemplateCatalog.all.map(\.id)))
+        #expect(menu.designs.count == TemplateCatalog.all.count)
+    }
+
     @Test func eachLevelHoldsOnlyItsOwnTemplates() {
         for level in TemplateMenu(quest: anyQuest).levels {
             #expect(!level.designs.isEmpty)

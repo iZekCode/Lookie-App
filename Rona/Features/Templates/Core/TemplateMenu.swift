@@ -19,6 +19,9 @@ nonisolated struct TemplateMenu: Equatable, Sendable {
     let quest: TemplateDesign?
     let levels: [Level]
 
+    // Every template in one list, for a page that does not show levels.
+    var designs: [TemplateDesign] { levels.flatMap(\.designs) }
+
     init(quest: Quest, catalog: [TemplateDesign] = TemplateCatalog.all) {
         self.quest = catalog.first { $0.id == quest.id }
         levels = Set(catalog.map(\.level)).sorted().map { number in

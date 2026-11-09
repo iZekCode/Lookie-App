@@ -24,6 +24,18 @@ enum Theme {
                  Color(red: 0.4, green: 0.55, blue: 1)],
         startPoint: .leading, endPoint: .trailing)
 
+    // The brown the hand-written text is painted in on the cream wooden signs.
+    static let signInk = Color(red: 0.325, green: 0.165, blue: 0.075)
+
+    // The five text sizes of the font design system, in Figma points; multiply by the page scale to use them.
+    enum FontSize {
+        static let display: CGFloat = 64
+        static let title: CGFloat = 52
+        static let body: CGFloat = 34
+        static let label: CGFloat = 22
+        static let caption: CGFloat = 16
+    }
+
     static let bigRadius: CGFloat = 38
 
     static let minTap: CGFloat = 84

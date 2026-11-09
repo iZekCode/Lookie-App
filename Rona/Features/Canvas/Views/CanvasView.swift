@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The painting page: the canvas fills the window, with the settings menu at the top left and the eye button at the top right.
+// The painting page: the canvas fills the window, with the gear at the top left and the "Simpan" sign at the top right.
 struct CanvasView: View {
     let router: AppRouter
     let camera: CameraStage
@@ -25,12 +25,23 @@ struct CanvasView: View {
     }
 
     var body: some View {
-        ZStack {
-            CanvasSceneView(playground: playground)
-                .ignoresSafeArea()
-                .pointerInput(playground.pointer)
-            hud
+        GeometryReader { proxy in
+            let scale = proxy.size.width / 1561
+            ZStack {
+                CanvasSceneView(playground: playground)
+                    .ignoresSafeArea()
+                    .pointerInput(playground.pointer)
+                    .blur(radius: showingSettings ? 5 : 0)
+                hud(scale: scale)
+                    .blur(radius: showingSettings ? 5 : 0)
+                if showingSettings {
+                    settingsBoard(scale: scale)
+                        .transition(.opacity)
+                }
+            }
         }
+        .ignoresSafeArea()
+        .animation(.easeInOut(duration: 0.2), value: showingSettings)
         .onAppear {
             playground.start()
             camera.hands.listen(owner: playground) { [playground] frame in playground.ingest(frame) }
@@ -46,6 +57,7 @@ struct CanvasView: View {
             camera.stopListeningToBody(owner: playground)
             if !keepsCamera { camera.stop() }
         }
+        .onChange(of: showingSettings) { _, showing in playground.isAway = showing }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active, camera.status.isBlocked else { return }
             camera.start()
@@ -67,26 +79,41 @@ struct CanvasView: View {
         }
     }
 
-    private var hud: some View {
-        VStack {
-            HStack(alignment: .top) {
-                RoundButton(symbol: "gearshape.fill", tint: .indigo) { showingSettings.toggle() }
-                    .popover(isPresented: $showingSettings, arrowEdge: .top) { settingsPanel }
-                Spacer()
-                VStack(alignment: .trailing, spacing: 12) {
-                    RoundButton(symbol: playground.settings.showCamera ? "eye.fill" : "eye.slash.fill",
-                                tint: playground.settings.showCamera ? .teal : .gray) {
-                        withAnimation(.easeInOut(duration: 0.2)) { playground.settings.showCamera.toggle() }
-                    }
-                    if playground.settings.showCamera && camera.status.isRunning {
-                        cameraCard.transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .topTrailing)))
-                    }
+    // The gear at the top left, the "Simpan" sign at the top right and, under it, the camera picture when it is switched on in the settings.
+    private func hud(scale: CGFloat) -> some View {
+        ZStack(alignment: .topLeading) {
+            WoodSliceButton(scale: scale) { showingSettings = true }
+                .padding(.leading, 28 * scale)
+                .padding(.top, 28 * scale)
+            VStack(alignment: .trailing, spacing: 12) {
+                PaperButton(title: "Simpan", scale: scale, action: saveImage)
+                if playground.settings.showCamera && camera.status.isRunning {
+                    cameraCard.transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .topTrailing)))
                 }
             }
-            Spacer()
+            .frame(maxWidth: .infinity, alignment: .topTrailing)
+            .padding(.trailing, 64 * scale)
+            .padding(.top, 39 * scale)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .overlay(alignment: .top) { cameraNote }
-        .padding(20)
+    }
+
+    private func settingsBoard(scale: CGFloat) -> some View {
+        @Bindable var playground = playground
+        return CanvasSettingsBoard(
+            settings: $playground.settings,
+            scale: scale,
+            hasGuide: playground.templateID != nil,
+            resume: { showingSettings = false },
+            restart: {
+                showingSettings = false
+                confirmingRestart = true
+            },
+            quit: {
+                showingSettings = false
+                if playground.hasDrawing { confirmingQuit = true } else { router.home() }
+            })
     }
 
     @ViewBuilder private var cameraNote: some View {
@@ -98,6 +125,7 @@ struct CanvasView: View {
                 .padding(.vertical, 12)
                 .background(.white.opacity(0.9), in: Capsule())
                 .allowsHitTesting(false)
+                .padding(.top, 20)
         }
     }
 
@@ -129,26 +157,6 @@ struct CanvasView: View {
         ReviewDraftShelf.shared.put(draft)
         keepsCamera = true
         router.go(Flow.saved(draftID: draft.id))
-    }
-
-    private var settingsPanel: some View {
-        @Bindable var playground = playground
-        return CanvasSettingsPanel(
-            settings: $playground.settings,
-            hasDrawing: playground.hasDrawing,
-            hasGuide: playground.templateID != nil,
-            saveImage: {
-                showingSettings = false
-                saveImage()
-            },
-            restart: {
-                showingSettings = false
-                confirmingRestart = true
-            },
-            quit: {
-                showingSettings = false
-                if playground.hasDrawing { confirmingQuit = true } else { router.home() }
-            })
     }
 }
 
