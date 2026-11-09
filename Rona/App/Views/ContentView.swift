@@ -48,8 +48,8 @@ struct ContentView: View {
         case .home:
             HomeView(router: router, auth: auth).transition(.opacity)
         case .gallery3D(let start, let justHung):
-            GalleryHallView(router: router, repository: AppServices.shared.localStore, camera: AppServices.shared.camera,
-                            start: start, justHung: justHung)
+            GallerySlidesView(router: router, repository: AppServices.shared.localStore, camera: AppServices.shared.camera,
+                              start: start, justHung: justHung)
                 .transition(.opacity)
         case .gallery2D:
             GalleryGridView(router: router, repository: AppServices.shared.localStore).transition(.opacity)

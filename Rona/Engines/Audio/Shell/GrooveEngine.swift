@@ -18,6 +18,8 @@ final class GrooveEngine {
     private var tune = Tune.groove
     private var wantsRunning = false
     private var lastRestart: Double = 0
+    private var volume: Float = 1
+    private static let baseVolume: Float = 0.85
 
     var isRunning: Bool { engine.isRunning }
 
@@ -44,7 +46,7 @@ final class GrooveEngine {
             engine.attach(reverb)
             engine.connect(source, to: reverb, format: format)
             engine.connect(reverb, to: engine.mainMixerNode, format: format)
-            engine.mainMixerNode.outputVolume = 0.85
+            engine.mainMixerNode.outputVolume = Self.baseVolume * volume
             self.dsp = dsp
         }
         if !engine.isRunning {
@@ -67,6 +69,12 @@ final class GrooveEngine {
     // One timelapse note: `pitch` is the place on the pentatonic scale, 0 (low) to 1 (high); `timbre` is 0 to 3.
     func playNote(timbre: Int, pitch: Float, pan: Float) {
         dsp?.play(SfxEvent(kind: .note, a: pitch, b: pan, c: Float(timbre)))
+    }
+
+    // The settings board's volume slider, 0 (silent) to 1 (the normal loudness).
+    func setVolume(_ level: Float) {
+        volume = min(max(level, 0), 1)
+        engine.mainMixerNode.outputVolume = Self.baseVolume * volume
     }
 
     // The settings menu's sound switch: turns the music and the sound effects off or on together.

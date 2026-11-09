@@ -88,7 +88,7 @@ struct FlowTests {
 
     // MARK: The camera
 
-    @Test func onlyGetReadyTheCanvasReviewAndTheHallUseTheCamera() {
+    @Test func onlyGetReadyTheCanvasReviewAndTheGalleryUseTheCamera() {
         #expect(Route.instruction(templateID: nil).usesCamera)
         #expect(Route.canvas(templateID: "a").usesCamera)
         #expect(Route.review(draftID: UUID()).usesCamera)

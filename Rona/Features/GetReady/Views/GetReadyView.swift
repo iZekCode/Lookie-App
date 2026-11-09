@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// Before painting: stand inside the outline until the ring fills; it moves on by itself, and Skip is there for touch.
+// Calibration before painting: stand inside the dotted guides until they turn green; it moves on by itself, and "Lewati" is there for touch. Sizes follow the Figma frame, 1561 points wide.
 struct GetReadyView: View {
     let router: AppRouter
     let templateID: String?
@@ -25,18 +25,24 @@ struct GetReadyView: View {
     }
 
     var body: some View {
-        ZStack {
-            PageBackground()
-            content
-            VStack {
-                HStack {
-                    homeButton
-                    Spacer()
+        GeometryReader { proxy in
+            let scale = proxy.size.width / 1561
+            ZStack(alignment: .topLeading) {
+                TreehouseBackdrop(blur: 2, dim: 0.5)
+                content(scale: scale, size: proxy.size)
+                TitleSign(title: "Kalibrasi", scale: scale)
+                    .frame(width: proxy.size.width, alignment: .top)
+                WoodBackButton(scale: scale) { router.go(Flow.paint) }
+                    .padding(.leading, 28 * scale)
+                    .padding(.top, 24 * scale)
+                if stage.mode != .denied && stage.mode != .unavailable {
+                    PaperButton(title: "Lewati", scale: scale, action: stage.skip)
+                        .padding(.leading, 1247 * scale)
+                        .padding(.top, 39 * scale)
                 }
-                Spacer()
             }
-            .padding(20)
         }
+        .ignoresSafeArea()
         .onAppear { stage.begin() }
         .onDisappear { stage.end() }
         .onChange(of: scenePhase) { _, phase in
@@ -44,103 +50,77 @@ struct GetReadyView: View {
         }
     }
 
-    @ViewBuilder private var content: some View {
+    @ViewBuilder private func content(scale: CGFloat, size: CGSize) -> some View {
         let mode = stage.mode
         if mode.showsPicture {
-            VStack(spacing: 16) {
-                title(mode.title)
-                preview
-                hint
-                skipButton
+            ZStack(alignment: .topLeading) {
+                picture(scale: scale)
+                guides(scale: scale)
+                note(stage.hint.text, scale: scale)
             }
-            .padding(.vertical, 24)
-            .padding(.horizontal, 28)
         } else if mode == .waking {
-            VStack(spacing: 24) {
-                title(mode.title)
-                skipButton
-            }
+            note(mode.title, scale: scale)
         } else {
-            CameraNoticeView(mode: mode, openSettings: openSettings, carryOn: stage.skip)
+            CameraNoticeView(mode: mode, scale: scale, openSettings: openSettings, carryOn: stage.skip)
+                .frame(width: size.width, height: size.height)
         }
     }
 
-    private func title(_ text: String) -> some View {
-        Text(text)
-            .font(.system(size: 40, weight: .black, design: .rounded))
-            .foregroundStyle(Theme.titleGradient)
-            .shadow(color: .white, radius: 0, x: 0, y: 2)
+    // MARK: Picture
+
+    private func picture(scale: CGFloat) -> some View {
+        let frame = CGSize(width: 1150, height: 695)
+        let aspect = stage.aspect
+        let width = max(frame.width, frame.height * aspect)
+        let shape = RoundedRectangle(cornerRadius: 50 * scale, style: .continuous)
+        return ZStack {
+            CameraPreview(previewLayer: stage.previewLayer)
+                .frame(width: width * scale, height: width / aspect * scale)
+            Color.black.opacity(0.4)
+        }
+        .frame(width: frame.width * scale, height: frame.height * scale)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(.white, lineWidth: 10 * scale))
+        .offset(x: (780.5 - frame.width / 2) * scale, y: (545.5 - frame.height / 2) * scale)
+        .allowsHitTesting(false)
     }
 
-    private var homeButton: some View {
-        Button(action: router.home) {
-            Image(systemName: "house.fill")
-                .font(.system(size: 30, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: Theme.minTap, height: Theme.minTap)
-                .background(Color.green.gradient, in: Circle())
-                .overlay(Circle().stroke(.white, lineWidth: 3))
-                .shadow(color: Color.green.opacity(0.4), radius: 6, y: 3)
+    // The head and shoulders to stand in, drawn as the child would look from about a metre away; white until the child is in the right place, then green.
+    private func guides(scale: CGFloat) -> some View {
+        let ok = stage.hint.isInBand
+        return ZStack(alignment: .topLeading) {
+            Image(ok ? "guideBodyGreen" : "guideBodyWhite")
+                .resizable()
+                .frame(width: 519 * scale, height: 295 * scale)
+                .offset(x: 521 * scale, y: 552 * scale)
+            Image(ok ? "guideHeadGreen" : "guideHeadWhite")
+                .resizable()
+                .frame(width: 261.8 * scale, height: 261.8 * scale)
+                .offset(x: 649 * scale, y: 303 * scale)
         }
-        .buttonStyle(.plain)
+        .animation(.easeOut(duration: 0.15), value: ok)
+        .allowsHitTesting(false)
     }
 
-    private var skipButton: some View {
-        Button(action: stage.skip) {
-            Text("Lewati")
-                .font(.system(size: 26, weight: .heavy, design: .rounded))
-                .foregroundStyle(.white)
-                .padding(.horizontal, 40)
-                .frame(minHeight: Theme.minTap)
-                .background(Theme.paint.gradient, in: Capsule())
-                .overlay(Capsule().stroke(.white, lineWidth: 4))
-                .shadow(color: Theme.paint.opacity(0.4), radius: 8, y: 4)
+    private func note(_ text: String, scale: CGFloat) -> some View {
+        ZStack {
+            Image("noteSign").resizable().frame(width: 1106 * scale, height: 137 * scale)
+            Text(text)
+                .font(Theme.signFont(size: Theme.FontSize.title * scale))
+                .foregroundStyle(Theme.signInk)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .frame(width: 1020 * scale)
         }
-        .buttonStyle(.plain)
+        .frame(width: 1106 * scale, height: 137 * scale)
+        .offset(x: 228 * scale, y: 823 * scale)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(text)
     }
 
     private func openSettings() {
         guard let url = URL(string: UIApplication.openSettingsURLString) else { return }
         openURL(url)
-    }
-
-    // MARK: Picture
-
-    private var preview: some View {
-        GeometryReader { proxy in
-            let aspect = stage.aspect
-            let width = min(proxy.size.height * aspect, proxy.size.width)
-            let edge = stage.hint.isInBand ? Color.green : Color.white
-            ZStack {
-                CameraPreview(previewLayer: stage.previewLayer)
-                SkeletonOutlineShape()
-                    .stroke(edge.opacity(0.9),
-                            style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round,
-                                               dash: stage.hint.isInBand ? [] : [14, 10]))
-                BodyBonesView(frame: stage.bodyFrame)
-            }
-            .frame(width: width, height: width / aspect)
-            .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous).stroke(edge, lineWidth: 6))
-            .shadow(color: .black.opacity(0.2), radius: 14, y: 6)
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
-        .allowsHitTesting(false)
-    }
-
-    private var hint: some View {
-        HStack(spacing: 18) {
-            DistanceRingView(hint: stage.hint)
-                .scaleEffect(0.7)
-                .frame(width: 70, height: 70)
-            Text(stage.hint.text)
-                .font(.system(size: 28, weight: .heavy, design: .rounded))
-                .foregroundStyle(Theme.ink)
-        }
-        .padding(.horizontal, 26)
-        .padding(.vertical, 8)
-        .background(.white.opacity(0.9), in: Capsule())
-        .shadow(color: .black.opacity(0.1), radius: 8, y: 3)
     }
 }
 

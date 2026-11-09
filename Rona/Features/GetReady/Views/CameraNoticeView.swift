@@ -7,47 +7,42 @@
 
 import SwiftUI
 
-// A calm note for when the camera is off or missing; the child can always carry on with a finger.
+// A calm note for when the camera is off or missing; the child can always carry on with a finger. `scale` turns Figma points into screen points.
 struct CameraNoticeView: View {
     let mode: GetReadyMode
+    var scale: CGFloat = 1
     let openSettings: () -> Void
     let carryOn: () -> Void
 
     var body: some View {
-        VStack(spacing: 22) {
+        VStack(spacing: 28 * scale) {
             Image(systemName: mode.symbol)
-                .font(.system(size: 64, weight: .bold))
-                .foregroundStyle(Theme.ink.opacity(0.55))
+                .font(.system(size: 96 * scale, weight: .bold))
+                .foregroundStyle(.white.opacity(0.8))
             Text(mode.title)
-                .font(.system(size: 36, weight: .black, design: .rounded))
-                .foregroundStyle(Theme.ink)
+                .font(Theme.signFont(size: Theme.FontSize.title * scale))
+                .foregroundStyle(.white)
             if !mode.message.isEmpty {
                 Text(mode.message)
-                    .font(.system(size: 24, weight: .bold, design: .rounded))
+                    .font(Theme.signFont(size: Theme.FontSize.body * scale))
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(Theme.ink.opacity(0.7))
-                    .frame(maxWidth: 620)
+                    .foregroundStyle(.white.opacity(0.9))
+                    .frame(maxWidth: 900 * scale)
             }
-            if mode.offersSettings {
-                Button(action: openSettings) {
-                    Label("Buka Pengaturan", systemImage: "gearshape.fill")
-                        .font(.system(size: 22, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Theme.ink)
-                        .padding(.horizontal, 28)
-                        .frame(minHeight: Theme.minTap)
-                        .background(.white.opacity(0.85), in: Capsule())
+            HStack(spacing: 32 * scale) {
+                if mode.offersSettings {
+                    PaperButton(title: "Pengaturan", scale: scale, action: openSettings)
                 }
-                .buttonStyle(.plain)
+                PaperButton(title: "Menggambar", scale: scale, action: carryOn)
             }
-            BigButton(title: "Menggambar", symbol: "paintbrush.pointed.fill", tint: Theme.paint, action: carryOn)
         }
-        .padding(28)
+        .padding(28 * scale)
     }
 }
 
 #Preview {
     ZStack {
-        PageBackground()
+        TreehouseBackdrop()
         CameraNoticeView(mode: .denied, openSettings: {}, carryOn: {})
     }
 }
