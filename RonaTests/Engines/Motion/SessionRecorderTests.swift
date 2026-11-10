@@ -110,8 +110,6 @@ struct SessionRecorderTests {
         _ = feed(&recorder, Array(repeating: withHips, count: 15))
         let stats = recorder.finish()
         #expect(abs((stats?.romDegrees[.right] ?? 0) - 90) < 4)
-        #expect(abs((stats?.elbowExtension[.right] ?? 0) - 180) < 1)
-        #expect(abs(stats?.reachHeight[.right] ?? 1) < 0.01)
 
         // Without hips: perpendicular to the shoulder line.
         var noHips = SessionRecorder(mirrored: true)
@@ -132,16 +130,6 @@ struct SessionRecorderTests {
         frames += Array(repeating: raised(45), count: 10)
         _ = feed(&recorder, frames)
         #expect(abs((recorder.finish()?.romDegrees[.right] ?? 0) - 45) < 0.5)
-    }
-
-    @Test func gripCycleCountsFistOpenPairs() {
-        var recorder = SessionRecorder(mirrored: true)
-        // open → fist → open → fist → open → fist: two full cycles, one still closed.
-        for pose in [HandPose.open, .fist, .fist, .open, .fist, .open, .fist] {
-            recorder.record(hands: [hand(slot: 0, pose: pose)], dt: frameTime)
-        }
-        #expect(recorder.finish()?.gripCycles[.left] == 2)
-        #expect(recorder.finish()?.gripCycles[.right] == nil)
     }
 
     @Test func touchOnlySessionHasNoStats() {
@@ -176,15 +164,5 @@ struct SessionRecorderTests {
         var recorder = SessionRecorder(mirrored: true)
         for _ in 0..<30 { recorder.record(hands: [hand(slot: 0, pose: .open)], dt: frameTime) }
         #expect(abs((recorder.finish()?.duration ?? 0) - 1) < 0.001)
-    }
-
-    @Test func leaningShouldersRaiseTrunkLean() {
-        var recorder = SessionRecorder(mirrored: true)
-        var points = [BodyPoint?](repeating: nil, count: BodyJoint.allCases.count)
-        points[BodyJoint.leftShoulder.rawValue] = BodyPoint(location: SIMD2(0.4, 0.4), confidence: 0.9)
-        points[BodyJoint.rightShoulder.rawValue] = BodyPoint(location: SIMD2(0.6, 0.6), confidence: 0.9)
-        let frame = BodyFrame(points: points, imageAspect: 1)
-        _ = feed(&recorder, Array(repeating: frame, count: 10))
-        #expect(abs((recorder.finish()?.maxTrunkLean ?? 0) - 45) < 0.5)
     }
 }

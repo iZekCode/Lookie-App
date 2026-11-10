@@ -20,9 +20,8 @@ struct SessionStatsTests {
         var s = SessionStats()
         s.duration = 42
         s.romDegrees = [.left: 80, .right: 95.5]
-        s.gripCycles = [.right: 7]
+        s.pinchSeconds = [.right: 7]
         s.heatmap[5] = 300
-        s.maxTrunkLean = 12
         let data = try JSONEncoder().encode(s)
         #expect(try JSONDecoder().decode(SessionStats.self, from: data) == s)
     }
@@ -31,7 +30,7 @@ struct SessionStatsTests {
         let s = try JSONDecoder().decode(SessionStats.self, from: Data(#"{"duration": 30}"#.utf8))
         #expect(s.duration == 30)
         #expect(s.romDegrees.isEmpty)
-        #expect(s.gripCycles.isEmpty)
+        #expect(s.pinchSeconds.isEmpty)
         #expect(s.heatmap.count == SessionStats.heatmapColumns * SessionStats.heatmapRows)
     }
 
@@ -49,7 +48,6 @@ struct SessionStatsTests {
         let s = try JSONDecoder().decode(SessionStats.self, from: Data(old.utf8))
         #expect(s.sideHeatmaps.isEmpty)
         #expect(s.romDegrees[.left] == 80)
-        #expect(s.gripCycles[.right] == 2)
     }
 
     @Test func schemaVersionStartsAtOne() {

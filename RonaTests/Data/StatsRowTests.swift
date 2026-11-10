@@ -21,12 +21,12 @@ struct StatsRowTests {
 
     @Test func statsKeepTheirOwnKeyNamesInsideTheDocument() throws {
         var stats = SessionStats()
-        stats.gripCycles = [.left: 3]
+        stats.pinchSeconds = [.left: 3]
         let data = try JSONEncoder().encode(StatsRow(stats, paintingID: UUID(), userID: UUID()))
         let json = try #require(try JSONSerialization.jsonObject(with: data) as? [String: Any])
         let document = try #require(json["stats"] as? [String: Any])
 
-        #expect(document["gripCycles"] != nil)
+        #expect(document["pinchSeconds"] != nil)
     }
 
     @Test func rowRoundTrips() throws {

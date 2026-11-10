@@ -61,7 +61,7 @@ struct SyncIntegrationTests {
         let painting = Painting(templateID: "cat", paintedAt: Date(timeIntervalSince1970: 1_762_300_000))
         var stats = SessionStats()
         stats.duration = 42
-        stats.gripCycles = [.left: 3]
+        stats.pinchSeconds = [.left: 3]
 
         try await a.store.save(painting, png: png)
         try await a.store.save(stats, for: painting.id)

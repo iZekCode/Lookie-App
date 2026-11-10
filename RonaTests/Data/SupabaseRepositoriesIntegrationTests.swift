@@ -25,7 +25,7 @@ struct SupabaseRepositoriesIntegrationTests {
         let painting = Painting(templateID: "cat", paintedAt: Date(timeIntervalSince1970: 1_762_300_000))
         var stats = SessionStats()
         stats.duration = 42
-        stats.gripCycles = [.left: 3, .right: 5]
+        stats.pinchSeconds = [.left: 3, .right: 5]
         stats.romDegrees = [.right: 88.5]
 
         try await gallery.save(painting, png: png)

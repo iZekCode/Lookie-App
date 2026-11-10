@@ -8,7 +8,7 @@
 import Foundation
 import simd
 
-// Collects one painting's movement numbers: time and heatmap per hand, grip cycles, and arm reach from the body pose. Fed every frame, read once at the end.
+// Collects one painting's movement numbers: time and heatmap per hand, fist time, and the highest arm lift from the body pose. Fed every frame, read once at the end.
 nonisolated struct SessionRecorder: Sendable {
     // One camera hand this frame; touch never gets here.
     struct Hand: Sendable {
@@ -27,16 +27,8 @@ nonisolated struct SessionRecorder: Sendable {
     private var painting: [Side: Double] = [:]
     private var heat = [Double](repeating: 0, count: SessionStats.heatmapColumns * SessionStats.heatmapRows)
     private var sideHeat: [Side: [Double]] = [:]
-    private var lastPose: [Side: HandPose] = [:]
-    private var gripCycles: [Side: Int] = [:]
 
     private var abduction = PeakTracker()
-    private var elbow = PeakTracker()
-    private var height = PeakTracker()
-    private var lean = PeakTracker()
-    private var wristX = PeakTracker()
-    private var wristY = PeakTracker()
-    private var reachPoints: [Side: [SIMD2<Double>]] = [:]
 
     // `mirrored` is true when the camera picture is shown flipped like a mirror, so the screen's right is the child's right.
     init(mirrored: Bool) {
@@ -54,12 +46,6 @@ nonisolated struct SessionRecorder: Sendable {
         if !hands.isEmpty { sawCameraHands = true }
         for hand in hands {
             let side = side(ofScreenSlot: hand.slot)
-            let closed = hand.pose == .fist
-            if let before = lastPose[side], before == .fist, !closed {
-                gripCycles[side, default: 0] += 1
-            }
-            lastPose[side] = closed ? .fist : .open
-
             guard hand.painting, let p = hand.canvas else { continue }
             painting[side, default: 0] += dt
             let columns = SessionStats.heatmapColumns, rows = SessionStats.heatmapRows
@@ -83,13 +69,10 @@ nonisolated struct SessionRecorder: Sendable {
         guard width > 1e-3 else { return }
         sawBody = true
 
-        let line = shoulderB - shoulderA
-        lean.add(Self.degrees(atan2(abs(line.y), abs(line.x))), at: time, key: .left)
-
         // Vision's labels flip on a mirrored picture, so each arm is named by where its shoulder sits.
-        let chains: [(shoulder: SIMD2<Double>, other: SIMD2<Double>, elbow: BodyJoint, wrist: BodyJoint, hip: BodyJoint)] = [
-            (shoulderA, shoulderB, .leftElbow, .leftWrist, .leftHip),
-            (shoulderB, shoulderA, .rightElbow, .rightWrist, .rightHip),
+        let chains: [(shoulder: SIMD2<Double>, other: SIMD2<Double>, elbow: BodyJoint, hip: BodyJoint)] = [
+            (shoulderA, shoulderB, .leftElbow, .leftHip),
+            (shoulderB, shoulderA, .rightElbow, .rightHip),
         ]
         for chain in chains {
             let onImageRight = chain.shoulder.x > chain.other.x
@@ -106,17 +89,6 @@ nonisolated struct SessionRecorder: Sendable {
                 trunk = perpendicular.y >= 0 ? perpendicular : -perpendicular
             }
             abduction.add(Self.angle(elbowPoint - shoulder, trunk), at: time, key: side)
-
-            guard let wrist = point(chain.wrist) else { continue }
-            elbow.add(Self.angle(shoulder - elbowPoint, wrist - elbowPoint), at: time, key: side)
-            height.add((shoulder.y - wrist.y) / width, at: time, key: side)
-            // The wrist is measured against its own shoulder in shoulder widths, so walking around is not reach.
-            let reach = (wrist - shoulder) / width
-            if let x = wristX.add(reach.x, at: time, key: side), let y = wristY.add(reach.y, at: time, key: side) {
-                let p = SIMD2(x, y)
-                if let last = reachPoints[side]?.last, simd_distance(last, p) < 0.05 { continue }
-                reachPoints[side, default: []].append(p)
-            }
         }
     }
 
@@ -130,12 +102,7 @@ nonisolated struct SessionRecorder: Sendable {
         stats.pinchSeconds = painting
         stats.heatmap = Self.hundredths(heat)
         stats.sideHeatmaps = sideHeat.mapValues(Self.hundredths)
-        stats.gripCycles = gripCycles
         stats.romDegrees = abduction.peaks
-        stats.elbowExtension = elbow.peaks
-        stats.reachHeight = height.peaks
-        stats.reachArea = reachPoints.compactMapValues { $0.count >= 3 ? ConvexHull.area(of: $0) : nil }
-        stats.maxTrunkLean = lean.peaks[.left] ?? 0
         return stats
     }
 
