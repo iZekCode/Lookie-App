@@ -90,6 +90,9 @@ final class Playground {
         placePerches()
     }
 
+    // The page lays the fabric and the camera picture under the 3D view; the fabric board steps aside while they do.
+    func setBoardVisible(_ visible: Bool) { easel.setBoardVisible(visible) }
+
     private func apply(_ settings: CanvasSettings, was old: CanvasSettings) {
         if settings.volume != old.volume {
             audio.setVolume(settings.volume)
@@ -168,7 +171,7 @@ final class Playground {
         input.ingest(frame)
         let aspect = CGFloat(frame.imageAspect)
         if abs(aspect - imageAspect) > 0.001 { imageAspect = aspect }
-        if settings.showCamera {
+        if settings.cameraMode == .corner {
             previewHands = frame.hands.map { hand in
                 hand.joints.compactMap { joint in joint.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.y)) } }
             }

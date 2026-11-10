@@ -29,6 +29,10 @@ struct CanvasView: View {
         GeometryReader { proxy in
             let scale = proxy.size.width / 1561
             ZStack {
+                if cameraOverFabric {
+                    backdropLayers(size: proxy.size)
+                        .blur(radius: showingSettings ? 5 : 0)
+                }
                 CanvasSceneView(playground: playground)
                     .ignoresSafeArea()
                     .pointerInput(playground.pointer)
@@ -43,6 +47,7 @@ struct CanvasView: View {
         }
         .ignoresSafeArea()
         .animation(.easeInOut(duration: 0.2), value: showingSettings)
+        .onChange(of: cameraOverFabric, initial: true) { _, over in playground.setBoardVisible(!over) }
         .onAppear {
             playground.start()
             camera.hands.listen(owner: playground) { [playground] frame in playground.ingest(frame) }
@@ -70,7 +75,7 @@ struct CanvasView: View {
         .signDialog("Keluar tanpa menyimpan?", isPresented: $confirmingQuit, onConfirm: router.home)
     }
 
-    // The gear at the top left, the "Selesai" sign at the top right and, under it, the camera picture when it is switched on in the settings.
+    // The gear at the top left, the "Selesai" sign at the top right and, under it, the small camera picture when the settings choose option 2.
     private func hud(scale: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
             WoodSliceButton(scale: scale) { showingSettings = true }
@@ -78,7 +83,7 @@ struct CanvasView: View {
                 .padding(.top, 28 * scale)
             VStack(alignment: .trailing, spacing: 12) {
                 PaperButton(title: "Selesai", scale: scale, action: saveImage)
-                if playground.settings.showCamera && camera.status.isRunning {
+                if playground.settings.cameraMode.showsCorner(cameraRunning: camera.status.isRunning) {
                     cameraCard.transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .topTrailing)))
                 }
             }
@@ -88,6 +93,24 @@ struct CanvasView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .overlay(alignment: .top) { cameraNote }
+    }
+
+    private var cameraOverFabric: Bool {
+        playground.settings.cameraMode.showsFull(cameraRunning: camera.status.isRunning)
+    }
+
+    // The fabric with the see-through camera picture over it, both filling the window; the 3D view with the paint sits on top of them.
+    private func backdropLayers(size: CGSize) -> some View {
+        ZStack {
+            Image("canvasFabric")
+                .resizable()
+                .scaledToFill()
+            CameraPreview(previewLayer: camera.previewLayer, fillsView: true)
+                .opacity(CameraMode.cameraOpacity)
+        }
+        .frame(width: size.width, height: size.height)
+        .clipped()
+        .allowsHitTesting(false)
     }
 
     private func settingsBoard(scale: CGFloat) -> some View {

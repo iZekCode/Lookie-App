@@ -15,7 +15,7 @@ struct CanvasSettingsTests {
         #expect(settings.sensitivity == 1)
         #expect(settings.volume == 1)
         #expect(settings.showOutline)
-        #expect(!settings.showCamera)
+        #expect(settings.cameraMode == .off)
     }
 
     @Test func characterSizeStaysInRange() {

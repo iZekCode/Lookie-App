@@ -141,12 +141,12 @@ struct PlaygroundTests {
         #expect(!playground.hasDrawing)
     }
 
-    @Test func theCameraPicturesHandDotsOnlyShowWhileTheCameraSwitchIsOn() {
+    @Test func theCameraPicturesHandDotsOnlyShowInTheCornerCameraMode() {
         let playground = playground()
-        playground.settings.showCamera = true
+        playground.settings.cameraMode = .corner
         playground.ingest(cameraFrame(palm: SIMD2(0.5, 0.5), fist: true))
         #expect(playground.previewHands.count == 1)
-        playground.settings.showCamera = false
+        playground.settings.cameraMode = .full
         playground.ingest(cameraFrame(palm: SIMD2(0.5, 0.5), fist: true))
         #expect(playground.previewHands.isEmpty)
     }

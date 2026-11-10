@@ -12,9 +12,11 @@ import UIKit
 // Shows the one shared camera picture; only one view holds it at a time, the newest takes it.
 struct CameraPreview: UIViewRepresentable {
     let previewLayer: CameraPreviewLayer
+    var fillsView = false
 
     final class PreviewView: UIView {
         let previewLayer: CameraPreviewLayer
+        var fillsView = false
 
         init(previewLayer: CameraPreviewLayer) {
             self.previewLayer = previewLayer
@@ -30,6 +32,7 @@ struct CameraPreview: UIViewRepresentable {
             CATransaction.begin()
             CATransaction.setDisableActions(true)
             previewLayer.frame = bounds
+            previewLayer.videoGravity = fillsView ? .resizeAspectFill : .resizeAspect
             CATransaction.commit()
             if let connection = previewLayer.connection, connection.isVideoMirroringSupported {
                 connection.automaticallyAdjustsVideoMirroring = false
@@ -39,7 +42,14 @@ struct CameraPreview: UIViewRepresentable {
         }
     }
 
-    func makeUIView(context: Context) -> PreviewView { PreviewView(previewLayer: previewLayer) }
+    func makeUIView(context: Context) -> PreviewView {
+        let view = PreviewView(previewLayer: previewLayer)
+        view.fillsView = fillsView
+        return view
+    }
 
-    func updateUIView(_ uiView: PreviewView, context: Context) {}
+    func updateUIView(_ uiView: PreviewView, context: Context) {
+        uiView.fillsView = fillsView
+        uiView.setNeedsLayout()
+    }
 }
