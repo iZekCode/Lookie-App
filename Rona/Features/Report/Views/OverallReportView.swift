@@ -49,15 +49,15 @@ struct OverallReportView: View {
 
     private func cards(_ overall: OverallReport) -> some View {
         let days = overall.range.dayCount(calendar: stage.calendar)
-        let reviewed = "Ditinjau dalam \(days) hari terakhir"
+        let reviewed = String(localized: "Ditinjau dalam \(days) hari terakhir")
         return HStack(spacing: 26 * scale) {
             StatCard(icon: "reportController32", title: "Total Aktivitas",
-                     value: [.init(text: "\(overall.sessionCount)"), .init(text: "Sesi", isUnit: true)],
+                     value: [.init(text: "\(overall.sessionCount)"), .init(text: String(localized: "Sesi"), isUnit: true)],
                      note: percent(overall.sessionChange), trend: trend(overall.sessionChange), caption: reviewed)
             StatCard(icon: "reportCalendarCard", title: "Hari Aktif",
-                     value: [.init(text: "\(overall.activeDays)"), .init(text: "Hari", isUnit: true)],
-                     note: overall.streak >= 2 ? "\(overall.streak) kali berturut-turut" : nil,
-                     caption: overall.streakStart.map { "Dari tanggal \(dayName($0))" } ?? reviewed)
+                     value: [.init(text: "\(overall.activeDays)"), .init(text: String(localized: "Hari"), isUnit: true)],
+                     note: overall.streak >= 2 ? String(localized: "\(overall.streak) kali berturut-turut") : nil,
+                     caption: overall.streakStart.map { String(localized: "Dari tanggal \(dayName($0))") } ?? reviewed)
             StatCard(icon: "reportClock", title: "Total Durasi", value: duration(overall.totalDuration),
                      note: percent(overall.durationChange), trend: trend(overall.durationChange), caption: reviewed)
             StatCard(icon: "reportEye", title: "Aktivitas Terakhir", value: [.init(text: lastActivity(overall))], caption: reviewed)
@@ -69,7 +69,7 @@ struct OverallReportView: View {
     private func percent(_ change: Double?) -> String? {
         guard let change, abs(change) >= 0.005 else { return nil }
         let number = Int((abs(change) * 100).rounded())
-        return change > 0 ? "\(number)% kenaikan" : "\(number)% penurunan"
+        return change > 0 ? String(localized: "\(number)% kenaikan") : String(localized: "\(number)% penurunan")
     }
 
     private func trend(_ change: Double?) -> StatCard.Trend {
@@ -79,9 +79,10 @@ struct OverallReportView: View {
 
     private func duration(_ seconds: TimeInterval) -> [StatCard.Part] {
         let minutes = Int((seconds / 60).rounded())
-        guard minutes >= 60 else { return [.init(text: "\(minutes)"), .init(text: "menit", isUnit: true)] }
-        return [.init(text: "\(minutes / 60)"), .init(text: "jam", isUnit: true),
-                .init(text: "\(minutes % 60)"), .init(text: "menit", isUnit: true)]
+        let minuteUnit = String(localized: "Menit").lowercased()
+        guard minutes >= 60 else { return [.init(text: "\(minutes)"), .init(text: minuteUnit, isUnit: true)] }
+        return [.init(text: "\(minutes / 60)"), .init(text: String(localized: "jam"), isUnit: true),
+                .init(text: "\(minutes % 60)"), .init(text: minuteUnit, isUnit: true)]
     }
 
     private func lastActivity(_ overall: OverallReport) -> String {
