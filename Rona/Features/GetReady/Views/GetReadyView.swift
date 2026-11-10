@@ -28,7 +28,7 @@ struct GetReadyView: View {
         GeometryReader { proxy in
             let scale = proxy.size.width / 1561
             ZStack(alignment: .topLeading) {
-                TreehouseBackdrop(blur: 2, dim: 0.5)
+                WallBackdrop(size: proxy.size, dim: 0.5)
                 content(scale: scale, size: proxy.size)
                 TitleSign(title: "Kalibrasi", scale: scale)
                     .frame(width: proxy.size.width, alignment: .top)

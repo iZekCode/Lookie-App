@@ -8,13 +8,21 @@
 import SceneKit
 import SwiftUI
 
-// The review page: the painting's process plays first, then the finished painting sits on a springy sheet to grab and let go; the arrow paints more, "Ulangi" plays the process again and "Simpan" saves.
+// The review page: the painting's process plays first, then the finished painting sits on a springy sheet to grab and let go; the arrow paints more, "Ulangi" plays the process again and "Simpan" saves (the one-painting page in the gallery puts its own sign, "Hapus", where "Simpan" is).
 struct ReviewView: View {
     let stage: ReviewStage
     let relay: HandFrameRelay
     let audio: GrooveEngine
+    var replacesSave: ReplacementSign?
 
     @State private var frames: [String: CGRect] = [:]
+
+    // A sign that stands where "Simpan" would, for a page that shows a saved painting and has nothing to save.
+    struct ReplacementSign {
+        let title: LocalizedStringKey
+        var isDisabled = false
+        let action: () -> Void
+    }
 
     private static let space = "review"
 
@@ -89,8 +97,13 @@ struct ReviewView: View {
                     if stage.canReplay {
                         tracked(.replay) { PaperButton(title: "Ulangi", scale: scale) { stage.choose(.replay) } }
                     }
-                    tracked(.save) {
-                        PaperButton(title: stage.flow.isBusy ? "Menyimpan…" : "Simpan", scale: scale) { stage.choose(.save) }
+                    if let sign = replacesSave {
+                        PaperButton(title: sign.title, scale: scale, action: sign.action)
+                            .disabled(sign.isDisabled)
+                    } else {
+                        tracked(.save) {
+                            PaperButton(title: stage.flow.isBusy ? "Menyimpan…" : "Simpan", scale: scale) { stage.choose(.save) }
+                        }
                     }
                 }
             }

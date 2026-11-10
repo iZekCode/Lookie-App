@@ -80,15 +80,15 @@ struct FlowTests {
         #expect(Flow.afterRemoval(.report) == .report)
     }
 
-    @Test func thePaintingPageKeepsTheCameraOff() {
+    @Test func thePaintingPageUsesTheCameraForHands() {
         for origin in [ViewOrigin.gallery3D(index: 0), .gallery2D, .report] {
-            #expect(!Flow.open(UUID(), from: origin).usesCamera)
+            #expect(Flow.open(UUID(), from: origin).usesCamera)
         }
     }
 
     // MARK: The camera
 
-    @Test func onlyGetReadyTheCanvasReviewAndTheGalleryUseTheCamera() {
+    @Test func onlyGetReadyTheCanvasReviewTheGalleryAndThePaintingUseTheCamera() {
         #expect(Route.instruction(templateID: nil).usesCamera)
         #expect(Route.canvas(templateID: "a").usesCamera)
         #expect(Route.review(draftID: UUID()).usesCamera)
@@ -97,7 +97,7 @@ struct FlowTests {
         #expect(Route.gallery3D(start: 0, justHung: true).usesCamera)
         #expect(!Route.gallery2D.usesCamera)
         #expect(!Route.report.usesCamera)
-        #expect(!Route.viewPainting(id: UUID(), origin: .gallery2D).usesCamera)
+        #expect(Route.viewPainting(id: UUID(), origin: .gallery2D).usesCamera)
         #expect(!Route.performanceGate.usesCamera)
     }
 

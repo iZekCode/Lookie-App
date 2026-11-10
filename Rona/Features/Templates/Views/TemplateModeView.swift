@@ -55,7 +55,7 @@ struct TemplateModeView: View {
 #Preview(traits: .landscapeLeft) {
     GeometryReader { proxy in
         ZStack {
-            TreehouseBackdrop(blur: 2, dim: 0.5)
+            WallBackdrop(size: proxy.size)
             TemplateModeView(scale: proxy.size.width / 1561, onFree: {}, onTemplate: {})
         }
     }

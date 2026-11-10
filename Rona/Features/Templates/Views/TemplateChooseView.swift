@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// Second step of the picker: one big framed picture with its short title and a "Pilih" sign, and the other pictures below. Sizes follow the Figma frame, 1561 points wide.
+// Second step of the picker: one big framed picture (in the gallery's wooden frame) with its short title and a "Pilih" sign, and the other pictures below. Sizes follow the Figma frame, 1561 points wide.
 struct TemplateChooseView: View {
     let scale: CGFloat
     let designs: [TemplateDesign]
@@ -41,14 +41,10 @@ struct TemplateChooseView: View {
 
     private var hero: some View {
         VStack(spacing: 25 * scale) {
-            TemplateSketchView(design: selected)
-                .padding(48 * scale)
-                .frame(width: 1000 * scale, height: 651 * scale)
-                .background {
-                    Rectangle().fill(.white)
-                        .shadow(color: .black.opacity(0.25), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
-                }
-                .overlay(Rectangle().strokeBorder(Color(red: 0.94, green: 0.82, blue: 0.67), lineWidth: 12 * scale))
+            FigureFrame(width: 1000 * scale) {
+                TemplateSketchView(design: selected).padding(36 * scale)
+            }
+            .shadow(color: .black.opacity(0.25), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
             HStack {
                 Text(LocalizedStringKey(selected.title))
                     .font(Theme.signFont(size: Theme.FontSize.title * scale))
@@ -67,15 +63,11 @@ struct TemplateChooseView: View {
         return LazyVGrid(columns: columns, alignment: .leading, spacing: 32 * scale) {
             ForEach(designs.filter { $0.id != selected.id }) { design in
                 Button { pick(design) } label: {
-                    TemplateSketchView(design: design)
-                        .padding(24 * scale)
-                        .frame(width: 434.667 * scale, height: 298.667 * scale)
-                        .background {
-                            Rectangle().fill(.white)
-                                .shadow(color: .black.opacity(0.25), radius: 5.333 * scale, x: 6.667 * scale, y: 6.667 * scale)
-                        }
-                        .overlay(Rectangle().strokeBorder(Color(red: 0.94, green: 0.82, blue: 0.67), lineWidth: 8 * scale))
-                        .contentShape(Rectangle())
+                    FigureFrame(width: 434.667 * scale) {
+                        TemplateSketchView(design: design).padding(16 * scale)
+                    }
+                    .shadow(color: .black.opacity(0.25), radius: 5.333 * scale, x: 6.667 * scale, y: 6.667 * scale)
+                    .contentShape(Rectangle())
                 }
                 .buttonStyle(.tapSound)
                 .accessibilityLabel(LocalizedStringKey(design.title))
@@ -89,7 +81,7 @@ struct TemplateChooseView: View {
 #Preview(traits: .landscapeLeft) {
     GeometryReader { proxy in
         ZStack {
-            TreehouseBackdrop()
+            WallBackdrop(size: proxy.size, showsFloor: false)
             TemplateChooseView(scale: proxy.size.width / 1561, designs: TemplateCatalog.all, selected: .constant(TemplateCatalog.all[0]), onStart: { _ in })
         }
     }

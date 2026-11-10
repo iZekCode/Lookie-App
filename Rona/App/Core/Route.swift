@@ -57,7 +57,7 @@ nonisolated enum Route: Hashable, Sendable {
     // The pages that read the camera; the app turns it off everywhere else.
     var usesCamera: Bool {
         switch self {
-        case .instruction, .canvas, .review, .gallery3D: true
+        case .instruction, .canvas, .review, .gallery3D, .viewPainting: true
         default: false
         }
     }

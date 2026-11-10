@@ -28,7 +28,7 @@ struct TemplatePickerView: View {
         GeometryReader { proxy in
             let scale = proxy.size.width / 1561
             ZStack(alignment: .topLeading) {
-                TreehouseBackdrop(blur: step == .mode ? 2 : 0, dim: 0.5)
+                WallBackdrop(size: proxy.size, showsFloor: step == .mode, dim: 0.5)
                 switch step {
                 case .mode:
                     TemplateModeView(scale: scale, onFree: { pick(.freeCanvas) }, onTemplate: { step = .choose })

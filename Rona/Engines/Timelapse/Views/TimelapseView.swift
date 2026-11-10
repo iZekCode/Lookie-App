@@ -29,11 +29,10 @@ struct TimelapseView: View {
                         .allowsHitTesting(false)
                 }
                 if let camera = stage.camera, !stage.showsFinal {
-                    CameraTimelapseView(timelapse: camera, progress: { stage.progress })
-                        .frame(width: 240, height: 180)
-                        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(.white, lineWidth: 4))
-                        .shadow(color: .black.opacity(0.2), radius: 8, y: 3)
+                    FigureFrame(width: 260) {
+                        CameraTimelapseView(timelapse: camera, progress: { stage.progress })
+                    }
+                    .shadow(color: .black.opacity(0.25), radius: 5.333, x: 6.667, y: 6.667)
                         .padding(.top, showsButton ? 24 + Theme.minTap + 12 : 24)
                         .padding(.trailing, 24)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)

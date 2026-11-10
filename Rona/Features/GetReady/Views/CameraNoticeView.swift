@@ -41,8 +41,10 @@ struct CameraNoticeView: View {
 }
 
 #Preview {
-    ZStack {
-        TreehouseBackdrop()
-        CameraNoticeView(mode: .denied, openSettings: {}, carryOn: {})
+    GeometryReader { proxy in
+        ZStack {
+            WallBackdrop(size: proxy.size, dim: 0.5)
+            CameraNoticeView(mode: .denied, openSettings: {}, carryOn: {})
+        }
     }
 }
