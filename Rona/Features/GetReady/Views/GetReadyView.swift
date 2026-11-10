@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// Calibration before painting: stand inside the dotted guides until they turn green; it moves on by itself. Sizes follow the Figma frame, 1561 points wide.
+// Calibration before painting: stand inside the dotted guides until they turn green; it moves on by itself, and "Lewati" is there for touch. Sizes follow the Figma frame, 1561 points wide.
 struct GetReadyView: View {
     let router: AppRouter
     let templateID: String?
@@ -35,6 +35,11 @@ struct GetReadyView: View {
                 WoodBackButton(scale: scale) { router.go(Flow.paint) }
                     .padding(.leading, 28 * scale)
                     .padding(.top, 24 * scale)
+                if stage.mode != .denied && stage.mode != .unavailable {
+                    PaperButton(title: "Lewati", scale: scale, action: stage.skip)
+                        .padding(.leading, 1247 * scale)
+                        .padding(.top, 39 * scale)
+                }
             }
         }
         .ignoresSafeArea()
