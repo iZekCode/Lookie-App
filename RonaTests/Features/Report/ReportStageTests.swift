@@ -16,12 +16,8 @@ struct ReportStageTests {
         return calendar
     }()
 
-    private func date(_ day: Int, hour: Int = 12) -> Date {
-        calendar.date(from: DateComponents(year: 2026, month: 11, day: day, hour: hour))!
-    }
-
-    private struct FixedQuest: QuestSource {
-        func quest(on date: Date) -> Quest { Quest(id: "circle", title: "Lingkaran") }
+    private func date(_ day: Int, month: Int = 11, hour: Int = 12) -> Date {
+        calendar.date(from: DateComponents(year: 2026, month: month, day: day, hour: hour))!
     }
 
     private actor Fake: GalleryRepository, StatsRepository {
@@ -51,68 +47,106 @@ struct ReportStageTests {
     }
 
     private func stage(_ fake: Fake) -> ReportStage {
-        ReportStage(gallery: fake, stats: fake, quests: FixedQuest(), calendar: calendar, today: date(8))
+        ReportStage(gallery: fake, stats: fake, calendar: calendar, today: date(8))
     }
 
-    @Test func startsOnTodayAndLoadsItsReport() async throws {
-        let today = Painting(templateID: "circle", paintedAt: date(8, hour: 9))
+    private func stats(duration: TimeInterval) -> SessionStats {
         var s = SessionStats()
-        s.romDegrees = [.left: 70]
-        let stage = stage(Fake([today], stats: [today.id: s]))
-
-        await stage.load()
-
-        #expect(stage.phase == .ready)
-        #expect(stage.isDayReady)
-        let report = stage.report
-        #expect(report.paintings == [today])
-        #expect(report.questDone)
-        #expect(report.stats?.highestROM == [.left: 70])
+        s.duration = duration
+        return s
     }
 
-    @Test func choosingAnotherDayLoadsThatDaysStatsOnce() async {
-        let other = Painting(paintedAt: date(3))
-        var s = SessionStats()
-        s.gripCycles = [.right: 2]
-        let fake = Fake([other], stats: [other.id: s])
-        let stage = stage(fake)
-        await stage.load()
-
-        stage.select(date(3, hour: 20))
-        #expect(stage.isDayReady == false)
-        await stage.loadSelectedDay()
-        await stage.loadSelectedDay()
-
-        #expect(stage.isDayReady)
-        #expect(stage.report.stats?.gripCycles == [.right: 2])
-        #expect(await fake.statsReads == 1)
+    @Test func startsOnTodayInDailyModeAndSelectsTheNewestPainting() async {
+        let early = Painting(paintedAt: date(8, hour: 9)), late = Painting(paintedAt: date(8, hour: 15))
+        let s = stage(Fake([early, late], stats: [early.id: stats(duration: 100), late.id: stats(duration: 200)]))
+        await s.load()
+        #expect(s.phase == .ready)
+        #expect(s.mode == .daily)
+        #expect(s.day == calendar.startOfDay(for: date(8)))
+        #expect(s.selectedPaintingID == late.id)
+        #expect(s.selectedSession?.stats.duration == 200)
+        #expect(s.isDayReady)
     }
 
-    @Test func paintingMadeByTouchHasNoStats() async {
-        let touch = Painting(paintedAt: date(8, hour: 10))
-        let stage = stage(Fake([touch]))
-        await stage.load()
-        #expect(stage.report.paintings == [touch])
-        #expect(stage.report.stats == nil)
+    @Test func selectingADayShowsItsPaintingsAndTheNewestOne() async {
+        let a = Painting(paintedAt: date(5, hour: 9)), b = Painting(paintedAt: date(5, hour: 16))
+        let s = stage(Fake([a, b, Painting(paintedAt: date(8))]))
+        await s.load()
+        await s.selectDay(date(5))
+        #expect(s.dayPaintings.map(\.id) == [b.id, a.id])
+        #expect(s.selectedPaintingID == b.id)
+        #expect(s.isDayReady)
     }
 
-    @Test func marksTheDaysOfTheShownMonthAndMovesBetweenMonths() async {
-        let nov = Painting(paintedAt: date(8))
-        let dec = Painting(paintedAt: calendar.date(from: DateComponents(year: 2026, month: 12, day: 2, hour: 9))!)
-        let stage = stage(Fake([nov, dec]))
-        await stage.load()
-
-        #expect(stage.markedDays == [calendar.startOfDay(for: date(8))])
-        stage.shiftMonth(by: 1)
-        #expect(stage.markedDays.count == 1)
-        #expect(stage.markedDays != [calendar.startOfDay(for: date(8))])
-        stage.shiftMonth(by: -1)
-        #expect(stage.markedDays == [calendar.startOfDay(for: date(8))])
+    @Test func anEmptyDayHasNoSelection() async {
+        let s = stage(Fake([Painting(paintedAt: date(8))]))
+        await s.load()
+        await s.selectDay(date(3))
+        #expect(s.dayPaintings.isEmpty)
+        #expect(s.selectedPaintingID == nil)
+        #expect(s.selectedSession == nil)
     }
 
-    @Test func failureShowsTheFailedPhase() async {
-        let stage = stage(Fake([], failing: true))
-        await stage.load()
-        #expect(stage.phase == .failed)
+    @Test func selectingAPaintingChangesTheSession() async {
+        let a = Painting(paintedAt: date(8, hour: 9)), b = Painting(paintedAt: date(8, hour: 15))
+        let s = stage(Fake([a, b], stats: [a.id: stats(duration: 100), b.id: stats(duration: 200)]))
+        await s.load()
+        s.selectPainting(a.id)
+        #expect(s.selectedSession?.stats.duration == 100)
+    }
+
+    @Test func aTouchPaintingIsSelectableButHasNoSession() async {
+        let touch = Painting(paintedAt: date(8))
+        let s = stage(Fake([touch]))
+        await s.load()
+        #expect(s.selectedPaintingID == touch.id)
+        #expect(s.selectedSession == nil)
+    }
+
+    @Test func statsAreReadOnlyOncePerPainting() async {
+        let a = Painting(paintedAt: date(8)), b = Painting(paintedAt: date(5))
+        let fake = Fake([a, b], stats: [a.id: stats(duration: 1), b.id: stats(duration: 2)])
+        let s = stage(fake)
+        await s.load()
+        await s.selectDay(date(5))
+        await s.selectDay(date(8))
+        await s.selectDay(date(5))
+        #expect(await fake.statsReads == 2)
+    }
+
+    @Test func overallWeekBuildsAReportWithTheWeekRange() async {
+        let s = stage(Fake([Painting(paintedAt: date(3)), Painting(paintedAt: date(6)), Painting(paintedAt: date(1, month: 10))]))
+        await s.load()
+        await s.setMode(.overall)
+        #expect(s.mode == .overall)
+        #expect(s.preset == .week)
+        #expect(s.range.dayCount(calendar: calendar) == 7)
+        #expect(s.overall?.sessionCount == 2)
+        #expect(s.isRangeReady)
+    }
+
+    @Test func theAllPresetReachesBackToTheOldestPaintingWithoutAComparison() async {
+        let s = stage(Fake([Painting(paintedAt: date(3)), Painting(paintedAt: date(1, month: 10))]))
+        await s.load()
+        await s.setMode(.overall)
+        await s.selectPreset(.all)
+        #expect(s.overall?.sessionCount == 2)
+        #expect(s.overall?.sessionChange == nil)
+    }
+
+    @Test func aCustomRangeClearsThePreset() async {
+        let s = stage(Fake([Painting(paintedAt: date(3)), Painting(paintedAt: date(6))]))
+        await s.load()
+        await s.setMode(.overall)
+        await s.selectRange(start: date(6), end: date(2))
+        #expect(s.preset == nil)
+        #expect(s.range.start == calendar.startOfDay(for: date(2)))
+        #expect(s.overall?.sessionCount == 2)
+    }
+
+    @Test func aFailingGalleryGivesTheFailedPhase() async {
+        let s = stage(Fake([], failing: true))
+        await s.load()
+        #expect(s.phase == .failed)
     }
 }

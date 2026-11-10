@@ -10,85 +10,130 @@ import Foundation
 import ImageIO
 import Observation
 
-// Drives the Report page: loads the paintings from this iPad, then the movement stats of the chosen day only.
+// Drives the Report page: loads the paintings from this iPad, then the movement stats of the day, painting or date range being looked at.
 @Observable
 final class ReportStage {
+    enum Mode: Equatable {
+        case daily, overall
+    }
+
     enum Phase: Equatable {
         case loading, ready, failed
     }
 
     private(set) var phase: Phase = .loading
+    private(set) var mode: Mode = .daily
     private(set) var paintings: [Painting] = []
-    private(set) var month: Date
-    private(set) var selected: Date
+
+    private(set) var day: Date
+    private(set) var selectedPaintingID: Painting.ID?
     private(set) var loadedDay: Date?
+
+    private(set) var range: ReportRange
+    private(set) var preset: ReportRange.Preset?
+    private(set) var overall: OverallReport?
 
     @ObservationIgnored private let gallery: any GalleryRepository
     @ObservationIgnored private let statsStore: any StatsRepository
-    @ObservationIgnored private let quests: any QuestSource
     @ObservationIgnored let calendar: Calendar
+    @ObservationIgnored private let today: Date
     @ObservationIgnored private var sessions: [Painting.ID: SessionStats] = [:]
     @ObservationIgnored private var statsChecked: Set<Painting.ID> = []
     @ObservationIgnored private var thumbnails: [Painting.ID: CGImage] = [:]
 
-    init(gallery: any GalleryRepository, stats: any StatsRepository, quests: any QuestSource = DailyQuestSource(),
-         calendar: Calendar = .indonesian, today: Date = Date()) {
+    init(gallery: any GalleryRepository, stats: any StatsRepository, calendar: Calendar = .indonesian, today: Date = Date()) {
         self.gallery = gallery
         statsStore = stats
-        self.quests = quests
         self.calendar = calendar
-        selected = calendar.startOfDay(for: today)
-        month = calendar.startOfDay(for: today)
+        self.today = calendar.startOfDay(for: today)
+        day = calendar.startOfDay(for: today)
+        range = ReportRange.preset(.week, endingOn: today, earliest: nil, calendar: calendar)
     }
 
-    var markedDays: Set<Date> { paintings.daysWithPaintings(in: month, calendar: calendar) }
-    var questDays: Set<Date> { paintings.questDays(source: quests, calendar: calendar) }
-    var isDayReady: Bool { loadedDay == selected }
+    // MARK: Daily
 
-    var report: DayReport {
-        DayReport(day: selected, paintings: paintings, sessions: sessions,
-                  questID: quests.quest(on: selected).id, calendar: calendar)
+    var dayPaintings: [Painting] { paintings.paintings(on: day, calendar: calendar) }
+    var isDayReady: Bool { loadedDay == day }
+    var isRangeReady: Bool { overall?.range == range }
+
+    // The chosen painting with its stats; nil when none is chosen or it was made by touch.
+    var selectedSession: PaintingSession? {
+        guard let id = selectedPaintingID, let painting = dayPaintings.first(where: { $0.id == id }),
+              let stats = sessions[id] else { return nil }
+        return PaintingSession(painting: painting, stats: stats)
     }
 
-    // The stats of the chosen day's paintings that have any, newest first.
-    var daySessions: [PaintingSession] {
-        report.paintings.compactMap { painting in sessions[painting.id].map { PaintingSession(painting: painting, stats: $0) } }
-    }
+    func markedDays(in month: Date) -> Set<Date> { paintings.daysWithPaintings(in: month, calendar: calendar) }
 
     func load() async {
         do {
             paintings = try await gallery.paintings()
             phase = .ready
-            await loadSelectedDay()
+            await selectDay(day)
         } catch {
             phase = .failed
         }
     }
 
-    func select(_ day: Date) {
-        selected = calendar.startOfDay(for: day)
+    func selectDay(_ chosen: Date) async {
+        let target = calendar.startOfDay(for: chosen)
+        day = target
+        let ofDay = dayPaintings
+        selectedPaintingID = ofDay.first?.id
+        await loadStats(for: ofDay)
+        if day == target { loadedDay = target }
     }
 
-    func shiftMonth(by months: Int) {
-        guard let next = calendar.date(byAdding: .month, value: months, to: month) else { return }
-        month = next
+    func selectPainting(_ id: Painting.ID) {
+        selectedPaintingID = id
     }
 
-    // Reads the stats of the chosen day's paintings once; a painting made by touch has none.
-    func loadSelectedDay() async {
-        let day = selected
-        for painting in paintings.paintings(on: day, calendar: calendar) where !statsChecked.contains(painting.id) {
+    // MARK: Overall
+
+    func setMode(_ newMode: Mode) async {
+        mode = newMode
+        if newMode == .overall, overall == nil { await selectPreset(.week) }
+    }
+
+    func selectPreset(_ chosen: ReportRange.Preset) async {
+        let earliest = paintings.filter { !$0.isDeleted }.map(\.paintedAt).min()
+        preset = chosen
+        range = ReportRange.preset(chosen, endingOn: today, earliest: earliest, calendar: calendar)
+        await buildOverall()
+    }
+
+    func selectRange(start: Date, end: Date) async {
+        preset = nil
+        range = ReportRange(start: start, end: end, calendar: calendar)
+        await buildOverall()
+    }
+
+    private func buildOverall() async {
+        let target = range
+        let wanted = paintings.filter { !$0.isDeleted }.filter {
+            target.contains($0.paintedAt, calendar: calendar) || target.previous(calendar: calendar).contains($0.paintedAt, calendar: calendar)
+        }
+        await loadStats(for: wanted)
+        guard range == target else { return }
+        overall = OverallReport(range: target, paintings: paintings, stats: sessions,
+                                compareWithPrevious: preset != .all, calendar: calendar)
+    }
+
+    // MARK: Stats and pictures
+
+    // Reads the stats of some paintings once; a painting made by touch has none.
+    private func loadStats(for list: [Painting]) async {
+        for painting in list where !statsChecked.contains(painting.id) {
             if let stats = try? await statsStore.stats(for: painting.id) { sessions[painting.id] = stats }
             statsChecked.insert(painting.id)
         }
-        if selected == day { loadedDay = day }
     }
 
     // A small picture of a painting for the day's strip; nil if the file is gone.
     func thumbnail(for id: Painting.ID) async -> CGImage? {
         if let cached = thumbnails[id] { return cached }
         guard let data = try? await gallery.imageData(for: id) else { return nil }
-        let image = await Task.detached(priority: .utility) { Self.decode(data, maxPixels: 320) }.value
+        let image = await Task.detached(priority: .utility) { Self.decode(data, maxPixels: 640) }.value
         if let image { thumbnails[id] = image }
         return image
     }

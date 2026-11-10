@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The report page for a parent or therapist: a month calendar on the left, and on the right the movement numbers of the chosen day.
+// The report page for a parent or therapist: the numbers of one painting, or of a whole date range.
 struct ReportView: View {
     let router: AppRouter
     @State private var stage: ReportStage
@@ -35,7 +35,6 @@ struct ReportView: View {
             .padding(24)
         }
         .task { await stage.load() }
-        .task(id: stage.selected) { await stage.loadSelectedDay() }
     }
 
     @ViewBuilder private var content: some View {
@@ -53,11 +52,9 @@ struct ReportView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .ready:
-            HStack(alignment: .top, spacing: 24) {
-                MonthCalendarCard(stage: stage)
-                    .frame(maxWidth: .infinity)
-                DayDetailView(stage: stage, router: router)
-                    .frame(maxWidth: .infinity)
+            switch stage.mode {
+            case .daily: DailyReportView(stage: stage, router: router)
+            case .overall: OverallReportView(stage: stage)
             }
         }
     }
