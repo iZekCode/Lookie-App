@@ -128,12 +128,11 @@ struct CritterTests {
         #expect(asleep.clock < awake.clock * 0.1)
     }
 
-    @Test func asleepTheColourIsMuted() {
+    @Test func asleepTheColourIsNotMuted() {
         let critter = makeCritter(withFace: false)
         critter.sleepiness = 1
         run(critter, frames: 1500)
-        let muted = mix(critter.color, SIMD3(0.84, 0.82, 0.78), 0.55)
-        #expect(simd_distance(critter.displayedColor, muted) < 0.02)
+        #expect(simd_distance(critter.displayedColor, critter.color) < 0.001)
     }
 
     @Test func asleepTheBeatDoesNotReachIt() {

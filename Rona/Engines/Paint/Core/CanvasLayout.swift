@@ -23,7 +23,7 @@ nonisolated struct CanvasLayout: Sendable {
     static let characterZ: Float = 0.3
     static let characterRadius: Float = 0.3
     static let characterWakeRadius: Float = 0.9
-    static let characterBottomMargin: Float = 0.1
+    static let characterBottomMargin: Float = 0.3
     static let characterMaxSpacing: Float = 1.0
 
     private(set) var aspect: Float = 16.0 / 10.0

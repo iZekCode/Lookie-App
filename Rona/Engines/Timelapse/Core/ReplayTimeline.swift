@@ -9,7 +9,7 @@ import Foundation
 
 // How a recorded sitting becomes a short replay: long pauses are cut short and a long sitting is sped up to fit; a short one plays in real time.
 nonisolated struct ReplayTimeline: Equatable, Sendable {
-    static let targetSeconds = 18.0
+    static let targetSeconds = 5.0
     static let idleGap = 1.5
     static let idleReplacement = 0.25
 

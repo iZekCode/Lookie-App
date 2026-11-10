@@ -18,6 +18,8 @@ final class HandInput {
         var pose: HandPose { poseFilter.pose }
         var filter = OneEuroFilter2D(minCutoff: 1.2, beta: 0.7, derivativeCutoff: 1.2)
         var palmImage: SIMD2<Float> = .zero
+        var palmVelocity: SIMD2<Float> = .zero
+        var hasPalm = false
         var target: SIMD2<Float> = .zero
         var targetVelocity: SIMD2<Float> = .zero
         var lastSample: Double = 0
@@ -39,16 +41,13 @@ final class HandInput {
     func ingest(_ frame: HandFrame, now: Double = CACurrentMediaTime()) {
         let readings = frame.hands.compactMap { PalmReading($0, aspect: frame.imageAspect) }
 
-        var available = Array(tracked.indices)
-        for reading in readings.prefix(2) {
-            var best: Int?
-            var bestDistance: Float = 0.35
-            for i in available {
-                let d = simd_distance(tracked[i].palmImage, reading.palm)
-                if d < bestDistance { bestDistance = d; best = i }
-            }
-            if let i = best {
-                available.removeAll { $0 == i }
+        let seen = Array(readings.prefix(2))
+        let costs = seen.map { reading in
+            tracked.map { simd_distance(expectedPalm(of: $0, now: now), reading.palm) }
+        }
+        let matches = HandMatcher.assign(costs: costs, limit: 0.35)
+        for (reading, match) in zip(seen, matches) {
+            if let i = match {
                 update(&tracked[i], with: reading, now: now)
             } else if tracked.count < 2 {
                 let uv = viewUV(fromImage: reading.palm)
@@ -65,11 +64,24 @@ final class HandInput {
         tracked.removeAll { now - $0.lastSample > 0.6 }
     }
 
+    // Where a followed hand should be by now, judged from how it was moving, so two hands passing each other are not mixed up.
+    private func expectedPalm(of hand: Tracked, now: Double) -> SIMD2<Float> {
+        let ahead = Float(min(max(now - hand.lastSample, 0), 0.15))
+        return hand.palmImage + hand.palmVelocity * ahead
+    }
+
     private func update(_ hand: inout Tracked, with reading: PalmReading, now: Double) {
         let dt = Float(min(max(now - hand.lastSample, 1.0 / 120.0), 0.1))
         hand.poseFilter.feed(reading)
         let filtered = hand.filter.filter(reading.palm, dt: dt)
         let span = Self.reachMax - Self.reachMin
+        if hand.hasPalm {
+            var moving = (reading.palm - hand.palmImage) / dt
+            let speed = simd_length(moving)
+            if speed > 4 { moving *= 4 / speed }
+            hand.palmVelocity = hand.palmVelocity * 0.4 + moving * 0.6
+        }
+        hand.hasPalm = true
         hand.palmImage = reading.palm
         hand.target = viewUV(fromImage: filtered)
         let v = hand.filter.velocity / span
