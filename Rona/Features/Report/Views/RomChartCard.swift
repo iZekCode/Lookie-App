@@ -15,18 +15,21 @@ struct RomChartCard: View {
     let oneDay: Bool
 
     private struct Entry: Identifiable {
-        let id = UUID()
         let at: Date
         let side: Side
+        let run: Int
         let degrees: Double
+
+        var id: String { "\(side.rawValue)-\(run)-\(at.timeIntervalSince1970)" }
     }
 
     private var entries: [Entry] {
-        points.flatMap { point -> [Entry] in
-            var list: [Entry] = []
-            if let left = point.left { list.append(Entry(at: point.at, side: .left, degrees: left)) }
-            if let right = point.right { list.append(Entry(at: point.at, side: .right, degrees: right)) }
-            return list
+        [Side.left, .right].flatMap { side in
+            OverallReport.romRuns(points, side: side).enumerated().flatMap { index, run in
+                run.compactMap { point in
+                    (side == .left ? point.left : point.right).map { Entry(at: point.at, side: side, run: index, degrees: $0) }
+                }
+            }
         }
     }
 
@@ -57,7 +60,7 @@ struct RomChartCard: View {
 
     private var chart: some View {
         Chart(entries) { entry in
-            LineMark(x: .value("Waktu", entry.at), y: .value("Derajat", entry.degrees), series: .value("Tangan", entry.side.rawValue))
+            LineMark(x: .value("Waktu", entry.at), y: .value("Derajat", entry.degrees), series: .value("Garis", "\(entry.side.rawValue)-\(entry.run)"))
                 .foregroundStyle(by: .value("Tangan", entry.side.rawValue))
                 .lineStyle(StrokeStyle(lineWidth: 2 * scale))
             PointMark(x: .value("Waktu", entry.at), y: .value("Derajat", entry.degrees))

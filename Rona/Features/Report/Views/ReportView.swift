@@ -34,7 +34,6 @@ struct ReportView: View {
             }
             .environment(\.reportScale, scale)
         }
-        .environment(\.locale, Locale(identifier: "id_ID"))
         .task { await stage.load() }
     }
 

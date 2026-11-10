@@ -52,7 +52,7 @@ struct RangeCalendar: View {
         HStack {
             arrow("chevron.left", by: -1, label: "Bulan sebelumnya")
             Spacer()
-            Text(month, format: Date.FormatStyle(locale: calendar.locale ?? .current, calendar: calendar, timeZone: calendar.timeZone)
+            Text(month, format: Date.FormatStyle(locale: .current, calendar: calendar, timeZone: calendar.timeZone)
                 .month(.wide).year())
                 .font(ReportFont.make(26 * scale, .bold))
                 .foregroundStyle(.black)

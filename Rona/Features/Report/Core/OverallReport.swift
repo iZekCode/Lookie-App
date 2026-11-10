@@ -64,6 +64,22 @@ nonisolated struct OverallReport: Equatable, Sendable {
         return calendar.dateComponents([.day], from: from, to: to).day
     }
 
+    // The points of one hand cut into unbroken runs, so a day without a number for that hand leaves a gap in the line.
+    static func romRuns(_ points: [RomPoint], side: Side) -> [[RomPoint]] {
+        var runs: [[RomPoint]] = []
+        var current: [RomPoint] = []
+        for point in points {
+            if (side == .left ? point.left : point.right) != nil {
+                current.append(point)
+            } else if !current.isEmpty {
+                runs.append(current)
+                current = []
+            }
+        }
+        if !current.isEmpty { runs.append(current) }
+        return runs
+    }
+
     private static func duration(of paintings: [Painting], stats: [Painting.ID: SessionStats]) -> TimeInterval {
         paintings.reduce(0) { $0 + (stats[$1.id]?.duration ?? 0) }
     }

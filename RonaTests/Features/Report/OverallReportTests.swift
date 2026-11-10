@@ -126,6 +126,15 @@ struct OverallReportTests {
         #expect(off.sessionChange == nil)
     }
 
+    @Test func romRunsBreakWhereAHandHasNoNumber() {
+        let points = [OverallReport.RomPoint(at: at(3), left: 90, right: 70),
+                      OverallReport.RomPoint(at: at(4), left: nil, right: 75),
+                      OverallReport.RomPoint(at: at(5), left: 95, right: 80)]
+        #expect(OverallReport.romRuns(points, side: .left).map { $0.map(\.at) } == [[at(3)], [at(5)]])
+        #expect(OverallReport.romRuns(points, side: .right).count == 1)
+        #expect(OverallReport.romRuns([], side: .left).isEmpty)
+    }
+
     @Test func daysSinceTheLastActivityCountsWholeDays() {
         let r = report([painting(5, hour: 23)])
         #expect(r.daysSinceLastActivity(today: at(8, hour: 1), calendar: calendar) == 3)

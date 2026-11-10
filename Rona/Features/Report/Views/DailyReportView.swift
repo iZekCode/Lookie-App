@@ -65,7 +65,7 @@ struct DailyReportView: View {
     }
 
     private var dateTitle: String {
-        stage.day.formatted(Date.FormatStyle(locale: Locale(identifier: "id_ID"), calendar: stage.calendar, timeZone: stage.calendar.timeZone)
+        stage.day.formatted(Date.FormatStyle(locale: .current, calendar: stage.calendar, timeZone: stage.calendar.timeZone)
             .day(.twoDigits).month(.wide).year())
     }
 

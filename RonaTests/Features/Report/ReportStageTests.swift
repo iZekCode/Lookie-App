@@ -144,6 +144,13 @@ struct ReportStageTests {
         #expect(s.overall?.sessionCount == 2)
     }
 
+    @Test func switchingToOverallBeforeTheLoadFinishesStillShowsThePaintings() async {
+        let s = stage(Fake([Painting(paintedAt: date(3)), Painting(paintedAt: date(6))]))
+        await s.setMode(.overall)
+        await s.load()
+        #expect(s.overall?.sessionCount == 2)
+    }
+
     @Test func aFailingGalleryGivesTheFailedPhase() async {
         let s = stage(Fake([], failing: true))
         await s.load()

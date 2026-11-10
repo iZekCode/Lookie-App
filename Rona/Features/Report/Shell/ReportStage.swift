@@ -70,6 +70,9 @@ final class ReportStage {
             paintings = try await gallery.paintings()
             phase = .ready
             await selectDay(day)
+            if overall != nil {
+                if let preset { await selectPreset(preset) } else { await buildOverall() }
+            }
         } catch {
             phase = .failed
         }

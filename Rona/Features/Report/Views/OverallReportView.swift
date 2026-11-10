@@ -94,16 +94,14 @@ struct OverallReportView: View {
         }
     }
 
-    private var indonesian: Locale { Locale(identifier: "id_ID") }
-
     private func dayName(_ day: Date) -> String {
-        day.formatted(Date.FormatStyle(locale: indonesian, calendar: stage.calendar, timeZone: stage.calendar.timeZone).day().month(.wide))
+        day.formatted(Date.FormatStyle(locale: .current, calendar: stage.calendar, timeZone: stage.calendar.timeZone).day().month(.wide))
     }
 
     private var periodTitle: String {
         if stage.preset == .all { return String(localized: "Semua waktu") }
         let formatter = DateFormatter()
-        formatter.locale = indonesian
+        formatter.locale = .current
         formatter.calendar = stage.calendar
         formatter.timeZone = stage.calendar.timeZone
         formatter.dateFormat = "d MMM, yyyy"
