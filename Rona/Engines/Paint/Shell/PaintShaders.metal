@@ -181,7 +181,7 @@ kernel void paintStep(texture2d<float, access::sample> paintIn [[texture(0)]],
         const float fast = st.nca.x > 0.5 ? smoothstep(P.ncaSpeed.x, P.ncaSpeed.y, length(st.motion.xy) * P.frame.z) : 0.0;
         // The brush drags whatever wet paint it passes through, and combs its own bristle marks into it.
         float push = saturate(1.1 - x);
-        velocity = mix(velocity, st.motion.xy, push * mix(st.motion.w, 0.95, fast));
+        velocity = mix(velocity, st.motion.xy, push * mix(st.motion.w, 0.6, fast));
         // Runny paint slides downhill (texture y points down) while the brush keeps it wet.
         velocity.y += runs * 160.0 * push;
         wet = max(wet, push);

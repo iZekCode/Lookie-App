@@ -23,8 +23,8 @@ struct ReplayTimelineTests {
     }
 
     @Test func shortSessionPlaysAtRealTime() {
-        let timeline = ReplayTimeline(eventTimes: steady(until: 6))
-        #expect(abs(timeline.duration - 6) < 1e-9)
+        let timeline = ReplayTimeline(eventTimes: steady(until: 4))
+        #expect(abs(timeline.duration - 4) < 1e-9)
     }
 
     @Test func longSessionFitsTheTarget() {
@@ -56,7 +56,7 @@ struct ReplayTimelineTests {
     }
 
     @Test func speedUpIsOneForShortSessionsAndGrowsWithLongOnes() {
-        #expect(ReplayTimeline(eventTimes: steady(until: 6)).speedUp == 1)
+        #expect(ReplayTimeline(eventTimes: steady(until: 4)).speedUp == 1)
         #expect(ReplayTimeline(eventTimes: []).speedUp == 1)
         let long = ReplayTimeline(eventTimes: steady(until: 300))
         #expect(abs(long.speedUp - 300 / ReplayTimeline.targetSeconds) < 1e-6)

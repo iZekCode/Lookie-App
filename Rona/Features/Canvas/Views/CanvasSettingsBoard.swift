@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The settings board over the canvas: volume, brush size, how far the hand reaches, and the switches for the drawing guide (only on a template) and the camera picture, then three wooden signs to carry on, leave or start over. Sizes follow the Figma frame, 1561 points wide.
+// The settings board over the canvas (a tap on the dark area around the board carries on painting): volume, brush size, how far the hand reaches, and the switches for the drawing guide (only on a template) and the camera picture, then three wooden signs to carry on, leave or start over. Sizes follow the Figma frame, 1561 points wide.
 struct CanvasSettingsBoard: View {
     @Binding var settings: CanvasSettings
     let scale: CGFloat
@@ -24,10 +24,12 @@ struct CanvasSettingsBoard: View {
         ZStack(alignment: .topLeading) {
             Color.black.opacity(0.6)
                 .contentShape(Rectangle())
-                .onTapGesture {}
+                .onTapGesture(perform: resume)
             Image("boardWood")
                 .resizable()
                 .frame(width: 1056.8 * scale, height: 699.4 * scale)
+                .contentShape(Rectangle())
+                .onTapGesture {}
                 .shadow(color: .black.opacity(0.35), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
                 .offset(x: 253 * scale, y: 214 * scale)
             SignButton(title: "Pengaturan", width: 300 * scale, bold: true) {}

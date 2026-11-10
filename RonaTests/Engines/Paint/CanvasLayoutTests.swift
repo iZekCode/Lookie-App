@@ -40,9 +40,8 @@ struct CanvasLayoutTests {
             for slot in slots {
                 #expect(abs(slot.x) + CanvasLayout.characterRadius <= view.x + 1e-4)
                 #expect(slot.y < CanvasLayout.cameraY)
-                // The centre is on screen, the lower part tucks below the bottom edge.
-                #expect(slot.y > CanvasLayout.cameraY - view.y)
-                #expect(slot.y - CanvasLayout.characterRadius < CanvasLayout.cameraY - view.y)
+                // The whole body is on screen, just above the bottom edge.
+                #expect(slot.y - CanvasLayout.characterRadius >= CanvasLayout.cameraY - view.y)
             }
         }
     }

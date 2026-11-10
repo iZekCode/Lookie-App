@@ -40,7 +40,7 @@ final class PaintLayer {
 
     // MARK: Tuning
 
-    private static let dryRate: Float = 0.9
+    private static let dryRate: Float = 3.0
     private static let leveling: Float = 2
     private static let damping: Float = 5
     private static let gravity: Float = 260
@@ -69,7 +69,7 @@ final class PaintLayer {
     private static let ncaPatchEdge = SIMD2<Float>(0.02, 0.2)
     private static let ncaPatchBias: Float = 0.05
     private static let ncaSlowSpeed: Float = 0.4
-    private static let ncaFastSpeed: Float = 2
+    private static let ncaFastSpeed: Float = 8
 
     private let width: Int
     private let height: Int

@@ -148,8 +148,6 @@ class Critter {
         squash.step(to: SIMD3(1 / stretch + beat + puff * 0.5, stretch - beat * 0.8, 1 + puff),
                     stiffness: 220, damping: 9, dt: dt)
 
-        let shown = mix(color, SIMD3(0.84, 0.82, 0.78), 0.55 * sleepiness)
-        displayedColor += (shown - displayedColor) * min(1, dt * 10)
         bodyMaterial.diffuse.contents = Paint.platform(displayedColor)
         accentMaterial.diffuse.contents = Paint.platform(displayedColor * (1 - accentLift) + SIMD3(repeating: accentLift))
 
