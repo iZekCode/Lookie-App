@@ -10,7 +10,7 @@ import Foundation
 
 // Turns painting time per canvas cell into a tiny glow picture, one pixel per cell.
 nonisolated enum HeatmapImage {
-    // Colour of the glow: both hands go yellow to red, one hand keeps its own colour.
+    // Colour of the glow: both hands are green, the left hand blue and the right hand orange, lighter where less was painted.
     static func rgba(cells: [Double], tint: Side?) -> [UInt8]? {
         guard cells.count == SessionStats.heatmapColumns * SessionStats.heatmapRows,
               let peak = cells.max(), peak > 0 else { return nil }
@@ -20,9 +20,9 @@ nonisolated enum HeatmapImage {
             let alpha = 0.25 + 0.75 * t
             let rgb: (Double, Double, Double)
             switch tint {
-            case nil: rgb = (1.0, 0.85 - 0.65 * t, 0.2 - 0.2 * t)
-            case .left?: rgb = (0.45 - 0.4 * t, 0.85 - 0.3 * t, 0.85 - 0.25 * t)
-            case .right?: rgb = (1.0 - 0.1 * t, 0.6 - 0.45 * t, 0.75 - 0.35 * t)
+            case nil: rgb = (0.55 - 0.40 * t, 0.85 - 0.20 * t, 0.30 - 0.20 * t)
+            case .left?: rgb = (0.55 - 0.45 * t, 0.80 - 0.35 * t, 1.0 - 0.10 * t)
+            case .right?: rgb = (1.0, 0.75 - 0.40 * t, 0.25 - 0.25 * t)
             }
             pixels[i * 4] = UInt8(rgb.0 * alpha * 255)
             pixels[i * 4 + 1] = UInt8(rgb.1 * alpha * 255)

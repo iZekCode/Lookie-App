@@ -7,11 +7,11 @@
 
 import SwiftUI
 
-// Where the hands painted on the canvas, for the right hand, the left hand or both.
+// Where the hands painted on the canvas, for both hands (green), the left hand (blue) or the right hand (orange).
 struct HeatmapCard: View {
     @Environment(\.reportScale) private var scale
     let session: PaintingSession?
-    @State private var side: Side? = .right
+    @State private var side: Side?
 
     private var cells: [Double]? { session?.heatmap(side: side) }
 
@@ -35,9 +35,9 @@ struct HeatmapCard: View {
 
     private var picker: some View {
         HStack(spacing: 4 * scale) {
-            option("Kanan", .right)
-            option("Kiri", .left)
-            option("Semua", nil)
+            option("Semua", nil, tint: ReportPalette.heatmapBoth)
+            option("Kiri", .left, tint: ReportPalette.heatmapLeft)
+            option("Kanan", .right, tint: ReportPalette.heatmapRight)
         }
         .padding(4 * scale)
         .frame(width: 561 * scale)
@@ -45,7 +45,7 @@ struct HeatmapCard: View {
         .overlay(Capsule().stroke(ReportPalette.green, lineWidth: 1))
     }
 
-    private func option(_ title: LocalizedStringKey, _ choice: Side?) -> some View {
+    private func option(_ title: LocalizedStringKey, _ choice: Side?, tint: Color) -> some View {
         Button {
             withAnimation(.easeInOut(duration: 0.2)) { side = choice }
         } label: {
@@ -53,7 +53,7 @@ struct HeatmapCard: View {
                 .font(ReportFont.make(22 * scale, .semibold))
                 .foregroundStyle(side == choice ? .white : .black)
                 .frame(maxWidth: .infinity, minHeight: 48 * scale)
-                .background(side == choice ? ReportPalette.green : .clear, in: Capsule())
+                .background(side == choice ? tint : .clear, in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.tapSound)

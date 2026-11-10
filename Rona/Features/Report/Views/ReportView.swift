@@ -22,6 +22,13 @@ struct ReportView: View {
             let scale = proxy.size.width / 1561
             ZStack {
                 ReportPalette.background.ignoresSafeArea()
+                Image("reportBackground")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottomTrailing)
+                    .clipped()
+                    .ignoresSafeArea()
+                    .accessibilityHidden(true)
                 VStack(spacing: 40 * scale) {
                     header(scale: scale)
                     ReportModeSwitch(selection: stage.mode) { mode in
@@ -34,6 +41,7 @@ struct ReportView: View {
             }
             .environment(\.reportScale, scale)
         }
+        .preferredColorScheme(.light)
         .task { await stage.load() }
     }
 

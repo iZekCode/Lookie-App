@@ -19,6 +19,9 @@ enum ReportPalette {
     static let tileBottom = rgb(67, 123, 79)
     static let rightHand = rgb(0, 183, 255)
     static let leftHand = rgb(255, 0, 0)
+    static let heatmapBoth = rgb(46, 160, 67)
+    static let heatmapLeft = rgb(26, 115, 232)
+    static let heatmapRight = rgb(255, 140, 0)
 
     private static func rgb(_ r: Double, _ g: Double, _ b: Double) -> Color {
         Color(red: r / 255, green: g / 255, blue: b / 255)
