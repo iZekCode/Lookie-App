@@ -28,7 +28,10 @@ struct PaperButton: View {
     private var sign: some View {
         let scale = scale * Self.plainShrink
         return ZStack(alignment: .topLeading) {
-            Image("paperButton").resizable().frame(width: 259 * scale, height: 104.5 * scale)
+            Image("paperButton")
+                .resizable()
+                .frame(width: 259 * scale, height: 104.5 * scale)
+                .shadow(color: .black.opacity(0.25), radius: 4 * scale, x: 5 * scale, y: 5 * scale)
             Text(title)
                 .font(Theme.signFont(size: Theme.FontSize.title * scale))
                 .foregroundStyle(Theme.signInk)
