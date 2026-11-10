@@ -53,7 +53,7 @@ struct CanvasSettingsBoard: View {
                 }
             } else {
                 strip(3) {
-                    toggle(symbol: .system("eye"), title: "Kamera", isOn: $settings.showCamera)
+                    toggle(symbol: .system("eye"), title: "Kamera", isOn: $settings.showCamera, pushToEnd: true)
                 }
             }
 
@@ -101,18 +101,20 @@ struct CanvasSettingsBoard: View {
         }
     }
 
-    // A switch with its icon and name, for a strip that holds only this one.
-    private func toggle(symbol: Symbol, title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
+    // A switch with its icon and name; on a strip of its own the switch can sit at the far end.
+    private func toggle(symbol: Symbol, title: LocalizedStringKey, isOn: Binding<Bool>, pushToEnd: Bool = false) -> some View {
         HStack(spacing: 0) {
             tile(symbol)
                 .padding(.leading, 28 * scale)
             label(title)
+            if pushToEnd { Spacer(minLength: 0) }
             Toggle(title, isOn: isOn)
                 .labelsHidden()
-                .tint(.green)
+                .tint(Color(red: 1, green: 0.42, blue: 0))
                 .scaleEffect(1.5 * scale)
                 .frame(width: 80 * scale)
-            Spacer(minLength: 0)
+                .padding(.trailing, pushToEnd ? 24 * scale : 0)
+            if !pushToEnd { Spacer(minLength: 0) }
         }
     }
 

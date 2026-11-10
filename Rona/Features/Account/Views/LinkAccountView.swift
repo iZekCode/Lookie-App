@@ -39,13 +39,6 @@ struct LinkAccountView: View {
                         .font(.system(size: 24, weight: .bold, design: .rounded))
                         .frame(minHeight: Theme.minTap)
                         .disabled(deleting)
-                        .confirmationDialog("Hapus akun dan semua lukisan?",
-                                            isPresented: $confirmDelete, titleVisibility: .visible) {
-                            Button("Hapus", role: .destructive) { deleteAccount() }
-                            Button("Batal", role: .cancel) {}
-                        } message: {
-                            Text("Tidak bisa dibatalkan.")
-                        }
                 }
                 Button("Tutup") { dismiss() }
                     .font(.system(size: 24, weight: .bold, design: .rounded))
@@ -55,6 +48,7 @@ struct LinkAccountView: View {
             .padding(40)
             .frame(maxWidth: 640)
         }
+        .signDialog("Hapus akun dan semua lukisan?", isPresented: $confirmDelete) { deleteAccount() }
     }
 
     @ViewBuilder private var content: some View {
