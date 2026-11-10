@@ -18,23 +18,46 @@ struct ReportView: View {
     }
 
     var body: some View {
-        ZStack {
-            PageBackground()
-            VStack(spacing: 16) {
-                HStack {
-                    RoundIconButton(symbol: "house.fill", label: "Beranda", tint: Theme.report, action: router.home)
-                    Spacer()
-                    Text("Laporan")
-                        .font(.system(size: 40, weight: .black, design: .rounded))
-                        .foregroundStyle(Theme.titleGradient)
-                    Spacer()
-                    Color.clear.frame(width: 64, height: 64)
+        GeometryReader { proxy in
+            let scale = proxy.size.width / 1561
+            ZStack {
+                ReportPalette.background.ignoresSafeArea()
+                VStack(spacing: 40 * scale) {
+                    header(scale: scale)
+                    ReportModeSwitch(selection: stage.mode) { mode in
+                        Task { await stage.setMode(mode) }
+                    }
+                    content
                 }
-                content
+                .padding(.horizontal, 24 * scale)
+                .padding(.vertical, 28 * scale)
             }
-            .padding(24)
+            .environment(\.reportScale, scale)
         }
+        .environment(\.locale, Locale(identifier: "id_ID"))
         .task { await stage.load() }
+    }
+
+    private func header(scale: CGFloat) -> some View {
+        HStack {
+            Button(action: router.home) {
+                Image("reportHome")
+                    .resizable().scaledToFit()
+                    .frame(width: 50 * scale, height: 50 * scale)
+                    .frame(width: 94 * scale, height: 94 * scale)
+                    .background(ReportPalette.background, in: Circle())
+                    .overlay(Circle().stroke(.black, lineWidth: 1))
+                    .shadow(color: .black.opacity(0.25), radius: 4 * scale, y: 4 * scale)
+            }
+            .buttonStyle(.tapSound)
+            .accessibilityLabel("Beranda")
+            Spacer()
+            Text("Laporan Kegiatan")
+                .font(ReportFont.make(52 * scale, .bold))
+                .foregroundStyle(.black)
+            Spacer()
+            Color.clear.frame(width: 94 * scale, height: 94 * scale)
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -45,8 +68,8 @@ struct ReportView: View {
             VStack(spacing: 20) {
                 Text("Laporan belum bisa dibuka")
                     .font(.system(size: 26, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Theme.ink)
-                BigButton(title: "Coba lagi", symbol: "arrow.clockwise", tint: Theme.report) {
+                    .foregroundStyle(.black)
+                BigButton(title: "Coba lagi", symbol: "arrow.clockwise", tint: ReportPalette.green) {
                     Task { await stage.load() }
                 }
             }
@@ -57,40 +80,5 @@ struct ReportView: View {
             case .overall: OverallReportView(stage: stage)
             }
         }
-    }
-}
-
-// A round icon button, big enough for a finger.
-struct RoundIconButton: View {
-    let symbol: String
-    let label: LocalizedStringKey
-    let tint: Color
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: 64, height: 64)
-                .background(tint.gradient, in: Circle())
-                .overlay(Circle().stroke(.white, lineWidth: 3))
-                .shadow(color: tint.opacity(0.35), radius: 6, y: 3)
-        }
-        .buttonStyle(.tapSound)
-        .accessibilityLabel(label)
-    }
-}
-
-// The white rounded panel the report's blocks sit on.
-struct ReportCard<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        content
-            .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.white.opacity(0.88), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
     }
 }
