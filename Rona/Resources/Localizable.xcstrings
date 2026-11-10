@@ -88,6 +88,23 @@
         }
       }
     },
+    "Selagi anak melukis, kamera depan menyimpan foto kecil anak (wajah dan badan) tiap sebentar, untuk diputar cepat di halaman lukisan. Foto itu hanya ada di iPad ini, tidak pernah diunggah, dan terhapus bersama lukisannya. Siapa pun yang memakai iPad bisa melihatnya." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "While your child paints, the front camera keeps a small photo of them (face and body) every few moments, to play back fast on the painting's page. The photos stay only on this iPad, are never uploaded, and are deleted with the painting. Anyone using the iPad can see them."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selagi anak melukis, kamera depan menyimpan foto kecil anak (wajah dan badan) tiap sebentar, untuk diputar cepat di halaman lukisan. Foto itu hanya ada di iPad ini, tidak pernah diunggah, dan terhapus bersama lukisannya. Siapa pun yang memakai iPad bisa melihatnya."
+          }
+        }
+      }
+    },
     "← Home" : {
       "extractionState" : "manual",
       "localizations" : {

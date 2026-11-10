@@ -12,6 +12,7 @@ import CoreText
 struct SignButton: View {
     let title: LocalizedStringKey
     let width: CGFloat
+    var bold = false
     let action: () -> Void
 
     private static let signRatio: CGFloat = 146.232 / 370.877
@@ -32,6 +33,7 @@ struct SignButton: View {
                     Text(title)
                         .font(Theme.signFont(size: 60 * scale))
                         .foregroundStyle(.white)
+                        .boldened(bold ? .white : .clear, by: 1.6 * scale)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                         .padding(.horizontal, 40 * scale)

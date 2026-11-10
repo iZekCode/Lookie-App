@@ -15,6 +15,7 @@ import simd
 @Observable
 final class Playground {
     var hasDrawing = false
+    var comesBack = false
     var previewHands: [[CGPoint]] = []
     var imageAspect: CGFloat = 4.0 / 3.0
     var settings = CanvasSettings() {

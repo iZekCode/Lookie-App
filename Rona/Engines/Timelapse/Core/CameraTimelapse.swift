@@ -9,8 +9,8 @@ import Foundation
 
 // The child at the easel as small camera snapshots, kept in one file next to the painting on this iPad and never sent anywhere.
 nonisolated struct CameraTimelapse: Equatable, Sendable {
-    // OFF on purpose: this records a child's face and body. Turn it on only after the privacy review and the consent text cover it (see "I1 result" in docs/handover.md).
-    static let isEnabled = false
+    // ON since 10 Nov 2026 with consent version 2: this records a child's face and body on the iPad only (see "I1 result" in docs/handover.md).
+    static let isEnabled = true
 
     static let formatVersion: UInt32 = 1
     static let framesPerSecond: Double = 10

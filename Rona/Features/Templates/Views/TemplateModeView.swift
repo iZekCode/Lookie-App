@@ -36,7 +36,7 @@ struct TemplateModeView: View {
                 Image(image).resizable().frame(width: size.width * scale, height: size.height * scale)
                 art()
                 Text(title)
-                    .font(Theme.signFont(size: Theme.FontSize.display * scale))
+                    .font(Theme.signFont(size: Theme.FontSize.title * scale))
                     .foregroundStyle(Theme.signInk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)

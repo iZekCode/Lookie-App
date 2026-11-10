@@ -8,12 +8,12 @@
 import SceneKit
 import simd
 
-// The canvas scene: camera, lights and the linen canvas that fills the window. The sleeping characters are added by the page.
+// The canvas scene: camera, lights and the white fabric canvas that fills the window. The sleeping characters are added by the page.
 final class EaselScene {
     static let keyIntensity: CGFloat = 300
     static let fillIntensity: CGFloat = 220
     static let environmentIntensity: CGFloat = 0.7
-    private static let exposureOffset: CGFloat = -0.5
+    static let exposureOffset: CGFloat = -0.5
     static let keyPosition = SIMD3<Float>(0, 7, 6)
     static let keyTarget = SIMD3<Float>(0, 0, 0)
     static let keyInnerAngle: CGFloat = 70
@@ -85,7 +85,7 @@ final class EaselScene {
         studioLights.append(fillNode)
 
         let size = CanvasLayout.canvasSize
-        let linen = Studio.canvasMaterial(repeats: size / Studio.weaveTileSize)
+        let linen = Studio.canvasMaterial()
         let depth: Float = 0.16
         let board = Toybox.node(SCNBox(width: CGFloat(size.x), height: CGFloat(size.y), length: CGFloat(depth),
                                        chamferRadius: 0.012), linen, at: SIMD3(0, 0, CanvasLayout.canvasZ - depth / 2))

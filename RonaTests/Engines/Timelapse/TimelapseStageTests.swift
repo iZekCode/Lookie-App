@@ -49,6 +49,17 @@ struct TimelapseStageTests {
         #expect(stage.showsFinal)
     }
 
+    @Test func progressGrowsFromNothingToTheWholeReplay() {
+        let stage = TimelapseStage(recording: .sample(seconds: 10), finalImage: nil, audio: nil)
+        stage.start()
+        defer { stage.stop() }
+        #expect(stage.progress == 0)
+
+        stage.skip()
+
+        #expect(stage.progress == 1)
+    }
+
     @Test func finishingClosesTheReplayWhileItPlays() {
         let stage = TimelapseStage(recording: .sample(seconds: 10), finalImage: nil, audio: nil)
         var finished = 0
@@ -82,6 +93,6 @@ struct TimelapseStageTests {
         #expect(camera(frames, enabled: true) == frames)
         #expect(camera(CameraTimelapse(), enabled: true) == nil)
         #expect(camera(nil, enabled: true) == nil)
-        #expect(TimelapseStage(recording: .sample(), finalImage: nil, audio: nil, camera: frames).camera == nil)
+        #expect(TimelapseStage(recording: .sample(), finalImage: nil, audio: nil, camera: frames).camera == frames)
     }
 }

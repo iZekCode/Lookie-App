@@ -30,7 +30,7 @@ struct CanvasSettingsBoard: View {
                 .frame(width: 1056.8 * scale, height: 699.4 * scale)
                 .shadow(color: .black.opacity(0.35), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
                 .offset(x: 253 * scale, y: 214 * scale)
-            SignButton(title: "Pengaturan", width: 300 * scale) {}
+            SignButton(title: "Pengaturan", width: 300 * scale, bold: true) {}
                 .allowsHitTesting(false)
                 .signShadow(scale)
                 .offset(x: 631 * scale, y: 140 * scale)

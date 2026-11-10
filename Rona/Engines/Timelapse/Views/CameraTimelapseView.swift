@@ -8,16 +8,15 @@
 import ImageIO
 import SwiftUI
 
-// Plays the camera snapshots on a loop: the child painting, sped up.
+// Shows the camera snapshots in step with the painting replay: the child painting, sped up.
 struct CameraTimelapseView: View {
     let timelapse: CameraTimelapse
+    let progress: () -> Double
     @State private var images: [CGImage] = []
-    @State private var start = Date()
 
     var body: some View {
-        TimelineView(.periodic(from: start, by: 1 / CameraTimelapse.framesPerSecond)) { context in
-            let index = images.isEmpty ? 0
-                : Int(context.date.timeIntervalSince(start) * CameraTimelapse.framesPerSecond) % images.count
+        TimelineView(.periodic(from: .now, by: 1 / CameraTimelapse.framesPerSecond)) { _ in
+            let index = images.isEmpty ? 0 : min(Int(progress() * Double(images.count)), images.count - 1)
             ZStack {
                 Color.black
                 if index < images.count {
@@ -30,7 +29,6 @@ struct CameraTimelapseView: View {
         .task(id: timelapse.frames.count) {
             let frames = timelapse.frames
             images = await Task.detached(priority: .userInitiated) { frames.compactMap(Self.decode) }.value
-            start = Date()
         }
     }
 

@@ -16,7 +16,7 @@ struct WoodSliceButton: View {
         Button(action: action) {
             Image("woodSettings")
                 .resizable()
-                .frame(width: 120 * scale, height: 118 * scale)
+                .frame(width: 86.3 * scale, height: 85 * scale)
                 .frame(minWidth: Theme.minTap, minHeight: Theme.minTap)
                 .contentShape(Circle())
         }

@@ -31,6 +31,9 @@ final class TimelapseStage {
 
     var cameraNode: SCNNode { easel.cameraNode }
 
+    // How far the replay has come, 0 to 1; the camera film follows it.
+    var progress: Double { timeline.duration > 0 ? min(conductor.replayTime / timeline.duration, 1) : 1 }
+
     init(recording: StrokeRecording, finalImage: UIImage?, audio: GrooveEngine?, camera: CameraTimelapse? = nil,
          cameraEnabled: Bool = CameraTimelapse.isEnabled) {
         self.finalImage = finalImage

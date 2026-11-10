@@ -10,97 +10,30 @@ import CoreGraphics
 import UIKit
 import simd
 
-// The look of the canvas: primed linen with a woven surface, and the soft light the studio sits in. All textures are drawn in code.
+// The look of the canvas: a photo of white fabric, and the soft light the studio sits in.
 enum Studio {
-    // MARK: Noise
-
-    private static func hash(_ x: Int, _ y: Int, _ seed: Int = 0) -> Float {
-        var h = UInt32(truncatingIfNeeded: x &* 374_761_393 &+ y &* 668_265_263 &+ seed &* 982_451_653)
-        h = (h ^ (h >> 13)) &* 1_274_126_177
-        h ^= h >> 16
-        return Float(h & 0xFFFF) / 65_535
-    }
-
-    private static func noise(_ x: Float, _ y: Float, period: Int = 1 << 20, seed: Int = 0) -> Float {
-        let i = Int(x.rounded(.down)), j = Int(y.rounded(.down))
-        let fx = x - Float(i), fy = y - Float(j)
-        let u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy)
-        func h(_ a: Int, _ b: Int) -> Float {
-            hash(((a % period) + period) % period, ((b % period) + period) % period, seed)
-        }
-        let a = h(i, j), b = h(i + 1, j), c = h(i, j + 1), d = h(i + 1, j + 1)
-        return (a + (b - a) * u) + ((c + (d - c) * u) - (a + (b - a) * u)) * v
-    }
-
-    private static func bitmap(width: Int, height: Int, _ pixel: (Int, Int) -> SIMD4<Float>) -> CGImage? {
-        var bytes = [UInt8](repeating: 0, count: width * height * 4)
-        for y in 0..<height {
-            for x in 0..<width {
-                let c = simd_clamp(pixel(x, y), SIMD4(repeating: 0), SIMD4(repeating: 1)) * 255
-                let k = (y * width + x) * 4
-                bytes[k] = UInt8(c.x)
-                bytes[k + 1] = UInt8(c.y)
-                bytes[k + 2] = UInt8(c.z)
-                bytes[k + 3] = UInt8(c.w)
-            }
-        }
-        guard let provider = CGDataProvider(data: Data(bytes) as CFData) else { return nil }
-        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32, bytesPerRow: width * 4,
-                       space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.premultipliedLast.rawValue),
-                       provider: provider, decode: nil, shouldInterpolate: true, intent: .defaultIntent)
-    }
-
-    private static func normalMap(size: Int, strength: Float, height: (Int, Int) -> Float) -> CGImage? {
-        var h = [Float](repeating: 0, count: size * size)
-        for y in 0..<size { for x in 0..<size { h[y * size + x] = height(x, y) } }
-        func at(_ x: Int, _ y: Int) -> Float { h[((y + size) % size) * size + (x + size) % size] }
-        return bitmap(width: size, height: size) { x, y in
-            let n = simd_normalize(SIMD3((at(x - 1, y) - at(x + 1, y)) * strength,
-                                         (at(x, y + 1) - at(x, y - 1)) * strength, 1))
-            return SIMD4(n * 0.5 + 0.5, 1)
-        }
-    }
-
-    // MARK: Primed linen
+    // MARK: Weave pitch of the paint shader
 
     static let weaveTile = 512
     static let threadsPerTile = 32
     static let weaveTileSize: Float = 0.2
 
-    private static func weave(_ x: Int, _ y: Int) -> Float {
-        let p = weaveTile / threadsPerTile
-        let i = x / p, j = y / p
-        let u = Float(x % p) / Float(p), v = Float(y % p) / Float(p)
-        let slub = 0.85 + 0.3 * noise(Float(x) / 9, Float(j) * 3.1, period: weaveTile / 9 + 1, seed: 3)
-        let warp = sin(.pi * u) * slub
-        let weft = sin(.pi * v) * (0.85 + 0.3 * noise(Float(i) * 3.1, Float(y) / 9, seed: 5))
-        let fiber = 0.08 * noise(Float(x) * 0.7, Float(y) * 0.7, period: weaveTile * 7 / 10, seed: 9)
-        let warpOnTop = (i + j) % 2 == 0
-        let top = warpOnTop ? warp * (0.75 + 0.25 * sin(.pi * v)) : weft * (0.75 + 0.25 * sin(.pi * u))
-        let under = (warpOnTop ? weft : warp) * 0.55
-        return max(top, under) + fiber
-    }
+    static let fabricBrightness: CGFloat = 1.43
 
-    static func canvasMaterial(repeats: SIMD2<Float>) -> SCNMaterial {
-        let size = weaveTile
-        let albedo = bitmap(width: size, height: size) { x, y in
-            let h = weave(x, y)
-            let tone = 0.96 + 0.015 * h + 0.02 * noise(Float(x) / 40, Float(y) / 40, period: size / 40 + 1, seed: 11)
-            return SIMD4(SIMD3<Float>(0.95, 0.95, 0.93) * tone, 1)
-        }
-        let normals = normalMap(size: size, strength: 0.8, height: weave)
+    // The canvas is one photo of white fabric (from the Figma design) laid over the whole board, cropped to fill it the way the design does; it is not lit; `fabricBrightness` cancels what the camera's exposure and tone mapping take away, so the pixels on screen equal the photo's, as in the design.
+    static func canvasMaterial(boardAspect: Float = CanvasLayout.canvasSize.x / CanvasLayout.canvasSize.y) -> SCNMaterial {
+        let image = UIImage(named: "canvasFabric")
+        let imageAspect = Float((image?.size.width ?? 3) / max(image?.size.height ?? 2, 1))
+        let fill = SIMD2<Float>(min(boardAspect / imageAspect, 1), min(imageAspect / boardAspect, 1))
         let m = SCNMaterial()
-        m.lightingModel = .physicallyBased
-        m.diffuse.contents = Toybox.platformImage(albedo)
-        m.normal.contents = Toybox.platformImage(normals)
-        m.roughness.contents = NSNumber(value: 0.92)
-        m.metalness.contents = NSNumber(value: 0.0)
-        for p in [m.diffuse, m.normal] {
-            p.wrapS = .repeat
-            p.wrapT = .repeat
-            p.contentsTransform = SCNMatrix4(simd_float4x4(diagonal: SIMD4(repeats.x, repeats.y, 1, 1)))
-            p.mipFilter = .linear
-        }
+        m.lightingModel = .constant
+        m.diffuse.contents = image
+        m.diffuse.intensity = Self.fabricBrightness
+        m.diffuse.wrapS = .clamp
+        m.diffuse.wrapT = .clamp
+        m.diffuse.mipFilter = .linear
+        m.diffuse.contentsTransform = SCNMatrix4Mult(SCNMatrix4MakeScale(fill.x, fill.y, 1),
+                                                     SCNMatrix4MakeTranslation((1 - fill.x) / 2, (1 - fill.y) / 2, 0))
         return m
     }
 

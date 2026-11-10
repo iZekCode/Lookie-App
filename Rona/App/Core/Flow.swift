@@ -21,7 +21,7 @@ nonisolated enum Flow {
     // Save image on the canvas: look at the painting.
     static func saved(draftID: UUID) -> Route { .review(draftID: draftID) }
 
-    // The review page is done: a saved painting hangs in the gallery; "again" is a fresh canvas of the same picture.
+    // The review page is done: a saved painting hangs in the gallery; "again" is the same canvas, with the paint still on it.
     static func afterReview(_ outcome: ReviewOutcome, templateID: String?) -> Route {
         switch outcome {
         case .saved: .gallery3D(start: 0, justHung: true)
