@@ -126,6 +126,13 @@ struct OverallReportTests {
         #expect(off.sessionChange == nil)
     }
 
+    @Test func daysSinceTheLastActivityCountsWholeDays() {
+        let r = report([painting(5, hour: 23)])
+        #expect(r.daysSinceLastActivity(today: at(8, hour: 1), calendar: calendar) == 3)
+        #expect(r.daysSinceLastActivity(today: at(5, hour: 1), calendar: calendar) == 0)
+        #expect(report([]).daysSinceLastActivity(today: at(8), calendar: calendar) == nil)
+    }
+
     @Test func emptyRangeGivesZerosAndNils() {
         let r = report([], compare: true)
         #expect(r.sessionCount == 0)

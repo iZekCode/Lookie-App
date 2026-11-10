@@ -57,6 +57,13 @@ nonisolated struct OverallReport: Equatable, Sendable {
         }
     }
 
+    // Whole days from the newest painting in the range to today (0 is today); nil when the range has none.
+    func daysSinceLastActivity(today: Date, calendar: Calendar) -> Int? {
+        guard let lastActivity else { return nil }
+        let from = calendar.startOfDay(for: lastActivity), to = calendar.startOfDay(for: today)
+        return calendar.dateComponents([.day], from: from, to: to).day
+    }
+
     private static func duration(of paintings: [Painting], stats: [Painting.ID: SessionStats]) -> TimeInterval {
         paintings.reduce(0) { $0 + (stats[$1.id]?.duration ?? 0) }
     }

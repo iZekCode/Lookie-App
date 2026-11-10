@@ -20,9 +20,8 @@ struct ReportModeSwitch: View {
         }
         .padding(4 * scale)
         .frame(width: 800 * scale)
-        .background(.white, in: Capsule())
+        .background { Capsule().fill(.white).shadow(color: .black.opacity(0.25), radius: 2 * scale, x: 0, y: 2 * scale) }
         .overlay(Capsule().stroke(ReportPalette.green, lineWidth: 1))
-        .shadow(color: .black.opacity(0.25), radius: 2 * scale, x: 0, y: 2 * scale)
     }
 
     private func option(_ title: LocalizedStringKey, mode: ReportStage.Mode) -> some View {

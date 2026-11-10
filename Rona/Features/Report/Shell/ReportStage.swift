@@ -36,7 +36,7 @@ final class ReportStage {
     @ObservationIgnored private let gallery: any GalleryRepository
     @ObservationIgnored private let statsStore: any StatsRepository
     @ObservationIgnored let calendar: Calendar
-    @ObservationIgnored private let today: Date
+    @ObservationIgnored let today: Date
     @ObservationIgnored private var sessions: [Painting.ID: SessionStats] = [:]
     @ObservationIgnored private var statsChecked: Set<Painting.ID> = []
     @ObservationIgnored private var thumbnails: [Painting.ID: CGImage] = [:]

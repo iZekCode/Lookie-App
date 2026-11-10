@@ -18,8 +18,7 @@ struct ReportCard<Content: View>: View {
         content
             .padding(padding * scale)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.white, in: shape)
+            .background { shape.fill(.white).shadow(color: .black.opacity(0.25), radius: 2 * scale, x: 3 * scale, y: 3 * scale) }
             .overlay(shape.stroke(ReportPalette.border, lineWidth: 1))
-            .shadow(color: .black.opacity(0.25), radius: 2 * scale, x: 3 * scale, y: 3 * scale)
     }
 }

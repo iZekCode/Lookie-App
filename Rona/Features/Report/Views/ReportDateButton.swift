@@ -26,9 +26,11 @@ struct ReportDateButton: View {
             .padding(.leading, 28 * scale)
             .padding(.trailing, 23 * scale)
             .frame(minWidth: 381 * scale, minHeight: 76 * scale)
-            .background(.white, in: RoundedRectangle(cornerRadius: 10 * scale, style: .continuous))
+            .background {
+                RoundedRectangle(cornerRadius: 10 * scale, style: .continuous).fill(.white)
+                    .shadow(color: .black.opacity(0.25), radius: 2 * scale, x: 4 * scale, y: 4 * scale)
+            }
             .overlay(RoundedRectangle(cornerRadius: 10 * scale, style: .continuous).stroke(ReportPalette.green, lineWidth: 1))
-            .shadow(color: .black.opacity(0.25), radius: 2 * scale, x: 4 * scale, y: 4 * scale)
         }
         .buttonStyle(.tapSound)
     }
