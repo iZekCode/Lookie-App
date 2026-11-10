@@ -14,6 +14,7 @@ final class EaselScene {
     static let fillIntensity: CGFloat = 220
     static let environmentIntensity: CGFloat = 0.7
     static let exposureOffset: CGFloat = -0.5
+    static let roomColor = UIColor(red: 0.93, green: 0.92, blue: 0.9, alpha: 1)
     static let keyPosition = SIMD3<Float>(0, 7, 6)
     static let keyTarget = SIMD3<Float>(0, 0, 0)
     static let keyInnerAngle: CGFloat = 70
@@ -28,7 +29,7 @@ final class EaselScene {
 
     init(scene: SCNScene, paint: SCNNode) {
         self.scene = scene
-        scene.background.contents = UIColor(red: 0.93, green: 0.92, blue: 0.9, alpha: 1)
+        scene.background.contents = Self.roomColor
         scene.lightingEnvironment.contents = Studio.environment()
         scene.lightingEnvironment.intensity = Self.environmentIntensity
 
@@ -108,6 +109,12 @@ final class EaselScene {
     func shakeCamera(_ jolt: Float) {
         cameraNode.simdPosition = SIMD3(Float.random(in: -jolt...jolt),
                                         CanvasLayout.cameraY + Float.random(in: -jolt...jolt), layout.cameraDistance)
+    }
+
+    // Hides the fabric board and the room colour so what sits under the view (fabric and camera picture) shows through; the paint stays.
+    func setBoardVisible(_ visible: Bool) {
+        canvasBoard?.isHidden = !visible
+        scene.background.contents = visible ? Self.roomColor : UIColor.clear
     }
 
     func photoBooth(paint: SCNNode) -> CanvasPhotoBooth? {

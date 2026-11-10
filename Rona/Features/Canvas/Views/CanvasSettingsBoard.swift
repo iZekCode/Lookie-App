@@ -47,15 +47,15 @@ struct CanvasSettingsBoard: View {
                 WoodSlider(value: $settings.sensitivity, range: CanvasSettings.sensitivityRange, scale: scale, label: "Sensitivitas")
             }
             if hasGuide {
-                strip(3, x: 352, width: 440) {
-                    toggle(symbol: .system("pencil.and.outline"), title: "Panduan", isOn: $settings.showOutline)
+                strip(3, x: 352, width: 380) {
+                    toggle(symbol: .system("pencil.and.outline"), title: "Panduan", isOn: $settings.showOutline, labelWidth: 135)
                 }
-                strip(3, x: 810, width: 440) {
-                    toggle(symbol: .system("eye"), title: "Kamera", isOn: $settings.showCamera)
+                strip(3, x: 746, width: 504) {
+                    cameraOptions
                 }
             } else {
                 strip(3) {
-                    toggle(symbol: .system("eye"), title: "Kamera", isOn: $settings.showCamera, pushToEnd: true)
+                    cameraOptions
                 }
             }
 
@@ -103,31 +103,74 @@ struct CanvasSettingsBoard: View {
         }
     }
 
-    // A switch with its icon and name; on a strip of its own the switch can sit at the far end.
-    private func toggle(symbol: Symbol, title: LocalizedStringKey, isOn: Binding<Bool>, pushToEnd: Bool = false) -> some View {
+    // The camera picture as three numbered choices: 1 off, 2 small in the corner, 3 full screen over the fabric.
+    private var cameraOptions: some View {
+        HStack(spacing: 0) {
+            tile(.system("camera"))
+                .padding(.leading, 28 * scale)
+            label("Kamera", width: 115)
+            Spacer(minLength: 0)
+            HStack(spacing: 10 * scale) {
+                ForEach(CameraMode.allCases, id: \.self) { mode in
+                    cameraOption(mode)
+                }
+            }
+            .padding(.trailing, 28 * scale)
+        }
+    }
+
+    private func cameraOption(_ mode: CameraMode) -> some View {
+        let chosen = settings.cameraMode == mode
+        return Button { settings.cameraMode = mode } label: {
+            Text(verbatim: "\(mode.rawValue)")
+                .font(Theme.signFont(size: Theme.FontSize.body * scale))
+                .foregroundStyle(.white)
+                .frame(width: 64 * scale, height: 64 * scale)
+                .background(chosen ? Color(red: 1, green: 0.42, blue: 0) : Color(red: 0.55, green: 0.39, blue: 0.28),
+                            in: RoundedRectangle(cornerRadius: 10 * scale))
+                .shadow(color: .black.opacity(0.25), radius: 1, x: 2, y: 2)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Self.cameraTitle(mode))
+        .accessibilityAddTraits(chosen ? .isSelected : [])
+    }
+
+    private static func cameraTitle(_ mode: CameraMode) -> LocalizedStringKey {
+        switch mode {
+        case .off: "Tanpa Kamera"
+        case .corner: "Kamera Kecil"
+        case .full: "Kamera Penuh"
+        }
+    }
+
+    // A switch with its icon and name; a compact one drops the name (it stays for VoiceOver) so it fits a narrow strip.
+    private func toggle(symbol: Symbol, title: LocalizedStringKey, isOn: Binding<Bool>, compact: Bool = false, labelWidth: CGFloat = 175) -> some View {
         HStack(spacing: 0) {
             tile(symbol)
                 .padding(.leading, 28 * scale)
-            label(title)
-            if pushToEnd { Spacer(minLength: 0) }
+            if compact {
+                Spacer(minLength: 0)
+            } else {
+                label(title, width: labelWidth)
+            }
             Toggle(title, isOn: isOn)
                 .labelsHidden()
                 .tint(Color(red: 1, green: 0.42, blue: 0))
                 .scaleEffect(1.5 * scale)
                 .frame(width: 80 * scale)
-                .padding(.trailing, pushToEnd ? 24 * scale : 0)
-            if !pushToEnd { Spacer(minLength: 0) }
+                .padding(.trailing, compact ? 28 * scale : 0)
+            if !compact { Spacer(minLength: 0) }
         }
     }
 
     // Every setting name is written at the same size.
-    private func label(_ title: LocalizedStringKey) -> some View {
+    private func label(_ title: LocalizedStringKey, width: CGFloat = 175) -> some View {
         Text(title)
             .font(Theme.signFont(size: Theme.FontSize.body * scale))
             .foregroundStyle(.white)
             .lineLimit(1)
             .fixedSize()
-            .frame(width: 175 * scale, alignment: .leading)
+            .frame(width: width * scale, alignment: .leading)
             .padding(.leading, 20 * scale)
     }
 

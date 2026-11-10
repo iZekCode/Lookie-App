@@ -55,4 +55,15 @@ struct EaselSceneTests {
         #expect(booth != nil)
         #expect(booth!.board.simdWorldPosition.z < CanvasLayout.canvasZ)
     }
+
+    @Test func theBoardAndRoomColourStepAsideAndComeBack() throws {
+        let easel = makeEasel()
+        let booth = try #require(easel.photoBooth(paint: SCNNode()))
+        easel.setBoardVisible(false)
+        #expect(booth.board.isHidden)
+        #expect(easel.scene.background.contents as? UIColor == UIColor.clear)
+        easel.setBoardVisible(true)
+        #expect(!booth.board.isHidden)
+        #expect(easel.scene.background.contents as? UIColor == EaselScene.roomColor)
+    }
 }

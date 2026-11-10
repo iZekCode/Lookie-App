@@ -22,6 +22,6 @@ nonisolated struct CanvasSettings: Equatable, Sendable {
     var volume: Float = 1 {
         didSet { volume = min(max(volume, Self.volumeRange.lowerBound), Self.volumeRange.upperBound) }
     }
-    var showCamera = false
     var showOutline = true
+    var cameraMode = CameraMode.off
 }

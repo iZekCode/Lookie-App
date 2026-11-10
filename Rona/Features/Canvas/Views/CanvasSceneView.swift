@@ -21,6 +21,8 @@ struct CanvasSceneView: UIViewRepresentable {
         view.preferredFramesPerSecond = 60
         view.isPlaying = true
         view.allowsCameraControl = false
+        view.isOpaque = false
+        view.backgroundColor = .clear
         view.isUserInteractionEnabled = false
         view.onLayout = { [playground] size in playground.layout(size: size) }
         return view

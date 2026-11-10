@@ -41,6 +41,7 @@ struct CanvasPhotoBooth {
         if showBoard {
             let copy = board.clone()
             copy.simdTransform = board.simdWorldTransform
+            copy.isHidden = false
             booth.rootNode.addChildNode(copy)
         }
         if showPaint { booth.rootNode.addChildNode(paint.clone()) }
