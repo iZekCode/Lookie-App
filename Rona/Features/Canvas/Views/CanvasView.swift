@@ -75,21 +75,22 @@ struct CanvasView: View {
         .signDialog("Keluar tanpa menyimpan?", isPresented: $confirmingQuit, onConfirm: router.home)
     }
 
-    // The gear at the top left, the "Selesai" sign at the top right and, under it, the small camera picture when the settings choose option 2.
+    // The gear at the top left, the "Selesai" sign at the top right and, in the middle of the top edge, the small camera picture when the settings choose option 2.
     private func hud(scale: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
             WoodSliceButton(scale: scale) { showingSettings = true }
                 .padding(.leading, 28 * scale)
                 .padding(.top, 28 * scale)
-            VStack(alignment: .trailing, spacing: 12) {
-                PaperButton(title: "Selesai", scale: scale, action: saveImage)
-                if playground.settings.cameraMode.showsCorner(cameraRunning: camera.status.isRunning) {
-                    cameraCard.transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .topTrailing)))
-                }
+            PaperButton(title: "Selesai", scale: scale, action: saveImage)
+                .frame(maxWidth: .infinity, alignment: .topTrailing)
+                .padding(.trailing, 28 * scale)
+                .padding(.top, 28 * scale)
+            if playground.settings.cameraMode.showsCorner(cameraRunning: camera.status.isRunning) {
+                cameraCard
+                    .transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .top)))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                    .padding(.top, 28 * scale)
             }
-            .frame(maxWidth: .infinity, alignment: .topTrailing)
-            .padding(.trailing, 28 * scale)
-            .padding(.top, 28 * scale)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .overlay(alignment: .top) { cameraNote }
@@ -143,24 +144,27 @@ struct CanvasView: View {
         }
     }
 
+    // The small camera picture in the wooden frame of the gallery; the picture fills the frame's card, so the hand dots are placed with the same cut.
     private var cameraCard: some View {
-        let height: CGFloat = 180
-        let width = height * max(playground.imageAspect, 0.3)
-        return ZStack {
-            CameraPreview(previewLayer: camera.previewLayer)
-            Canvas { context, size in
-                for hand in playground.previewHands {
-                    for joint in hand {
-                        let p = CGPoint(x: joint.x * size.width, y: joint.y * size.height)
-                        context.fill(Path(ellipseIn: CGRect(x: p.x - 3, y: p.y - 3, width: 6, height: 6)), with: .color(.white))
+        let aspect = max(playground.imageAspect, 0.3)
+        return FigureFrame(width: 260) {
+            ZStack {
+                CameraPreview(previewLayer: camera.previewLayer, fillsView: true)
+                Canvas { context, size in
+                    let fillsWidth = size.width / size.height < aspect
+                    let shown = fillsWidth ? CGSize(width: size.height * aspect, height: size.height)
+                                           : CGSize(width: size.width, height: size.width / aspect)
+                    let origin = CGPoint(x: (size.width - shown.width) / 2, y: (size.height - shown.height) / 2)
+                    for hand in playground.previewHands {
+                        for joint in hand {
+                            let p = CGPoint(x: origin.x + joint.x * shown.width, y: origin.y + joint.y * shown.height)
+                            context.fill(Path(ellipseIn: CGRect(x: p.x - 3, y: p.y - 3, width: 6, height: 6)), with: .color(.white))
+                        }
                     }
                 }
             }
         }
-        .frame(width: width, height: height)
-        .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).stroke(.white, lineWidth: 4))
-        .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
+        .shadow(color: .black.opacity(0.25), radius: 5.333, x: 6.667, y: 6.667)
         .allowsHitTesting(false)
     }
 

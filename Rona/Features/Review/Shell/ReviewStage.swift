@@ -46,7 +46,7 @@ final class ReviewStage {
     @ObservationIgnored let cameraNode = SCNNode()
     @ObservationIgnored let solver = SheetSolver()
     @ObservationIgnored let gestures = SheetGestures()
-    @ObservationIgnored private let saver: ReviewSaver
+    @ObservationIgnored private let saver: ReviewSaver?
     @ObservationIgnored private let audio: GrooveEngine?
     @ObservationIgnored private let hands = HandInput()
     @ObservationIgnored private let sheet = SCNNode()
@@ -67,7 +67,8 @@ final class ReviewStage {
 
     static let canvasDepth: Float = -0.3
 
-    init(draft: ReviewDraft, saver: ReviewSaver, audio: GrooveEngine? = nil) {
+    // A page that only shows a saved painting has no saver, and so nothing to save.
+    init(draft: ReviewDraft, saver: ReviewSaver?, audio: GrooveEngine? = nil) {
         self.draft = draft
         self.saver = saver
         self.audio = audio
@@ -140,6 +141,10 @@ final class ReviewStage {
     }
 
     private func save() async {
+        guard let saver else {
+            flow.saveFailed()
+            return
+        }
         do {
             let painting = try await saver.save(draft)
             flow.saveSucceeded(id: painting.id)

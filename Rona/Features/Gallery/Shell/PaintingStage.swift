@@ -8,28 +8,30 @@
 import Observation
 import UIKit
 
-// Drives the one-painting page: loads the picture from the iPad and removes it only after the child says yes.
+// Drives the one-painting page: loads the picture, its layers and its replay from the iPad into the review-style stage, and removes it only after the child says yes.
 @Observable
 final class PaintingStage {
     private(set) var page: PaintingPage
     private(set) var image: UIImage?
-    private(set) var recording: StrokeRecording?
-    private(set) var camera: CameraTimelapse?
-    private(set) var replay: TimelapseStage?
+    private(set) var review: ReviewStage?
+
+    @ObservationIgnored var onLeave: (() -> Void)?
 
     @ObservationIgnored private let repository: any GalleryRepository
+    @ObservationIgnored private let layers: (any PaintingLayerStore)?
     @ObservationIgnored private let recordings: (any PaintingRecordingStore)?
-    @ObservationIgnored private let makeAudio: () -> GrooveEngine?
+    @ObservationIgnored private let audio: GrooveEngine?
     @ObservationIgnored private let cameraEnabled: Bool
     @ObservationIgnored private let thumbnails: GalleryThumbnails
-    @ObservationIgnored private var replayAudio: GrooveEngine?
 
-    init(id: Painting.ID, repository: any GalleryRepository, recordings: (any PaintingRecordingStore)? = nil,
-         makeAudio: @escaping () -> GrooveEngine? = { GrooveEngine() }, cameraEnabled: Bool = CameraTimelapse.isEnabled) {
+    init(id: Painting.ID, repository: any GalleryRepository, layers: (any PaintingLayerStore)? = nil,
+         recordings: (any PaintingRecordingStore)? = nil, audio: GrooveEngine? = nil,
+         cameraEnabled: Bool = CameraTimelapse.isEnabled) {
         page = PaintingPage(id: id)
         self.repository = repository
+        self.layers = layers
         self.recordings = recordings
-        self.makeAudio = makeAudio
+        self.audio = audio
         self.cameraEnabled = cameraEnabled
         thumbnails = GalleryThumbnails(repository: repository)
     }
@@ -37,39 +39,18 @@ final class PaintingStage {
     func load() async {
         image = await thumbnails.image(for: page.id, maxPixels: GalleryThumbnails.fullPixels)
         page.pictureLoaded(found: image != nil)
-        if image != nil { await loadRecording() }
-    }
-
-    // A painting restored from the backup, or one saved before replays existed, has no recording and shows no replay button.
-    var canReplay: Bool { recording?.canReplay == true && replay == nil }
-
-    func startReplay() {
-        guard let recording, recording.canReplay, replay == nil else { return }
-        let audio = makeAudio()
-        audio?.start()
-        audio?.setTune(.silly)
-        replayAudio = audio
-        let stage = TimelapseStage(recording: recording, finalImage: image, audio: audio, camera: camera,
-                                   cameraEnabled: cameraEnabled)
-        stage.onFinish = { [weak self] in self?.endReplay() }
-        replay = stage
-    }
-
-    func endReplay() {
-        replay?.stop()
-        replay = nil
-        replayAudio?.stop()
-        replayAudio = nil
-    }
-
-    private func loadRecording() async {
-        guard let recordings else { return }
-        if let data = try? await recordings.recording(for: page.id) {
-            recording = await Task.detached { StrokeRecording(data: data) }.value
-        }
-        if cameraEnabled, let data = try? await recordings.cameraRecording(for: page.id) {
-            camera = CameraTimelapse(data: data)
-        }
+        guard let cgImage = image?.cgImage else { return }
+        let id = page.id
+        let layerData = (try? await layers?.layers(for: id)) ?? nil
+        let recordingData = (try? await recordings?.recording(for: id)) ?? nil
+        let cameraData = cameraEnabled ? ((try? await recordings?.cameraRecording(for: id)) ?? nil) : nil
+        let draft = await Task.detached {
+            ReviewDraft.opened(whole: cgImage, layers: layerData, recording: recordingData.flatMap { StrokeRecording(data: $0) },
+                               cameraTimelapse: cameraData.flatMap { CameraTimelapse(data: $0) })
+        }.value
+        let stage = ReviewStage(draft: draft, saver: nil, audio: audio)
+        stage.onFinish = { [weak self] _ in self?.onLeave?() }
+        review = stage
     }
 
     func askToRemove() { page.askToRemove() }
@@ -82,8 +63,8 @@ final class PaintingStage {
         do {
             try await repository.delete(id: id)
             thumbnails.forget(id)
-            recording = nil
-            camera = nil
+            review?.stop()
+            review = nil
             return page.removalFinished(succeeded: true)
         } catch {
             return page.removalFinished(succeeded: false)

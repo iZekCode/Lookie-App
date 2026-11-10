@@ -105,19 +105,36 @@
         }
       }
     },
-    "← Home" : {
+    "Home" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "← Home"
+            "value" : "Home"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "← Home"
+            "value" : "Home"
+          }
+        }
+      }
+    },
+    "Selanjutnya" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Next"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Selanjutnya"
           }
         }
       }

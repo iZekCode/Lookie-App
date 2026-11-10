@@ -8,7 +8,7 @@
 import ImageIO
 import SwiftUI
 
-// Shows the camera snapshots in step with the painting replay: the child painting, sped up.
+// Shows the camera snapshots in step with the painting replay: the child painting, sped up. The snapshots fill whatever room they are given and are cut at its edge, so no black bars show.
 struct CameraTimelapseView: View {
     let timelapse: CameraTimelapse
     let progress: () -> Double
@@ -20,11 +20,12 @@ struct CameraTimelapseView: View {
             ZStack {
                 Color.black
                 if index < images.count {
-                    Image(decorative: images[index], scale: 1).resizable().scaledToFit()
+                    Image(decorative: images[index], scale: 1).resizable().scaledToFill()
                 } else {
                     ProgressView().tint(.white)
                 }
             }
+            .clipped()
         }
         .task(id: timelapse.frames.count) {
             let frames = timelapse.frames

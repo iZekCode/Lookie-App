@@ -38,6 +38,33 @@ struct GalleryWallTests {
         }
     }
 
+    @Test func paintingAreaSitsInsideTheFrame() {
+        #expect(CGRect(x: 0, y: 0, width: 1, height: 1).contains(FigureFrameShape.pictureArea))
+    }
+
+    @Test func framesAreNotTilted() {
+        for slot in GalleryWall.first + GalleryWall.later { #expect(slot.degrees == 0) }
+    }
+
+    @Test func figmaSizeNeedsNoStretch() {
+        let fit = GalleryWallScale(screen: GalleryWall.size)
+        #expect(fit.x == 1 && fit.y == 1 && fit.uniform == 1)
+        #expect(fit.point(CGPoint(x: 781, y: 238)) == CGPoint(x: 781, y: 238))
+    }
+
+    @Test func aSquarerScreenKeepsTheFloorUnderTheSigns() {
+        let fit = GalleryWallScale(screen: CGSize(width: 1366, height: 1024))
+        #expect(fit.y > fit.x)
+        #expect(fit.uniform == fit.x)
+        #expect(fit.point(CGPoint(x: 0, y: 933)).y < fit.point(CGPoint(x: 0, y: 977)).y)
+        #expect(fit.point(CGPoint(x: 0, y: 1090)).y == 1024)
+    }
+
+    @Test func aWiderScreenShrinksTheFramesToFit() {
+        let fit = GalleryWallScale(screen: CGSize(width: 1488, height: 744))
+        #expect(fit.uniform == fit.y)
+    }
+
     private func box(_ slot: GalleryFrameSlot) -> CGRect {
         let height = slot.width * GalleryWall.frameAspect
         return CGRect(x: slot.center.x - slot.width / 2, y: slot.center.y - height / 2, width: slot.width, height: height)
