@@ -17,14 +17,14 @@ struct CameraTimelapseRecorderTests {
         return try #require(buffer)
     }
 
-    @Test func aRecorderMadeWithTheShippedSettingKeepsNothing() throws {
+    @Test func aRecorderMadeWithTheShippedSettingKeepsTheFirstSnapshot() throws {
         let recorder = CameraTimelapseRecorder()
         recorder.isRecording = true
 
         recorder.offer(try pixelBuffer(), at: 0)
 
-        #expect(!recorder.isRecording)
-        #expect(recorder.snapshot() == nil)
+        #expect(recorder.isRecording)
+        #expect(recorder.snapshot() != nil)
     }
 
     @Test func aSwitchedOffRecorderKeepsNothingEvenWhenToldToRecord() throws {

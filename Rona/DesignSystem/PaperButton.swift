@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// A cream paper sign you tap, with a short word on it; `scale` turns Figma points into screen points, and `wide` gives the longer sign.
+// A cream paper sign you tap, with a short word on it; `scale` turns Figma points into screen points (the plain sign is drawn at the size the review page set, 0.89 of its first Figma size), and `wide` gives the longer sign.
 struct PaperButton: View {
     let title: LocalizedStringKey
     var scale: CGFloat = 1
@@ -16,6 +16,7 @@ struct PaperButton: View {
 
     static let size = CGSize(width: 250, height: 95.5)
     static let wideSize = CGSize(width: 442, height: 96)
+    private static let plainShrink: CGFloat = 0.89
 
     var body: some View {
         Button(action: action) {
@@ -25,7 +26,8 @@ struct PaperButton: View {
     }
 
     private var sign: some View {
-        ZStack(alignment: .topLeading) {
+        let scale = scale * Self.plainShrink
+        return ZStack(alignment: .topLeading) {
             Image("paperButton").resizable().frame(width: 259 * scale, height: 104.5 * scale)
             Text(title)
                 .font(Theme.signFont(size: Theme.FontSize.title * scale))

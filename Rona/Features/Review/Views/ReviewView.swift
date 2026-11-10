@@ -8,7 +8,7 @@
 import SceneKit
 import SwiftUI
 
-// The review page: the finished painting on a springy sheet to grab and let go, then save it or paint again.
+// The review page: the painting's process plays first, then the finished painting sits on a springy sheet to grab and let go; the arrow paints more, "Ulangi" plays the process again and "Simpan" saves.
 struct ReviewView: View {
     let stage: ReviewStage
     let relay: HandFrameRelay
@@ -27,33 +27,12 @@ struct ReviewView: View {
                         .onChanged { drag in stage.pointer = uv(drag.location, in: proxy.size) }
                         .onEnded { _ in stage.pointer = nil })
 
-                VStack(spacing: 14) {
-                    Text("✊ Genggam lukisanmu!")
-                        .font(.system(size: 24, weight: .heavy, design: .rounded))
-                        .foregroundStyle(Theme.ink.opacity(0.7))
-                    if stage.canReplay {
-                        button(.replay, "Lihat prosesnya", "play.fill", Theme.report)
-                    }
-                    Spacer()
-                    if stage.flow.step == .failed {
-                        Text("Belum berhasil. Coba lagi ya!")
-                            .font(.system(size: 24, weight: .heavy, design: .rounded))
-                            .foregroundStyle(Theme.ink)
-                            .padding(.horizontal, 22)
-                            .padding(.vertical, 10)
-                            .background(.white.opacity(0.9), in: Capsule())
-                    }
-                    HStack(spacing: 24) {
-                        button(.again, "Lagi", "paintbrush.pointed.fill", Theme.gallery)
-                        button(.save, stage.flow.isBusy ? "Menyimpan…" : "Simpan", "square.and.arrow.down.fill", Theme.paint)
-                    }
-                }
-                .padding(24)
-                .opacity(stage.flow.canChoose || stage.flow.isBusy ? 1 : 0.4)
-
                 if let replay = stage.replay {
-                    TimelapseView(stage: replay).transition(.opacity)
+                    TimelapseView(stage: replay, showsButton: false).id(ObjectIdentifier(replay)).transition(.opacity)
                 }
+
+                controls(scale: proxy.size.width / 1561)
+                    .opacity(stage.flow.canChoose || stage.flow.isBusy ? 1 : 0.4)
 
                 ForEach(stage.cursors) { cursor in
                     HandCursor(fist: cursor.fist)
@@ -89,11 +68,44 @@ struct ReviewView: View {
         }
     }
 
-    private func button(_ choice: ReviewChoice, _ title: LocalizedStringKey, _ symbol: String, _ tint: Color) -> some View {
+    // The wooden arrow top left (paint more), and the "Ulangi" (watch again) and "Simpan" signs along the bottom; the buttons draw themselves at their Figma sizes.
+    private func controls(scale: CGFloat) -> some View {
+        ZStack {
+            tracked(.again) { WoodBackButton(scale: scale) { stage.choose(.again) } }
+                .padding(.leading, 28 * scale)
+                .padding(.top, 28 * scale)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+
+            VStack(spacing: 14) {
+                if stage.flow.step == .failed {
+                    Text("Belum berhasil. Coba lagi ya!")
+                        .font(.system(size: 24, weight: .heavy, design: .rounded))
+                        .foregroundStyle(Theme.ink)
+                        .padding(.horizontal, 22)
+                        .padding(.vertical, 10)
+                        .background(.white.opacity(0.9), in: Capsule())
+                }
+                HStack(spacing: 49 * scale) {
+                    if stage.canReplay {
+                        tracked(.replay) { PaperButton(title: "Ulangi", scale: scale) { stage.choose(.replay) } }
+                    }
+                    tracked(.save) {
+                        PaperButton(title: stage.flow.isBusy ? "Menyimpan…" : "Simpan", scale: scale) { stage.choose(.save) }
+                    }
+                }
+            }
+            .padding(.bottom, 28 * scale)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+        }
+    }
+
+    // Lets an open hand press the button by resting on it: remembers where it is and shows its filling ring.
+    private func tracked(_ choice: ReviewChoice, @ViewBuilder _ content: () -> some View) -> some View {
         let progress = stage.dwell?.id == choice.rawValue ? stage.dwell?.progress ?? 0 : 0
-        return DwellButton(title: title, symbol: symbol, tint: tint, progress: progress) { stage.choose(choice) }
+        return content()
             .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { frames[choice.rawValue] = $0 }
             .onDisappear { frames[choice.rawValue] = nil }
+            .dwellRing(progress: progress)
     }
 
     private func uv(_ point: CGPoint, in size: CGSize) -> SIMD2<Float> {

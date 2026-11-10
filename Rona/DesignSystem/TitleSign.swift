@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// A cream wooden sign hanging from two ropes at the top of a page, with the title written on it.
+// A cream wooden sign hanging from two ropes at the top of a page, with the title written on it in bold.
 struct TitleSign: View {
     let title: LocalizedStringKey
     var scale: CGFloat = 1
@@ -24,6 +24,7 @@ struct TitleSign: View {
             Text(title)
                 .font(Theme.signFont(size: Theme.FontSize.title * scale))
                 .foregroundStyle(Theme.signInk)
+                .boldened(Theme.signInk, by: 1.6 * scale)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .frame(width: 440 * scale, height: 101.6 * scale)

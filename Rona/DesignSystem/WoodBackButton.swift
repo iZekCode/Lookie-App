@@ -7,12 +7,15 @@
 
 import SwiftUI
 
-// A cream wooden arrow pointing left, for going back one step; `scale` turns Figma points into screen points.
+// A cream wooden arrow pointing left, for going back one step; `scale` turns Figma points into screen points (drawn at 0.87 of its first Figma size, the size the review page set).
 struct WoodBackButton: View {
     var scale: CGFloat = 1
     let action: () -> Void
 
+    private static let shrink: CGFloat = 0.87
+
     var body: some View {
+        let scale = scale * Self.shrink
         Button(action: action) {
             Image("woodBack")
                 .resizable()

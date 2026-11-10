@@ -10,8 +10,9 @@ import Testing
 @testable import Rona
 
 struct CameraTimelapseTests {
-    @Test func theCameraTimelapseShipsSwitchedOff() {
-        #expect(!CameraTimelapse.isEnabled, "turn it on only after the privacy review and the consent text cover it")
+    @Test func theCameraTimelapseIsOnOnlyWithTheConsentThatCoversIt() {
+        #expect(CameraTimelapse.isEnabled)
+        #expect(ConsentPolicy.currentVersion >= 2, "the camera timelapse needs consent version 2 or newer")
     }
 
     @Test func survivesASaveAndLoad() {

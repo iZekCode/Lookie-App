@@ -12,7 +12,7 @@ extension EnvironmentValues {
     @Entry var onButtonPress: @MainActor () -> Void = {}
 }
 
-// A plain button that dims a little while pressed and makes a tap sound.
+// A plain button that zooms in a little while pressed or pointed at, and makes a tap sound.
 struct TapSoundButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         Pressed(configuration: configuration)
@@ -21,10 +21,14 @@ struct TapSoundButtonStyle: ButtonStyle {
     private struct Pressed: View {
         let configuration: ButtonStyleConfiguration
         @Environment(\.onButtonPress) private var onPress
+        @State private var pointed = false
 
         var body: some View {
             configuration.label
-                .opacity(configuration.isPressed ? 0.7 : 1)
+                .scaleEffect(configuration.isPressed ? 1.08 : pointed ? 1.04 : 1)
+                .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
+                .animation(.spring(response: 0.25, dampingFraction: 0.7), value: pointed)
+                .onHover { pointed = $0 }
                 .onChange(of: configuration.isPressed) { _, pressed in
                     if pressed { onPress() }
                 }

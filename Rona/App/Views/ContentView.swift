@@ -36,6 +36,7 @@ struct ContentView: View {
         }
         .onChange(of: router.route) { _, route in
             if !route.usesCamera { AppServices.shared.camera.stop() }
+            if !route.isCanvas, !route.isReview { PlaygroundShelf.shared.clear() }
         }
         .onChange(of: auth.accountsDeleted) { _, _ in consent.reset() }
         .onChange(of: scenePhase) { _, phase in

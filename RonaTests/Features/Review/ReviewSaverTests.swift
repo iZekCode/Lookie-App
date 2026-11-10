@@ -177,7 +177,7 @@ struct ReviewSaverTests {
         }
     }
 
-    @Test func theSavedFeatureSettingKeepsNoCameraFile() async throws {
+    @Test func theSavedFeatureSettingKeepsTheCameraFile() async throws {
         let (store, folder) = makeStore()
         defer { try? FileManager.default.removeItem(at: folder) }
         var draft = ReviewDraft.sample()
@@ -185,6 +185,6 @@ struct ReviewSaverTests {
 
         try await ReviewSaver(gallery: store, stats: store, layers: store, recordings: store).save(draft)
 
-        #expect(try await store.cameraRecording(for: draft.id) == nil)
+        #expect(try await store.cameraRecording(for: draft.id) != nil)
     }
 }

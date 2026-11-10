@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The painting page: the canvas fills the window, with the gear at the top left and the "Simpan" sign at the top right.
+// The painting page: the canvas fills the window, with the gear at the top left and the "Selesai" sign at the top right.
 struct CanvasView: View {
     let router: AppRouter
     let camera: CameraStage
@@ -21,7 +21,8 @@ struct CanvasView: View {
     init(router: AppRouter, camera: CameraStage, sound: SoundBoard? = nil, templateID: String?) {
         self.router = router
         self.camera = camera
-        _playground = State(initialValue: Playground(templateID: templateID, sound: sound))
+        _playground = State(initialValue: PlaygroundShelf.shared.take(templateID: templateID)
+            ?? Playground(templateID: templateID, sound: sound))
     }
 
     var body: some View {
@@ -47,7 +48,7 @@ struct CanvasView: View {
             camera.hands.listen(owner: playground) { [playground] frame in playground.ingest(frame) }
             camera.listenToBody(owner: playground) { [playground] frame in playground.ingest(frame) }
             camera.start()
-            camera.timelapse.reset()
+            if !playground.comesBack { camera.timelapse.reset() }
             camera.timelapse.isRecording = true
         }
         .onDisappear {
@@ -69,21 +70,21 @@ struct CanvasView: View {
         .signDialog("Keluar tanpa menyimpan?", isPresented: $confirmingQuit, onConfirm: router.home)
     }
 
-    // The gear at the top left, the "Simpan" sign at the top right and, under it, the camera picture when it is switched on in the settings.
+    // The gear at the top left, the "Selesai" sign at the top right and, under it, the camera picture when it is switched on in the settings.
     private func hud(scale: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
             WoodSliceButton(scale: scale) { showingSettings = true }
                 .padding(.leading, 28 * scale)
                 .padding(.top, 28 * scale)
             VStack(alignment: .trailing, spacing: 12) {
-                PaperButton(title: "Simpan", scale: scale, action: saveImage)
+                PaperButton(title: "Selesai", scale: scale, action: saveImage)
                 if playground.settings.showCamera && camera.status.isRunning {
                     cameraCard.transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .topTrailing)))
                 }
             }
             .frame(maxWidth: .infinity, alignment: .topTrailing)
-            .padding(.trailing, 64 * scale)
-            .padding(.top, 39 * scale)
+            .padding(.trailing, 28 * scale)
+            .padding(.top, 28 * scale)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .overlay(alignment: .top) { cameraNote }
@@ -145,6 +146,7 @@ struct CanvasView: View {
         guard var draft = playground.finishPainting() else { return }
         draft.cameraTimelapse = camera.timelapse.snapshot()
         ReviewDraftShelf.shared.put(draft)
+        PlaygroundShelf.shared.put(playground)
         keepsCamera = true
         router.go(Flow.saved(draftID: draft.id))
     }

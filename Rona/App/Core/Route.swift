@@ -40,6 +40,11 @@ nonisolated enum Route: Hashable, Sendable {
         return false
     }
 
+    var isReview: Bool {
+        if case .review = self { return true }
+        return false
+    }
+
     // The song behind each page: the home page has its own, every other page shares one, and the developer gate has none.
     var music: MusicTrack? {
         switch self {
