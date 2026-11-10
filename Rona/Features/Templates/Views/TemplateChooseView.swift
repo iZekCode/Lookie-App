@@ -56,7 +56,7 @@ struct TemplateChooseView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Spacer(minLength: 24 * scale)
-                PaperButton(title: "Pilih", scale: scale) { onStart(selected) }
+                PaperButton(title: "Mulai melukis", scale: scale, wide: true) { onStart(selected) }
             }
             .frame(width: 1000 * scale)
         }

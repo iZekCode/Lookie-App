@@ -62,21 +62,11 @@ struct CanvasView: View {
             guard phase == .active, camera.status.isBlocked else { return }
             camera.start()
         }
-        .confirmationDialog("Ulangi kanvas?", isPresented: $confirmingRestart, titleVisibility: .visible) {
-            Button("Ulangi", role: .destructive) {
-                camera.timelapse.reset()
-                playground.restartCanvas()
-            }
-            Button("Batal", role: .cancel) {}
-        } message: {
-            Text("Semua cat di kanvas akan dihapus.")
+        .signDialog("Ulangi kanvas?", isPresented: $confirmingRestart) {
+            camera.timelapse.reset()
+            playground.restartCanvas()
         }
-        .confirmationDialog("Keluar tanpa menyimpan?", isPresented: $confirmingQuit, titleVisibility: .visible) {
-            Button("Keluar", role: .destructive, action: router.home)
-            Button("Lanjut menggambar", role: .cancel) {}
-        } message: {
-            Text("Lukisan ini belum disimpan.")
-        }
+        .signDialog("Keluar tanpa menyimpan?", isPresented: $confirmingQuit, onConfirm: router.home)
     }
 
     // The gear at the top left, the "Simpan" sign at the top right and, under it, the camera picture when it is switched on in the settings.
