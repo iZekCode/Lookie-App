@@ -34,7 +34,7 @@ struct StatCard: View {
                 HStack(spacing: 9 * scale) {
                     Image(icon).resizable().scaledToFit().frame(width: 32 * scale, height: 32 * scale)
                     Text(title)
-                        .font(ReportFont.make(34 * scale, .bold))
+                        .font(ReportFont.make(34 * scale))
                         .foregroundStyle(.black)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -43,7 +43,7 @@ struct StatCard: View {
                 HStack(alignment: .firstTextBaseline, spacing: 8 * scale) {
                     ForEach(value) { part in
                         Text(part.text)
-                            .font(ReportFont.make((part.isUnit ? 22 : 64) * scale, .medium))
+                            .font(ReportFont.make((part.isUnit ? 22 : 64) * scale))
                             .foregroundStyle(.black)
                     }
                 }
@@ -54,7 +54,7 @@ struct StatCard: View {
                 VStack(alignment: .leading, spacing: 4 * scale) {
                     if let note { badge(note) }
                     Text(caption)
-                        .font(ReportFont.make(22 * scale, .medium))
+                        .font(ReportFont.make(22 * scale))
                         .foregroundStyle(ReportPalette.gray)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -72,7 +72,7 @@ struct StatCard: View {
                     .rotationEffect(.degrees(trend == .down ? 90 : 0))
             }
             Text(text)
-                .font(ReportFont.make(24 * scale, .medium))
+                .font(ReportFont.make(24 * scale))
                 .foregroundStyle(ReportPalette.green)
                 .lineLimit(1)
         }

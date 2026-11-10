@@ -37,7 +37,7 @@ struct OverallReportView: View {
     private var topRow: some View {
         HStack {
             Text("Detail Keseluruhan")
-                .font(ReportFont.make(34 * scale, .bold))
+                .font(ReportFont.make(34 * scale))
                 .foregroundStyle(.black)
             Spacer()
             ReportDateButton(title: periodTitle) { choosingPeriod = true }
@@ -115,7 +115,7 @@ struct OverallReportView: View {
             VStack(spacing: 8 * scale) {
                 Text("🎨").font(.system(size: 56 * scale))
                 Text("Belum ada lukisan di rentang ini")
-                    .font(ReportFont.make(28 * scale, .bold))
+                    .font(ReportFont.make(28 * scale))
                     .foregroundStyle(.black)
             }
             .frame(maxWidth: .infinity)

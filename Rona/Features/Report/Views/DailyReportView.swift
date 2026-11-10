@@ -26,7 +26,7 @@ struct DailyReportView: View {
                     PaintingPickerStrip(stage: stage, router: router)
                     if stage.selectedSession == nil {
                         Text("Belum ada data gerakan. Lukisan ini dibuat dengan sentuhan.")
-                            .font(ReportFont.make(22 * scale, .medium))
+                            .font(ReportFont.make(22 * scale))
                             .foregroundStyle(ReportPalette.gray)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
@@ -50,7 +50,7 @@ struct DailyReportView: View {
     private var topRow: some View {
         HStack {
             Text("Detail Harian")
-                .font(ReportFont.make(34 * scale, .bold))
+                .font(ReportFont.make(34 * scale))
                 .foregroundStyle(.black)
             Spacer()
             ReportDateButton(title: dateTitle) { choosingDay = true }
@@ -74,7 +74,7 @@ struct DailyReportView: View {
             VStack(spacing: 8 * scale) {
                 Text("🎨").font(.system(size: 56 * scale))
                 Text("Belum ada lukisan di hari ini")
-                    .font(ReportFont.make(28 * scale, .bold))
+                    .font(ReportFont.make(28 * scale))
                     .foregroundStyle(.black)
             }
             .frame(maxWidth: .infinity)

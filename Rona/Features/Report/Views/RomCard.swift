@@ -18,7 +18,7 @@ struct RomCard: View {
             VStack(spacing: 0) {
                 HStack(spacing: 8 * scale) {
                     Text("ROM Tertinggi")
-                        .font(ReportFont.make(34 * scale, .bold))
+                        .font(ReportFont.make(34 * scale))
                         .foregroundStyle(.black)
                     Button { explaining = true } label: {
                         Image("reportInfo").resizable().scaledToFit().frame(width: 24 * scale, height: 24 * scale)
@@ -42,7 +42,7 @@ struct RomCard: View {
                 }
                 Spacer(minLength: 0)
                 Text("*Pengukuran berdasarkan perkiraan kamera, bukan pengukuran klinis")
-                    .font(ReportFont.make(16 * scale, .bold))
+                    .font(ReportFont.make(16 * scale))
                     .foregroundStyle(ReportPalette.gray)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -57,7 +57,7 @@ struct RomCard: View {
             Image("reportGauge").resizable().scaledToFit().frame(width: 106 * scale, height: 98 * scale)
                 .offset(x: 100 * scale, y: 85 * scale)
             Text(side == .left ? "Kiri" : "Kanan")
-                .font(ReportFont.make(34 * scale, .bold))
+                .font(ReportFont.make(34 * scale))
                 .foregroundStyle(.white)
                 .padding(.leading, 24 * scale).padding(.top, 27 * scale)
             Text(degrees[side].map { "\(Int($0.rounded()))°" } ?? "—")

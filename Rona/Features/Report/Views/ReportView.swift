@@ -21,14 +21,6 @@ struct ReportView: View {
         GeometryReader { proxy in
             let scale = proxy.size.width / 1561
             ZStack {
-                ReportPalette.background.ignoresSafeArea()
-                Image("reportBackground")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottomTrailing)
-                    .clipped()
-                    .ignoresSafeArea()
-                    .accessibilityHidden(true)
                 VStack(spacing: 40 * scale) {
                     header(scale: scale)
                     ReportModeSwitch(selection: stage.mode) { mode in
@@ -41,8 +33,23 @@ struct ReportView: View {
             }
             .environment(\.reportScale, scale)
         }
+        .background { background }
         .preferredColorScheme(.light)
         .task { await stage.load() }
+    }
+
+    // The Figma tree and hills, stretched over the whole screen up to every edge, behind the safe areas too.
+    private var background: some View {
+        GeometryReader { proxy in
+            Image("reportBackground")
+                .resizable()
+                .scaledToFill()
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottomTrailing)
+                .clipped()
+        }
+        .background(ReportPalette.background)
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
     }
 
     private func header(scale: CGFloat) -> some View {
@@ -60,7 +67,7 @@ struct ReportView: View {
             .accessibilityLabel("Beranda")
             Spacer()
             Text("Laporan Kegiatan")
-                .font(ReportFont.make(52 * scale, .bold))
+                .font(ReportFont.make(52 * scale))
                 .foregroundStyle(.black)
             Spacer()
             Color.clear.frame(width: 94 * scale, height: 94 * scale)

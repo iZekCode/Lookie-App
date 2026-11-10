@@ -18,7 +18,7 @@ struct ReportDateButton: View {
             HStack(spacing: 20 * scale) {
                 Image("reportCalendar").resizable().scaledToFit().frame(width: 40 * scale, height: 36 * scale)
                 Text(title)
-                    .font(ReportFont.make(22 * scale, .semibold))
+                    .font(ReportFont.make(22 * scale))
                     .foregroundStyle(ReportPalette.green)
                     .lineLimit(1)
                 Image("reportChevronDown").resizable().scaledToFit().frame(width: 25 * scale, height: 15 * scale)

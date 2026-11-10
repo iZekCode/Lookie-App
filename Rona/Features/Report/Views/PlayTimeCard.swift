@@ -17,13 +17,13 @@ struct PlayTimeCard: View {
             ZStack(alignment: .trailing) {
                 VStack(alignment: .leading, spacing: 66 * scale) {
                     Text("Total waktu bermain")
-                        .font(ReportFont.make(34 * scale, .bold))
+                        .font(ReportFont.make(34 * scale))
                         .foregroundStyle(.black)
                     HStack(alignment: .firstTextBaseline, spacing: 24 * scale) {
                         Text(minutes)
-                            .font(ReportFont.make(72 * scale, .medium))
+                            .font(ReportFont.make(72 * scale))
                         Text("Menit")
-                            .font(ReportFont.make(22 * scale, .medium))
+                            .font(ReportFont.make(22 * scale))
                     }
                     .foregroundStyle(.black)
                 }

@@ -26,7 +26,7 @@ struct HandDominanceCard: View {
             HStack(spacing: 16 * scale) {
                 Image("reportHand").resizable().scaledToFit().frame(width: 32 * scale, height: 32 * scale)
                 Text("Tangan Dominan")
-                    .font(ReportFont.make(34 * scale, .bold))
+                    .font(ReportFont.make(34 * scale))
                     .foregroundStyle(.white)
             }
             if dominance.isEmpty {

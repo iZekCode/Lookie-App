@@ -29,7 +29,7 @@ struct ReportModeSwitch: View {
             withAnimation(.easeInOut(duration: 0.2)) { onSelect(mode) }
         } label: {
             Text(title)
-                .font(ReportFont.make(34 * scale, .semibold))
+                .font(ReportFont.make(34 * scale))
                 .foregroundStyle(selection == mode ? .white : .black)
                 .frame(maxWidth: .infinity, minHeight: 68 * scale)
                 .background(selection == mode ? ReportPalette.green : .clear, in: Capsule())

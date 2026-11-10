@@ -6,22 +6,10 @@
 //
 
 import SwiftUI
-import UIKit
 
-// The report's text: Plus Jakarta Sans when its font files are in the app, the system font until then.
+// The report's text: the hand-written Schoolbell font the rest of the app uses, in the given size.
 enum ReportFont {
-    static func make(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
-        let name = "PlusJakartaSans-" + style(of: weight)
-        if UIFont(name: name, size: size) != nil { return .custom(name, fixedSize: size) }
-        return .system(size: size, weight: weight)
-    }
-
-    private static func style(of weight: Font.Weight) -> String {
-        switch weight {
-        case .bold, .heavy, .black: "Bold"
-        case .semibold: "SemiBold"
-        case .medium: "Medium"
-        default: "Regular"
-        }
+    static func make(_ size: CGFloat) -> Font {
+        Theme.signFont(size: size)
     }
 }

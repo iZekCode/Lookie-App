@@ -33,7 +33,7 @@ struct RangeCalendar: View {
             HStack(spacing: 0) {
                 ForEach(grid.weekdays, id: \.self) { name in
                     Text(name)
-                        .font(ReportFont.make(18 * scale, .semibold))
+                        .font(ReportFont.make(18 * scale))
                         .foregroundStyle(ReportPalette.gray)
                         .frame(maxWidth: .infinity)
                 }
@@ -54,7 +54,7 @@ struct RangeCalendar: View {
             Spacer()
             Text(month, format: Date.FormatStyle(locale: .current, calendar: calendar, timeZone: calendar.timeZone)
                 .month(.wide).year())
-                .font(ReportFont.make(26 * scale, .bold))
+                .font(ReportFont.make(26 * scale))
                 .foregroundStyle(.black)
             Spacer()
             arrow("chevron.right", by: 1, label: "Bulan berikutnya")
@@ -82,7 +82,7 @@ struct RangeCalendar: View {
         } label: {
             VStack(spacing: 2 * scale) {
                 Text("\(calendar.component(.day, from: day))")
-                    .font(ReportFont.make(22 * scale, edge ? .bold : .medium))
+                    .font(ReportFont.make(22 * scale))
                     .foregroundStyle(edge ? .white : .black)
                 Circle()
                     .fill(hasPainting ? (edge ? .white : ReportPalette.green) : .clear)

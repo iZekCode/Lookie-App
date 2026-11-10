@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// Where the hands painted on the canvas, for both hands (green), the left hand (blue) or the right hand (orange).
+// Where the hands painted on the canvas, for both hands, the left hand or the right hand.
 struct HeatmapCard: View {
     @Environment(\.reportScale) private var scale
     let session: PaintingSession?
@@ -20,9 +20,9 @@ struct HeatmapCard: View {
             VStack(spacing: 30 * scale) {
                 VStack(alignment: .leading, spacing: 12 * scale) {
                     Text("Heatmap")
-                        .font(ReportFont.make(34 * scale, .bold))
+                        .font(ReportFont.make(34 * scale))
                     Text("Letak tangan anak Anda melukis di atas kanvas")
-                        .font(ReportFont.make(22 * scale, .medium))
+                        .font(ReportFont.make(22 * scale))
                 }
                 .foregroundStyle(.black)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -35,9 +35,9 @@ struct HeatmapCard: View {
 
     private var picker: some View {
         HStack(spacing: 4 * scale) {
-            option("Semua", nil, tint: ReportPalette.heatmapBoth)
-            option("Kiri", .left, tint: ReportPalette.heatmapLeft)
-            option("Kanan", .right, tint: ReportPalette.heatmapRight)
+            option("Semua", nil)
+            option("Kiri", .left)
+            option("Kanan", .right)
         }
         .padding(4 * scale)
         .frame(width: 561 * scale)
@@ -45,15 +45,15 @@ struct HeatmapCard: View {
         .overlay(Capsule().stroke(ReportPalette.green, lineWidth: 1))
     }
 
-    private func option(_ title: LocalizedStringKey, _ choice: Side?, tint: Color) -> some View {
+    private func option(_ title: LocalizedStringKey, _ choice: Side?) -> some View {
         Button {
             withAnimation(.easeInOut(duration: 0.2)) { side = choice }
         } label: {
             Text(title)
-                .font(ReportFont.make(22 * scale, .semibold))
+                .font(ReportFont.make(22 * scale))
                 .foregroundStyle(side == choice ? .white : .black)
                 .frame(maxWidth: .infinity, minHeight: 48 * scale)
-                .background(side == choice ? tint : .clear, in: Capsule())
+                .background(side == choice ? ReportPalette.green : .clear, in: Capsule())
                 .contentShape(Capsule())
         }
         .buttonStyle(.tapSound)
@@ -74,7 +74,7 @@ struct HeatmapCard: View {
                     .accessibilityLabel("Peta panas gerakan tangan di kanvas")
             } else {
                 Text("Belum ada data")
-                    .font(ReportFont.make(22 * scale, .medium))
+                    .font(ReportFont.make(22 * scale))
                     .foregroundStyle(ReportPalette.gray)
             }
         }

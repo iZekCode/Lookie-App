@@ -39,12 +39,12 @@ struct RomChartCard: View {
                 HStack(spacing: 16 * scale) {
                     Image("reportChart").resizable().scaledToFit().frame(width: 32 * scale, height: 32 * scale)
                     Text("Grafik ROM")
-                        .font(ReportFont.make(34 * scale, .bold))
+                        .font(ReportFont.make(34 * scale))
                         .foregroundStyle(ReportPalette.green)
                 }
                 if entries.isEmpty {
                     Text("Belum ada data ROM di rentang ini")
-                        .font(ReportFont.make(22 * scale, .medium))
+                        .font(ReportFont.make(22 * scale))
                         .foregroundStyle(ReportPalette.gray)
                         .frame(maxWidth: .infinity, minHeight: 320 * scale)
                 } else {
@@ -52,7 +52,7 @@ struct RomChartCard: View {
                     legend
                 }
                 Text("*Pengukuran berdasarkan perkiraan kamera, bukan pengukuran klinis")
-                    .font(ReportFont.make(16 * scale, .bold))
+                    .font(ReportFont.make(16 * scale))
                     .foregroundStyle(ReportPalette.gray)
             }
         }
@@ -104,7 +104,7 @@ struct RomChartCard: View {
     private func key(_ title: LocalizedStringKey, _ color: Color) -> some View {
         HStack(spacing: 16 * scale) {
             Circle().fill(color).frame(width: 34 * scale, height: 34 * scale)
-            Text(title).font(ReportFont.make(22 * scale, .bold)).foregroundStyle(color)
+            Text(title).font(ReportFont.make(22 * scale)).foregroundStyle(color)
         }
     }
 }
