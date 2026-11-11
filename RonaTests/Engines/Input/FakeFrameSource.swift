@@ -11,7 +11,6 @@ import Foundation
 // A camera that only does what the test tells it, so no real camera is needed.
 nonisolated final class FakeFrameSource: FrameSource, @unchecked Sendable {
     let previewLayer = CameraPreviewLayer()
-    let timelapse = CameraTimelapseRecorder()
     var onFrame: (@MainActor @Sendable (HandFrame) -> Void)?
     var onBody: (@MainActor @Sendable (BodyFrame) -> Void)?
     var bodyPoseEnabled = false

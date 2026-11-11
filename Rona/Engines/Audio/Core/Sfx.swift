@@ -27,6 +27,5 @@ nonisolated enum Sfx: UInt8, Sendable, CaseIterable {
     case slurp     // a wet smear (a = speed 0…1, b = pan)
     case poof      // a soft spore puff (b = pan)
     case ooze      // a gloopy rising bubble while a brush is held still (a = hold 0…1, b = pan)
-    case note      // a timelapse note (a = place on the pentatonic scale 0…1, b = pan, c = timbre 0 to 3)
     case pour      // thick paint pouring out of a held brush: a wet rush with bubbles (a = hold 0…1, b = pan)
 }

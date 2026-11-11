@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// Finds the unsaved painting for the review page and sends the child on when they choose; with no painting it offers home.
+// Finds the unsaved painting for the review page and sends the child on when they choose; "Hapus" asks on the wooden yes or no board before throwing it away. With no painting it offers home.
 struct ReviewHost: View {
     let router: AppRouter
     let draftID: UUID
@@ -16,6 +16,7 @@ struct ReviewHost: View {
     @State private var relay: HandFrameRelay
     @State private var audio: GrooveEngine
     @State private var stage: ReviewStage?
+    @State private var confirmingDiscard = false
 
     init(router: AppRouter, draftID: UUID, sync: SyncEngine? = nil, relay: HandFrameRelay = HandFrameRelay(),
          audio: GrooveEngine = GrooveEngine()) {
@@ -29,7 +30,8 @@ struct ReviewHost: View {
     var body: some View {
         Group {
             if let stage {
-                ReviewView(stage: stage, relay: relay, audio: audio)
+                ReviewView(stage: stage, relay: relay, audio: audio) { confirmingDiscard = true }
+                    .signDialog("Hapus lukisan ini?", isPresented: $confirmingDiscard) { stage.choose(.discard) }
             } else {
                 ZStack {
                     PageBackground()
@@ -44,7 +46,7 @@ struct ReviewHost: View {
         guard let draft = ReviewDraftShelf.shared.draft(for: draftID) else { return nil }
         let store = AppServices.shared.localStore
         let sync = sync
-        let saver = ReviewSaver(gallery: store, stats: store, layers: store, recordings: store,
+        let saver = ReviewSaver(gallery: store, stats: store, layers: store,
                             afterSave: { await sync?.run() })
         let stage = ReviewStage(draft: draft, saver: saver, audio: audio)
         let router = router

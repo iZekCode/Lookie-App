@@ -7,7 +7,7 @@
 
 import Foundation
 
-// Whether the buttons on the canvas show: hidden at first, a tap on the canvas shows them, another tap hides them, and they hide by themselves a few seconds after the last touch.
+// Whether a page's buttons show: hidden at first, a tap on the page shows them, another tap hides them, and they hide by themselves a few seconds after the last touch.
 nonisolated struct ButtonReveal: Equatable, Sendable {
     static let showFor: TimeInterval = 5
 

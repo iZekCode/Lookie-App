@@ -8,7 +8,7 @@
 import Foundation
 
 // Keeps paintings as files on the iPad, one folder each; a folder without painting.json is an unfinished save.
-actor LocalGalleryStore: GalleryRepository, StatsRepository, PaintingLayerStore, PaintingRecordingStore, LocalSyncStore {
+actor LocalGalleryStore: GalleryRepository, StatsRepository, PaintingLayerStore, LocalSyncStore {
     private let folder: URL
     private let now: @Sendable () -> Date
 
@@ -52,8 +52,8 @@ actor LocalGalleryStore: GalleryRepository, StatsRepository, PaintingLayerStore,
         try? FileManager.default.removeItem(at: statsURL(id))
         try? FileManager.default.removeItem(at: paintLayerURL(id))
         try? FileManager.default.removeItem(at: canvasLayerURL(id))
-        try? FileManager.default.removeItem(at: recordingURL(id))
-        try? FileManager.default.removeItem(at: cameraRecordingURL(id))
+        try? FileManager.default.removeItem(at: oldReplayURL(id))
+        try? FileManager.default.removeItem(at: oldCameraReplayURL(id))
         try JSONEncoder().encode(painting).write(to: recordURL(id), options: .atomic)
     }
 
@@ -86,26 +86,6 @@ actor LocalGalleryStore: GalleryRepository, StatsRepository, PaintingLayerStore,
               let paint = try? Data(contentsOf: paintLayerURL(id)),
               let canvas = try? Data(contentsOf: canvasLayerURL(id)) else { return nil }
         return PaintingLayers(paint: paint, canvas: canvas)
-    }
-
-    // MARK: PaintingRecordingStore
-
-    func saveRecording(_ data: Data, for id: Painting.ID) async throws {
-        try requireLive(id)
-        try data.write(to: recordingURL(id), options: .atomic)
-    }
-
-    func recording(for id: Painting.ID) async throws -> Data? {
-        try liveFile(recordingURL(id), of: id)
-    }
-
-    func saveCameraRecording(_ data: Data, for id: Painting.ID) async throws {
-        try requireLive(id)
-        try data.write(to: cameraRecordingURL(id), options: .atomic)
-    }
-
-    func cameraRecording(for id: Painting.ID) async throws -> Data? {
-        try liveFile(cameraRecordingURL(id), of: id)
     }
 
     // MARK: LocalSyncStore
@@ -174,8 +154,9 @@ actor LocalGalleryStore: GalleryRepository, StatsRepository, PaintingLayerStore,
     private func paintLayerURL(_ id: UUID) -> URL { directory(id).appending(path: "paint.png") }
     private func canvasLayerURL(_ id: UUID) -> URL { directory(id).appending(path: "canvas.png") }
 
-    private func recordingURL(_ id: UUID) -> URL { directory(id).appending(path: "recording.rec") }
-    private func cameraRecordingURL(_ id: UUID) -> URL { directory(id).appending(path: "recording.camera") }
+    // Replay files an older version of the app kept; a delete still clears them.
+    private func oldReplayURL(_ id: UUID) -> URL { directory(id).appending(path: "recording.rec") }
+    private func oldCameraReplayURL(_ id: UUID) -> URL { directory(id).appending(path: "recording.camera") }
 
     private func syncURL(_ id: UUID) -> URL { directory(id).appending(path: "sync.json") }
 
@@ -192,11 +173,6 @@ actor LocalGalleryStore: GalleryRepository, StatsRepository, PaintingLayerStore,
     private func record(of id: UUID) throws -> Painting {
         guard let data = try? Data(contentsOf: recordURL(id)) else { throw GalleryStoreError.notFound(id) }
         return try JSONDecoder().decode(Painting.self, from: data)
-    }
-
-    private func liveFile(_ url: URL, of id: UUID) throws -> Data? {
-        guard let painting = try? record(of: id), !painting.isDeleted else { return nil }
-        return try? Data(contentsOf: url)
     }
 
     private func requireLive(_ id: UUID) throws {

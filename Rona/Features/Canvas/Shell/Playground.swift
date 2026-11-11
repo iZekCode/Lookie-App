@@ -46,7 +46,6 @@ final class Playground {
     @ObservationIgnored private var clock: Float = 0
     @ObservationIgnored private var energy: Float = 0
     @ObservationIgnored private var recorder = SessionRecorder(mirrored: PoseTracker.mirrored)
-    @ObservationIgnored private let timelapse = TimelapseRecorder()
     @ObservationIgnored let startedAt = Date()
 
     var scene: SCNScene { effects.scene }
@@ -102,7 +101,6 @@ final class Playground {
     func restartCanvas() {
         strokeBook.clear()
         paintLayer.clear()
-        timelapse.reset()
         audio.play(.pop)
     }
 
@@ -156,8 +154,7 @@ final class Playground {
         }
         audio.play(.fanfare)
         for buddy in buddies { buddy.critter.react(.happy, for: 1.2) }
-        return ReviewDraft(photos: photos, stats: sessionStats(), templateID: templateID, startedAt: startedAt, endedAt: now,
-                           recording: timelapse.snapshot())
+        return ReviewDraft(photos: photos, stats: sessionStats(), templateID: templateID, startedAt: startedAt, endedAt: now)
     }
 
     // MARK: Camera
@@ -261,7 +258,6 @@ final class Playground {
     }
 
     private func lay(_ dabs: [BrushDab], color: SIMD3<Float>, ncaModel: Int, seed: Float, brush: CritterKind) {
-        timelapse.record(dabs: dabs, color: color, ncaModel: ncaModel, seed: seed, brush: brush)
         for (k, dab) in dabs.enumerated() {
             paintLayer.stamp(from: dab.from, to: dab.to, radius: dab.radius, color: color, speed: dab.speed,
                              seed: seed + Float(k) * 5.1, style: dab.style, drag: dab.drag, strokeSeed: seed,

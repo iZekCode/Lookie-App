@@ -49,24 +49,15 @@ struct CanvasView: View {
         }
         .ignoresSafeArea()
         .animation(.easeInOut(duration: 0.2), value: showingSettings)
-        .animation(.easeInOut(duration: 0.25), value: reveal.hidesAt == nil)
-        .task(id: reveal.hidesAt) {
-            guard let hidesAt = reveal.hidesAt else { return }
-            try? await Task.sleep(for: .seconds(max(hidesAt.timeIntervalSinceNow, 0)))
-            guard !Task.isCancelled, !reveal.isShown(at: Date()) else { return }
-            reveal.hide()
-        }
+        .hidesButtonsInTime($reveal)
         .onChange(of: cameraOverFabric, initial: true) { _, over in playground.setBoardVisible(!over) }
         .onAppear {
             playground.start()
             camera.hands.listen(owner: playground) { [playground] frame in playground.ingest(frame) }
             camera.listenToBody(owner: playground) { [playground] frame in playground.ingest(frame) }
             camera.start()
-            if !playground.comesBack { camera.timelapse.reset() }
-            camera.timelapse.isRecording = true
         }
         .onDisappear {
-            camera.timelapse.isRecording = false
             playground.stop()
             camera.hands.stopListening(owner: playground)
             camera.stopListeningToBody(owner: playground)
@@ -77,10 +68,7 @@ struct CanvasView: View {
             guard phase == .active, camera.status.isBlocked else { return }
             camera.start()
         }
-        .signDialog("Ulangi kanvas?", isPresented: $confirmingRestart) {
-            camera.timelapse.reset()
-            playground.restartCanvas()
-        }
+        .signDialog("Ulangi kanvas?", isPresented: $confirmingRestart, onConfirm: playground.restartCanvas)
         .signDialog("Keluar tanpa menyimpan?", isPresented: $confirmingQuit, onConfirm: router.home)
     }
 
@@ -110,9 +98,7 @@ struct CanvasView: View {
                 .padding(.trailing, 28 * scale)
                 .padding(.top, 28 * scale)
         }
-        .opacity(shown ? 1 : 0)
-        .allowsHitTesting(shown)
-        .accessibilityHidden(!shown)
+        .revealed(shown)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .overlay(alignment: .top) { cameraNote }
     }
@@ -173,8 +159,7 @@ struct CanvasView: View {
 
     // Photographs the painting and takes it to the review page; the camera stays on for the hands there.
     private func saveImage() {
-        guard var draft = playground.finishPainting() else { return }
-        draft.cameraTimelapse = camera.timelapse.snapshot()
+        guard let draft = playground.finishPainting() else { return }
         ReviewDraftShelf.shared.put(draft)
         PlaygroundShelf.shared.put(playground)
         keepsCamera = true

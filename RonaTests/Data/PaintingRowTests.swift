@@ -48,26 +48,10 @@ struct PaintingRowTests {
         #expect(painting.templateID == "fish")
         #expect(painting.paintedAt == date)
         #expect(painting.isDeleted)
-        #expect(!painting.hasRecording)
     }
 
-    @Test func aRecordingPathMeansTheRowHasARecording() throws {
-        let json = """
-        {"id":"\(UUID().uuidString)","user_id":"\(user.uuidString)","painted_at":"2025-11-04T23:46:40Z",
-         "image_path":"x/y.png","recording_path":"x/y.rec"}
-        """
-        let decoder = JSONDecoder()
-        decoder.dateDecodingStrategy = .iso8601
-
-        #expect(try decoder.decode(PaintingRow.self, from: Data(json.utf8)).painting.hasRecording)
-    }
-
-    @Test func aLocalReplayIsNeverAnnouncedToTheServer() {
-        let painting = Painting(paintedAt: Date(timeIntervalSince1970: 100), hasRecording: true)
-
-        let row = PaintingRow(painting, userID: user)
-
+    @Test func noReplayIsEverAnnouncedToTheServer() {
+        let row = PaintingRow(Painting(paintedAt: Date(timeIntervalSince1970: 100)), userID: user)
         #expect(row.recordingPath == nil)
-        #expect(!row.painting.hasRecording)
     }
 }

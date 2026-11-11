@@ -19,7 +19,6 @@ final class CameraStage {
     @ObservationIgnored private var starting = false
 
     var previewLayer: CameraPreviewLayer { source.previewLayer }
-    var timelapse: CameraTimelapseRecorder { source.timelapse }
 
     init(source: FrameSource) {
         self.source = source

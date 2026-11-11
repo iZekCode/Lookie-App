@@ -66,11 +66,6 @@ final class GrooveEngine {
         dsp?.play(SfxEvent(kind: kind, a: a, b: pan))
     }
 
-    // One timelapse note: `pitch` is the place on the pentatonic scale, 0 (low) to 1 (high); `timbre` is 0 to 3.
-    func playNote(timbre: Int, pitch: Float, pan: Float) {
-        dsp?.play(SfxEvent(kind: .note, a: pitch, b: pan, c: Float(timbre)))
-    }
-
     // The settings board's volume slider, 0 (silent) to 1 (the normal loudness).
     func setVolume(_ level: Float) {
         volume = min(max(level, 0), 1)

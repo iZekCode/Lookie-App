@@ -132,24 +132,6 @@ nonisolated enum SfxVoicing {
                 bank.start(.sine, f, peak: 0.11, decay: 0.09, at: Int((bank.noise() + 1) * 0.04 * sampleRate), pan: pan,
                            attack: 0.004, glideFrom: f * 0.5, glideTime: 0.05)
             }
-        case .note:
-            let i = min(max(Int((e.a * Float(Pitch.noteScale.count - 1)).rounded()), 0), Pitch.noteScale.count - 1)
-            let f = Pitch.hz(Pitch.noteScale[i])
-            switch Int(e.c.rounded()) {
-            case 1:   // pluck
-                bank.start(.triangle, f, peak: 0.13, decay: 0.22, at: 0, pan: pan, attack: 0.001, cutoff: 2600)
-                bank.start(.triangle, f * 2, peak: 0.03, decay: 0.1, at: 0, pan: pan, attack: 0.001, cutoff: 3500)
-            case 2:   // marimba
-                bank.start(.sine, f * 0.5, peak: 0.17, decay: 0.3, at: 0, pan: pan, attack: 0.001)
-                bank.start(.noise, 0, peak: 0.04, decay: 0.02, at: 0, pan: pan,
-                           filter: .bandPass(1800, q: 2, sr: sampleRate))
-            case 3:   // xylophone
-                bank.start(.sine, f, peak: 0.12, decay: 0.3, at: 0, pan: pan, attack: 0.001)
-                bank.start(.fm, f * 2, peak: 0.05, decay: 0.14, at: 0, pan: pan, fm: (3.5, 1.6, 0.05))
-            default:  // bell
-                bank.start(.sine, f, peak: 0.11, decay: 0.6, at: 0, pan: pan, attack: 0.001)
-                bank.start(.fm, f * 2, peak: 0.05, decay: 0.3, at: 0, pan: pan, fm: (3.5, 1.6, 0.08))
-            }
         case .poof:
             bank.start(.noise, 0, peak: 0.22, decay: 0.22, at: 0, pan: pan, attack: 0.01,
                        filter: .bandPass(1200, q: 0.6, sr: sampleRate))

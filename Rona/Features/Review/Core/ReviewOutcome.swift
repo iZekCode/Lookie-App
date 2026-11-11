@@ -11,4 +11,5 @@ import Foundation
 nonisolated enum ReviewOutcome: Equatable, Sendable {
     case saved(UUID)
     case again
+    case discarded
 }

@@ -17,10 +17,8 @@ struct PitchTests {
         #expect(abs(Pitch.hz(81) - 2 * Pitch.hz(69)) < 0.01)
     }
 
-    @Test func scalesRiseAndStayBelowTheTopOfHearing() {
-        for scale in [Pitch.blipScale, Pitch.noteScale] {
-            #expect(scale == scale.sorted())
-            #expect(Pitch.hz(scale.last ?? 0) < 12_000)
-        }
+    @Test func theBlipScaleRisesAndStaysBelowTheTopOfHearing() {
+        #expect(Pitch.blipScale == Pitch.blipScale.sorted())
+        #expect(Pitch.hz(Pitch.blipScale.last ?? 0) < 12_000)
     }
 }

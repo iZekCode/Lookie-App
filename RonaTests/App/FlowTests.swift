@@ -49,6 +49,10 @@ struct FlowTests {
         #expect(Flow.afterReview(.again, templateID: nil) == .canvas(templateID: nil))
     }
 
+    @Test func throwingThePaintingAwayGoesHome() {
+        #expect(Flow.afterReview(.discarded, templateID: "x") == .home)
+    }
+
     @Test func savingHangsThePaintingFirstInTheHall() {
         #expect(Flow.afterReview(.saved(UUID()), templateID: "x") == .gallery3D(start: 0, justHung: true))
     }

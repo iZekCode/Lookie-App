@@ -76,7 +76,7 @@ struct ContentView: View {
             ReviewHost(router: router, draftID: draftID, sync: sync, relay: AppServices.shared.camera.hands).transition(.opacity)
         case .viewPainting(let id, let origin):
             PaintingView(router: router, repository: AppServices.shared.localStore, layers: AppServices.shared.localStore,
-                         recordings: AppServices.shared.localStore, camera: AppServices.shared.camera, id: id, origin: origin)
+                         camera: AppServices.shared.camera, id: id, origin: origin)
                 .id(id)
                 .transition(.opacity)
         }

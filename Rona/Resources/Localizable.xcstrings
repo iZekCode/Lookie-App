@@ -18,6 +18,40 @@
         }
       }
     },
+    "Hapus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus"
+          }
+        }
+      }
+    },
+    "Hasil Karyamu!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Artwork!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasil Karyamu!"
+          }
+        }
+      }
+    },
     "Mati" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1499,40 +1533,6 @@
         }
       }
     },
-    "Gesek telapak tangan untuk jalan. Tahan kepalan di lukisan untuk membuka." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Swipe your palm to walk. Hold a fist on a painting to open it."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesek telapak tangan untuk jalan. Tahan kepalan di lukisan untuk membuka."
-          }
-        }
-      }
-    },
-    "Gesek telapak tangan untuk menggeser. Tahan kepalan di lukisan untuk membuka." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Swipe your palm to slide. Hold a fist on a painting to open it."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gesek telapak tangan untuk menggeser. Tahan kepalan di lukisan untuk membuka."
-          }
-        }
-      }
-    },
     "Gurita" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1546,23 +1546,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gurita"
-          }
-        }
-      }
-    },
-    "Hapus" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hapus"
           }
         }
       }
@@ -3348,23 +3331,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sebelumnya"
-          }
-        }
-      }
-    },
-    "Selagi anak melukis, kamera depan menyimpan foto kecil anak (wajah dan badan) tiap sebentar, untuk diputar cepat di halaman lukisan. Foto itu hanya ada di iPad ini, tidak pernah diunggah, dan terhapus bersama lukisannya. Siapa pun yang memakai iPad bisa melihatnya." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "While your child paints, the front camera keeps a small photo of them (face and body) every few moments, to play back fast on the painting's page. The photos stay only on this iPad, are never uploaded, and are deleted with the painting. Anyone using the iPad can see them."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Selagi anak melukis, kamera depan menyimpan foto kecil anak (wajah dan badan) tiap sebentar, untuk diputar cepat di halaman lukisan. Foto itu hanya ada di iPad ini, tidak pernah diunggah, dan terhapus bersama lukisannya. Siapa pun yang memakai iPad bisa melihatnya."
           }
         }
       }

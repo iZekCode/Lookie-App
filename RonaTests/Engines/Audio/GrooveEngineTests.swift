@@ -23,7 +23,6 @@ struct GrooveEngineTests {
         engine.setEffectsMuted(true)
         engine.setTune(.silly)
         engine.play(.pop, a: 0.5, pan: 0)
-        engine.playNote(timbre: 2, pitch: 0.5, pan: 0)
         engine.update(energy: 1, now: 10)
         #expect(!engine.isRunning)
     }

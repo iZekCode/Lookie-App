@@ -34,7 +34,7 @@ struct ReviewDraftOpenedTests {
     @Test func savedLayersBecomeThePhotos() {
         let whole = image(width: 40, height: 30)
         let layers = PaintingLayers(paint: png(width: 20, height: 10), canvas: png(width: 8, height: 4))
-        let draft = ReviewDraft.opened(whole: whole, layers: layers, recording: nil, cameraTimelapse: nil)
+        let draft = ReviewDraft.opened(whole: whole, layers: layers)
         #expect(draft.photos.whole.width == 40)
         #expect(draft.photos.paint.width == 20)
         #expect(draft.photos.canvas.width == 8)
@@ -42,7 +42,7 @@ struct ReviewDraftOpenedTests {
 
     @Test func noLayersMeansTheWholePictureOnAPlainCanvas() {
         let whole = image(width: 40, height: 30)
-        let draft = ReviewDraft.opened(whole: whole, layers: nil, recording: nil, cameraTimelapse: nil)
+        let draft = ReviewDraft.opened(whole: whole, layers: nil)
         #expect(draft.photos.paint.width == 40)
         #expect(draft.photos.canvas.width == 2)
     }
@@ -50,14 +50,8 @@ struct ReviewDraftOpenedTests {
     @Test func layersThatDoNotReadFallBackToo() {
         let whole = image(width: 40, height: 30)
         let layers = PaintingLayers(paint: Data([1, 2]), canvas: Data([3]))
-        let draft = ReviewDraft.opened(whole: whole, layers: layers, recording: nil, cameraTimelapse: nil)
+        let draft = ReviewDraft.opened(whole: whole, layers: layers)
         #expect(draft.photos.paint.width == 40)
         #expect(draft.photos.canvas.width == 2)
-    }
-
-    @Test func theRecordingComesAlong() {
-        let recording = StrokeRecording.sample()
-        let draft = ReviewDraft.opened(whole: image(width: 4, height: 3), layers: nil, recording: recording, cameraTimelapse: nil)
-        #expect(draft.recording == recording)
     }
 }
