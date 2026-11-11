@@ -12,21 +12,30 @@ struct HeatmapCard: View {
     @Environment(\.reportScale) private var scale
     let session: PaintingSession?
     @State private var side: Side?
+    @State private var explaining = false
 
     private var cells: [Double]? { session?.heatmap(side: side) }
 
     var body: some View {
         ReportCard(padding: 16) {
             VStack(spacing: 30 * scale) {
-                VStack(alignment: .leading, spacing: 12 * scale) {
-                    Text("Heatmap")
-                        .font(ReportFont.make(34 * scale))
-                    Text("Letak tangan anak Anda melukis di atas kanvas")
-                        .font(ReportFont.make(22 * scale))
+                HStack(spacing: 8 * scale) {
+                    ReportHeading(title: "Heatmap")
+                        .foregroundStyle(.black)
+                    Button { explaining = true } label: {
+                        Image("reportInfo").resizable().scaledToFit().frame(width: 24 * scale, height: 24 * scale)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Apa itu heatmap")
+                    .popover(isPresented: $explaining) {
+                        Text("Bagian kanvas yang paling sering dilukis")
+                            .font(ReportFont.make(22 * scale))
+                            .padding(20 * scale)
+                            .frame(width: 420 * scale)
+                    }
+                    Spacer()
+                    picker
                 }
-                .foregroundStyle(.black)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                picker
                 picture
             }
         }
@@ -40,7 +49,7 @@ struct HeatmapCard: View {
             option("Kanan", .right)
         }
         .padding(4 * scale)
-        .frame(width: 561 * scale)
+        .frame(width: 340 * scale)
         .background(.white, in: Capsule())
         .overlay(Capsule().stroke(ReportPalette.green, lineWidth: 1))
     }
@@ -52,7 +61,7 @@ struct HeatmapCard: View {
             Text(title)
                 .font(ReportFont.make(22 * scale))
                 .foregroundStyle(side == choice ? .white : .black)
-                .frame(maxWidth: .infinity, minHeight: 48 * scale)
+                .frame(maxWidth: .infinity, minHeight: 44 * scale)
                 .background(side == choice ? ReportPalette.green : .clear, in: Capsule())
                 .contentShape(Capsule())
         }

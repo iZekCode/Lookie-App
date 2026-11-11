@@ -17,8 +17,7 @@ struct RomCard: View {
         ReportCard(padding: 16) {
             VStack(spacing: 0) {
                 HStack(spacing: 8 * scale) {
-                    Text("ROM Tertinggi")
-                        .font(ReportFont.make(34 * scale))
+                    ReportHeading(title: "ROM tertinggi")
                         .foregroundStyle(.black)
                     Button { explaining = true } label: {
                         Image("reportInfo").resizable().scaledToFit().frame(width: 24 * scale, height: 24 * scale)

@@ -13,11 +13,10 @@ struct PlayTimeCard: View {
     let seconds: TimeInterval?
 
     var body: some View {
-        ReportCard(padding: 18) {
+        ReportCard(padding: 18, stretches: true) {
             ZStack(alignment: .trailing) {
                 VStack(alignment: .leading, spacing: 66 * scale) {
-                    Text("Total waktu bermain")
-                        .font(ReportFont.make(34 * scale))
+                    ReportHeading(title: "Durasi bermain")
                         .foregroundStyle(.black)
                     HStack(alignment: .firstTextBaseline, spacing: 24 * scale) {
                         Text(minutes)
@@ -33,7 +32,7 @@ struct PlayTimeCard: View {
                     .padding(.trailing, 20 * scale)
             }
         }
-        .frame(height: 310 * scale)
+        .frame(minHeight: 310 * scale)
     }
 
     // Under a minute still shows 1, so a short picture never reads as nothing.

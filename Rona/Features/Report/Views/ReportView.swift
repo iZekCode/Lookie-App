@@ -29,8 +29,9 @@ struct ReportView: View {
                     content
                 }
                 .padding(.horizontal, 24 * scale)
-                .padding(.vertical, 28 * scale)
+                .padding(.top, 28 * scale)
             }
+            .ignoresSafeArea(.container, edges: .bottom)
             .environment(\.reportScale, scale)
         }
         .background { background }
@@ -66,8 +67,7 @@ struct ReportView: View {
             .buttonStyle(.tapSound)
             .accessibilityLabel("Beranda")
             Spacer()
-            Text("Laporan Kegiatan")
-                .font(ReportFont.make(52 * scale))
+            ReportHeading(title: "Laporan bermain", size: 52)
                 .foregroundStyle(.black)
             Spacer()
             Color.clear.frame(width: 94 * scale, height: 94 * scale)

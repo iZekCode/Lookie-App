@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The "Aktivitas Keseluruhan" page: the numbers of a whole date range.
+// The "Aktivitas keseluruhan" page: the numbers of a whole date range.
 struct OverallReportView: View {
     @Environment(\.reportScale) private var scale
     let stage: ReportStage
@@ -22,22 +22,24 @@ struct OverallReportView: View {
                         emptyRange
                     } else {
                         cards(overall)
-                        HandDominanceCard(dominance: overall.dominance, style: .overall)
+                        HandDominanceCard(dominance: overall.dominance)
                         RomChartCard(points: overall.romSeries, oneDay: overall.range.dayCount(calendar: stage.calendar) == 1)
                     }
                 } else {
                     ProgressView().controlSize(.large).frame(maxWidth: .infinity).padding(.top, 80 * scale)
                 }
             }
+            .padding(.horizontal, ReportScrollFade.sideRoom * scale)
+            .padding(.top, ReportScrollFade.height * scale)
             .padding(.bottom, 40 * scale)
         }
         .scrollIndicators(.hidden)
+        .reportScrollFade()
     }
 
     private var topRow: some View {
         HStack {
-            Text("Detail Keseluruhan")
-                .font(ReportFont.make(34 * scale))
+            ReportHeading(title: "Detail keseluruhan")
                 .foregroundStyle(.black)
             Spacer()
             ReportDateButton(title: periodTitle) { choosingPeriod = true }
@@ -51,16 +53,16 @@ struct OverallReportView: View {
         let days = overall.range.dayCount(calendar: stage.calendar)
         let reviewed = String(localized: "Ditinjau dalam \(days) hari terakhir")
         return HStack(spacing: 26 * scale) {
-            StatCard(icon: "reportController32", title: "Total Aktivitas",
+            StatCard(icon: "reportController32", title: "Total aktivitas",
                      value: [.init(text: "\(overall.sessionCount)"), .init(text: String(localized: "Sesi"), isUnit: true)],
                      note: percent(overall.sessionChange), trend: trend(overall.sessionChange), caption: reviewed)
-            StatCard(icon: "reportCalendarCard", title: "Hari Aktif",
+            StatCard(icon: "reportCalendarCard", title: "Hari aktif",
                      value: [.init(text: "\(overall.activeDays)"), .init(text: String(localized: "Hari"), isUnit: true)],
                      note: overall.streak >= 2 ? String(localized: "\(overall.streak) kali berturut-turut") : nil,
                      caption: overall.streakStart.map { String(localized: "Dari tanggal \(dayName($0))") } ?? reviewed)
-            StatCard(icon: "reportClock", title: "Total Durasi", value: duration(overall.totalDuration),
+            StatCard(icon: "reportClock", title: "Total durasi", value: duration(overall.totalDuration),
                      note: percent(overall.durationChange), trend: trend(overall.durationChange), caption: reviewed)
-            StatCard(icon: "reportEye", title: "Aktivitas Terakhir", value: [.init(text: lastActivity(overall))], caption: reviewed)
+            StatCard(icon: "reportEye", title: "Aktivitas terakhir", value: [.init(text: lastActivity(overall))], caption: reviewed)
         }
     }
 

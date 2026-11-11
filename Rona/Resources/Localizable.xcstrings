@@ -285,7 +285,7 @@
         }
       }
     },
-    "Aktivitas Harian" : {
+    "Aktivitas harian" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -297,12 +297,12 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktivitas Harian"
+            "value" : "Aktivitas harian"
           }
         }
       }
     },
-    "Aktivitas Keseluruhan" : {
+    "Aktivitas keseluruhan" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -314,12 +314,12 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktivitas Keseluruhan"
+            "value" : "Aktivitas keseluruhan"
           }
         }
       }
     },
-    "Aktivitas Terakhir" : {
+    "Aktivitas terakhir" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -331,7 +331,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aktivitas Terakhir"
+            "value" : "Aktivitas terakhir"
           }
         }
       }
@@ -438,6 +438,57 @@
         }
       }
     },
+    "Apa itu tangan dominan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is the dominant hand"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apa itu tangan dominan"
+          }
+        }
+      }
+    },
+    "Tangan yang lebih sering dipakai" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The hand used more often"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tangan yang lebih sering dipakai"
+          }
+        }
+      }
+    },
+    "Apa itu heatmap" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is the heatmap"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apa itu heatmap"
+          }
+        }
+      }
+    },
     "Apel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -485,6 +536,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Badan condong untuk menjangkau (%lld°)"
+          }
+        }
+      }
+    },
+    "Bagian kanvas yang paling sering dilukis" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The part of the canvas painted most often"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bagian kanvas yang paling sering dilukis"
           }
         }
       }
@@ -1070,7 +1138,7 @@
     "Derajat" : {
 
     },
-    "Detail Harian" : {
+    "Detail harian" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1082,12 +1150,12 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detail Harian"
+            "value" : "Detail harian"
           }
         }
       }
     },
-    "Detail Keseluruhan" : {
+    "Detail keseluruhan" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1099,7 +1167,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Detail Keseluruhan"
+            "value" : "Detail keseluruhan"
           }
         }
       }
@@ -1151,6 +1219,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ditinjau dalam %lld hari terakhir"
+          }
+        }
+      }
+    },
+    "Durasi bermain" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Play duration"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Durasi bermain"
           }
         }
       }
@@ -1363,23 +1448,6 @@
         }
       }
     },
-    "Grafik ROM" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ROM chart"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Grafik ROM"
-          }
-        }
-      }
-    },
     "Gurita" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1499,7 +1567,7 @@
         }
       }
     },
-    "Hari Aktif" : {
+    "Hari aktif" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -1511,7 +1579,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hari Aktif"
+            "value" : "Hari aktif"
           }
         }
       }
@@ -2247,36 +2315,19 @@
         }
       }
     },
-    "Laporan Kegiatan" : {
+    "Laporan bermain" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Activity report"
+            "value" : "Play report"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Laporan Kegiatan"
-          }
-        }
-      }
-    },
-    "Letak tangan anak Anda melukis di atas kanvas" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Where your child's hand paints on the canvas"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Letak tangan anak Anda melukis di atas kanvas"
+            "value" : "Laporan bermain"
           }
         }
       }
@@ -2944,6 +2995,23 @@
         }
       }
     },
+    "Perkembangan ROM" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ROM progress"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perkembangan ROM"
+          }
+        }
+      }
+    },
     "Perkiraan 2D dari kamera depan, bukan pengukuran medis." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3131,7 +3199,7 @@
         }
       }
     },
-    "ROM Tertinggi" : {
+    "ROM tertinggi" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -3143,7 +3211,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ROM Tertinggi"
+            "value" : "ROM tertinggi"
           }
         }
       }
@@ -3488,10 +3556,6 @@
         }
       }
     },
-    "Tangan" : {
-      "comment" : "The color of the line representing the left or right hand.",
-      "isCommentAutoGenerated" : true
-    },
     "Tangan di atas bahu" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3509,7 +3573,7 @@
         }
       }
     },
-    "Tangan Dominan" : {
+    "Tangan dominan" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -3521,7 +3585,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tangan Dominan"
+            "value" : "Tangan dominan"
           }
         }
       }
@@ -3747,7 +3811,7 @@
         }
       }
     },
-    "Total Aktivitas" : {
+    "Total aktivitas" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -3759,12 +3823,12 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Total Aktivitas"
+            "value" : "Total aktivitas"
           }
         }
       }
     },
-    "Total Durasi" : {
+    "Total durasi" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -3776,24 +3840,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Total Durasi"
-          }
-        }
-      }
-    },
-    "Total waktu bermain" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Total play time"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Total waktu bermain"
+            "value" : "Total durasi"
           }
         }
       }

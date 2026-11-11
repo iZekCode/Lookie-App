@@ -9,26 +9,34 @@ import SwiftUI
 
 // Which hand did more of the painting, as two big percentages over one bar split between left and right.
 struct HandDominanceCard: View {
-    enum Style {
-        case daily, overall
-    }
-
     @Environment(\.reportScale) private var scale
     let dominance: [Side: Double]
-    let style: Style
+    @State private var explaining = false
 
     private var left: Double { dominance[.left] ?? 0 }
     private var right: Double { dominance[.right] ?? 0 }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 20 * scale, style: .continuous)
-        VStack(alignment: .leading, spacing: 60 * scale) {
-            HStack(spacing: 16 * scale) {
-                Image("reportHand").resizable().scaledToFit().frame(width: 32 * scale, height: 32 * scale)
-                Text("Tangan Dominan")
-                    .font(ReportFont.make(34 * scale))
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 8 * scale) {
+                ReportHeading(title: "Tangan dominan")
                     .foregroundStyle(.white)
+                Button { explaining = true } label: {
+                    Image("reportInfo").renderingMode(.template).resizable().scaledToFit()
+                        .frame(width: 24 * scale, height: 24 * scale)
+                        .foregroundStyle(.white)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Apa itu tangan dominan")
+                .popover(isPresented: $explaining) {
+                    Text("Tangan yang lebih sering dipakai")
+                        .font(ReportFont.make(22 * scale))
+                        .padding(20 * scale)
+                        .frame(width: 420 * scale)
+                }
             }
+            Spacer(minLength: 16 * scale)
             if dominance.isEmpty {
                 Text("Belum ada data")
                     .font(ReportFont.make(34 * scale))
@@ -39,21 +47,31 @@ struct HandDominanceCard: View {
             }
         }
         .padding(24 * scale)
-        .frame(maxWidth: .infinity, minHeight: (style == .daily ? 310 : 299) * scale, alignment: .topLeading)
+        .frame(maxWidth: .infinity, minHeight: 310 * scale, maxHeight: .infinity, alignment: .topLeading)
         .background {
-            ZStack(alignment: .bottomTrailing) {
-                ReportPalette.green
-                if style == .daily {
-                    Image("reportDominanceGlow").resizable().scaledToFill().frame(width: 1142 * scale, height: 656 * scale)
-                        .offset(x: 230 * scale, y: 110 * scale)
-                }
+            ZStack {
+                shape.fill(ReportPalette.green)
+                    .shadow(color: .black.opacity(0.25), radius: 4 * scale, x: 3 * scale, y: 4 * scale)
+                glow
+                    .clipShape(shape)
+                    .allowsHitTesting(false)
             }
         }
-        .clipShape(shape)
+    }
+
+    // The Figma glow grows with the card, so a wide card gets the same look as the narrow one (917 wide in the design), kept at its bottom right corner.
+    private var glow: some View {
+        GeometryReader { proxy in
+            let grow = max(1, proxy.size.width / (917 * scale))
+            Image("reportDominanceGlow").resizable().scaledToFill()
+                .frame(width: 1141.546 * grow * scale, height: 656.487 * grow * scale)
+                .offset(x: 224.546 * grow * scale, y: 238.25 * grow * scale)
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottomTrailing)
+        }
     }
 
     private var numbers: some View {
-        let labelSize: CGFloat = style == .daily ? 34 : 22
+        let labelSize: CGFloat = 34
         return VStack(spacing: 24 * scale) {
             HStack(alignment: .bottom) {
                 value(left, label: "Kiri", size: labelSize, alignment: .leading)

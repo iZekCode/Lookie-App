@@ -15,8 +15,8 @@ struct ReportModeSwitch: View {
 
     var body: some View {
         HStack(spacing: 4 * scale) {
-            option("Aktivitas Harian", mode: .daily)
-            option("Aktivitas Keseluruhan", mode: .overall)
+            option("Aktivitas harian", mode: .daily)
+            option("Aktivitas keseluruhan", mode: .overall)
         }
         .padding(4 * scale)
         .frame(width: 800 * scale)

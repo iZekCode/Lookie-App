@@ -7,7 +7,7 @@
 
 import Foundation
 
-// Everything the "Aktivitas Keseluruhan" page shows for a date range, worked out from the saved paintings and their stats.
+// Everything the "Aktivitas keseluruhan" page shows for a date range, worked out from the saved paintings and their stats.
 nonisolated struct OverallReport: Equatable, Sendable {
     // The best arm lift of a day (or of one painting) per hand; a hand with no number is left out of the chart.
     struct RomPoint: Equatable, Sendable {

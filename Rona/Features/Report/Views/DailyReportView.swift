@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The "Aktivitas Harian" page: the paintings of one day and the numbers of the chosen painting.
+// The "Aktivitas harian" page: the paintings of one day and the numbers of the chosen painting.
 struct DailyReportView: View {
     @Environment(\.reportScale) private var scale
     let stage: ReportStage
@@ -33,8 +33,9 @@ struct DailyReportView: View {
                     HStack(spacing: 24 * scale) {
                         PlayTimeCard(seconds: stage.selectedSession?.stats.duration)
                             .frame(width: 572 * scale)
-                        HandDominanceCard(dominance: stage.selectedSession?.dominance ?? [:], style: .daily)
+                        HandDominanceCard(dominance: stage.selectedSession?.dominance ?? [:])
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                     HStack(spacing: 24 * scale) {
                         RomCard(degrees: stage.selectedSession?.stats.romDegrees ?? [:])
                             .frame(width: 665 * scale)
@@ -42,15 +43,17 @@ struct DailyReportView: View {
                     }
                 }
             }
+            .padding(.horizontal, ReportScrollFade.sideRoom * scale)
+            .padding(.top, ReportScrollFade.height * scale)
             .padding(.bottom, 40 * scale)
         }
         .scrollIndicators(.hidden)
+        .reportScrollFade()
     }
 
     private var topRow: some View {
         HStack {
-            Text("Detail Harian")
-                .font(ReportFont.make(34 * scale))
+            ReportHeading(title: "Detail harian")
                 .foregroundStyle(.black)
             Spacer()
             ReportDateButton(title: dateTitle) { choosingDay = true }
