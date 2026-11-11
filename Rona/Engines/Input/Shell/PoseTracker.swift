@@ -46,6 +46,7 @@ extension BodyJoint {
         case .rightWrist: return .rightWrist
         case .leftHip: return .leftHip
         case .rightHip: return .rightHip
+        case .nose: return .nose
         }
     }
 }

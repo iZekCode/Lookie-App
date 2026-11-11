@@ -62,7 +62,8 @@ struct ContentView: View {
         case .templates:
             TemplatePickerView(router: router, quests: AppServices.shared.quests).transition(.opacity)
         case .instruction(let templateID):
-            GetReadyView(router: router, camera: AppServices.shared.camera, templateID: templateID)
+            GetReadyView(router: router, camera: AppServices.shared.camera, sound: AppServices.shared.sound,
+                         templateID: templateID)
                 .transition(.opacity)
         case .canvas(let templateID):
             CanvasView(router: router, camera: AppServices.shared.camera, sound: AppServices.shared.sound, templateID: templateID).transition(.opacity)
