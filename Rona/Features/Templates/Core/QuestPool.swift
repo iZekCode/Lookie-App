@@ -35,9 +35,12 @@ nonisolated struct QuestPool: Sendable {
         releases.last { $0.firstDay <= day }?.count ?? releases[0].count
     }
 
-    // Version 1: the whole catalog (39 templates) from the start. Append a release here whenever the catalog grows.
+    // Version 1: the first 39 templates from the start. Version 2: the twenty Figma pictures (59 in all) from 20 Nov 2026. Append a release here whenever the catalog grows.
     static let current = QuestPool(
         ids: TemplateCatalog.authored.map(\.id),
-        releases: [Release(version: 1, firstDay: QuestDay(ordinal: 0), count: 39)]
+        releases: [
+            Release(version: 1, firstDay: QuestDay(ordinal: 0), count: 39),
+            Release(version: 2, firstDay: QuestDay(year: 2026, month: 11, day: 20), count: 59),
+        ]
     )
 }

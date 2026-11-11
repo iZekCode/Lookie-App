@@ -24,6 +24,7 @@ final class Playground {
             guard isAway, !oldValue else { return }
             input.reset()
             pointer.lift()
+            guideVoice.stop()
             for slot in strokeBook.activeSlots { finishStroke(slot: slot) }
         }
     }
@@ -43,10 +44,15 @@ final class Playground {
     @ObservationIgnored private var lastGurgle: [Int: Double] = [:]
     @ObservationIgnored private var strokeBook = StrokeBook()
     @ObservationIgnored private var outline: TemplateOutline?
+    @ObservationIgnored private var voiceGuide: VoiceGuide?
+    @ObservationIgnored private let guideVoice = GuideVoice()
     @ObservationIgnored private var clock: Float = 0
     @ObservationIgnored private var energy: Float = 0
     @ObservationIgnored private var recorder = SessionRecorder(mirrored: PoseTracker.mirrored)
     @ObservationIgnored let startedAt = Date()
+
+    // How much of the dotted picture the hands have passed over (0 to 1); nil on a free canvas.
+    var guideProgress: Float? { voiceGuide?.progress }
 
     var scene: SCNScene { effects.scene }
     var cameraNode: SCNNode { easel.cameraNode }
@@ -75,6 +81,7 @@ final class Playground {
 
     func stop() {
         frameDriver.stop()
+        guideVoice.stop()
         audio.stop()
         sound?.silenceBrush()
         sound?.setVolume(1)
@@ -93,14 +100,17 @@ final class Playground {
         if settings.volume != old.volume {
             audio.setVolume(settings.volume)
             sound?.setVolume(settings.volume)
+            guideVoice.setVolume(settings.volume)
         }
-        if settings.showOutline != old.showOutline { outline?.setVisible(settings.showOutline) }
+        if settings.voiceGuide != old.voiceGuide, !settings.voiceGuide { guideVoice.stop() }
     }
 
     // Wipes the paint but keeps the dotted outline.
     func restartCanvas() {
         strokeBook.clear()
         paintLayer.clear()
+        voiceGuide = outline.flatMap { VoiceGuide(lines: $0.lines) }
+        guideVoice.stop()
         audio.play(.pop)
     }
 
@@ -137,6 +147,7 @@ final class Playground {
                                       z: CanvasLayout.canvasZ + 0.0008)
         scene.rootNode.addChildNode(outline.node)
         self.outline = outline
+        voiceGuide = VoiceGuide(lines: outline.lines)
     }
 
     // MARK: Save
@@ -209,6 +220,7 @@ final class Playground {
             }
         }
         if !isAway { recorder.record(hands: recorded, dt: Double(dt)) }
+        speakGuidance(hands: hands, dt: dt)
         updatePerches(dt: dt, beatPulse: beatPulse)
 
         paintLayer.update(dt: dt)
@@ -223,6 +235,19 @@ final class Playground {
     }
 
     private func pan(forX x: Float) -> Float { easel.layout.pan(forX: x) }
+
+    // MARK: Voice guide
+
+    // Feeds both hands, as points on the canvas, to the guide and plays the clip it picks; silent with the "Panduan" switch off.
+    private func speakGuidance(hands: [HandState], dt: Float) {
+        guard voiceGuide != nil, settings.voiceGuide, !isAway else { return }
+        let inputs = hands.map { hand in
+            let world = easel.layout.worldPoint(hand.position, z: CanvasLayout.canvasZ)
+            return GuideHandInput(slot: hand.slot, position: SIMD2(world.x, world.y), tracking: hand.tracking)
+        }
+        guard let cue = voiceGuide?.update(dt: dt, hands: inputs, speaking: guideVoice.isSpeaking) else { return }
+        guideVoice.play(cue)
+    }
 
     // MARK: Painting
 

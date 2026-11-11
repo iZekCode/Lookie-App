@@ -39,8 +39,8 @@ struct TemplateMenuTests {
     @Test func listsAllThirtyNineTemplatesOnceInFourLevels() {
         let menu = TemplateMenu(quest: anyQuest)
         let ids = menu.levels.flatMap(\.designs).map(\.id)
-        #expect(ids.count == 39)
-        #expect(Set(ids).count == 39)
+        #expect(ids.count == 59)
+        #expect(Set(ids).count == 59)
         #expect(menu.levels.map(\.number) == [1, 2, 3, 4])
     }
 

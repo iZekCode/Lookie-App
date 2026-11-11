@@ -14,7 +14,7 @@ nonisolated enum TemplateCatalog {
         let shapes = TemplateKind.allCases.map {
             TemplateDesign(id: $0.id, title: $0.title, level: $0.level, art: $0.art)
         }
-        return shapes + TemplateDesign.firstPictures + TemplateDesign.pictures
+        return shapes + TemplateDesign.firstPictures + TemplateDesign.pictures + TemplateDesign.svgPictures
     }()
 
     static let all: [TemplateDesign] = authored.enumerated()

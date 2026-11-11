@@ -13,8 +13,9 @@ struct TemplateCatalogTests {
     private var all: [TemplateDesign] { TemplateCatalog.all }
 
     @Test func catalogRunsEasyToHardWithoutDuplicates() {
-        #expect(all.count == 39)
-        #expect(TemplateKind.allCases.count + TemplateDesign.firstPictures.count + TemplateDesign.pictures.count == 39)
+        #expect(all.count == 59)
+        #expect(TemplateKind.allCases.count + TemplateDesign.firstPictures.count + TemplateDesign.pictures.count
+                + TemplateDesign.svgPictures.count == 59)
         #expect(Set(all.map(\.id)).count == all.count)
         #expect(all.map(\.level) == all.map(\.level).sorted())
         #expect(TemplateCatalog.levels == [1, 2, 3, 4])
@@ -73,6 +74,16 @@ struct TemplateCatalogTests {
 
     @Test func shapesAreAbstractWithoutEyes() {
         #expect(TemplateKind.allCases.allSatisfy { $0.art.eyes.isEmpty })
+    }
+
+    @Test func figmaPicturesAreTenEasyAndTenMediumWithFileNameIDs() {
+        let designs = TemplateDesign.svgPictures
+        #expect(designs.count == 20)
+        #expect(designs.filter { $0.level == 1 }.count == 10)
+        #expect(designs.filter { $0.level == 2 }.count == 10)
+        #expect(designs.allSatisfy { $0.id.hasPrefix("tpl-easy-") == ($0.level == 1) })
+        #expect(TemplateCatalog.design(id: "tpl-easy-01-daun")?.title == "Daun")
+        #expect(TemplateCatalog.design(id: "tpl-medium-04-beruang")?.title == "Beruang")
     }
 
     @Test func noTemplateIsLockedBehindAnother() {
