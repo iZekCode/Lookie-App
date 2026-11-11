@@ -56,7 +56,6 @@ struct GallerySlidesView: View {
                     pager(fit: fit)
                     if stage.paintings.isEmpty { emptySign(fit: fit) }
                     arrows(fit: fit)
-                    if camera.status.isRunning { handHint.position(x: proxy.size.width / 2, y: fit.point(Self.signMiddle).y) }
                     handOverlay(fit: fit)
                 } else {
                     Color.black.opacity(0.2)
@@ -200,19 +199,6 @@ struct GallerySlidesView: View {
         .allowsHitTesting(false)
     }
 
-    private var handHint: some View {
-        HStack(spacing: 8) {
-            Text("🖐️").font(.system(size: 26))
-            Image(systemName: "arrow.left.arrow.right").font(.system(size: 20, weight: .bold))
-            Text("✊").font(.system(size: 26))
-            Image(systemName: "eye.fill").font(.system(size: 20, weight: .bold))
-        }
-        .foregroundStyle(Theme.ink.opacity(0.7))
-        .padding(.horizontal, 18)
-        .padding(.vertical, 8)
-        .background(.white.opacity(0.88), in: Capsule())
-        .accessibilityLabel("Gesek telapak tangan untuk menggeser. Tahan kepalan di lukisan untuk membuka.")
-    }
 
     // MARK: Actions
 
