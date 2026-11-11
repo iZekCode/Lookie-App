@@ -18,6 +18,40 @@
         }
       }
     },
+    "Mati" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mati"
+          }
+        }
+      }
+    },
+    "Nyala" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyala"
+          }
+        }
+      }
+    },
     "Tangkap kuasnya!" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1890,23 +1924,6 @@
         }
       }
     },
-    "Kamera Kecil" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Small Camera"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kamera Kecil"
-          }
-        }
-      }
-    },
     "Kamera mati. Menggambar dengan jari saja ya!" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1920,23 +1937,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kamera mati. Menggambar dengan jari saja ya!"
-          }
-        }
-      }
-    },
-    "Kamera Penuh" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Full Camera"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kamera Penuh"
           }
         }
       }
@@ -3688,23 +3688,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tangan yang dipakai"
-          }
-        }
-      }
-    },
-    "Tanpa Kamera" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No Camera"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tanpa Kamera"
           }
         }
       }

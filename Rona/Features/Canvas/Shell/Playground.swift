@@ -16,8 +16,6 @@ import simd
 final class Playground {
     var hasDrawing = false
     var comesBack = false
-    var previewHands: [[CGPoint]] = []
-    var imageAspect: CGFloat = 4.0 / 3.0
     var settings = CanvasSettings() {
         didSet { apply(settings, was: oldValue) }
     }
@@ -26,7 +24,6 @@ final class Playground {
             guard isAway, !oldValue else { return }
             input.reset()
             pointer.lift()
-            previewHands = []
             for slot in strokeBook.activeSlots { finishStroke(slot: slot) }
         }
     }
@@ -169,15 +166,6 @@ final class Playground {
     func ingest(_ frame: HandFrame) {
         guard !isAway else { return }
         input.ingest(frame)
-        let aspect = CGFloat(frame.imageAspect)
-        if abs(aspect - imageAspect) > 0.001 { imageAspect = aspect }
-        if settings.cameraMode == .corner {
-            previewHands = frame.hands.map { hand in
-                hand.joints.compactMap { joint in joint.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.y)) } }
-            }
-        } else if !previewHands.isEmpty {
-            previewHands = []
-        }
     }
 
     // The body pose for the arm-movement numbers; only counts while the canvas is up.

@@ -5,21 +5,20 @@
 //  Created by Filbert Naldo Wijaya on 10/11/26.
 //
 
-// How the child sees the camera while painting: not at all, as a small picture in the corner, or full screen over the fabric.
-nonisolated enum CameraMode: Int, CaseIterable, Equatable, Sendable {
-    case off = 1
-    case corner = 2
-    case full = 3
+// How the child sees the camera while painting: just the fabric, or the see-through camera picture over the whole fabric.
+nonisolated enum CameraMode: CaseIterable, Equatable, Sendable {
+    case off
+    case overlay
 
     static let cameraOpacity = 0.3
 
-    // The small picture shows only in the corner mode and only while the camera is really on.
-    func showsCorner(cameraRunning: Bool) -> Bool {
-        self == .corner && cameraRunning
+    // The camera button on the canvas flips between the two.
+    var toggled: CameraMode {
+        self == .off ? .overlay : .off
     }
 
-    // The full-screen picture shows only in the full mode and only while the camera is really on; otherwise the child just sees the fabric.
-    func showsFull(cameraRunning: Bool) -> Bool {
-        self == .full && cameraRunning
+    // The camera picture shows only in the overlay mode and only while the camera is really on; otherwise the child just sees the fabric.
+    func showsOverlay(cameraRunning: Bool) -> Bool {
+        self == .overlay && cameraRunning
     }
 }
