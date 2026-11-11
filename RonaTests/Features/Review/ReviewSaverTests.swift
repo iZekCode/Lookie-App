@@ -32,7 +32,7 @@ struct ReviewSaverTests {
         let (store, folder) = makeStore()
         defer { try? FileManager.default.removeItem(at: folder) }
         var draft = ReviewDraft.sample(templateID: "cat")
-        draft.stats?.maxTrunkLean = 12
+        draft.stats?.duration = 12
         let saver = ReviewSaver(gallery: store, stats: store, layers: store)
 
         let painting = try await saver.save(draft)
@@ -40,7 +40,7 @@ struct ReviewSaverTests {
         #expect(painting == draft.painting)
         #expect(try await store.paintings() == [draft.painting])
         #expect(try await store.imageData(for: draft.id).prefix(4) == Data([0x89, 0x50, 0x4E, 0x47]))
-        #expect(try await store.stats(for: draft.id)?.maxTrunkLean == 12)
+        #expect(try await store.stats(for: draft.id)?.duration == 12)
         let layers = try await store.layers(for: draft.id)
         #expect(layers?.paint.isEmpty == false && layers?.canvas.isEmpty == false)
     }

@@ -133,7 +133,7 @@ struct LocalGalleryStoreTests {
 
         var stats = SessionStats()
         stats.duration = 42
-        stats.gripCycles = [.left: 3, .right: 5]
+        stats.pinchSeconds = [.left: 3, .right: 5]
         stats.romDegrees = [.right: 88.5]
         try await store.save(stats, for: p.id)
 

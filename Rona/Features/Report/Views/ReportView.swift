@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The report page for a parent or therapist: a month calendar on the left, and on the right the movement numbers of the chosen day.
+// The report page for a parent or therapist: the numbers of one painting, or of a whole date range.
 struct ReportView: View {
     let router: AppRouter
     @State private var stage: ReportStage
@@ -18,24 +18,60 @@ struct ReportView: View {
     }
 
     var body: some View {
-        ZStack {
-            PageBackground()
-            VStack(spacing: 16) {
-                HStack {
-                    RoundIconButton(symbol: "house.fill", label: "Beranda", tint: Theme.report, action: router.home)
-                    Spacer()
-                    Text("Laporan")
-                        .font(.system(size: 40, weight: .black, design: .rounded))
-                        .foregroundStyle(Theme.titleGradient)
-                    Spacer()
-                    Color.clear.frame(width: 64, height: 64)
+        GeometryReader { proxy in
+            let scale = proxy.size.width / 1561
+            ZStack {
+                VStack(spacing: 40 * scale) {
+                    header(scale: scale)
+                    ReportModeSwitch(selection: stage.mode) { mode in
+                        Task { await stage.setMode(mode) }
+                    }
+                    content
                 }
-                content
+                .padding(.horizontal, 24 * scale)
+                .padding(.top, 28 * scale)
             }
-            .padding(24)
+            .ignoresSafeArea(.container, edges: .bottom)
+            .environment(\.reportScale, scale)
         }
+        .background { background }
+        .preferredColorScheme(.light)
         .task { await stage.load() }
-        .task(id: stage.selected) { await stage.loadSelectedDay() }
+    }
+
+    // The Figma tree and hills, stretched over the whole screen up to every edge, behind the safe areas too.
+    private var background: some View {
+        GeometryReader { proxy in
+            Image("reportBackground")
+                .resizable()
+                .scaledToFill()
+                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottomTrailing)
+                .clipped()
+        }
+        .background(ReportPalette.background)
+        .ignoresSafeArea()
+        .accessibilityHidden(true)
+    }
+
+    private func header(scale: CGFloat) -> some View {
+        HStack {
+            Button(action: router.home) {
+                Image("reportHome")
+                    .resizable().scaledToFit()
+                    .frame(width: 50 * scale, height: 50 * scale)
+                    .frame(width: 94 * scale, height: 94 * scale)
+                    .background(ReportPalette.background, in: Circle())
+                    .overlay(Circle().stroke(.black, lineWidth: 1))
+                    .shadow(color: .black.opacity(0.25), radius: 4 * scale, y: 4 * scale)
+            }
+            .buttonStyle(.tapSound)
+            .accessibilityLabel("Beranda")
+            Spacer()
+            ReportHeading(title: "Laporan bermain", size: 52)
+                .foregroundStyle(.black)
+            Spacer()
+            Color.clear.frame(width: 94 * scale, height: 94 * scale)
+        }
     }
 
     @ViewBuilder private var content: some View {
@@ -46,54 +82,17 @@ struct ReportView: View {
             VStack(spacing: 20) {
                 Text("Laporan belum bisa dibuka")
                     .font(.system(size: 26, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Theme.ink)
-                BigButton(title: "Coba lagi", symbol: "arrow.clockwise", tint: Theme.report) {
+                    .foregroundStyle(.black)
+                BigButton(title: "Coba lagi", symbol: "arrow.clockwise", tint: ReportPalette.green) {
                     Task { await stage.load() }
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         case .ready:
-            HStack(alignment: .top, spacing: 24) {
-                MonthCalendarCard(stage: stage)
-                    .frame(maxWidth: .infinity)
-                DayDetailView(stage: stage, router: router)
-                    .frame(maxWidth: .infinity)
+            switch stage.mode {
+            case .daily: DailyReportView(stage: stage, router: router)
+            case .overall: OverallReportView(stage: stage)
             }
         }
-    }
-}
-
-// A round icon button, big enough for a finger.
-struct RoundIconButton: View {
-    let symbol: String
-    let label: LocalizedStringKey
-    let tint: Color
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: symbol)
-                .font(.system(size: 26, weight: .bold))
-                .foregroundStyle(.white)
-                .frame(width: 64, height: 64)
-                .background(tint.gradient, in: Circle())
-                .overlay(Circle().stroke(.white, lineWidth: 3))
-                .shadow(color: tint.opacity(0.35), radius: 6, y: 3)
-        }
-        .buttonStyle(.tapSound)
-        .accessibilityLabel(label)
-    }
-}
-
-// The white rounded panel the report's blocks sit on.
-struct ReportCard<Content: View>: View {
-    @ViewBuilder let content: Content
-
-    var body: some View {
-        content
-            .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.white.opacity(0.88), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
-            .shadow(color: .black.opacity(0.08), radius: 8, y: 4)
     }
 }

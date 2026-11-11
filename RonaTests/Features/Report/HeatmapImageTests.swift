@@ -33,13 +33,15 @@ struct HeatmapImageTests {
         #expect(pixels[11] == 0)
     }
 
-    @Test func eachHandGlowsInItsOwnColour() throws {
+    @Test func bothHandsGlowGreenTheLeftHandBlueAndTheRightHandOrange() throws {
         var cells = Array(repeating: 0.0, count: count)
         cells[0] = 1
+        let both = try #require(HeatmapImage.rgba(cells: cells, tint: nil))
         let left = try #require(HeatmapImage.rgba(cells: cells, tint: .left))
         let right = try #require(HeatmapImage.rgba(cells: cells, tint: .right))
-        #expect(left[2] > left[0])
-        #expect(right[0] > right[2])
+        #expect(both[1] > both[0] && both[1] > both[2])
+        #expect(left[2] > left[1] && left[1] > left[0])
+        #expect(right[0] > right[1] && right[1] > right[2])
     }
 
     @Test func buildsAPictureOneCellPerPixel() throws {

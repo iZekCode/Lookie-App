@@ -2,96 +2,91 @@
 //  HeatmapCard.swift
 //  Rona
 //
-//  Created by Filbert Naldo Wijaya on 08/11/26.
+//  Created by Filbert Naldo Wijaya on 10/11/26.
 //
 
 import SwiftUI
 
-// Where the hands painted on the canvas: both hands or one, for the whole day or for one painting.
+// Where the hands painted on the canvas, for both hands, the left hand or the right hand.
 struct HeatmapCard: View {
-    let sessions: [PaintingSession]
+    @Environment(\.reportScale) private var scale
+    let session: PaintingSession?
     @State private var side: Side?
-    @State private var painting: Painting.ID?
+    @State private var explaining = false
 
-    private var cells: [Double]? { DayReport.heatmap(of: sessions, painting: painting, side: side) }
+    private var cells: [Double]? { session?.heatmap(side: side) }
 
     var body: some View {
-        ReportCard {
-            VStack(alignment: .leading, spacing: 12) {
-                Text("Peta panas")
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
-                    .foregroundStyle(Theme.ink)
-                Text("Di bagian kanvas mana tangan melukis")
-                    .font(.system(size: 16, weight: .semibold, design: .rounded))
-                    .foregroundStyle(.secondary)
-                HStack(spacing: 10) {
-                    chip("Kedua tangan", selected: side == nil, tint: .orange) { side = nil }
-                    chip("Kiri", selected: side == .left, tint: Side.left.reportTint) { side = .left }
-                    chip("Kanan", selected: side == .right, tint: Side.right.reportTint) { side = .right }
-                }
-                paintingChips
-                if let cells, let image = HeatmapImage.make(cells: cells, tint: side) {
-                    HeatmapPicture(image: image)
-                } else if cells == nil {
-                    Text("Data per tangan belum ada untuk lukisan ini.")
-                        .font(.system(size: 17, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.secondary)
-                } else {
-                    Text("Belum ada waktu melukis yang tercatat.")
-                        .font(.system(size: 17, weight: .semibold, design: .rounded))
-                        .foregroundStyle(.secondary)
-                }
-            }
-        }
-    }
-
-    @ViewBuilder private var paintingChips: some View {
-        let chips = HeatmapChip.chips(for: sessions)
-        if !chips.isEmpty {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    chip("Semua gambar", selected: painting == nil, tint: .indigo) { painting = nil }
-                    ForEach(chips) { item in
-                        chip("Gambar \(item.number) · \(item.paintedAt.formatted(.dateTime.hour().minute()))",
-                             selected: painting == item.id, tint: .indigo) { painting = item.id }
+        ReportCard(padding: 16) {
+            VStack(spacing: 30 * scale) {
+                HStack(spacing: 8 * scale) {
+                    ReportHeading(title: "Heatmap")
+                        .foregroundStyle(.black)
+                    Button { explaining = true } label: {
+                        Image("reportInfo").resizable().scaledToFit().frame(width: 24 * scale, height: 24 * scale)
                     }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Apa itu heatmap")
+                    .popover(isPresented: $explaining) {
+                        Text("Bagian kanvas yang paling sering dilukis")
+                            .font(ReportFont.make(22 * scale))
+                            .padding(20 * scale)
+                            .frame(width: 420 * scale)
+                    }
+                    Spacer()
+                    picker
                 }
+                picture
             }
         }
+        .frame(height: 664 * scale)
     }
 
-    private func chip(_ title: LocalizedStringKey, selected: Bool, tint: Color, action: @escaping () -> Void) -> some View {
+    private var picker: some View {
+        HStack(spacing: 4 * scale) {
+            option("Semua", nil)
+            option("Kiri", .left)
+            option("Kanan", .right)
+        }
+        .padding(4 * scale)
+        .frame(width: 340 * scale)
+        .background(.white, in: Capsule())
+        .overlay(Capsule().stroke(ReportPalette.green, lineWidth: 1))
+    }
+
+    private func option(_ title: LocalizedStringKey, _ choice: Side?) -> some View {
         Button {
-            withAnimation(.easeInOut(duration: 0.2)) { action() }
+            withAnimation(.easeInOut(duration: 0.2)) { side = choice }
         } label: {
             Text(title)
-                .font(.system(size: 17, weight: .bold, design: .rounded))
-                .padding(.horizontal, 16)
-                .frame(minHeight: 48)
-                .foregroundStyle(selected ? .white : tint)
-                .background(selected ? tint : tint.opacity(0.12), in: Capsule())
+                .font(ReportFont.make(22 * scale))
+                .foregroundStyle(side == choice ? .white : .black)
+                .frame(maxWidth: .infinity, minHeight: 44 * scale)
+                .background(side == choice ? ReportPalette.green : .clear, in: Capsule())
+                .contentShape(Capsule())
         }
         .buttonStyle(.tapSound)
+        .accessibilityAddTraits(side == choice ? .isSelected : [])
     }
-}
 
-// The glow over a blank canvas, softened so single cells blend together.
-private struct HeatmapPicture: View {
-    let image: CGImage
-
-    var body: some View {
-        Color.white
-            .aspectRatio(CGFloat(SessionStats.heatmapColumns) / CGFloat(SessionStats.heatmapRows), contentMode: .fit)
-            .frame(maxWidth: .infinity)
-            .overlay {
-                Image(decorative: image, scale: 1)
-                    .resizable()
-                    .interpolation(.high)
-                    .blur(radius: 8)
+    private var picture: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: 16 * scale, style: .continuous).fill(ReportPalette.border)
+            if let cells, let image = HeatmapImage.make(cells: cells, tint: side) {
+                Color.white
+                    .aspectRatio(CGFloat(SessionStats.heatmapColumns) / CGFloat(SessionStats.heatmapRows), contentMode: .fit)
+                    .overlay {
+                        Image(decorative: image, scale: 1).resizable().interpolation(.high).blur(radius: 8)
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 10 * scale, style: .continuous))
+                    .padding(12 * scale)
+                    .accessibilityLabel("Peta panas gerakan tangan di kanvas")
+            } else {
+                Text("Belum ada data")
+                    .font(ReportFont.make(22 * scale))
+                    .foregroundStyle(ReportPalette.gray)
             }
-            .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-            .padding(6)
-            .background(Color(red: 0.55, green: 0.4, blue: 0.3), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-            .accessibilityLabel("Peta panas gerakan tangan di kanvas")
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
