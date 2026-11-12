@@ -10,10 +10,6 @@ import Testing
 @testable import Rona
 
 struct GuideClipTests {
-    private let folder = URL(fileURLWithPath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        .appendingPathComponent("Rona/Resources/voice-command")
-
     private var everyClip: [GuideClip] {
         var clips: [GuideClip] = [.start, .almostDone, .lineDone, .nextPart, .finished, .praise(0), .praise(1)]
         for direction in GuideDirection.allCases {
@@ -39,10 +35,12 @@ struct GuideClipTests {
         #expect(GuideClip.praise(2).fileName == GuideClip.praise(0).fileName)
     }
 
-    @Test func everyClipHasARecordingInTheVoiceFolder() throws {
-        let files = Set(try FileManager.default.contentsOfDirectory(atPath: folder.path))
+    // Looks in the app itself, as the player does, so it also works on Xcode Cloud where the source files are missing.
+    @Test func everyClipHasARecordingInTheApp() {
         for clip in everyClip {
-            #expect(files.contains(clip.fileName + ".mp3"), "no recording for \(clip.fileName)")
+            let url = [nil, "voice-command"].lazy
+                .compactMap { Bundle.main.url(forResource: clip.fileName, withExtension: "mp3", subdirectory: $0) }.first
+            #expect(url != nil, "no recording for \(clip.fileName)")
         }
     }
 }
