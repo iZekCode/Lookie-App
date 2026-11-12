@@ -22,7 +22,7 @@ nonisolated enum CalibrationNote {
             return hint.isInBand ? catchBrushes : hint.text
         case .squeezing:
             return hint.isInBand ? squeezeBrushes : hint.text
-        case .setup, .opening, .countdown, .done:
+        case .opening, .countdown, .done:
             return nil
         }
     }

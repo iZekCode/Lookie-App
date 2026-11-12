@@ -7,10 +7,11 @@
 
 import SwiftUI
 
-// The settings board over the canvas (a tap on the dark area around the board carries on painting): volume, brush size and how far the hand reaches, then a wooden sign to carry on. Leaving, starting over, the camera picture and the spoken guide sit on the canvas itself. Sizes follow the Figma frame, 1561 points wide.
+// The settings board over the canvas (a tap on the dark area around the board carries on painting): music volume, sound effects volume, voice command volume (only on a template, since a free canvas has no spoken guide), brush size and how far the hand reaches, then a wooden sign to carry on. Leaving, starting over and the camera picture sit on the canvas itself. Sizes follow the Figma frame, 1561 points wide.
 struct CanvasSettingsBoard: View {
     @Binding var settings: CanvasSettings
     let scale: CGFloat
+    var hasVoice = true
     let resume: () -> Void
 
     private static let rowTop: CGFloat = 290
@@ -24,36 +25,44 @@ struct CanvasSettingsBoard: View {
                 .onTapGesture(perform: resume)
             Image("boardWood")
                 .resizable()
-                .frame(width: 1056.8 * scale, height: (699.4 - shorter) * scale)
+                .frame(width: 1056.8 * scale, height: (699.4 + taller) * scale)
                 .contentShape(Rectangle())
                 .onTapGesture {}
                 .shadow(color: .black.opacity(0.35), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
-                .offset(x: 253 * scale, y: (214 + drop) * scale)
+                .offset(x: 253 * scale, y: (214 + lift) * scale)
             SignButton(title: "Pengaturan", width: 300 * scale, bold: true) {}
                 .allowsHitTesting(false)
                 .signShadow(scale)
-                .offset(x: 631 * scale, y: (140 + drop) * scale)
+                .offset(x: 631 * scale, y: (140 + lift) * scale)
 
-            row(0, symbol: .asset("iconVolume"), title: "Volume") {
-                WoodSlider(value: $settings.volume, range: CanvasSettings.volumeRange, scale: scale, label: "Volume")
+            row(0, symbol: .system("music.note"), title: "Musik") {
+                WoodSlider(value: $settings.musicVolume, range: CanvasSettings.volumeRange, scale: scale, label: "Musik")
             }
-            row(1, symbol: .system("paintbrush.pointed"), title: "Ukuran Kuas") {
+            row(1, symbol: .asset("iconVolume"), title: "Efek Suara") {
+                WoodSlider(value: $settings.effectsVolume, range: CanvasSettings.volumeRange, scale: scale, label: "Efek Suara")
+            }
+            if hasVoice {
+                row(2, symbol: .system("person.wave.2.fill"), title: "Perintah Suara") {
+                    WoodSlider(value: $settings.voiceVolume, range: CanvasSettings.volumeRange, scale: scale, label: "Perintah Suara")
+                }
+            }
+            row(hasVoice ? 3 : 2, symbol: .system("paintbrush.pointed"), title: "Ukuran Kuas") {
                 WoodSlider(value: $settings.characterSize, range: CanvasLayout.brushSizeRange, scale: scale, label: "Ukuran Kuas")
             }
-            row(2, symbol: .asset("iconMouse"), title: "Sensitivitas") {
+            row(hasVoice ? 4 : 3, symbol: .asset("iconMouse"), title: "Sensitivitas") {
                 WoodSlider(value: $settings.sensitivity, range: CanvasSettings.sensitivityRange, scale: scale, label: "Sensitivitas")
             }
 
             SignButton(title: "Lanjutkan", width: 266.8 * scale, action: resume)
                 .signShadow(scale)
-                .offset(x: 647.6 * scale, y: (832 - shorter + drop) * scale)
+                .offset(x: 647.6 * scale, y: (832 + taller + lift) * scale)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    // The board holds three strips, one fewer than its Figma frame, so it is shorter and moves down by half a strip to stay in the middle.
-    private var shorter: CGFloat { Self.rowStep }
-    private var drop: CGFloat { shorter / 2 }
+    // The Figma frame holds four strips; with the voice strip the board has five, so it is taller and moves up by half a strip to stay in the middle.
+    private var taller: CGFloat { hasVoice ? Self.rowStep : 0 }
+    private var lift: CGFloat { -taller / 2 }
 
     private enum Symbol {
         case asset(String)
@@ -64,7 +73,7 @@ struct CanvasSettingsBoard: View {
     private func strip<Content: View>(_ index: Int, @ViewBuilder content: () -> Content) -> some View {
         let x: CGFloat = 352
         let width: CGFloat = 898
-        let top = Self.rowTop + drop + CGFloat(index) * Self.rowStep
+        let top = Self.rowTop + lift + CGFloat(index) * Self.rowStep
         return ZStack(alignment: .topLeading) {
             Image("boardRow").resizable().frame(width: width * scale, height: Self.rowHeight * scale)
             content().frame(width: width * scale, height: Self.rowHeight * scale)

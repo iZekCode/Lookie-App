@@ -17,7 +17,7 @@ final class GetReadyStage {
     private(set) var bodyFrame: BodyFrame?
     private(set) var handFrame: HandFrame?
     private(set) var aspect: CGFloat = 4.0 / 3.0
-    private(set) var step: CalibrationStep = .setup
+    private(set) var step: CalibrationStep = .opening
     private(set) var brushes: [CalibrationBrush] = []
     private(set) var seenParts: Set<UpperBodyPart> = []
     private(set) var hasAdvanced = false
@@ -46,12 +46,12 @@ final class GetReadyStage {
 
     func begin() {
         gate = DistanceGate()
-        flow = CalibrationFlow()
+        flow = CalibrationFlow(startedAt: clock())
         palms = []
         distance = .noPerson
         bodyFrame = nil
         handFrame = nil
-        step = .setup
+        step = .opening
         brushes = []
         seenParts = []
         hasAdvanced = false
@@ -63,12 +63,6 @@ final class GetReadyStage {
     func end() {
         camera.stopListeningToBody(owner: self)
         camera.hands.stopListening(owner: self)
-    }
-
-    // The grown-up taps this once the iPad stands and the child steps back.
-    func startLooking() {
-        flow.start(at: clock())
-        step = flow.step
     }
 
     // Asks again when the child's parent comes back from Settings with the camera switched on.
@@ -111,12 +105,7 @@ final class GetReadyStage {
         if step == .done { skip() }
     }
 
-    // The Lewati button: on the iPad stand guide it moves on to looking through the camera; on any later step it leaves calibration.
-    func leaveStep() {
-        if step == .setup { startLooking() } else { skip() }
-    }
-
-    // Leaves calibration for the painting page; also used by the touch-only notices.
+    // Leaves calibration for the painting page; used by the Lewati button and the touch-only notices.
     func skip() {
         guard !hasAdvanced else { return }
         hasAdvanced = true

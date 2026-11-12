@@ -8,23 +8,22 @@
 import AVFoundation
 import os
 
-// Plays the recorded sounds: the songs behind the pages, the brush while painting, the tap on a button, and the fist and open palm on the review page.
+// Plays the recorded sounds: the songs behind the pages, the brush while painting (it follows the hands, see BrushSound), the tap on a button, and the fist and open palm on the review page.
 @MainActor
 final class SoundBoard {
     private var music: AVAudioPlayer?
     private var track: MusicTrack?
-    private let brush: AVAudioPlayer?
+    private let brush: BrushSound?
     private let taps: [AVAudioPlayer]
     private let fist: AVAudioPlayer?
     private let palm: AVAudioPlayer?
     private var nextTap = 0
-    private var brushFade = SoundFade()
     private var palmFade = SoundFade()
-    private var volume: Float = 1
+    private var musicVolume: Float = 1
+    private var effectsVolume: Float = 1
     private var isActive = true
 
     private static let musicGain: Float = 0.25
-    private static let brushGain: Float = 0.9
     private static let tapGain: Float = 1
     private static let fistGain: Float = 1
     private static let palmGain: Float = 1
@@ -38,7 +37,7 @@ final class SoundBoard {
         try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? session.setActive(true)
         #endif
-        brush = Self.player("sound_brush", "mp3", loops: -1)
+        brush = BrushSound(fileName: "sound_brush", fileExtension: "mp3")
         taps = (0..<3).compactMap { _ in Self.player("sound_button", "mp3", loops: 0) }
         fist = Self.player("sound_fist", "wav", loops: 0)
         palm = Self.player("sound_palm", "wav", loops: -1)
@@ -60,15 +59,20 @@ final class SoundBoard {
         player.volume = 0
         music = player
         if isActive { player.play() }
-        player.setVolume(Self.musicGain * volume, fadeDuration: Self.songFade)
+        player.setVolume(Self.musicGain * musicVolume, fadeDuration: Self.songFade)
     }
 
-    // The settings board's volume slider, 0 (silent) to 1 (normal); it covers the songs, the brush and the taps.
-    func setVolume(_ level: Float) {
-        volume = min(max(level, 0), 1)
-        music?.volume = Self.musicGain * volume
-        brush?.volume = Self.brushGain * volume * brushFade.level
-        palm?.volume = Self.palmGain * volume * palmFade.level
+    // The settings board's music slider, 0 (silent) to 1 (normal); it covers only the songs.
+    func setMusicVolume(_ level: Float) {
+        musicVolume = min(max(level, 0), 1)
+        music?.volume = Self.musicGain * musicVolume
+    }
+
+    // The settings board's effects slider, 0 (silent) to 1 (normal); it covers the brush, the taps, the fist and the palm.
+    func setEffectsVolume(_ level: Float) {
+        effectsVolume = min(max(level, 0), 1)
+        brush?.setVolume(effectsVolume)
+        palm?.volume = Self.palmGain * effectsVolume * palmFade.level
     }
 
     // Short tap sound for a pressed button.
@@ -77,7 +81,7 @@ final class SoundBoard {
         let player = taps[nextTap]
         nextTap = (nextTap + 1) % taps.count
         player.currentTime = 0
-        player.volume = Self.tapGain * volume
+        player.volume = Self.tapGain * effectsVolume
         player.play()
     }
 
@@ -86,7 +90,7 @@ final class SoundBoard {
         guard isActive, let fist else { return }
         if fist.isPlaying, fist.currentTime < Self.fistOverlap { return }
         fist.currentTime = 0
-        fist.volume = Self.fistGain * volume
+        fist.volume = Self.fistGain * effectsVolume
         fist.play()
     }
 
@@ -94,7 +98,7 @@ final class SoundBoard {
     func updatePalm(touching: Bool, dt: Float) {
         guard let palm else { return }
         palmFade.step(active: touching && isActive, dt: dt)
-        palm.volume = Self.palmGain * volume * palmFade.level
+        palm.volume = Self.palmGain * effectsVolume * palmFade.level
         if palmFade.isSilent {
             if palm.isPlaying { palm.pause() }
         } else if !palm.isPlaying {
@@ -112,22 +116,14 @@ final class SoundBoard {
         palm?.pause()
     }
 
-    // Call every frame while painting: the brush sound swells in while `painting` is true and fades away after.
-    func updateBrush(painting: Bool, dt: Float) {
-        guard let brush else { return }
-        brushFade.step(active: painting && isActive, dt: dt)
-        brush.volume = Self.brushGain * volume * brushFade.level
-        if brushFade.isSilent {
-            if brush.isPlaying { brush.pause() }
-        } else if !brush.isPlaying {
-            brush.play()
-        }
+    // Call every frame with the steps the brushes painted this frame (none when nothing was painted); the sound follows how fast, how far and which way the hands move.
+    func updateBrush(steps: [BrushStep], dt: Float) {
+        brush?.update(steps: isActive ? steps : [], dt: dt)
     }
 
     // Stops the brush straight away (leaving the canvas).
     func silenceBrush() {
-        brushFade = SoundFade()
-        brush?.pause()
+        brush?.silence()
     }
 
     // The app going to the background pauses the song; coming back resumes it.
@@ -137,7 +133,7 @@ final class SoundBoard {
             music?.play()
         } else {
             music?.pause()
-            silenceBrush()
+            brush?.pause()
             silenceGestures()
         }
     }

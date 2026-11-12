@@ -261,6 +261,9 @@ constant int kNCAW2 = kNCAB1 + kNCAHidden;
 constant float kPaintLift = 0.9;         // < 1 lifts the mid tones of the displayed paint
 constant float kNCASaturation = 1.1;    // how much more colourful the displayed texture is than the trained one
 constant float kNCAGain = 1.1;          // and how much brighter
+// Per paint colour (the model order), a multiplier on the displayed texture so its average matches the pigment: the red model's
+// texture is paler than the red pigment, so its green and blue are lowered (less white, more red). 1 leaves a colour alone.
+constant float3 kNCATint[6] = { float3(1.0, 0.76, 0.76), float3(1.0), float3(1.0), float3(1.0), float3(1.0), float3(1.0) };
 constant int kNCAWeightCount = kNCAW2 + kNCAChannels * kNCAHidden;   // one model; the buffer holds one per paint colour
 
 static float hash3(int2 p, uint salt) {
@@ -506,6 +509,7 @@ kernel void paintShade(texture2d<float, access::read> paint [[texture(0)]],
     // The grown texture would be duller than the fresh pigment it replaces (it has its own shadows and the studio light
     // flattens it): lift it back so a stroke keeps its colour as the texture grows in.
     ncaColor = saturate(mix(float3(dot(ncaColor, float3(0.299, 0.587, 0.114))), ncaColor, kNCASaturation) * kNCAGain);
+    ncaColor *= kNCATint[clamp(int(ncaLife.read(gid).z + 0.5), 0, 5)];
     // A mild lift of the mid tones (whites stay white): wet paint reads bright and a dried coat would look dull next to it.
     float3 shown = pow(saturate(mix(p.rgb, ncaColor, grown * P.ncaShade.y) * cavity), kPaintLift);
     float3 linearColor = pow(shown, 2.2);
