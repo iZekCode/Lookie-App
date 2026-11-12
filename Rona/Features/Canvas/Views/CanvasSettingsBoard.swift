@@ -7,11 +7,10 @@
 
 import SwiftUI
 
-// The settings board over the canvas (a tap on the dark area around the board carries on painting): volume, brush size, how far the hand reaches and, on a template, the drawing guide switch, then a wooden sign to carry on. Leaving, starting over and the camera picture sit on the canvas itself. Sizes follow the Figma frame, 1561 points wide.
+// The settings board over the canvas (a tap on the dark area around the board carries on painting): volume, brush size and how far the hand reaches, then a wooden sign to carry on. Leaving, starting over, the camera picture and the spoken guide sit on the canvas itself. Sizes follow the Figma frame, 1561 points wide.
 struct CanvasSettingsBoard: View {
     @Binding var settings: CanvasSettings
     let scale: CGFloat
-    let hasGuide: Bool
     let resume: () -> Void
 
     private static let rowTop: CGFloat = 290
@@ -44,11 +43,6 @@ struct CanvasSettingsBoard: View {
             row(2, symbol: .asset("iconMouse"), title: "Sensitivitas") {
                 WoodSlider(value: $settings.sensitivity, range: CanvasSettings.sensitivityRange, scale: scale, label: "Sensitivitas")
             }
-            if hasGuide {
-                strip(3) {
-                    toggle(symbol: .system("speaker.wave.2"), title: "Panduan", isOn: $settings.voiceGuide)
-                }
-            }
 
             SignButton(title: "Lanjutkan", width: 266.8 * scale, action: resume)
                 .signShadow(scale)
@@ -57,8 +51,8 @@ struct CanvasSettingsBoard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    // Without a guide the board loses its last strip, so it is shorter and moves down by half a strip to stay in the middle.
-    private var shorter: CGFloat { hasGuide ? 0 : Self.rowStep }
+    // The board holds three strips, one fewer than its Figma frame, so it is shorter and moves down by half a strip to stay in the middle.
+    private var shorter: CGFloat { Self.rowStep }
     private var drop: CGFloat { shorter / 2 }
 
     private enum Symbol {
@@ -91,22 +85,6 @@ struct CanvasSettingsBoard: View {
                     .frame(width: 540 * scale)
                     .padding(.trailing, 24 * scale)
             }
-        }
-    }
-
-    // A switch with its icon and name on the left and the switch on the right.
-    private func toggle(symbol: Symbol, title: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
-        HStack(spacing: 0) {
-            tile(symbol)
-                .padding(.leading, 28 * scale)
-            label(title)
-            Spacer(minLength: 0)
-            Toggle(title, isOn: isOn)
-                .labelsHidden()
-                .tint(Color(red: 1, green: 0.42, blue: 0))
-                .scaleEffect(1.5 * scale)
-                .frame(width: 80 * scale)
-                .padding(.trailing, 48 * scale)
         }
     }
 
@@ -152,8 +130,7 @@ private extension View {
     GeometryReader { proxy in
         ZStack {
             Color.gray
-            CanvasSettingsBoard(settings: $settings, scale: proxy.size.width / 1561, hasGuide: true,
-                                resume: {})
+            CanvasSettingsBoard(settings: $settings, scale: proxy.size.width / 1561, resume: {})
         }
     }
 }
