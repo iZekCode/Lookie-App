@@ -144,6 +144,7 @@ struct CanvasView: View {
         return CanvasSettingsBoard(
             settings: $playground.settings,
             scale: scale,
+            hasVoice: playground.templateID != nil,
             resume: { showingSettings = false })
     }
 

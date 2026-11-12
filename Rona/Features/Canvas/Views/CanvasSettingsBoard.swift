@@ -7,10 +7,11 @@
 
 import SwiftUI
 
-// The settings board over the canvas (a tap on the dark area around the board carries on painting): music volume, sound effects volume, voice command volume, brush size and how far the hand reaches, then a wooden sign to carry on. Leaving, starting over, the camera picture and the spoken guide sit on the canvas itself. Sizes follow the Figma frame, 1561 points wide.
+// The settings board over the canvas (a tap on the dark area around the board carries on painting): music volume, sound effects volume, voice command volume (only on a template, since a free canvas has no spoken guide), brush size and how far the hand reaches, then a wooden sign to carry on. Leaving, starting over and the camera picture sit on the canvas itself. Sizes follow the Figma frame, 1561 points wide.
 struct CanvasSettingsBoard: View {
     @Binding var settings: CanvasSettings
     let scale: CGFloat
+    var hasVoice = true
     let resume: () -> Void
 
     private static let rowTop: CGFloat = 290
@@ -40,13 +41,15 @@ struct CanvasSettingsBoard: View {
             row(1, symbol: .asset("iconVolume"), title: "Efek Suara") {
                 WoodSlider(value: $settings.effectsVolume, range: CanvasSettings.volumeRange, scale: scale, label: "Efek Suara")
             }
-            row(2, symbol: .system("person.wave.2.fill"), title: "Perintah Suara") {
-                WoodSlider(value: $settings.voiceVolume, range: CanvasSettings.volumeRange, scale: scale, label: "Perintah Suara")
+            if hasVoice {
+                row(2, symbol: .system("person.wave.2.fill"), title: "Perintah Suara") {
+                    WoodSlider(value: $settings.voiceVolume, range: CanvasSettings.volumeRange, scale: scale, label: "Perintah Suara")
+                }
             }
-            row(3, symbol: .system("paintbrush.pointed"), title: "Ukuran Kuas") {
+            row(hasVoice ? 3 : 2, symbol: .system("paintbrush.pointed"), title: "Ukuran Kuas") {
                 WoodSlider(value: $settings.characterSize, range: CanvasLayout.brushSizeRange, scale: scale, label: "Ukuran Kuas")
             }
-            row(4, symbol: .asset("iconMouse"), title: "Sensitivitas") {
+            row(hasVoice ? 4 : 3, symbol: .asset("iconMouse"), title: "Sensitivitas") {
                 WoodSlider(value: $settings.sensitivity, range: CanvasSettings.sensitivityRange, scale: scale, label: "Sensitivitas")
             }
 
@@ -57,8 +60,8 @@ struct CanvasSettingsBoard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    // The board holds five strips, one more than its Figma frame, so it is taller and moves up by half a strip to stay in the middle.
-    private var taller: CGFloat { Self.rowStep }
+    // The Figma frame holds four strips; with the voice strip the board has five, so it is taller and moves up by half a strip to stay in the middle.
+    private var taller: CGFloat { hasVoice ? Self.rowStep : 0 }
     private var lift: CGFloat { -taller / 2 }
 
     private enum Symbol {
