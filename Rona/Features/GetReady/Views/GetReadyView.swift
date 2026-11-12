@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// Calibration before painting, with almost no words: the iPad's eye opens, an upper-body figure turns from red to green as the iPad sees each part, one short note says what to do, a painter's hat drops on, and two brushes wait to be caught and squeezed. "Lewati" is there for grown-ups. Sizes follow the 1561-point Figma frame.
+// Calibration before painting, with almost no words: the iPad's eye opens, an upper-body figure turns from red to green as the iPad sees each part, white dots show the hands it sees, one short note says what to do, a painter's hat drops on, and two brushes wait to be caught and squeezed. "Lewati" is there for grown-ups. Sizes follow the 1561-point Figma frame.
 struct GetReadyView: View {
     let router: AppRouter
     let templateID: String?
@@ -87,6 +87,7 @@ struct GetReadyView: View {
                                  shoulderCenter: CGPoint(x: size.width / 2, y: size.height * 0.58))
                     .transition(.opacity)
             }
+            HandDots(frame: stage.handFrame, size: size, opacity: 0.9)
             if step.showsGear {
                 hat(in: fill)
                 brushes(in: fill, scale: scale)

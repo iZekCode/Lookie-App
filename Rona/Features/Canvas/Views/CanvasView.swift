@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The painting page: the canvas fills the window; a tap on it shows four wooden slices at the top left (leave, settings, start over, camera picture) and the "Selesai" sign at the top right, which hide again on the next tap or after 5 seconds.
+// The painting page: the canvas fills the window; a tap on it shows wooden slices at the top left (leave, settings, start over, camera picture and, on a template, the spoken guide) and the "Selesai" sign at the top right, which hide again on the next tap or after 5 seconds.
 struct CanvasView: View {
     let router: AppRouter
     let camera: CameraStage
@@ -39,6 +39,10 @@ struct CanvasView: View {
                     .pointerInput(playground.pointer)
                     .simultaneousGesture(TapGesture().onEnded { reveal.tap(at: Date()) })
                     .blur(radius: showingSettings ? 5 : 0)
+                if cameraOverFabric {
+                    HandDotsLayer(playground: playground, size: proxy.size)
+                        .blur(radius: showingSettings ? 5 : 0)
+                }
                 hud(scale: scale)
                     .blur(radius: showingSettings ? 5 : 0)
                 if showingSettings {
@@ -72,7 +76,7 @@ struct CanvasView: View {
         .signDialog("Keluar tanpa menyimpan?", isPresented: $confirmingQuit, onConfirm: router.home)
     }
 
-    // The four slices at the top left and the "Selesai" sign at the top right; they only show, and only take touches, while revealed.
+    // The slices at the top left and the "Selesai" sign at the top right; they only show, and only take touches, while revealed.
     private func hud(scale: CGFloat) -> some View {
         let shown = reveal.hidesAt != nil
         return ZStack(alignment: .topLeading) {
@@ -90,6 +94,7 @@ struct CanvasView: View {
                     confirmingRestart = true
                 }
                 cameraButton(scale: scale)
+                if playground.templateID != nil { guideButton(scale: scale) }
             }
             .padding(.leading, 28 * scale)
             .padding(.top, 28 * scale)
@@ -108,6 +113,16 @@ struct CanvasView: View {
         let on = playground.settings.cameraMode == .overlay
         return WoodSliceButton(scale: scale, symbol: on ? "video.fill" : "video.slash.fill", label: "Kamera") {
             playground.settings.cameraMode = playground.settings.cameraMode.toggled
+            reveal.keepUp(at: Date())
+        }
+        .accessibilityValue(on ? Text("Nyala") : Text("Mati"))
+    }
+
+    // Turns the spoken guide on or off (only on a template); the dotted picture stays either way.
+    private func guideButton(scale: CGFloat) -> some View {
+        let on = playground.settings.voiceGuide
+        return WoodSliceButton(scale: scale, symbol: on ? "speaker.wave.2.fill" : "speaker.slash.fill", label: "Panduan") {
+            playground.settings.voiceGuide.toggle()
             reveal.keepUp(at: Date())
         }
         .accessibilityValue(on ? Text("Nyala") : Text("Mati"))
@@ -140,7 +155,6 @@ struct CanvasView: View {
         return CanvasSettingsBoard(
             settings: $playground.settings,
             scale: scale,
-            hasGuide: playground.templateID != nil,
             resume: { showingSettings = false })
     }
 
@@ -164,6 +178,16 @@ struct CanvasView: View {
         PlaygroundShelf.shared.put(playground)
         keepsCamera = true
         router.go(Flow.saved(draftID: draft.id))
+    }
+}
+
+// The hand dots over the see-through camera picture, a bit bolder than the picture itself (0.3 see-through) so the hands stay easy to follow; its own view so the page does not redraw on every camera frame.
+private struct HandDotsLayer: View {
+    let playground: Playground
+    let size: CGSize
+
+    var body: some View {
+        HandDots(frame: playground.handFrame, size: size, opacity: 0.6)
     }
 }
 

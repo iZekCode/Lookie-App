@@ -22,6 +22,7 @@ final class Playground {
     var isAway = false {
         didSet {
             guard isAway, !oldValue else { return }
+            handFrame = nil
             input.reset()
             pointer.lift()
             guideVoice.stop()
@@ -50,6 +51,9 @@ final class Playground {
     @ObservationIgnored private var energy: Float = 0
     @ObservationIgnored private var recorder = SessionRecorder(mirrored: PoseTracker.mirrored)
     @ObservationIgnored let startedAt = Date()
+
+    // The hands the camera saw last, kept only while the see-through camera picture is on, so its dots can be drawn.
+    private(set) var handFrame: HandFrame?
 
     // How much of the dotted picture the hands have passed over (0 to 1); nil on a free canvas.
     var guideProgress: Float? { voiceGuide?.progress }
@@ -103,6 +107,7 @@ final class Playground {
             guideVoice.setVolume(settings.volume)
         }
         if settings.voiceGuide != old.voiceGuide, !settings.voiceGuide { guideVoice.stop() }
+        if settings.cameraMode != .overlay { handFrame = nil }
     }
 
     // Wipes the paint but keeps the dotted outline.
@@ -173,6 +178,7 @@ final class Playground {
     // A camera reading of the child's hands; ignored while another page is up.
     func ingest(_ frame: HandFrame) {
         guard !isAway else { return }
+        if settings.cameraMode == .overlay { handFrame = frame }
         input.ingest(frame)
     }
 
