@@ -36,8 +36,8 @@ struct GetReadyView: View {
                 WoodBackButton(scale: scale) { router.go(Flow.paint) }
                     .padding(.leading, 28 * scale)
                     .padding(.top, 24 * scale)
-                if stage.mode != .denied && stage.mode != .unavailable && stage.step != .setup {
-                    PaperButton(title: "Lewati", scale: scale, action: stage.skip)
+                if stage.mode != .denied && stage.mode != .unavailable {
+                    PaperButton(title: "Lewati", scale: scale, action: stage.leaveStep)
                         .padding(.leading, 1247 * scale)
                         .padding(.top, 39 * scale)
                 }

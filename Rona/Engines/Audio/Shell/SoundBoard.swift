@@ -8,21 +8,28 @@
 import AVFoundation
 import os
 
-// Plays the recorded sounds: the songs behind the pages, the brush while painting, and the tap on a button.
+// Plays the recorded sounds: the songs behind the pages, the brush while painting, the tap on a button, and the fist and open palm on the review page.
 @MainActor
 final class SoundBoard {
     private var music: AVAudioPlayer?
     private var track: MusicTrack?
     private let brush: AVAudioPlayer?
     private let taps: [AVAudioPlayer]
+    private let fist: AVAudioPlayer?
+    private let palm: AVAudioPlayer?
     private var nextTap = 0
     private var brushFade = SoundFade()
+    private var palmFade = SoundFade()
     private var volume: Float = 1
     private var isActive = true
 
     private static let musicGain: Float = 0.25
     private static let brushGain: Float = 0.9
     private static let tapGain: Float = 1
+    private static let fistGain: Float = 1
+    private static let palmGain: Float = 1
+    private static let fistOverlap: TimeInterval = 0.3
+    private static let palmLoopLength: TimeInterval = 1
     private static let songFade: TimeInterval = 0.6
 
     init() {
@@ -31,8 +38,10 @@ final class SoundBoard {
         try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         try? session.setActive(true)
         #endif
-        brush = Self.player("sound_brush", "wav", loops: -1)
+        brush = Self.player("sound_brush", "mp3", loops: -1)
         taps = (0..<3).compactMap { _ in Self.player("sound_button", "mp3", loops: 0) }
+        fist = Self.player("sound_fist", "wav", loops: 0)
+        palm = Self.player("sound_palm", "wav", loops: -1)
     }
 
     // Starts the song for a page (nil for none) with a short cross-fade; asking for the song already playing does nothing.
@@ -59,6 +68,7 @@ final class SoundBoard {
         volume = min(max(level, 0), 1)
         music?.volume = Self.musicGain * volume
         brush?.volume = Self.brushGain * volume * brushFade.level
+        palm?.volume = Self.palmGain * volume * palmFade.level
     }
 
     // Short tap sound for a pressed button.
@@ -69,6 +79,37 @@ final class SoundBoard {
         player.currentTime = 0
         player.volume = Self.tapGain * volume
         player.play()
+    }
+
+    // A fist closing on the painting (one fist or two); a second fist closing at the same moment shares the one sound.
+    func playFist() {
+        guard isActive, let fist else { return }
+        if fist.isPlaying, fist.currentTime < Self.fistOverlap { return }
+        fist.currentTime = 0
+        fist.volume = Self.fistGain * volume
+        fist.play()
+    }
+
+    // Call every frame on the review page: the palm sound loops while an open hand is over the painting, and fades away after. The recording is one splash in its first second and then silence, so only that first second is looped.
+    func updatePalm(touching: Bool, dt: Float) {
+        guard let palm else { return }
+        palmFade.step(active: touching && isActive, dt: dt)
+        palm.volume = Self.palmGain * volume * palmFade.level
+        if palmFade.isSilent {
+            if palm.isPlaying { palm.pause() }
+        } else if !palm.isPlaying {
+            palm.play()
+        } else if palm.currentTime >= Self.palmLoopLength {
+            palm.currentTime = 0
+        }
+    }
+
+    // Stops the fist and palm sounds straight away (leaving the review page).
+    func silenceGestures() {
+        fist?.stop()
+        fist?.prepareToPlay()
+        palmFade = SoundFade()
+        palm?.pause()
     }
 
     // Call every frame while painting: the brush sound swells in while `painting` is true and fades away after.
@@ -97,6 +138,7 @@ final class SoundBoard {
         } else {
             music?.pause()
             silenceBrush()
+            silenceGestures()
         }
     }
 
