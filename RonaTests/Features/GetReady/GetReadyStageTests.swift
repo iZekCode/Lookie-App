@@ -77,14 +77,13 @@ struct GetReadyStageTests {
         return frame
     }
 
-    @Test func waitsOnSetupUntilTheGrownUpStarts() {
+    @Test func beginStartsWithTheEyeOpening() {
         let rig = makeRig()
         rig.stage.begin()
-        rig.now = 5
-        rig.source.sendBody(fullBody())
-        #expect(rig.stage.step == .setup)
-        rig.stage.startLooking()
         #expect(rig.stage.step == .opening)
+        rig.now = 1.2
+        rig.source.sendBody(fullBody())
+        #expect(rig.stage.step == .finding)
     }
 
     @Test func catchingBothBrushesCountsDownAndAdvancesOnce() {
@@ -93,7 +92,6 @@ struct GetReadyStageTests {
         rig.stage = GetReadyStage(camera: rig.camera, clock: { [unowned rig] in rig.now },
                                   onCue: { cues.append($0) }, onAdvance: { [unowned rig] in rig.advances += 1 })
         rig.stage.begin()
-        rig.stage.startLooking()
         rig.source.sendHands(HandFrame(hands: raised.map { open(at: $0) }, imageAspect: 1.5))
         for t in [1.3, 1.4, 2.3] {
             rig.now = t
@@ -127,7 +125,6 @@ struct GetReadyStageTests {
     @Test func aFistOnTheHandCameraSqueezesTheBrush() {
         let rig = makeRig()
         rig.stage.begin()
-        rig.stage.startLooking()
         rig.source.sendHands(HandFrame(hands: raised.map { open(at: $0) }, imageAspect: 1.5))
         for t in [1.3, 1.4, 2.3] {
             rig.now = t
@@ -147,7 +144,6 @@ struct GetReadyStageTests {
     @Test func withoutPalmsTheHandsStayRedAndTheStepWaits() {
         let rig = makeRig()
         rig.stage.begin()
-        rig.stage.startLooking()
         for t in [1.3, 1.4, 2.3, 3.0] {
             rig.now = t
             rig.source.sendBody(fullBody())
@@ -178,22 +174,6 @@ struct GetReadyStageTests {
         rig.stage.begin()
         rig.stage.skip()
         rig.stage.skip()
-        #expect(rig.advances == 1)
-    }
-
-    @Test func lewatiOnTheStandGuideOnlyMovesOnToTheCamera() {
-        let rig = makeRig()
-        rig.stage.begin()
-        rig.stage.leaveStep()
-        #expect(rig.stage.step != .setup)
-        #expect(rig.advances == 0)
-    }
-
-    @Test func lewatiAfterTheStandGuideLeavesCalibration() {
-        let rig = makeRig()
-        rig.stage.begin()
-        rig.stage.leaveStep()
-        rig.stage.leaveStep()
         #expect(rig.advances == 1)
     }
 

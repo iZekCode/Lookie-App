@@ -8,7 +8,7 @@
 import AVFoundation
 import os
 
-// Plays the recorded guide clips from Resources/voice-command, one at a time, on the side of the hand they are about.
+// Plays the recorded guide clips from Resources/voice-command, one at a time, on the side of the hand they are about; the voice command slider on the settings board sets how loud.
 final class GuideVoice {
     private var players: [String: AVAudioPlayer] = [:]
     private var current: AVAudioPlayer?

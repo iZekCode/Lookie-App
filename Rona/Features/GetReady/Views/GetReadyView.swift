@@ -37,23 +37,20 @@ struct GetReadyView: View {
                     .padding(.leading, 28 * scale)
                     .padding(.top, 24 * scale)
                 if stage.mode != .denied && stage.mode != .unavailable {
-                    PaperButton(title: "Lewati", scale: scale, action: stage.leaveStep)
+                    PaperButton(title: "Lewati", scale: scale, action: stage.skip)
                         .padding(.leading, 1247 * scale)
                         .padding(.top, 39 * scale)
                 }
             }
         }
         .ignoresSafeArea()
-        .onAppear { stage.begin() }
+        .onAppear {
+            stage.begin()
+            withAnimation(.easeInOut(duration: CalibrationFlow.openDuration)) { eyeOpen = true }
+        }
         .onDisappear { stage.end() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { stage.retryCameraIfBlocked() }
-        }
-        .onChange(of: stage.step) { _, step in
-            if step == .setup { eyeOpen = false }
-            if step == .opening {
-                withAnimation(.easeInOut(duration: CalibrationFlow.openDuration)) { eyeOpen = true }
-            }
         }
     }
 
@@ -65,10 +62,8 @@ struct GetReadyView: View {
                 CameraNoticeView(mode: mode, scale: scale, openSettings: openSettings, carryOn: stage.skip)
             }
             .frame(width: size.width, height: size.height)
-        } else if stage.step.showsCamera {
-            cameraScene(scale: scale, size: size)
         } else {
-            SetupSceneView(size: size, scale: scale, finish: stage.startLooking)
+            cameraScene(scale: scale, size: size)
         }
     }
 

@@ -18,11 +18,17 @@ nonisolated struct CanvasSettings: Equatable, Sendable {
     var sensitivity: Float = 1 {
         didSet { sensitivity = min(max(sensitivity, Self.sensitivityRange.lowerBound), Self.sensitivityRange.upperBound) }
     }
-    // Music and sound effects together; 0 is silent.
-    var volume: Float = 1 {
-        didSet { volume = min(max(volume, Self.volumeRange.lowerBound), Self.volumeRange.upperBound) }
+    // The songs behind the pages; 0 is silent.
+    var musicVolume: Float = 1 {
+        didSet { musicVolume = min(max(musicVolume, Self.volumeRange.lowerBound), Self.volumeRange.upperBound) }
     }
-    // The spoken guide (the "Panduan" button on the canvas); the dotted picture itself always stays.
-    var voiceGuide = true
+    // The brush, the taps and the other sound effects; 0 is silent.
+    var effectsVolume: Float = 1 {
+        didSet { effectsVolume = min(max(effectsVolume, Self.volumeRange.lowerBound), Self.volumeRange.upperBound) }
+    }
+    // The spoken guide on a template (the voice command); it has its own slider, apart from the music and the effects, and 0 is silent. The dotted picture itself always stays.
+    var voiceVolume: Float = 1 {
+        didSet { voiceVolume = min(max(voiceVolume, Self.volumeRange.lowerBound), Self.volumeRange.upperBound) }
+    }
     var cameraMode = CameraMode.off
 }

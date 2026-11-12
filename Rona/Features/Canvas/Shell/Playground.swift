@@ -35,7 +35,7 @@ final class Playground {
     @ObservationIgnored let easel: EaselScene
     @ObservationIgnored let audio = GrooveEngine()
     @ObservationIgnored private let sound: SoundBoard?
-    @ObservationIgnored private var paintedThisFrame = false
+    @ObservationIgnored private var brushSteps: [BrushStep] = []
     @ObservationIgnored let pointer = PointerInput()
     @ObservationIgnored private let input = HandInput()
     @ObservationIgnored private let frameDriver = FrameDriver()
@@ -79,7 +79,9 @@ final class Playground {
 
     func start() {
         audio.start()
-        sound?.setVolume(settings.volume)
+        sound?.setMusicVolume(settings.musicVolume)
+        sound?.setEffectsVolume(settings.effectsVolume)
+        guideVoice.setVolume(settings.voiceVolume)
         frameDriver.start()
     }
 
@@ -88,7 +90,8 @@ final class Playground {
         guideVoice.stop()
         audio.stop()
         sound?.silenceBrush()
-        sound?.setVolume(1)
+        sound?.setMusicVolume(1)
+        sound?.setEffectsVolume(1)
     }
 
     // Fills any window shape with canvas and lines the four sleeping characters up along its bottom edge.
@@ -101,12 +104,16 @@ final class Playground {
     func setBoardVisible(_ visible: Bool) { easel.setBoardVisible(visible) }
 
     private func apply(_ settings: CanvasSettings, was old: CanvasSettings) {
-        if settings.volume != old.volume {
-            audio.setVolume(settings.volume)
-            sound?.setVolume(settings.volume)
-            guideVoice.setVolume(settings.volume)
+        if settings.musicVolume != old.musicVolume {
+            sound?.setMusicVolume(settings.musicVolume)
         }
-        if settings.voiceGuide != old.voiceGuide, !settings.voiceGuide { guideVoice.stop() }
+        if settings.effectsVolume != old.effectsVolume {
+            audio.setVolume(settings.effectsVolume)
+            sound?.setEffectsVolume(settings.effectsVolume)
+        }
+        if settings.voiceVolume != old.voiceVolume {
+            guideVoice.setVolume(settings.voiceVolume)
+        }
         if settings.cameraMode != .overlay { handFrame = nil }
     }
 
@@ -233,8 +240,8 @@ final class Playground {
         effects.update(dt: dt)
         energy = FrameTiming.energy(energy, movement: movement, dt: dt)
         audio.update(energy: energy, now: now)
-        sound?.updateBrush(painting: paintedThisFrame && !isAway, dt: dt)
-        paintedThisFrame = false
+        sound?.updateBrush(steps: isAway ? [] : brushSteps, dt: dt)
+        brushSteps.removeAll(keepingCapacity: true)
 
         let drawingExists = !strokeBook.isEmpty
         if drawingExists != hasDrawing { hasDrawing = drawingExists }
@@ -244,9 +251,9 @@ final class Playground {
 
     // MARK: Voice guide
 
-    // Feeds both hands, as points on the canvas, to the guide and plays the clip it picks; silent with the "Panduan" switch off.
+    // Feeds both hands, as points on the canvas, to the guide and plays the clip it picks.
     private func speakGuidance(hands: [HandState], dt: Float) {
-        guard voiceGuide != nil, settings.voiceGuide, !isAway else { return }
+        guard voiceGuide != nil, !isAway else { return }
         let inputs = hands.map { hand in
             let world = easel.layout.worldPoint(hand.position, z: CanvasLayout.canvasZ)
             return GuideHandInput(slot: hand.slot, position: SIMD2(world.x, world.y), tracking: hand.tracking)
@@ -274,7 +281,7 @@ final class Playground {
         lay(dabs, color: buddy.color, ncaModel: buddy.colorIndex,
             seed: Float(slot) * 13.7 + Float(strokeBook.count) * 2.3, brush: buddy.critter.kind)
         strokeBook.stamped(slot: slot, at: p)
-        paintedThisFrame = true
+        brushSteps.append(BrushStep(slot: slot, from: from, to: p, pan: pan(forX: p.x)))
         switch strokeBook.paint(slot: slot, at: p, now: now, color: buddy.color, brush: buddy.critter.kind,
                                 spacing: CanvasLayout.strokeRadius * 0.6) {
         case .started:

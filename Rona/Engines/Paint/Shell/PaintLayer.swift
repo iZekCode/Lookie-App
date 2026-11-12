@@ -65,7 +65,7 @@ final class PaintLayer {
     private static let ncaHeight: Float = 0.2
     private static let ncaColor: Float = 1.0
     private static let ncaLifePerSecond: Float = 0.3
-    private static let ncaPatchSize: Float = 0.4
+    private static let ncaPatchSize: Float = 0.8
     private static let ncaPatchEdge = SIMD2<Float>(0.02, 0.2)
     private static let ncaPatchBias: Float = 0.05
     private static let ncaSlowSpeed: Float = 0.4
@@ -189,7 +189,7 @@ final class PaintLayer {
         return (weights, means)
     }
 
-    static let defaultResolution = 1536
+    static let defaultResolution = 2048
     static let defaultWeaveThreadPitch: Float = 0.2 / 32
 
     // MARK: Painting

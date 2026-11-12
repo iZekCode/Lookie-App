@@ -7,9 +7,8 @@
 
 import Foundation
 
-// The parts of calibration in order: place the iPad, the eye opens, stand in place, catch the brushes, squeeze them, count down.
+// The parts of calibration in order: the eye opens, stand in place, catch the brushes, squeeze them, count down.
 nonisolated enum CalibrationStep: Equatable, Sendable {
-    case setup
     case opening
     case finding
     case catching
@@ -21,9 +20,7 @@ nonisolated enum CalibrationStep: Equatable, Sendable {
     var showsGear: Bool {
         switch self {
         case .catching, .squeezing, .countdown, .done: true
-        case .setup, .opening, .finding: false
+        case .opening, .finding: false
         }
     }
-
-    var showsCamera: Bool { self != .setup }
 }
