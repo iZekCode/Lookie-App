@@ -35,7 +35,7 @@ final class Playground {
     @ObservationIgnored let easel: EaselScene
     @ObservationIgnored let audio = GrooveEngine()
     @ObservationIgnored private let sound: SoundBoard?
-    @ObservationIgnored private var paintedThisFrame = false
+    @ObservationIgnored private var brushSteps: [BrushStep] = []
     @ObservationIgnored let pointer = PointerInput()
     @ObservationIgnored private let input = HandInput()
     @ObservationIgnored private let frameDriver = FrameDriver()
@@ -240,8 +240,8 @@ final class Playground {
         effects.update(dt: dt)
         energy = FrameTiming.energy(energy, movement: movement, dt: dt)
         audio.update(energy: energy, now: now)
-        sound?.updateBrush(painting: paintedThisFrame && !isAway, dt: dt)
-        paintedThisFrame = false
+        sound?.updateBrush(steps: isAway ? [] : brushSteps, dt: dt)
+        brushSteps.removeAll(keepingCapacity: true)
 
         let drawingExists = !strokeBook.isEmpty
         if drawingExists != hasDrawing { hasDrawing = drawingExists }
@@ -281,7 +281,7 @@ final class Playground {
         lay(dabs, color: buddy.color, ncaModel: buddy.colorIndex,
             seed: Float(slot) * 13.7 + Float(strokeBook.count) * 2.3, brush: buddy.critter.kind)
         strokeBook.stamped(slot: slot, at: p)
-        paintedThisFrame = true
+        brushSteps.append(BrushStep(slot: slot, from: from, to: p, pan: pan(forX: p.x)))
         switch strokeBook.paint(slot: slot, at: p, now: now, color: buddy.color, brush: buddy.critter.kind,
                                 spacing: CanvasLayout.strokeRadius * 0.6) {
         case .started:
