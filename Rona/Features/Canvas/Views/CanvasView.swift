@@ -94,7 +94,6 @@ struct CanvasView: View {
                     confirmingRestart = true
                 }
                 cameraButton(scale: scale)
-                if playground.templateID != nil { guideButton(scale: scale) }
             }
             .padding(.leading, 28 * scale)
             .padding(.top, 28 * scale)
@@ -113,16 +112,6 @@ struct CanvasView: View {
         let on = playground.settings.cameraMode == .overlay
         return WoodSliceButton(scale: scale, symbol: on ? "video.fill" : "video.slash.fill", label: "Kamera") {
             playground.settings.cameraMode = playground.settings.cameraMode.toggled
-            reveal.keepUp(at: Date())
-        }
-        .accessibilityValue(on ? Text("Nyala") : Text("Mati"))
-    }
-
-    // Turns the spoken guide on or off (only on a template); the dotted picture stays either way.
-    private func guideButton(scale: CGFloat) -> some View {
-        let on = playground.settings.voiceGuide
-        return WoodSliceButton(scale: scale, symbol: on ? "person.wave.2.fill" : "person.wave.2", label: "Panduan") {
-            playground.settings.voiceGuide.toggle()
             reveal.keepUp(at: Date())
         }
         .accessibilityValue(on ? Text("Nyala") : Text("Mati"))

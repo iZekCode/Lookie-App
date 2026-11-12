@@ -13,8 +13,9 @@ struct CanvasSettingsTests {
         let settings = CanvasSettings()
         #expect(settings.characterSize == 1)
         #expect(settings.sensitivity == 1)
-        #expect(settings.volume == 1)
-        #expect(settings.voiceGuide)
+        #expect(settings.musicVolume == 1)
+        #expect(settings.effectsVolume == 1)
+        #expect(settings.voiceVolume == 1)
         #expect(settings.cameraMode == .off)
     }
 
@@ -38,11 +39,23 @@ struct CanvasSettingsTests {
         #expect(settings.sensitivity == 2)
     }
 
-    @Test func volumeStaysInRange() {
+    @Test func eachVolumeStaysInRangeOnItsOwn() {
         var settings = CanvasSettings()
-        settings.volume = 4
-        #expect(settings.volume == 1)
-        settings.volume = -1
-        #expect(settings.volume == 0)
+        settings.musicVolume = 4
+        #expect(settings.musicVolume == 1)
+        settings.musicVolume = -1
+        #expect(settings.musicVolume == 0)
+        #expect(settings.effectsVolume == 1)
+        settings.effectsVolume = 4
+        #expect(settings.effectsVolume == 1)
+        settings.effectsVolume = -1
+        #expect(settings.effectsVolume == 0)
+        #expect(settings.musicVolume == 0)
+        #expect(settings.voiceVolume == 1)
+        settings.voiceVolume = 4
+        #expect(settings.voiceVolume == 1)
+        settings.voiceVolume = -1
+        #expect(settings.voiceVolume == 0)
+        #expect(settings.effectsVolume == 0)
     }
 }

@@ -64,19 +64,6 @@ struct PlaygroundTests {
         #expect((traced.guideProgress ?? 0) > 0)
     }
 
-    @Test func theGuideSwitchOffSilencesTheVoiceButKeepsTheOutline() {
-        let traced = playground(TemplateCatalog.authored[0].id)
-        let nodes = traced.scene.rootNode.childNodes.count
-        traced.settings.voiceGuide = false
-        for k in 0..<300 {
-            let t = Float(k) / 300
-            traced.pointer.touch(at: SIMD2(0.1 + 0.8 * t, 0.5 + 0.3 * sin(t * 6)))
-            traced.step(dt: frame)
-        }
-        #expect(traced.guideProgress == 0)
-        #expect(traced.scene.rootNode.childNodes.count == nodes)
-    }
-
     @Test func aTemplateAddsItsOutlineAndNoTemplateAddsNone() {
         let plain = playground()
         let id = TemplateCatalog.authored[0].id

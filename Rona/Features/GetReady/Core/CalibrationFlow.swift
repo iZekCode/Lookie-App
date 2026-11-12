@@ -18,21 +18,20 @@ nonisolated struct CalibrationFlow: Sendable {
     static let fistFramesNeeded = 2
     static let countdownFrom = 3
 
-    private(set) var step: CalibrationStep = .setup
+    private(set) var step: CalibrationStep = .opening
     private(set) var brushes: [CalibrationBrush] = []
-    private var stepStart: TimeInterval = 0
+    private var stepStart: TimeInterval
     private var foundSince: TimeInterval?
 
-    mutating func start(at time: TimeInterval) {
-        guard step == .setup else { return }
-        enter(.opening, at: time)
+    init(startedAt time: TimeInterval = 0) {
+        stepStart = time
     }
 
     @discardableResult
     mutating func update(_ reading: CalibrationReading, at time: TimeInterval) -> [CalibrationCue] {
         var cues: [CalibrationCue] = []
         switch step {
-        case .setup, .done:
+        case .done:
             break
         case .opening:
             if time - stepStart >= Self.openDuration { enter(.finding, at: time) }

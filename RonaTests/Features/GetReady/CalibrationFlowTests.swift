@@ -20,7 +20,6 @@ struct CalibrationFlowTests {
 
     private func found() -> CalibrationFlow {
         var flow = CalibrationFlow()
-        flow.start(at: 0)
         flow.update(reading(), at: 1.3)
         flow.update(reading(), at: 1.4)
         flow.update(reading(), at: 2.3)
@@ -29,17 +28,17 @@ struct CalibrationFlowTests {
 
     private func hand(_ p: SIMD2<Float>, fist: Bool = false) -> CalibrationHand { CalibrationHand(position: p, isFist: fist) }
 
-    @Test func waitsOnSetupUntilStarted() {
-        var flow = CalibrationFlow()
-        flow.update(reading(), at: 5)
-        #expect(flow.step == .setup)
-        flow.start(at: 5)
+    @Test func startsWithTheEyeOpeningFromTheGivenTime() {
+        var flow = CalibrationFlow(startedAt: 5)
         #expect(flow.step == .opening)
+        flow.update(reading(), at: 6.0)
+        #expect(flow.step == .opening)
+        flow.update(reading(), at: 6.2)
+        #expect(flow.step == .finding)
     }
 
     @Test func theEyeOpensThenStartsLooking() {
         var flow = CalibrationFlow()
-        flow.start(at: 0)
         flow.update(reading(), at: 1.0)
         #expect(flow.step == .opening)
         flow.update(reading(), at: 1.2)
@@ -48,7 +47,6 @@ struct CalibrationFlowTests {
 
     @Test func findingNeedsTheWholeBodyAndTheRightDistanceForAMoment() {
         var flow = CalibrationFlow()
-        flow.start(at: 0)
         flow.update(reading(), at: 1.2)
         flow.update(reading(head: false), at: 1.3)
         flow.update(reading(inBand: false), at: 2.5)

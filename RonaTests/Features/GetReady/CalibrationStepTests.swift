@@ -14,9 +14,4 @@ struct CalibrationStepTests {
         #expect(CalibrationStep.catching.showsGear)
         #expect(CalibrationStep.countdown(2).showsGear)
     }
-
-    @Test func theCameraStaysHiddenOnSetup() {
-        #expect(!CalibrationStep.setup.showsCamera)
-        #expect(CalibrationStep.opening.showsCamera)
-    }
 }

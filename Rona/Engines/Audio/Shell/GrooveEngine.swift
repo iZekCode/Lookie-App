@@ -66,7 +66,7 @@ final class GrooveEngine {
         dsp?.play(SfxEvent(kind: kind, a: a, b: pan))
     }
 
-    // The settings board's volume slider, 0 (silent) to 1 (the normal loudness).
+    // The settings board's effects slider, 0 (silent) to 1 (the normal loudness); the synth tune itself is muted, so this is the synth sound effects.
     func setVolume(_ level: Float) {
         volume = min(max(level, 0), 1)
         engine.mainMixerNode.outputVolume = Self.baseVolume * volume
