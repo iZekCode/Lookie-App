@@ -55,9 +55,7 @@ struct BrushSamplesTests {
     }
 
     @Test func theShippedRecordingHasSeveralBites() throws {
-        let url = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("Rona/Resources/Sound/sound_brush.mp3")
+        let url = try #require(Bundle.main.url(forResource: "sound_brush", withExtension: "mp3"))
         let samples = try #require(BrushSound.decode(url))
         #expect(samples.samples.count > Int(samples.sampleRate))
         #expect(samples.onsets.count >= 3)
