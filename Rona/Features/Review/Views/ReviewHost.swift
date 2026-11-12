@@ -48,7 +48,7 @@ struct ReviewHost: View {
         let sync = sync
         let saver = ReviewSaver(gallery: store, stats: store, layers: store,
                             afterSave: { await sync?.run() })
-        let stage = ReviewStage(draft: draft, saver: saver, audio: audio)
+        let stage = ReviewStage(draft: draft, saver: saver, audio: audio, sound: AppServices.shared.sound)
         let router = router
         stage.onFinish = { outcome in
             ReviewDraftShelf.shared.remove(draft.id)

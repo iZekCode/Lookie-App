@@ -8,7 +8,7 @@
 import Foundation
 import simd
 
-// Reads the hands over the sheet: a fist grabs a patch, two fists stretch, a fast open palm splashes; letting go always releases.
+// Reads the hands over the sheet: a fist grabs a patch, two fists stretch, a fast open palm sweeps; letting go always releases.
 nonisolated final class SheetGestures {
     nonisolated enum State: Equatable { case idle, grabbing, stretching, pushing, releasing }
 

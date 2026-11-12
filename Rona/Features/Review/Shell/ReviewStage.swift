@@ -47,6 +47,7 @@ final class ReviewStage {
     @ObservationIgnored let gestures = SheetGestures()
     @ObservationIgnored private let saver: ReviewSaver?
     @ObservationIgnored private let audio: GrooveEngine?
+    @ObservationIgnored private let sound: SoundBoard?
     @ObservationIgnored private let hands = HandInput()
     @ObservationIgnored private let sheet = SCNNode()
     @ObservationIgnored private let material = SCNMaterial()
@@ -67,10 +68,11 @@ final class ReviewStage {
     static let canvasDepth: Float = -0.3
 
     // A page that only shows a saved painting has no saver, and so nothing to save.
-    init(draft: ReviewDraft, saver: ReviewSaver?, audio: GrooveEngine? = nil) {
+    init(draft: ReviewDraft, saver: ReviewSaver?, audio: GrooveEngine? = nil, sound: SoundBoard? = nil) {
         self.draft = draft
         self.saver = saver
         self.audio = audio
+        self.sound = sound
         build()
         canvasMaterial.diffuse.contents = draft.photos.canvas
         material.diffuse.contents = draft.photos.paint
@@ -88,6 +90,7 @@ final class ReviewStage {
         hands.reset()
         pointer = nil
         gestures.reset(solver: solver)
+        sound?.silenceGestures()
         cursors = []
         dwell = nil
     }
@@ -156,6 +159,11 @@ final class ReviewStage {
         let hovering = updateDwell(states, dt: Double(dt))
         if hovering { sheetHands.removeAll { $0.slot < 2 && $0.pose != .fist } }
 
+        let palmOnPainting = !hovering && states.contains {
+            $0.tracking && $0.pose == .open && viewport.contains(CGPoint(x: CGFloat($0.position.x), y: CGFloat($0.position.y)))
+        }
+        sound?.updatePalm(touching: palmOnPainting, dt: dt)
+
         for event in gestures.update(hands: sheetHands, dt: dt, solver: solver) { react(to: event) }
         solver.step(Double(dt))
         ripples.advance(dt: dt)
@@ -169,22 +177,17 @@ final class ReviewStage {
         switch event {
         case .grabbed(let p):
             ripples.add(at: p, strength: 0.25)
-            audio?.play(.sproing, pan: pan(p))
+            sound?.playFist()
         case .released(let p):
             ripples.add(at: p, strength: 0.6)
-            audio?.play(.wobble, pan: pan(p))
         case let .pushed(p, strength):
             ripples.add(at: p, strength: strength)
-            audio?.play(strength > 0.6 ? .splat : .splash, a: strength, pan: pan(p))
         case .stretchStarted:
-            audio?.play(.whistleUp)
+            sound?.playFist()
         case .stretchEnded(let p):
             ripples.add(at: p, strength: 0.5)
-            audio?.play(.whistleDown)
         }
     }
-
-    private func pan(_ p: SIMD2<Float>) -> Float { min(max(p.x / (SheetSolver.size.x * 0.5), -1), 1) }
 
     // An open hand resting on a button fills its ring; a full ring presses it once until the hand leaves.
     private func updateDwell(_ states: [HandState], dt: Double) -> Bool {

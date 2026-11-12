@@ -20,14 +20,16 @@ final class PaintingStage {
     @ObservationIgnored private let repository: any GalleryRepository
     @ObservationIgnored private let layers: (any PaintingLayerStore)?
     @ObservationIgnored private let audio: GrooveEngine?
+    @ObservationIgnored private let sound: SoundBoard?
     @ObservationIgnored private let thumbnails: GalleryThumbnails
 
     init(id: Painting.ID, repository: any GalleryRepository, layers: (any PaintingLayerStore)? = nil,
-         audio: GrooveEngine? = nil) {
+         audio: GrooveEngine? = nil, sound: SoundBoard? = nil) {
         page = PaintingPage(id: id)
         self.repository = repository
         self.layers = layers
         self.audio = audio
+        self.sound = sound
         thumbnails = GalleryThumbnails(repository: repository)
     }
 
@@ -40,7 +42,7 @@ final class PaintingStage {
         let draft = await Task.detached {
             ReviewDraft.opened(whole: cgImage, layers: layerData)
         }.value
-        let stage = ReviewStage(draft: draft, saver: nil, audio: audio)
+        let stage = ReviewStage(draft: draft, saver: nil, audio: audio, sound: sound)
         stage.onFinish = { [weak self] _ in self?.onLeave?() }
         review = stage
     }
