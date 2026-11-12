@@ -74,7 +74,7 @@ struct ConsentView: View {
             Image("boardRow").resizable().frame(width: 888 * scale, height: Self.stripHeight * scale)
             HStack(spacing: 36 * scale) {
                 Image(systemName: note.symbol)
-                    .font(.system(size: 38 * scale, weight: .regular))
+                    .scaledFont(size: 38 * scale, weight: .regular)
                     .foregroundStyle(.white)
                     .frame(width: 50 * scale)
                     .accessibilityHidden(true)
@@ -82,8 +82,8 @@ struct ConsentView: View {
                     .font(Theme.signFont(size: Theme.FontSize.label * scale))
                     .foregroundStyle(.white)
                     .lineSpacing(10 * scale)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(width: 720 * scale, alignment: .leading)
+                    .minimumScaleFactor(0.4)
+                    .frame(width: 720 * scale, height: (Self.stripHeight - 20) * scale, alignment: .leading)
             }
             .padding(.leading, 38 * scale)
         }

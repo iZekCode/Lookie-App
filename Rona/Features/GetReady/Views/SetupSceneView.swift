@@ -67,7 +67,7 @@ struct SetupSceneView: View {
                 .offset(x: stepBack ? -80 * scale : 0)
             tablet
             Image(systemName: "checkmark")
-                .font(.system(size: 110 * scale, weight: .black))
+                .scaledFont(size: 110 * scale, weight: .black)
                 .foregroundStyle(Color(red: 0.05, green: 0.6, blue: 0.2))
                 .position(p(330, 230))
                 .opacity(stepBack ? 1 : 0)

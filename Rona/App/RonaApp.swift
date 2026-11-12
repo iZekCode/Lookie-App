@@ -14,6 +14,7 @@ struct RonaApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView(auth: AppServices.shared.auth, sync: AppServices.shared.sync)
+                .dynamicTypeSize(...DynamicTypeSize.accessibility3)
         }
     }
 }

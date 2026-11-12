@@ -33,7 +33,7 @@ struct GalleryTileView: View {
             .overlay(alignment: .topLeading) {
                 if tile.hasStar {
                     Image(systemName: "star.fill")
-                        .font(.system(size: 28, weight: .bold))
+                        .scaledFont(size: 28, weight: .bold)
                         .foregroundStyle(.yellow)
                         .shadow(color: .black.opacity(0.35), radius: 3, y: 2)
                         .padding(14)
@@ -42,14 +42,14 @@ struct GalleryTileView: View {
             .overlay(alignment: .topTrailing) {
                 if removing {
                     Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 36))
+                        .scaledFont(size: 36)
                         .symbolRenderingMode(.palette)
                         .foregroundStyle(.white, .red)
                         .padding(10)
                 }
             }
             Text(tile.paintedAt, format: .dateTime.hour().minute())
-                .font(.system(size: 18, weight: .bold, design: .rounded))
+                .scaledFont(size: 18, weight: .bold, design: .rounded)
                 .foregroundStyle(Theme.ink.opacity(0.7))
         }
         .task(id: tile.id) {

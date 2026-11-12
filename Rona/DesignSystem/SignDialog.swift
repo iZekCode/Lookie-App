@@ -13,6 +13,8 @@ struct SignDialog: View {
     let confirm: () -> Void
     let cancel: () -> Void
 
+    @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
+
     private static let boardSize = CGSize(width: 726.143, height: 226)
     private static let buttonSize = CGSize(width: 221, height: 84.447)
     private static let buttonImage = CGSize(width: 230, height: 93.447)
@@ -24,13 +26,13 @@ struct SignDialog: View {
                 Color.black.opacity(0.6)
                     .contentShape(Rectangle())
                     .onTapGesture {}
-                board(scale: scale)
+                board(scale: scale * Theme.grown(growth), fontScale: scale)
             }
         }
         .ignoresSafeArea()
     }
 
-    private func board(scale: CGFloat) -> some View {
+    private func board(scale: CGFloat, fontScale: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
             Image("dialogBoard")
                 .resizable()
@@ -38,7 +40,7 @@ struct SignDialog: View {
                 .frame(width: Self.boardSize.width * scale, height: Self.boardSize.height * scale)
                 .shadow(color: .black.opacity(0.35), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
             Text(title)
-                .font(Theme.signFont(size: Theme.FontSize.title * scale))
+                .font(Theme.signFont(size: Theme.FontSize.title * fontScale))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
                 .lineLimit(1)
@@ -46,15 +48,15 @@ struct SignDialog: View {
                 .frame(width: 521 * scale, height: 64 * scale)
                 .offset(x: 102 * scale, y: 61 * scale)
             HStack(spacing: 48 * scale) {
-                button("Batal", image: "dialogCancel", ink: Theme.signInk, scale: scale, action: cancel)
-                button("Ya", image: "dialogConfirm", ink: .white, scale: scale, action: confirm)
+                button("Batal", image: "dialogCancel", ink: Theme.signInk, scale: scale, fontScale: fontScale, action: cancel)
+                button("Ya", image: "dialogConfirm", ink: .white, scale: scale, fontScale: fontScale, action: confirm)
             }
             .offset(x: 117.5 * scale, y: 161 * scale)
         }
         .frame(width: Self.boardSize.width * scale, height: Self.boardSize.height * scale, alignment: .topLeading)
     }
 
-    private func button(_ title: LocalizedStringKey, image: String, ink: Color, scale: CGFloat, action: @escaping () -> Void) -> some View {
+    private func button(_ title: LocalizedStringKey, image: String, ink: Color, scale: CGFloat, fontScale: CGFloat, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             ZStack(alignment: .topLeading) {
                 Image(image)
@@ -62,7 +64,7 @@ struct SignDialog: View {
                     .frame(width: Self.buttonImage.width * scale, height: Self.buttonImage.height * scale)
                     .shadow(color: .black.opacity(0.25), radius: 4 * scale, x: 5 * scale, y: 5 * scale)
                 Text(title)
-                    .font(Theme.signFont(size: Theme.FontSize.title * scale))
+                    .font(Theme.signFont(size: Theme.FontSize.title * fontScale))
                     .foregroundStyle(ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)

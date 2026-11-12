@@ -106,7 +106,7 @@ struct CanvasSettingsBoard: View {
                 Image(name).resizable().frame(width: 58 * scale, height: 58 * scale)
             case .system(let name):
                 Image(systemName: name)
-                    .font(.system(size: 44 * scale, weight: .regular))
+                    .scaledFont(size: 44 * scale, weight: .regular)
                     .foregroundStyle(.white)
                     .frame(width: 58 * scale, height: 58 * scale)
             }

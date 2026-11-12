@@ -11,11 +11,12 @@ import SwiftUI
 struct WoodBackButton: View {
     var scale: CGFloat = 1
     let action: () -> Void
+    @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
 
     private static let shrink: CGFloat = 0.87
 
     var body: some View {
-        let scale = scale * Self.shrink
+        let scale = scale * Self.shrink * Theme.grown(growth)
         Button(action: action) {
             Image("woodBack")
                 .resizable()

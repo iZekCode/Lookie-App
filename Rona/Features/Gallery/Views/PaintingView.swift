@@ -33,7 +33,7 @@ struct PaintingView: View {
                 content
                 if stage.review != nil, stage.page.removal == .failed {
                     Text("Belum bisa dihapus. Coba lagi ya!")
-                        .font(.system(size: 24, weight: .heavy, design: .rounded))
+                        .scaledFont(size: 24, weight: .heavy, design: .rounded)
                         .foregroundStyle(Theme.ink)
                         .padding(.horizontal, 22)
                         .padding(.vertical, 10)
@@ -73,10 +73,10 @@ struct PaintingView: View {
                 case .missing:
                     VStack(spacing: 24) {
                         Image(systemName: "photo")
-                            .font(.system(size: 90))
+                            .scaledFont(size: 90)
                             .foregroundStyle(Theme.ink.opacity(0.35))
                         Text("Lukisan ini belum bisa dibuka")
-                            .font(.system(size: 34, weight: .black, design: .rounded))
+                            .scaledFont(size: 34, weight: .black, design: .rounded)
                             .foregroundStyle(Theme.ink)
                         BigButton(title: "Kembali", symbol: "chevron.backward", tint: Theme.report) {
                             router.go(Flow.closed(origin))

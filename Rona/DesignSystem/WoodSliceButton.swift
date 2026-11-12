@@ -13,13 +13,15 @@ struct WoodSliceButton: View {
     var symbol: String?
     var label: LocalizedStringKey = "Pengaturan"
     let action: () -> Void
+    @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
 
     private static let ink = Color(red: 0.325, green: 0.165, blue: 0.075)
 
     var body: some View {
-        Button(action: action) {
+        let grown = Theme.grown(growth)
+        return Button(action: action) {
             slice
-                .frame(width: 86.3 * scale, height: 85 * scale)
+                .frame(width: 86.3 * scale * grown, height: 85 * scale * grown)
                 .frame(minWidth: Theme.minTap, minHeight: Theme.minTap)
                 .contentShape(Circle())
         }
@@ -32,7 +34,7 @@ struct WoodSliceButton: View {
             ZStack {
                 Image("woodSlice").resizable()
                 Image(systemName: symbol)
-                    .font(.system(size: 36 * scale, weight: .bold))
+                    .scaledFont(size: 36 * scale, weight: .bold)
                     .foregroundStyle(Self.ink)
                     .contentTransition(.symbolEffect(.replace))
             }

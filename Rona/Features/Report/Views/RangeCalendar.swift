@@ -66,7 +66,7 @@ struct RangeCalendar: View {
             month = calendar.date(byAdding: .month, value: months, to: month) ?? month
         } label: {
             Image(systemName: symbol)
-                .font(.system(size: 22 * scale, weight: .bold))
+                .scaledFont(size: 22 * scale, weight: .bold)
                 .foregroundStyle(ReportPalette.green)
                 .frame(width: 56 * scale, height: 56 * scale)
         }

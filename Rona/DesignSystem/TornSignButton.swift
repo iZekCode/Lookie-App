@@ -15,6 +15,7 @@ struct TornSignButton: View {
     let arrow: Arrow
     var scale: CGFloat = 1
     let action: () -> Void
+    @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
 
     private var label: Text {
         switch arrow {
@@ -27,14 +28,16 @@ struct TornSignButton: View {
     private static let textSize: CGFloat = 46.269
 
     var body: some View {
-        Button(action: action) {
+        let fontScale = scale
+        let scale = fontScale * Theme.grown(growth)
+        return Button(action: action) {
             ZStack {
                 Image("tornSign")
                     .resizable()
                     .frame(width: Self.size.width * scale, height: Self.size.height * scale)
                     .shadow(color: .black.opacity(0.25), radius: 2 * scale, x: 5 * scale, y: 5 * scale)
                 label
-                    .font(Theme.signFont(size: Self.textSize * scale))
+                    .font(Theme.signFont(size: Self.textSize * fontScale))
                     .foregroundStyle(Theme.signInk)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)

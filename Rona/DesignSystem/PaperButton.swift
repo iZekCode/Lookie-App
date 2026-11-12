@@ -13,6 +13,7 @@ struct PaperButton: View {
     var scale: CGFloat = 1
     var wide = false
     let action: () -> Void
+    @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
 
     static let size = CGSize(width: 250, height: 95.5)
     static let wideSize = CGSize(width: 442, height: 96)
@@ -26,14 +27,15 @@ struct PaperButton: View {
     }
 
     private var sign: some View {
-        let scale = scale * Self.plainShrink
+        let fontScale = scale * Self.plainShrink
+        let scale = fontScale * Theme.grown(growth)
         return ZStack(alignment: .topLeading) {
             Image("paperButton")
                 .resizable()
                 .frame(width: 259 * scale, height: 104.5 * scale)
                 .shadow(color: .black.opacity(0.25), radius: 4 * scale, x: 5 * scale, y: 5 * scale)
             Text(title)
-                .font(Theme.signFont(size: Theme.FontSize.title * scale))
+                .font(Theme.signFont(size: Theme.FontSize.title * fontScale))
                 .foregroundStyle(Theme.signInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -46,13 +48,15 @@ struct PaperButton: View {
     }
 
     private var wideSign: some View {
-        ZStack(alignment: .topLeading) {
+        let fontScale = scale
+        let scale = fontScale * Theme.grown(growth)
+        return ZStack(alignment: .topLeading) {
             Image("paperButtonWide")
                 .resizable()
                 .frame(width: 451 * scale, height: 105 * scale)
                 .shadow(color: .black.opacity(0.25), radius: 4 * scale, x: 5 * scale, y: 5 * scale)
             Text(title)
-                .font(Theme.signFont(size: Theme.FontSize.title * scale))
+                .font(Theme.signFont(size: Theme.FontSize.title * fontScale))
                 .foregroundStyle(Theme.signInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

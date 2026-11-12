@@ -52,7 +52,7 @@ struct ReviewView: View {
 
                 if stage.flow.step == .failed {
                     Text("Belum berhasil. Coba lagi ya!")
-                        .font(.system(size: 24, weight: .heavy, design: .rounded))
+                        .scaledFont(size: 24, weight: .heavy, design: .rounded)
                         .foregroundStyle(Theme.ink)
                         .padding(.horizontal, 22)
                         .padding(.vertical, 10)

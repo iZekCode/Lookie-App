@@ -13,16 +13,19 @@ struct TitleSign: View {
     var scale: CGFloat = 1
 
     static let size = CGSize(width: 500, height: 133.2)
+    @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
+        let fontScale = scale
+        let scale = fontScale * Theme.grown(growth)
+        return ZStack(alignment: .topLeading) {
             Image("signRopeLeft").resizable().frame(width: 33 * scale, height: 58 * scale).offset(x: 34.4 * scale)
             Image("signRopeRight").resizable().frame(width: 33 * scale, height: 59 * scale).offset(x: 424.9 * scale)
             Image("signBody").resizable().frame(width: 500 * scale, height: 101.6 * scale)
                 .shadow(color: .black.opacity(0.25), radius: 2 * scale, x: 5 * scale, y: 5 * scale)
                 .offset(y: 31.6 * scale)
             Text(title)
-                .font(Theme.signFont(size: Theme.FontSize.title * scale))
+                .font(Theme.signFont(size: Theme.FontSize.title * fontScale))
                 .foregroundStyle(Theme.signInk)
                 .boldened(Theme.signInk, by: 1.6 * scale)
                 .lineLimit(1)

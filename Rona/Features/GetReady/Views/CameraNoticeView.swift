@@ -17,7 +17,7 @@ struct CameraNoticeView: View {
     var body: some View {
         VStack(spacing: 28 * scale) {
             Image(systemName: mode.symbol)
-                .font(.system(size: 96 * scale, weight: .bold))
+                .scaledFont(size: 96 * scale, weight: .bold)
                 .foregroundStyle(.white.opacity(0.8))
             Text(LocalizedStringKey(mode.title))
                 .font(Theme.signFont(size: Theme.FontSize.title * scale))
