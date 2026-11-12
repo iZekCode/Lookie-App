@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// One painting like the review page: it hangs in its frame on a springy sheet to grab with a fist or a finger; a tap shows the arrow, which goes back to where the child came from, and "Hapus", which asks on the wooden yes or no board before removing it.
+// One painting like the review page: it hangs in its frame on a springy sheet to grab with a fist or a finger; the arrow always shows and goes back to where the child came from, and so does "Hapus", which asks on the wooden yes or no board before removing it.
 struct PaintingView: View {
     let router: AppRouter
     let origin: ViewOrigin

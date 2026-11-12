@@ -181,6 +181,22 @@ struct GetReadyStageTests {
         #expect(rig.advances == 1)
     }
 
+    @Test func lewatiOnTheStandGuideOnlyMovesOnToTheCamera() {
+        let rig = makeRig()
+        rig.stage.begin()
+        rig.stage.leaveStep()
+        #expect(rig.stage.step != .setup)
+        #expect(rig.advances == 0)
+    }
+
+    @Test func lewatiAfterTheStandGuideLeavesCalibration() {
+        let rig = makeRig()
+        rig.stage.begin()
+        rig.stage.leaveStep()
+        rig.stage.leaveStep()
+        #expect(rig.advances == 1)
+    }
+
     @Test func framesAfterSkipAreIgnored() {
         let rig = makeRig()
         rig.stage.begin()

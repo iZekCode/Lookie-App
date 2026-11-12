@@ -8,7 +8,7 @@
 import SceneKit
 import SwiftUI
 
-// The review page from Figma: the painting hangs in a light wooden frame on a blurred gallery wall under the "Hasil Karyamu!" sign, its paint on a springy sheet to grab and let go inside the frame. A tap shows the back arrow (paint more), "Hapus" and "Simpan"; another tap or 5 seconds hides them. The one-painting page in the gallery leaves "Simpan" out.
+// The review page from Figma: the painting hangs in a light wooden frame on a blurred gallery wall under the "Hasil Karyamu!" sign, its paint on a springy sheet to grab and let go inside the frame. The back arrow (paint more), "Hapus" and "Simpan" always show. The one-painting page in the gallery leaves "Simpan" out.
 struct ReviewView: View {
     let stage: ReviewStage
     let relay: HandFrameRelay
@@ -18,7 +18,6 @@ struct ReviewView: View {
     let askToRemove: () -> Void
 
     @State private var frames: [String: CGRect] = [:]
-    @State private var reveal = ButtonReveal()
 
     private static let space = "review"
     private static let figmaWidth: CGFloat = 1561
@@ -26,7 +25,6 @@ struct ReviewView: View {
     var body: some View {
         GeometryReader { proxy in
             let scale = proxy.size.width / Self.figmaWidth
-            let shown = reveal.hidesAt != nil
             let picture = pictureRect(scale: scale)
             ZStack(alignment: .topLeading) {
                 Image("reviewBackground")
@@ -35,8 +33,6 @@ struct ReviewView: View {
                     .frame(width: proxy.size.width, height: proxy.size.height)
                     .blur(radius: 5.4 * scale, opaque: true)
                     .clipped()
-                    .contentShape(Rectangle())
-                    .onTapGesture { reveal.tap(at: Date()) }
 
                 frame(around: picture)
                 sheet(in: picture, size: proxy.size)
@@ -47,7 +43,6 @@ struct ReviewView: View {
                     .allowsHitTesting(false)
 
                 controls(scale: scale)
-                    .revealed(shown)
                     .opacity(stage.flow.canChoose || stage.flow.isBusy ? 1 : 0.4)
 
                 if stage.flow.step == .failed {
@@ -70,15 +65,13 @@ struct ReviewView: View {
                 }
             }
             .coordinateSpace(.named(Self.space))
-            .hidesButtonsInTime($reveal)
             .onAppear {
                 layout(picture: picture, size: proxy.size)
-                updateTargets(size: proxy.size, shown: shown)
+                updateTargets(size: proxy.size)
             }
             .onChange(of: picture) { _, picture in layout(picture: picture, size: proxy.size) }
-            .onChange(of: proxy.size) { _, size in updateTargets(size: size, shown: shown) }
-            .onChange(of: frames) { _, _ in updateTargets(size: proxy.size, shown: shown) }
-            .onChange(of: shown) { _, shown in updateTargets(size: proxy.size, shown: shown) }
+            .onChange(of: proxy.size) { _, size in updateTargets(size: size) }
+            .onChange(of: frames) { _, _ in updateTargets(size: proxy.size) }
         }
         .ignoresSafeArea()
         .onAppear {
@@ -119,7 +112,7 @@ struct ReviewView: View {
             .allowsHitTesting(false)
     }
 
-    // The 3D canvas and its springy paint, cut at the inner edge of the frame; a drag pulls the sheet and a quick tap shows or hides the buttons.
+    // The 3D canvas and its springy paint, cut at the inner edge of the frame; a drag pulls the sheet.
     private func sheet(in picture: CGRect, size: CGSize) -> some View {
         SceneView(scene: stage.scene, pointOfView: stage.cameraNode, options: [.rendersContinuously],
                   antialiasingMode: .multisampling4X)
@@ -128,7 +121,6 @@ struct ReviewView: View {
             .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space))
                 .onChanged { drag in stage.pointer = uv(drag.location, in: size) }
                 .onEnded { _ in stage.pointer = nil })
-            .simultaneousGesture(TapGesture().onEnded { reveal.tap(at: Date()) })
             .offset(x: picture.minX, y: picture.minY)
     }
 
@@ -136,19 +128,13 @@ struct ReviewView: View {
     private func controls(scale: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
             tracked(.again) {
-                WoodBackButton(scale: scale) {
-                    reveal.hide()
-                    stage.choose(.again)
-                }
+                WoodBackButton(scale: scale) { stage.choose(.again) }
             }
             .padding(.leading, 28 * scale)
             .padding(.top, 28 * scale)
 
             HStack(spacing: 11.6 * scale) {
-                PaperButton(title: "Hapus", scale: scale) {
-                    reveal.hide()
-                    askToRemove()
-                }
+                PaperButton(title: "Hapus", scale: scale, action: askToRemove)
                 .disabled(removeIsDisabled)
                 if showsSave {
                     tracked(.save) {
@@ -183,9 +169,9 @@ struct ReviewView: View {
         SIMD2(Float(point.x / max(size.width, 1)), Float(point.y / max(size.height, 1)))
     }
 
-    // An open hand can only rest on the buttons while they show.
-    private func updateTargets(size: CGSize, shown: Bool) {
-        guard size.width > 0, size.height > 0, shown else {
+    // The places an open hand can rest to press a button.
+    private func updateTargets(size: CGSize) {
+        guard size.width > 0, size.height > 0 else {
             stage.targets = []
             return
         }

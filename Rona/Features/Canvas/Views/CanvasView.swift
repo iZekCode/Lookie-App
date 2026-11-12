@@ -121,7 +121,7 @@ struct CanvasView: View {
     // Turns the spoken guide on or off (only on a template); the dotted picture stays either way.
     private func guideButton(scale: CGFloat) -> some View {
         let on = playground.settings.voiceGuide
-        return WoodSliceButton(scale: scale, symbol: on ? "speaker.wave.2.fill" : "speaker.slash.fill", label: "Panduan") {
+        return WoodSliceButton(scale: scale, symbol: on ? "person.wave.2.fill" : "person.wave.2", label: "Panduan") {
             playground.settings.voiceGuide.toggle()
             reveal.keepUp(at: Date())
         }

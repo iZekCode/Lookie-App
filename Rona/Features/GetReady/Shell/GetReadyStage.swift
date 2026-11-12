@@ -111,7 +111,12 @@ final class GetReadyStage {
         if step == .done { skip() }
     }
 
-    // Also used by the Skip button and by the touch-only notices.
+    // The Lewati button: on the iPad stand guide it moves on to looking through the camera; on any later step it leaves calibration.
+    func leaveStep() {
+        if step == .setup { startLooking() } else { skip() }
+    }
+
+    // Leaves calibration for the painting page; also used by the touch-only notices.
     func skip() {
         guard !hasAdvanced else { return }
         hasAdvanced = true
