@@ -127,8 +127,9 @@ struct DailyQuestSourceTests {
         let source = DailyQuestSource(calendar: calendar)
         var counts: [String: Int] = [:]
         for offset in 0..<3_900 { counts[source.questID(on: QuestDay(ordinal: launch.ordinal + offset)), default: 0] += 1 }
-        // 3,900 days over 39 templates: each should appear about 100 times.
-        #expect(counts.values.allSatisfy { (50...150).contains($0) })
+        // 3,900 days over 59 templates: each should appear about 66 times.
+        #expect(counts.count == 59)
+        #expect(counts.values.allSatisfy { (33...100).contains($0) })
     }
 
     // MARK: Pool grows by appending

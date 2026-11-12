@@ -44,14 +44,11 @@ struct TemplateChooseView: View {
             FigureFrame(width: 1000 * scale) {
                 TemplateSketchView(design: selected).padding(36 * scale)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(LocalizedStringKey(selected.title))
             .shadow(color: .black.opacity(0.25), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
             HStack {
-                Text(LocalizedStringKey(selected.title))
-                    .font(Theme.signFont(size: Theme.FontSize.title * scale))
-                    .foregroundStyle(.white)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Spacer(minLength: 24 * scale)
+                Spacer(minLength: 0)
                 PaperButton(title: "Mulai melukis", scale: scale, wide: true) { onStart(selected) }
             }
             .frame(width: 1000 * scale)

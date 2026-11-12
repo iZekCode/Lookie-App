@@ -46,7 +46,7 @@ struct CanvasSettingsBoard: View {
             }
             if hasGuide {
                 strip(3) {
-                    toggle(symbol: .system("pencil.and.outline"), title: "Panduan", isOn: $settings.showOutline)
+                    toggle(symbol: .system("speaker.wave.2"), title: "Panduan", isOn: $settings.voiceGuide)
                 }
             }
 

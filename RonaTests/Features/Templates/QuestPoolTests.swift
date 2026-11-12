@@ -14,7 +14,13 @@ struct QuestPoolTests {
 
     @Test func currentPoolIsTheWholeCatalogInAuthoredOrder() {
         #expect(QuestPool.current.ids == TemplateCatalog.authored.map(\.id))
-        #expect(QuestPool.current.size(on: QuestDay(year: 2026, month: 11, day: 8)) == TemplateCatalog.authored.count)
+        #expect(QuestPool.current.size(on: QuestDay(year: 2026, month: 11, day: 20)) == TemplateCatalog.authored.count)
+    }
+
+    @Test func theFigmaPicturesJoinTheQuestsOnlyFromTheirReleaseDay() {
+        #expect(QuestPool.current.size(on: QuestDay(year: 2026, month: 11, day: 8)) == 39)
+        #expect(QuestPool.current.size(on: QuestDay(year: 2026, month: 11, day: 19)) == 39)
+        #expect(QuestPool.current.size(on: QuestDay(year: 2026, month: 11, day: 20)) == 59)
     }
 
     @Test func currentPoolCoversEveryTemplateSoNoneWasAppendedWithoutARelease() {

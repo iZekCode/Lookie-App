@@ -15,6 +15,8 @@ final class TemplateOutline {
     private let origin: SIMD2<Float>
     private let size: SIMD2<Float>
     private let marks: [[SIMD2<Float>]]
+    // The whole lines (before they are cut into dashes) in canvas units, the same ones the voice guide follows.
+    let lines: [[SIMD2<Float>]]
 
     private static let pixelsPerUnit: Float = 200
     private static let lineWidth: Float = 0.06
@@ -25,6 +27,7 @@ final class TemplateOutline {
         origin = canvasCenter - canvasSize * 0.5
         size = canvasSize
         let shape = art.shape(center: canvasCenter + SIMD2(0, 0.15), size: canvasSize * SIMD2(0.72, 0.68) * art.spread)
+        lines = shape.lines
         marks = shape.lines.flatMap { OutlineDashes.cut($0) } + shape.eyes.map { [$0] }
 
         let plane = SCNPlane(width: CGFloat(canvasSize.x), height: CGFloat(canvasSize.y))
@@ -40,11 +43,6 @@ final class TemplateOutline {
         node.opacity = 0
         node.runAction(.fadeIn(duration: 0.4))
         render()
-    }
-
-    // Shows or hides the dashes (the guide switch in the settings menu).
-    func setVisible(_ visible: Bool) {
-        node.runAction(.fadeOpacity(to: visible ? 1 : 0, duration: 0.25))
     }
 
     func fadeAway() {

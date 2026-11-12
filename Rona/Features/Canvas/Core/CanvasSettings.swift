@@ -22,6 +22,7 @@ nonisolated struct CanvasSettings: Equatable, Sendable {
     var volume: Float = 1 {
         didSet { volume = min(max(volume, Self.volumeRange.lowerBound), Self.volumeRange.upperBound) }
     }
-    var showOutline = true
+    // The spoken guide (the "Panduan" switch); the dotted picture itself always stays.
+    var voiceGuide = true
     var cameraMode = CameraMode.off
 }

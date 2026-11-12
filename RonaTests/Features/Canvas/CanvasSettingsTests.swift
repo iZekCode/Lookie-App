@@ -14,7 +14,7 @@ struct CanvasSettingsTests {
         #expect(settings.characterSize == 1)
         #expect(settings.sensitivity == 1)
         #expect(settings.volume == 1)
-        #expect(settings.showOutline)
+        #expect(settings.voiceGuide)
         #expect(settings.cameraMode == .off)
     }
 
