@@ -13,6 +13,8 @@ struct RomCard: View {
     let degrees: [Side: Double]
     @State private var explaining = false
 
+    private var note: String? { RomInsight(degrees: degrees).map(ReportInsightText.rom) }
+
     var body: some View {
         ReportCard(padding: 16) {
             VStack(spacing: 0) {
@@ -40,13 +42,15 @@ struct RomCard: View {
                     tile(.right)
                 }
                 Spacer(minLength: 0)
+                if let note { ReportInsightNote(text: note) }
+                Spacer(minLength: 0)
                 Text("*Pengukuran berdasarkan perkiraan kamera, bukan pengukuran klinis")
                     .font(ReportFont.make(16 * scale))
                     .foregroundStyle(ReportPalette.gray)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
-        .frame(height: 664 * scale)
+        .frame(minHeight: 664 * scale)
     }
 
     private func tile(_ side: Side) -> some View {

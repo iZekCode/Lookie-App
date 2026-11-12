@@ -16,6 +16,16 @@ struct HeatmapCard: View {
 
     private var cells: [Double]? { session?.heatmap(side: side) }
 
+    // The same for every button: it sums up the whole painting, and the buttons only change the picture.
+    private var note: String? {
+        guard let session else { return nil }
+        let cells = Side.allCases.reduce(into: [Side: [Double]]()) { $0[$1] = session.heatmap(side: $1) }
+        guard let insight = HeatmapInsight(cells: cells, dominance: session.dominance) else {
+            return (session.heatmap(side: nil) ?? []).reduce(0, +) > 0 ? ReportInsightText.heatmapTooShort : nil
+        }
+        return ReportInsightText.heatmap(insight)
+    }
+
     var body: some View {
         ReportCard(padding: 16) {
             VStack(spacing: 30 * scale) {
@@ -37,9 +47,10 @@ struct HeatmapCard: View {
                     picker
                 }
                 picture
+                if let note { ReportInsightNote(text: note) }
             }
         }
-        .frame(height: 664 * scale)
+        .frame(minHeight: 664 * scale)
     }
 
     private var picker: some View {
@@ -87,6 +98,6 @@ struct HeatmapCard: View {
                     .foregroundStyle(ReportPalette.gray)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, minHeight: 360 * scale, maxHeight: .infinity)
     }
 }
