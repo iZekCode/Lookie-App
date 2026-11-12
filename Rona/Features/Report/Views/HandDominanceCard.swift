@@ -15,6 +15,7 @@ struct HandDominanceCard: View {
 
     private var left: Double { dominance[.left] ?? 0 }
     private var right: Double { dominance[.right] ?? 0 }
+    private var insight: DominanceInsight? { DominanceInsight(dominance: dominance) }
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: 20 * scale, style: .continuous)
@@ -44,6 +45,10 @@ struct HandDominanceCard: View {
                     .frame(maxWidth: .infinity, minHeight: 100 * scale)
             } else {
                 numbers
+                if let insight {
+                    ReportInsightNote(text: ReportInsightText.dominance(insight), onDark: true)
+                        .padding(.top, 24 * scale)
+                }
             }
         }
         .padding(24 * scale)
@@ -93,7 +98,10 @@ struct HandDominanceCard: View {
                 }
             }
             .frame(height: 21 * scale)
+            .accessibilityHidden(true)
         }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text("Kiri \(Int((left * 100).rounded()))%, kanan \(Int((right * 100).rounded()))%"))
     }
 
     private func value(_ share: Double, label: LocalizedStringKey, size: CGFloat, alignment: HorizontalAlignment) -> some View {

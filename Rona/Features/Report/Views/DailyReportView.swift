@@ -41,6 +41,7 @@ struct DailyReportView: View {
                             .frame(width: 665 * scale)
                         HeatmapCard(session: stage.selectedSession)
                     }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(.horizontal, ReportScrollFade.sideRoom * scale)

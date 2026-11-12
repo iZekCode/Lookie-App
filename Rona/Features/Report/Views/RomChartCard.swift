@@ -31,6 +31,10 @@ struct RomChartCard: View {
         }
     }
 
+    private var note: String? {
+        RomTrendInsight(points: points, side: side).map { ReportInsightText.romTrend($0, side: side) }
+    }
+
     private var lineColor: Color { side == .left ? ReportPalette.leftHand : ReportPalette.rightHand }
 
     var body: some View {
@@ -51,6 +55,7 @@ struct RomChartCard: View {
                 } else {
                     chart
                 }
+                if let note { ReportInsightNote(text: note) }
                 Text("*Pengukuran berdasarkan perkiraan kamera, bukan pengukuran klinis")
                     .font(ReportFont.make(16 * scale))
                     .foregroundStyle(ReportPalette.gray)
