@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The first screen, for the parent; nothing is logged in or uploaded until they agree.
+// The first screen, for the parent: a wooden board of four short notes; nothing is logged in or uploaded until they agree. Sizes follow the Figma frame, 1561 points wide.
 struct ConsentView: View {
     let consent: ConsentStore
 
@@ -15,50 +15,80 @@ struct ConsentView: View {
 
     @Environment(\.openURL) private var openURL
 
+    private static let frame = CGSize(width: 1561, height: 1090)
+    private static let stripTop: CGFloat = 262
+    private static let stripHeight: CGFloat = 112
+    private static let stripGap: CGFloat = 22
+
+    private static let notes: [(symbol: String, text: LocalizedStringKey)] = [
+        ("camera", "Kamera depan digunakan untuk mengenali gerakan tangan dan lengan anak selama bermain. Video tidak akan dikirim atau dibagikan ke mana pun."),
+        ("icloud.and.arrow.up", "Yang diunggah: gambar lukisan dan angka gerakan (jangkauan, genggaman, peta gerak). Tanpa nama, email, atau foto."),
+        ("ruler", "Data gerakan yang ditampilkan merupakan perkiraan berdasarkan kamera 2D, bukan hasil pemeriksaan atau pengukuran medis."),
+        ("trash", "Akun dan seluruh data di dalamnya dapat dihapus kapan saja."),
+    ]
+
     var body: some View {
-        ZStack {
-            PageBackground()
-            VStack(spacing: 16) {
-                Text("Untuk orang tua dan wali")
-                    .font(.system(size: 40, weight: .black, design: .rounded))
-                    .foregroundStyle(Theme.ink)
-                VStack(alignment: .leading, spacing: 20) {
-                    point("camera.fill", "Kamera depan melihat gerakan tangan dan lengan anak. Video tidak pernah keluar dari iPad.")
-                    point("icloud.and.arrow.up.fill", "Yang diunggah: gambar lukisan dan angka gerakan (jangkauan, genggaman, peta gerak). Tanpa nama, email, atau foto.")
-                    point("ruler.fill", "Angka gerakan adalah perkiraan 2D dari kamera, bukan ukuran medis.")
-                    point("trash.fill", "Akun dan semua datanya bisa dihapus kapan saja.")
-                }
-                .padding(28)
-                .frame(maxWidth: 760, alignment: .leading)
-                .background(.white.opacity(0.85), in: RoundedRectangle(cornerRadius: Theme.bigRadius, style: .continuous))
-
-                Button { openURL(Self.privacyPolicyURL) } label: {
-                    Text("Kebijakan privasi")
-                        .font(.system(size: 22, weight: .bold, design: .rounded))
-                        .underline()
-                        .foregroundStyle(Theme.ink)
-                        .frame(minHeight: Theme.minTap)
-                }
-
-                BigButton(title: "Saya orang tua, saya setuju", symbol: "checkmark.circle.fill", tint: Theme.paint) {
-                    consent.accept()
-                }
+        GeometryReader { proxy in
+            let scale = proxy.size.width / Self.frame.width
+            ZStack(alignment: .topLeading) {
+                WallBackdrop(size: proxy.size, dim: 0.5)
+                    .blur(radius: 5.4)
+                content(scale: scale)
+                    .offset(y: (proxy.size.height - Self.frame.height * scale) / 2)
             }
-            .padding(28)
         }
+        .ignoresSafeArea()
     }
 
-    private func point(_ symbol: String, _ text: LocalizedStringKey) -> some View {
-        HStack(alignment: .top, spacing: 18) {
-            Image(systemName: symbol)
-                .font(.system(size: 28, weight: .bold))
-                .foregroundStyle(Theme.report)
-                .frame(width: 40)
-            Text(text)
-                .font(.system(size: 24, weight: .semibold, design: .rounded))
-                .foregroundStyle(Theme.ink)
-                .fixedSize(horizontal: false, vertical: true)
+    private func content(scale: CGFloat) -> some View {
+        ZStack(alignment: .topLeading) {
+            Image("boardWood")
+                .resizable()
+                .frame(width: 1056.8 * scale, height: 699.4 * scale)
+                .shadow(color: .black.opacity(0.35), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
+                .offset(x: 252 * scale, y: 195 * scale)
+
+            ForEach(Self.notes.indices, id: \.self) { index in
+                strip(index, scale: scale)
+            }
+
+            Button { openURL(Self.privacyPolicyURL) } label: {
+                TitleSign(title: "Kebijakan Privasi", scale: scale)
+            }
+            .buttonStyle(.tapSound)
+            .offset(x: 530.5 * scale)
+
+            SignButton(title: "Mengerti dan Setuju", width: 520 * scale, bold: true) {
+                consent.accept()
+            }
+            .shadow(color: .black.opacity(0.3), radius: 3 * scale, x: 5 * scale, y: 5 * scale)
+            .offset(x: 520.5 * scale, y: 800 * scale)
         }
+        .frame(width: Self.frame.width * scale, height: Self.frame.height * scale, alignment: .topLeading)
+    }
+
+    private func strip(_ index: Int, scale: CGFloat) -> some View {
+        let note = Self.notes[index]
+        let top = Self.stripTop + CGFloat(index) * (Self.stripHeight + Self.stripGap)
+        return ZStack(alignment: .leading) {
+            Image("boardRow").resizable().frame(width: 888 * scale, height: Self.stripHeight * scale)
+            HStack(spacing: 36 * scale) {
+                Image(systemName: note.symbol)
+                    .font(.system(size: 38 * scale, weight: .regular))
+                    .foregroundStyle(.white)
+                    .frame(width: 50 * scale)
+                    .accessibilityHidden(true)
+                Text(note.text)
+                    .font(Theme.signFont(size: Theme.FontSize.label * scale))
+                    .foregroundStyle(.white)
+                    .lineSpacing(10 * scale)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(width: 720 * scale, alignment: .leading)
+            }
+            .padding(.leading, 38 * scale)
+        }
+        .frame(width: 888 * scale, height: Self.stripHeight * scale, alignment: .leading)
+        .offset(x: 337 * scale, y: top * scale)
     }
 }
 
