@@ -24,6 +24,9 @@ struct OverallReportView: View {
                         cards(overall)
                         HandDominanceCard(dominance: overall.dominance)
                         RomChartCard(points: overall.romSeries, oneDay: overall.range.dayCount(calendar: stage.calendar) == 1)
+                        ReportPDFButton(choices: [ReportPDFChoice(title: "Laporan keseluruhan") {
+                            ReportPDFMaker.overall(overall, preset: stage.preset, calendar: stage.calendar, today: stage.today)
+                        }])
                     }
                 } else {
                     ProgressView().controlSize(.large).frame(maxWidth: .infinity).padding(.top, 80 * scale)
@@ -50,66 +53,15 @@ struct OverallReportView: View {
     }
 
     private func cards(_ overall: OverallReport) -> some View {
-        let days = overall.range.dayCount(calendar: stage.calendar)
-        let reviewed = String(localized: "Ditinjau dalam \(days) hari terakhir")
-        return HStack(spacing: 26 * scale) {
-            StatCard(icon: "reportController32", title: "Total aktivitas",
-                     value: [.init(text: "\(overall.sessionCount)"), .init(text: String(localized: "Sesi"), isUnit: true)],
-                     note: percent(overall.sessionChange), trend: trend(overall.sessionChange), caption: reviewed)
-            StatCard(icon: "reportCalendarCard", title: "Hari aktif",
-                     value: [.init(text: "\(overall.activeDays)"), .init(text: String(localized: "Hari"), isUnit: true)],
-                     note: overall.streak >= 2 ? String(localized: "\(overall.streak) kali berturut-turut") : nil,
-                     caption: overall.streakStart.map { String(localized: "Dari tanggal \(dayName($0))") } ?? reviewed)
-            StatCard(icon: "reportClock", title: "Total durasi", value: duration(overall.totalDuration),
-                     note: percent(overall.durationChange), trend: trend(overall.durationChange), caption: reviewed)
-            StatCard(icon: "reportEye", title: "Aktivitas terakhir", value: [.init(text: lastActivity(overall))], caption: reviewed)
+        HStack(spacing: 26 * scale) {
+            ForEach(OverallReportWords(overall: overall, calendar: stage.calendar, today: stage.today).items) { item in
+                StatCard(icon: item.icon, title: item.title, value: item.value, note: item.note, trend: item.trend, caption: item.caption)
+            }
         }
-    }
-
-    // MARK: Words
-
-    private func percent(_ change: Double?) -> String? {
-        guard let change, abs(change) >= 0.005 else { return nil }
-        let number = Int((abs(change) * 100).rounded())
-        return change > 0 ? String(localized: "\(number)% kenaikan") : String(localized: "\(number)% penurunan")
-    }
-
-    private func trend(_ change: Double?) -> StatCard.Trend {
-        guard let change, abs(change) >= 0.005 else { return .none }
-        return change > 0 ? .up : .down
-    }
-
-    private func duration(_ seconds: TimeInterval) -> [StatCard.Part] {
-        let minutes = Int((seconds / 60).rounded())
-        let minuteUnit = String(localized: "Menit").lowercased()
-        guard minutes >= 60 else { return [.init(text: "\(minutes)"), .init(text: minuteUnit, isUnit: true)] }
-        return [.init(text: "\(minutes / 60)"), .init(text: String(localized: "jam"), isUnit: true),
-                .init(text: "\(minutes % 60)"), .init(text: minuteUnit, isUnit: true)]
-    }
-
-    private func lastActivity(_ overall: OverallReport) -> String {
-        switch overall.daysSinceLastActivity(today: stage.today, calendar: stage.calendar) {
-        case nil: "—"
-        case 0?: String(localized: "Hari ini")
-        case 1?: String(localized: "Kemarin")
-        case let days?: String(localized: "\(days) hari lalu")
-        }
-    }
-
-    private func dayName(_ day: Date) -> String {
-        day.formatted(Date.FormatStyle(locale: .current, calendar: stage.calendar, timeZone: stage.calendar.timeZone).day().month(.wide))
     }
 
     private var periodTitle: String {
-        if stage.preset == .all { return String(localized: "Semua waktu") }
-        let formatter = DateFormatter()
-        formatter.locale = .current
-        formatter.calendar = stage.calendar
-        formatter.timeZone = stage.calendar.timeZone
-        formatter.dateFormat = "d MMM, yyyy"
-        let range = stage.range
-        if range.start == range.end { return formatter.string(from: range.start) }
-        return "\(formatter.string(from: range.start)) - \(formatter.string(from: range.end))"
+        OverallReportWords.periodTitle(range: stage.range, preset: stage.preset, calendar: stage.calendar)
     }
 
     private var emptyRange: some View {

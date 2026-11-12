@@ -63,6 +63,11 @@ final class ReportStage {
         return PaintingSession(painting: painting, stats: stats)
     }
 
+    // All of the day's paintings, oldest first, each with its stats; a painting made by touch has none.
+    var dayEntries: [(painting: Painting, stats: SessionStats?)] {
+        dayPaintings.reversed().map { (painting: $0, stats: sessions[$0.id]) }
+    }
+
     func markedDays(in month: Date) -> Set<Date> { paintings.daysWithPaintings(in: month, calendar: calendar) }
 
     func load() async {
@@ -139,6 +144,12 @@ final class ReportStage {
         let image = await Task.detached(priority: .utility) { Self.decode(data, maxPixels: 640) }.value
         if let image { thumbnails[id] = image }
         return image
+    }
+
+    // A painting big enough to print; nil if the file is gone. Not kept, since it is only needed once.
+    func printImage(for id: Painting.ID) async -> CGImage? {
+        guard let data = try? await gallery.imageData(for: id) else { return nil }
+        return await Task.detached(priority: .userInitiated) { Self.decode(data, maxPixels: 2000) }.value
     }
 
     nonisolated private static func decode(_ data: Data, maxPixels: Int) -> CGImage? {

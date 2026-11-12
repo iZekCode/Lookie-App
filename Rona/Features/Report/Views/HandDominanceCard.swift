@@ -15,6 +15,7 @@ struct HandDominanceCard: View {
 
     private var left: Double { dominance[.left] ?? 0 }
     private var right: Double { dominance[.right] ?? 0 }
+    private var percent: DominancePercent { DominancePercent(dominance: dominance) }
     private var insight: DominanceInsight? { DominanceInsight(dominance: dominance) }
 
     var body: some View {
@@ -79,9 +80,9 @@ struct HandDominanceCard: View {
         let labelSize: CGFloat = 34
         return VStack(spacing: 24 * scale) {
             HStack(alignment: .bottom) {
-                value(left, label: "Kiri", size: labelSize, alignment: .leading)
+                value(percent.left, label: "Kiri", size: labelSize, alignment: .leading)
                 Spacer()
-                value(right, label: "Kanan", size: labelSize, alignment: .trailing)
+                value(percent.right, label: "Kanan", size: labelSize, alignment: .trailing)
             }
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
@@ -101,12 +102,12 @@ struct HandDominanceCard: View {
             .accessibilityHidden(true)
         }
         .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text("Kiri \(Int((left * 100).rounded()))%, kanan \(Int((right * 100).rounded()))%"))
+        .accessibilityLabel(Text("Kiri \(percent.left)%, kanan \(percent.right)%"))
     }
 
-    private func value(_ share: Double, label: LocalizedStringKey, size: CGFloat, alignment: HorizontalAlignment) -> some View {
+    private func value(_ percent: Int, label: LocalizedStringKey, size: CGFloat, alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 8 * scale) {
-            Text("\(Int((share * 100).rounded()))%")
+            Text("\(percent)%")
                 .font(ReportFont.make(72 * scale))
                 .foregroundStyle(.white)
             Text(label)

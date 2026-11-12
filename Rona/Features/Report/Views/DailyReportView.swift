@@ -42,6 +42,7 @@ struct DailyReportView: View {
                         HeatmapCard(session: stage.selectedSession)
                     }
                     .fixedSize(horizontal: false, vertical: true)
+                    ReportPDFButton(choices: pdfChoices)
                 }
             }
             .padding(.horizontal, ReportScrollFade.sideRoom * scale)
@@ -66,6 +67,25 @@ struct DailyReportView: View {
                     }
                 }
         }
+    }
+
+    // Saving asks which report: the chosen painting's, when one is chosen, or the whole day's.
+    private var pdfChoices: [ReportPDFChoice] {
+        var choices: [ReportPDFChoice] = []
+        if let painting = stage.dayPaintings.first(where: { $0.id == stage.selectedPaintingID }) {
+            choices.append(ReportPDFChoice(title: "Laporan lukisan ini") { await paintingPDF(painting) })
+        }
+        choices.append(ReportPDFChoice(title: "Laporan harian") { dailyPDF() })
+        return choices
+    }
+
+    private func paintingPDF(_ painting: Painting) async -> URL? {
+        let image = await stage.printImage(for: painting.id)
+        return ReportPDFMaker.painting(painting, image: image, session: stage.selectedSession, calendar: stage.calendar)
+    }
+
+    private func dailyPDF() -> URL? {
+        ReportPDFMaker.daily(day: stage.day, entries: stage.dayEntries, calendar: stage.calendar)
     }
 
     private var dateTitle: String {

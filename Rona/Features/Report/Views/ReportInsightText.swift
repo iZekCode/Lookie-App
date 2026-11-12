@@ -110,12 +110,14 @@ enum ReportInsightText {
     }
 
     static func romTrend(_ insight: RomTrendInsight, side: Side) -> String {
-        let arm = side == .left ? String(localized: "Lengan kiri") : String(localized: "Lengan kanan")
         let degrees = insight.degrees
-        return switch insight.direction {
-        case .up: String(localized: "\(arm) anak makin tinggi: naik sekitar \(degrees)° dari awal periode. Perkembangan yang bagus!")
-        case .steady: String(localized: "Tinggi angkatan \(arm.lowercased()) anak stabil sepanjang periode ini.")
-        case .down: String(localized: "Tinggi angkatan \(arm.lowercased()) anak turun sekitar \(degrees)° dari awal periode. Ajak anak melukis lebih tinggi lagi.")
+        switch (side, insight.direction) {
+        case (.right, .up): return String(localized: "Lengan kanan anak makin tinggi: naik sekitar \(degrees)° dari awal periode. Perkembangan yang bagus!")
+        case (.right, .steady): return String(localized: "Tinggi angkatan lengan kanan anak stabil sepanjang periode ini.")
+        case (.right, .down): return String(localized: "Tinggi angkatan lengan kanan anak turun sekitar \(degrees)° dari awal periode. Ajak anak melukis lebih tinggi lagi.")
+        case (.left, .up): return String(localized: "Lengan kiri anak makin tinggi: naik sekitar \(degrees)° dari awal periode. Perkembangan yang bagus!")
+        case (.left, .steady): return String(localized: "Tinggi angkatan lengan kiri anak stabil sepanjang periode ini.")
+        case (.left, .down): return String(localized: "Tinggi angkatan lengan kiri anak turun sekitar \(degrees)° dari awal periode. Ajak anak melukis lebih tinggi lagi.")
         }
     }
 }
