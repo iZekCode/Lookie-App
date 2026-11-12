@@ -30,7 +30,7 @@ struct GalleryFrameView: View {
             .shadow(color: .black.opacity(0.25), radius: 5.333 * scale, x: 6.667 * scale, y: 6.667 * scale)
             if GalleryTile(painting).hasStar {
                 Image(systemName: "star.fill")
-                    .font(.system(size: 34 * scale, weight: .bold))
+                    .scaledFont(size: 34 * scale, weight: .bold)
                     .foregroundStyle(.yellow)
                     .shadow(color: .black.opacity(0.4), radius: 3, y: 2)
                     .offset(x: width * area.minX + 12 * scale, y: height * area.minY + 12 * scale)

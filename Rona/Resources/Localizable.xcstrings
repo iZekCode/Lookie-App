@@ -1,6 +1,91 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Kebijakan Privasi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kebijakan Privasi"
+          }
+        }
+      }
+    },
+    "Mengerti dan Setuju" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Understood and Agree"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengerti dan Setuju"
+          }
+        }
+      }
+    },
+    "Kamera depan digunakan untuk mengenali gerakan tangan dan lengan anak selama bermain. Video tidak akan dikirim atau dibagikan ke mana pun." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The front camera is used to recognise your child's hand and arm movements while playing. Video is never sent or shared anywhere."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kamera depan digunakan untuk mengenali gerakan tangan dan lengan anak selama bermain. Video tidak akan dikirim atau dibagikan ke mana pun."
+          }
+        }
+      }
+    },
+    "Data gerakan yang ditampilkan merupakan perkiraan berdasarkan kamera 2D, bukan hasil pemeriksaan atau pengukuran medis." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The movement data shown is an estimate from a 2D camera, not a medical check or measurement."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Data gerakan yang ditampilkan merupakan perkiraan berdasarkan kamera 2D, bukan hasil pemeriksaan atau pengukuran medis."
+          }
+        }
+      }
+    },
+    "Akun dan seluruh data di dalamnya dapat dihapus kapan saja." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The account and all its data can be deleted at any time."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akun dan seluruh data di dalamnya dapat dihapus kapan saja."
+          }
+        }
+      }
+    },
     "Angkat kedua tanganmu" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1988,23 +2073,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kanan %@"
-          }
-        }
-      }
-    },
-    "Kebijakan privasi" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privacy policy"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kebijakan privasi"
           }
         }
       }

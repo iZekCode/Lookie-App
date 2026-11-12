@@ -157,11 +157,11 @@ struct GalleryHallView: View {
     private var titleCapsule: some View {
         VStack(spacing: 2) {
             Text("Galeri")
-                .font(.system(size: 34, weight: .black, design: .rounded))
+                .scaledFont(size: 34, weight: .black, design: .rounded)
             if let current {
                 Text("\(current.paintedAt.formatted(.dateTime.day().month(.abbreviated)))"
                      + (stage.paintings.count > 1 ? " · \(index + 1)/\(stage.paintings.count)" : ""))
-                    .font(.system(size: 20, weight: .bold, design: .rounded))
+                    .scaledFont(size: 20, weight: .bold, design: .rounded)
                     .foregroundStyle(Theme.ink.opacity(0.7))
             }
         }
@@ -174,7 +174,7 @@ struct GalleryHallView: View {
     private var emptyState: some View {
         VStack(spacing: 24) {
             Text("Belum ada lukisan")
-                .font(.system(size: 36, weight: .black, design: .rounded))
+                .scaledFont(size: 36, weight: .black, design: .rounded)
                 .foregroundStyle(Theme.ink)
             BigButton(title: "Mulai menggambar", symbol: "paintbrush.pointed.fill", tint: Theme.paint) {
                 router.go(Flow.paint)

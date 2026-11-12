@@ -42,7 +42,7 @@ struct HomeView: View {
 
             Button { showAccount = true } label: {
                 Image(systemName: "person.crop.circle")
-                    .font(.system(size: 40, weight: .semibold))
+                    .scaledFont(size: 40, weight: .semibold)
                     .foregroundStyle(Theme.ink.opacity(0.55))
                     .frame(width: Theme.minTap, height: Theme.minTap)
             }
@@ -52,7 +52,7 @@ struct HomeView: View {
             #if DEBUG
             Button { router.go(.performanceGate) } label: {
                 Image(systemName: "speedometer")
-                    .font(.system(size: 28, weight: .semibold))
+                    .scaledFont(size: 28, weight: .semibold)
                     .foregroundStyle(Theme.ink.opacity(0.35))
                     .frame(width: Theme.minTap, height: Theme.minTap)
             }

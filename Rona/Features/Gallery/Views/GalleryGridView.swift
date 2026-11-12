@@ -53,7 +53,7 @@ struct GalleryGridView: View {
             GalleryRoundButton(symbol: "house.fill", tint: Theme.report, label: "Beranda", action: router.home)
             Spacer()
             Text("Galeri")
-                .font(.system(size: 44, weight: .black, design: .rounded))
+                .scaledFont(size: 44, weight: .black, design: .rounded)
                 .foregroundStyle(Theme.titleGradient)
             Spacer()
             GalleryRoundButton(symbol: "building.columns.fill", tint: Theme.gallery, label: "Lorong 3D") {
@@ -75,10 +75,10 @@ struct GalleryGridView: View {
         VStack(spacing: 28) {
             Spacer()
             Image(systemName: "photo.on.rectangle.angled")
-                .font(.system(size: 90))
+                .scaledFont(size: 90)
                 .foregroundStyle(Theme.ink.opacity(0.35))
             Text("Belum ada lukisan")
-                .font(.system(size: 36, weight: .black, design: .rounded))
+                .scaledFont(size: 36, weight: .black, design: .rounded)
                 .foregroundStyle(Theme.ink)
             BigButton(title: "Mulai menggambar", symbol: "paintbrush.pointed.fill", tint: Theme.paint) {
                 router.go(Flow.paint)
@@ -93,7 +93,7 @@ struct GalleryGridView: View {
                 ForEach(stage.days) { day in
                     VStack(alignment: .leading, spacing: 12) {
                         Text(day.day.formatted(.dateTime.weekday(.wide).day().month(.wide).year()))
-                            .font(.system(size: 24, weight: .heavy, design: .rounded))
+                            .scaledFont(size: 24, weight: .heavy, design: .rounded)
                             .foregroundStyle(Theme.ink)
                             .accessibilityAddTraits(.isHeader)
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 220), spacing: 20)], spacing: 20) {
@@ -130,7 +130,7 @@ struct GalleryRoundButton: View {
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: 34, weight: .bold))
+                .scaledFont(size: 34, weight: .bold)
                 .foregroundStyle(.white)
                 .frame(width: Theme.minTap, height: Theme.minTap)
                 .background(tint.gradient, in: Circle())

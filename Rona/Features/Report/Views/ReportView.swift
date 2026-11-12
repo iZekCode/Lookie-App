@@ -81,7 +81,7 @@ struct ReportView: View {
         case .failed:
             VStack(spacing: 20) {
                 Text("Laporan belum bisa dibuka")
-                    .font(.system(size: 26, weight: .heavy, design: .rounded))
+                    .scaledFont(size: 26, weight: .heavy, design: .rounded)
                     .foregroundStyle(.black)
                 BigButton(title: "Coba lagi", symbol: "arrow.clockwise", tint: ReportPalette.green) {
                     Task { await stage.load() }

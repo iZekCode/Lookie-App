@@ -13,13 +13,14 @@ struct BackCircleButton: View {
     var symbol = "chevron.left"
     var label: LocalizedStringKey = "Kembali"
     let action: () -> Void
+    @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
 
     var body: some View {
         Button(action: action) {
             Image(systemName: symbol)
-                .font(.system(size: size * 0.4, weight: .semibold))
+                .scaledFont(size: size * 0.4, weight: .semibold)
                 .foregroundStyle(.black)
-                .frame(width: size, height: size)
+                .frame(width: size * Theme.grown(growth), height: size * Theme.grown(growth))
                 .background(.white, in: Circle())
                 .overlay(Circle().stroke(.black, lineWidth: 1))
                 .shadow(color: .black.opacity(0.25), radius: 2, x: 5, y: 5)

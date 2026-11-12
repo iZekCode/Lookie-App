@@ -24,24 +24,24 @@ struct LinkAccountView: View {
             PageBackground()
             VStack(spacing: 24) {
                 Text("Simpan akun")
-                    .font(.system(size: 40, weight: .black, design: .rounded))
+                    .scaledFont(size: 40, weight: .black, design: .rounded)
                     .foregroundStyle(Theme.ink)
                 content
                 if auth.existingAccountOffer != nil { existingAccountChoice }
                 if let message {
                     Text(message)
-                        .font(.system(size: 22, weight: .bold, design: .rounded))
+                        .scaledFont(size: 22, weight: .bold, design: .rounded)
                         .foregroundStyle(.red)
                         .multilineTextAlignment(.center)
                 }
                 if case .signedIn(_, isAnonymous: false) = auth.state {
                     Button("Hapus akun", role: .destructive) { confirmDelete = true }
-                        .font(.system(size: 24, weight: .bold, design: .rounded))
+                        .scaledFont(size: 24, weight: .bold, design: .rounded)
                         .frame(minHeight: Theme.minTap)
                         .disabled(deleting)
                 }
                 Button("Tutup") { dismiss() }
-                    .font(.system(size: 24, weight: .bold, design: .rounded))
+                    .scaledFont(size: 24, weight: .bold, design: .rounded)
                     .foregroundStyle(Theme.ink)
                     .frame(minHeight: Theme.minTap)
             }
@@ -55,11 +55,11 @@ struct LinkAccountView: View {
         switch auth.state {
         case .signedIn(_, isAnonymous: false):
             Label("Akun sudah tersimpan di Apple", systemImage: "checkmark.seal.fill")
-                .font(.system(size: 26, weight: .bold, design: .rounded))
+                .scaledFont(size: 26, weight: .bold, design: .rounded)
                 .foregroundStyle(Theme.ink)
         case .signedIn(_, isAnonymous: true):
             Text("Masuk dengan Apple supaya lukisan tidak hilang kalau iPad diganti.")
-                .font(.system(size: 24, weight: .semibold, design: .rounded))
+                .scaledFont(size: 24, weight: .semibold, design: .rounded)
                 .foregroundStyle(Theme.ink)
                 .multilineTextAlignment(.center)
             SignInWithAppleButton(.continue, onRequest: prepare, onCompletion: finish)
@@ -67,7 +67,7 @@ struct LinkAccountView: View {
                 .frame(maxWidth: 360)
         case .signedOut:
             Text("Belum tersambung. Coba lagi nanti.")
-                .font(.system(size: 24, weight: .semibold, design: .rounded))
+                .scaledFont(size: 24, weight: .semibold, design: .rounded)
                 .foregroundStyle(Theme.ink)
         }
     }
@@ -76,16 +76,16 @@ struct LinkAccountView: View {
     private var existingAccountChoice: some View {
         VStack(spacing: 16) {
             Text("Akun Apple ini sudah punya lukisan. Lukisan di iPad ini ikut disimpan ke sana.")
-                .font(.system(size: 24, weight: .semibold, design: .rounded))
+                .scaledFont(size: 24, weight: .semibold, design: .rounded)
                 .foregroundStyle(Theme.ink)
                 .multilineTextAlignment(.center)
             Button("Masuk ke akun ini") { signInToExisting() }
-                .font(.system(size: 26, weight: .black, design: .rounded))
+                .scaledFont(size: 26, weight: .black, design: .rounded)
                 .buttonStyle(.borderedProminent)
                 .frame(minHeight: Theme.minTap)
                 .disabled(signingIn)
             Button("Batal") { auth.dismissExistingAccountOffer() }
-                .font(.system(size: 24, weight: .bold, design: .rounded))
+                .scaledFont(size: 24, weight: .bold, design: .rounded)
                 .foregroundStyle(Theme.ink)
                 .frame(minHeight: Theme.minTap)
                 .disabled(signingIn)

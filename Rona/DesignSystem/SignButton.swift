@@ -14,11 +14,14 @@ struct SignButton: View {
     let width: CGFloat
     var bold = false
     let action: () -> Void
+    @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
 
     private static let signRatio: CGFloat = 146.232 / 370.877
     private static let cropTop: CGFloat = 0.3041
 
     var body: some View {
+        let fontScale = width / 370.877
+        let width = width * Theme.grown(growth)
         let scale = width / 370.877
         let height = width * Self.signRatio
         Button(action: action) {
@@ -31,11 +34,12 @@ struct SignButton: View {
                 .clipped()
                 .overlay {
                     Text(title)
-                        .font(Theme.signFont(size: 60 * scale))
+                        .font(Theme.signFont(size: 60 * fontScale))
                         .foregroundStyle(.white)
                         .boldened(bold ? .white : .clear, by: 1.6 * scale)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.4)
                         .padding(.horizontal, 40 * scale)
                         .offset(y: -4 * scale)
                 }

@@ -40,10 +40,10 @@ enum Theme {
 
     static let minTap: CGFloat = 84
 
-    // The hand-written font used on the wooden signs; it is loaded from the app bundle the first time it is asked for.
+    // The hand-written font used on the wooden signs; it follows the Larger Text setting, and is loaded from the app bundle the first time it is asked for.
     static func signFont(size: CGFloat) -> Font {
         _ = signFontLoaded
-        return .custom("Schoolbell-Regular", fixedSize: size)
+        return .custom("Schoolbell-Regular", size: size, relativeTo: textStyle(forSize: size))
     }
 
     private static let signFontLoaded: Void = {
