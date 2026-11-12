@@ -88,71 +88,30 @@ struct PaintingStageTests {
         #expect(stage.page.removal == .failed)
     }
 
-    private struct Recordings: PaintingRecordingStore {
-        var data: Data?
-        var camera: Data?
-        func saveRecording(_ data: Data, for id: Painting.ID) async throws {}
-        func recording(for id: Painting.ID) async throws -> Data? { data }
-        func saveCameraRecording(_ data: Data, for id: Painting.ID) async throws {}
-        func cameraRecording(for id: Painting.ID) async throws -> Data? { camera }
-    }
-
     private struct Layers: PaintingLayerStore {
         var layers: PaintingLayers?
         func saveLayers(_ layers: PaintingLayers, for id: Painting.ID) async throws {}
         func layers(for id: Painting.ID) async throws -> PaintingLayers? { layers }
     }
 
-    private func stage(recording: Data?, png: Data? = nil) -> PaintingStage {
-        PaintingStage(id: UUID(), repository: Repo(png: png ?? self.png()), recordings: Recordings(data: recording))
+    private func stage(png: Data? = nil) -> PaintingStage {
+        PaintingStage(id: UUID(), repository: Repo(png: png ?? self.png()))
     }
 
     @Test func aFoundPaintingBecomesAReviewStage() async {
-        let stage = stage(recording: nil)
+        let stage = stage()
         await stage.load()
         #expect(stage.review != nil)
     }
 
     @Test func aPaintingThatCannotBeOpenedHasNoReviewStage() async {
-        let stage = PaintingStage(id: UUID(), repository: Repo(), recordings: Recordings(data: StrokeRecording.sample().encoded()))
+        let stage = PaintingStage(id: UUID(), repository: Repo())
         await stage.load()
         #expect(stage.review == nil)
     }
 
-    @Test func aPaintingWithARecordingOffersTheReplay() async {
-        let stage = stage(recording: StrokeRecording.sample().encoded())
-        await stage.load()
-        #expect(stage.review?.canReplay == true)
-    }
-
-    @Test func aPaintingWithoutARecordingOffersNoReplay() async {
-        let stage = stage(recording: nil)
-        await stage.load()
-        #expect(stage.review?.canReplay == false)
-    }
-
-    @Test func aRecordingThatDoesNotReadBackOffersNoReplay() async {
-        let stage = stage(recording: Data([1, 2, 3]))
-        await stage.load()
-        #expect(stage.review?.canReplay == false)
-    }
-
-    @Test func aPageWithNoRecordingStoreOffersNoReplay() async {
-        let stage = PaintingStage(id: UUID(), repository: Repo(png: png()))
-        await stage.load()
-        #expect(stage.review?.canReplay == false)
-    }
-
-    @Test func theReplayPlaysAtOnceAndNothingCanBeSaved() async {
-        let stage = stage(recording: StrokeRecording.sample().encoded())
-        await stage.load()
-        stage.review?.start()
-        #expect(stage.review?.replay != nil)
-        stage.review?.stop()
-    }
-
     @Test func theBackArrowLeavesThePage() async {
-        let stage = stage(recording: nil)
+        let stage = stage()
         var left = 0
         stage.onLeave = { left += 1 }
         await stage.load()
@@ -161,22 +120,11 @@ struct PaintingStageTests {
     }
 
     @Test func removingThePaintingTakesTheReviewAway() async {
-        let stage = stage(recording: StrokeRecording.sample().encoded())
+        let stage = stage()
         await stage.load()
         stage.askToRemove()
         #expect(await stage.confirmRemoval())
         #expect(stage.review == nil)
-    }
-
-    @Test func theCameraTimelapseIsLoadedOnlyWhenTheFeatureIsOn() async {
-        let camera = CameraTimelapse(frames: [Data([1])]).encoded()
-        for enabled in [false, true] {
-            let stage = PaintingStage(id: UUID(), repository: Repo(png: png()),
-                                      recordings: Recordings(data: StrokeRecording.sample().encoded(), camera: camera),
-                                      cameraEnabled: enabled)
-            await stage.load()
-            #expect((stage.review?.draft.cameraTimelapse != nil) == enabled)
-        }
     }
 
     @Test func savedLayersFeedTheSheetAndAMissingOnesFallBackToThePicture() async {

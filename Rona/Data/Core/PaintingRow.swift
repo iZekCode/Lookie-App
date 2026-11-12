@@ -39,7 +39,6 @@ nonisolated struct PaintingRow: Codable, Equatable, Sendable {
     }
 
     var painting: Painting {
-        Painting(id: id, templateID: templateID, paintedAt: paintedAt, hasRecording: recordingPath != nil,
-                 deletedAt: deletedAt)
+        Painting(id: id, templateID: templateID, paintedAt: paintedAt, deletedAt: deletedAt)
     }
 }

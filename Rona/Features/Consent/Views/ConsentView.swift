@@ -24,7 +24,6 @@ struct ConsentView: View {
                     .foregroundStyle(Theme.ink)
                 VStack(alignment: .leading, spacing: 20) {
                     point("camera.fill", "Kamera depan melihat gerakan tangan dan lengan anak. Video tidak pernah keluar dari iPad.")
-                    point("person.crop.square.fill", "Selagi anak melukis, kamera depan menyimpan foto kecil anak (wajah dan badan) tiap sebentar, untuk diputar cepat di halaman lukisan. Foto itu hanya ada di iPad ini, tidak pernah diunggah, dan terhapus bersama lukisannya. Siapa pun yang memakai iPad bisa melihatnya.")
                     point("icloud.and.arrow.up.fill", "Yang diunggah: gambar lukisan dan angka gerakan (jangkauan, genggaman, peta gerak). Tanpa nama, email, atau foto.")
                     point("ruler.fill", "Angka gerakan adalah perkiraan 2D dari kamera, bukan ukuran medis.")
                     point("trash.fill", "Akun dan semua datanya bisa dihapus kapan saja.")

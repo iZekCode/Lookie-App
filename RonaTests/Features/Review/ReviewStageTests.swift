@@ -5,6 +5,7 @@
 //  Created by Filbert Naldo Wijaya on 08/11/26.
 //
 
+import CoreGraphics
 import Foundation
 import Testing
 import simd
@@ -107,6 +108,19 @@ struct ReviewStageTests {
         #expect(topLeft.x < 0 && topLeft.y > 0)
     }
 
+    @Test func aSheetInsideAFrameMapsWindowPointsThroughItsViewport() {
+        let (stage, _, folder) = makeStage()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        stage.layout(size: CGSize(width: 800, height: 500), viewport: CGRect(x: 0.25, y: 0.2, width: 0.5, height: 0.6))
+
+        #expect(simd_length(stage.sheetPoint(fromView: SIMD2(0.5, 0.5))) < 1e-5)
+        let corner = stage.sheetPoint(fromView: SIMD2(0.25, 0.2))
+        let wholeView = stage.sheetPoint(fromView: SIMD2(0.75, 0.8))
+        #expect(abs(corner.x + wholeView.x) < 1e-5 && abs(corner.y + wholeView.y) < 1e-5)
+        #expect(corner.x < 0 && corner.y > 0)
+        #expect(abs(wholeView.x / wholeView.y - (-1.6)) < 1e-4)
+    }
+
     @Test func stoppingLetsTheSheetGoAndClearsTheHands() {
         let (stage, _, folder) = makeStage()
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -118,105 +132,5 @@ struct ReviewStageTests {
         #expect(stage.pointer == nil)
         #expect(stage.cursors.isEmpty)
         #expect(stage.dwell == nil)
-    }
-
-    @Test func theReplayOpensOnlyForADraftWithARecording() {
-        let (plain, _, plainFolder) = makeStage()
-        defer { try? FileManager.default.removeItem(at: plainFolder) }
-        plain.choose(.replay)
-        #expect(!plain.canReplay)
-        #expect(plain.replay == nil)
-
-        var draft = ReviewDraft.sample()
-        draft.recording = .sample()
-        let (stage, _, folder) = makeStage(draft: draft)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        stage.choose(.replay)
-        #expect(stage.canReplay)
-        #expect(stage.replay != nil)
-    }
-
-    @Test func aRecordingOfOneMomentIsNotOfferedAsAReplay() {
-        var draft = ReviewDraft.sample()
-        draft.recording = .sample(dabs: 1)
-        let (stage, _, folder) = makeStage(draft: draft)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        #expect(!stage.canReplay)
-    }
-
-    @Test func ulangiDuringTheReplayStartsItOver() {
-        var draft = ReviewDraft.sample()
-        draft.recording = .sample()
-        let (stage, _, folder) = makeStage(draft: draft)
-        defer { try? FileManager.default.removeItem(at: folder) }
-
-        stage.choose(.replay)
-        let first = stage.replay
-        stage.choose(.replay)
-
-        #expect(first != nil)
-        #expect(stage.replay != nil)
-        #expect(stage.replay !== first)
-        stage.stop()
-    }
-
-    @Test func theBackArrowAndSimpanWorkWhileTheReplayPlays() async throws {
-        var draft = ReviewDraft.sample()
-        draft.recording = .sample()
-        let (stage, store, folder) = makeStage(draft: draft)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        var outcomes: [ReviewOutcome] = []
-        stage.onFinish = { outcomes.append($0) }
-
-        stage.choose(.replay)
-        stage.choose(.save)
-        await waitForOutcome(stage)
-
-        #expect(stage.replay == nil)
-        #expect(outcomes == [.saved(draft.id)])
-        #expect(try await store.paintings().map(\.id) == [draft.id])
-
-        let (other, _, otherFolder) = makeStage(draft: draft)
-        defer { try? FileManager.default.removeItem(at: otherFolder) }
-        var otherOutcomes: [ReviewOutcome] = []
-        other.onFinish = { otherOutcomes.append($0) }
-        other.choose(.replay)
-        other.choose(.again)
-        #expect(other.replay == nil)
-        #expect(otherOutcomes == [.again])
-    }
-
-    @Test func theProcessPlaysByItselfTheFirstTimeThePageOpensAndOnlyThen() {
-        var draft = ReviewDraft.sample()
-        draft.recording = .sample()
-        let (stage, _, folder) = makeStage(draft: draft)
-        defer { try? FileManager.default.removeItem(at: folder) }
-
-        stage.start()
-        #expect(stage.replay != nil)
-
-        stage.replay?.finish()
-        #expect(stage.replay == nil)
-        stage.start()
-        #expect(stage.replay == nil)
-        stage.stop()
-    }
-
-    @Test func aPaintingWithNoRecordingOpensStraightOnTheSheet() {
-        let (stage, _, folder) = makeStage()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        stage.start()
-        #expect(stage.replay == nil)
-        stage.stop()
-    }
-
-    @Test func leavingThePageStopsTheReplay() {
-        var draft = ReviewDraft.sample()
-        draft.recording = .sample()
-        let (stage, _, folder) = makeStage(draft: draft)
-        defer { try? FileManager.default.removeItem(at: folder) }
-        stage.choose(.replay)
-        stage.stop()
-        #expect(stage.replay == nil)
     }
 }

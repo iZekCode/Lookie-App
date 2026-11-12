@@ -5,7 +5,7 @@
 //  Created by Filbert Naldo Wijaya on 08/11/26.
 //
 
-// What the settings board and the eye button change; every slider stays in its allowed range.
+// What the settings board and the camera button on the canvas change; every slider stays in its allowed range.
 nonisolated struct CanvasSettings: Equatable, Sendable {
     static let sensitivityRange: ClosedRange<Float> = 1...3
     static let volumeRange: ClosedRange<Float> = 0...1

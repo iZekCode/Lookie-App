@@ -16,8 +16,6 @@ import simd
 final class Playground {
     var hasDrawing = false
     var comesBack = false
-    var previewHands: [[CGPoint]] = []
-    var imageAspect: CGFloat = 4.0 / 3.0
     var settings = CanvasSettings() {
         didSet { apply(settings, was: oldValue) }
     }
@@ -26,7 +24,6 @@ final class Playground {
             guard isAway, !oldValue else { return }
             input.reset()
             pointer.lift()
-            previewHands = []
             for slot in strokeBook.activeSlots { finishStroke(slot: slot) }
         }
     }
@@ -49,7 +46,6 @@ final class Playground {
     @ObservationIgnored private var clock: Float = 0
     @ObservationIgnored private var energy: Float = 0
     @ObservationIgnored private var recorder = SessionRecorder(mirrored: PoseTracker.mirrored)
-    @ObservationIgnored private let timelapse = TimelapseRecorder()
     @ObservationIgnored let startedAt = Date()
 
     var scene: SCNScene { effects.scene }
@@ -105,7 +101,6 @@ final class Playground {
     func restartCanvas() {
         strokeBook.clear()
         paintLayer.clear()
-        timelapse.reset()
         audio.play(.pop)
     }
 
@@ -159,8 +154,7 @@ final class Playground {
         }
         audio.play(.fanfare)
         for buddy in buddies { buddy.critter.react(.happy, for: 1.2) }
-        return ReviewDraft(photos: photos, stats: sessionStats(), templateID: templateID, startedAt: startedAt, endedAt: now,
-                           recording: timelapse.snapshot())
+        return ReviewDraft(photos: photos, stats: sessionStats(), templateID: templateID, startedAt: startedAt, endedAt: now)
     }
 
     // MARK: Camera
@@ -169,15 +163,6 @@ final class Playground {
     func ingest(_ frame: HandFrame) {
         guard !isAway else { return }
         input.ingest(frame)
-        let aspect = CGFloat(frame.imageAspect)
-        if abs(aspect - imageAspect) > 0.001 { imageAspect = aspect }
-        if settings.cameraMode == .corner {
-            previewHands = frame.hands.map { hand in
-                hand.joints.compactMap { joint in joint.map { CGPoint(x: CGFloat($0.x), y: CGFloat($0.y)) } }
-            }
-        } else if !previewHands.isEmpty {
-            previewHands = []
-        }
     }
 
     // The body pose for the arm-movement numbers; only counts while the canvas is up.
@@ -273,7 +258,6 @@ final class Playground {
     }
 
     private func lay(_ dabs: [BrushDab], color: SIMD3<Float>, ncaModel: Int, seed: Float, brush: CritterKind) {
-        timelapse.record(dabs: dabs, color: color, ncaModel: ncaModel, seed: seed, brush: brush)
         for (k, dab) in dabs.enumerated() {
             paintLayer.stamp(from: dab.from, to: dab.to, radius: dab.radius, color: color, speed: dab.speed,
                              seed: seed + Float(k) * 5.1, style: dab.style, drag: dab.drag, strokeSeed: seed,

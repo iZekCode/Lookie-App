@@ -66,6 +66,15 @@ struct ReviewFlowTests {
         #expect(!started7)
     }
 
+    @Test func discardFinishesWithoutASave() {
+        var flow = ReviewFlow()
+        let started = flow.choose(.discard)
+        #expect(!started)
+        #expect(flow.step == .finished(.discarded))
+        let again = flow.choose(.save)
+        #expect(!again)
+    }
+
     @Test func resultsOutsideASaveAreIgnored() {
         var flow = ReviewFlow()
         flow.saveSucceeded(id: UUID())
@@ -77,13 +86,5 @@ struct ReviewFlowTests {
         #expect(ReviewChoice(rawValue: "save") == .save)
         #expect(ReviewChoice(rawValue: "again") == .again)
         #expect(ReviewChoice(rawValue: "x") == nil)
-    }
-
-    @Test func watchingTheReplayChangesNothing() {
-        var flow = ReviewFlow()
-        let started = flow.choose(.replay)
-        #expect(!started)
-        #expect(flow.step == .choosing)
-        #expect(flow.canChoose)
     }
 }

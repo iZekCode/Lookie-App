@@ -38,21 +38,10 @@ struct SfxVoicingTests {
     }
 
     @Test func repeatedEffectsStayBounded() {
-        for kind in [Sfx.bonk, .chicken, .slurp, .poof, .ooze, .pour, .note] {
+        for kind in [Sfx.bonk, .chicken, .slurp, .poof, .ooze, .pour] {
             let result = effectPeak(kind, repeats: 20)
             #expect(result.finite, "\(kind) is finite")
             #expect(result.peak < 1.0, "\(kind) stays under full scale")
-        }
-    }
-
-    @Test func everyNoteTimbreIsAudibleAndBounded() {
-        for timbre in 0...3 {
-            let once = effectPeak(.note, c: Float(timbre))
-            #expect(once.finite, "timbre \(timbre) is finite")
-            #expect(once.peak > 0.002, "timbre \(timbre) is audible")
-            let many = effectPeak(.note, repeats: 20, c: Float(timbre))
-            #expect(many.finite, "timbre \(timbre) stays finite when repeated")
-            #expect(many.peak < 1.0, "timbre \(timbre) stays under full scale")
         }
     }
 

@@ -10,10 +10,9 @@ import Testing
 @testable import Rona
 
 struct PaintingTests {
-    @Test func newPaintingIsFreeformLiveAndHasNoRecording() {
+    @Test func newPaintingIsFreeformAndLive() {
         let p = Painting(paintedAt: Date(timeIntervalSince1970: 0))
         #expect(p.templateID == nil)
-        #expect(!p.hasRecording)
         #expect(!p.isDeleted)
     }
 
@@ -29,7 +28,7 @@ struct PaintingTests {
     }
 
     @Test func codableRoundTrip() throws {
-        let p = Painting(templateID: "quest-rocket", paintedAt: Date(timeIntervalSince1970: 100), hasRecording: true)
+        let p = Painting(templateID: "quest-rocket", paintedAt: Date(timeIntervalSince1970: 100))
         let data = try JSONEncoder().encode(p)
         #expect(try JSONDecoder().decode(Painting.self, from: data) == p)
     }

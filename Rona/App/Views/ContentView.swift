@@ -62,7 +62,8 @@ struct ContentView: View {
         case .templates:
             TemplatePickerView(router: router, quests: AppServices.shared.quests).transition(.opacity)
         case .instruction(let templateID):
-            GetReadyView(router: router, camera: AppServices.shared.camera, templateID: templateID)
+            GetReadyView(router: router, camera: AppServices.shared.camera, sound: AppServices.shared.sound,
+                         templateID: templateID)
                 .transition(.opacity)
         case .canvas(let templateID):
             CanvasView(router: router, camera: AppServices.shared.camera, sound: AppServices.shared.sound, templateID: templateID).transition(.opacity)
@@ -75,7 +76,7 @@ struct ContentView: View {
             ReviewHost(router: router, draftID: draftID, sync: sync, relay: AppServices.shared.camera.hands).transition(.opacity)
         case .viewPainting(let id, let origin):
             PaintingView(router: router, repository: AppServices.shared.localStore, layers: AppServices.shared.localStore,
-                         recordings: AppServices.shared.localStore, camera: AppServices.shared.camera, id: id, origin: origin)
+                         camera: AppServices.shared.camera, id: id, origin: origin)
                 .id(id)
                 .transition(.opacity)
         }

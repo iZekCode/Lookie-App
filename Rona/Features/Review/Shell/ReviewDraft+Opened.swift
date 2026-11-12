@@ -10,13 +10,11 @@ import Foundation
 import ImageIO
 
 extension ReviewDraft {
-    // Turns a painting from the gallery back into what the review page plays: the two saved layers, or, for a painting saved before layers existed, the whole picture on a plain white canvas.
-    nonisolated static func opened(whole: CGImage, layers: PaintingLayers?, recording: StrokeRecording?,
-                                   cameraTimelapse: CameraTimelapse?, now: Date = Date()) -> ReviewDraft {
+    // Turns a painting from the gallery back into what the review page shows: the two saved layers, or, for a painting saved before layers existed, the whole picture on a plain white canvas.
+    nonisolated static func opened(whole: CGImage, layers: PaintingLayers?, now: Date = Date()) -> ReviewDraft {
         let paint = layers.flatMap { decode($0.paint) } ?? whole
         let canvas = layers.flatMap { decode($0.canvas) } ?? plain(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
-        return ReviewDraft(photos: CanvasPhotos(whole: whole, canvas: canvas, paint: paint), startedAt: now, endedAt: now,
-                           recording: recording, cameraTimelapse: cameraTimelapse)
+        return ReviewDraft(photos: CanvasPhotos(whole: whole, canvas: canvas, paint: paint), startedAt: now, endedAt: now)
     }
 
     private nonisolated static func decode(_ data: Data) -> CGImage? {

@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// One painting like the review page: its process plays first, then it sits on a springy sheet to grab with a fist or a finger; the arrow goes back to where the child came from, "Ulangi" plays it again and "Hapus" beside it asks on the wooden yes or no board before removing it.
+// One painting like the review page: it hangs in its frame on a springy sheet to grab with a fist or a finger; a tap shows the arrow, which goes back to where the child came from, and "Hapus", which asks on the wooden yes or no board before removing it.
 struct PaintingView: View {
     let router: AppRouter
     let origin: ViewOrigin
@@ -17,14 +17,13 @@ struct PaintingView: View {
     @State private var audio: GrooveEngine
 
     init(router: AppRouter, repository: any GalleryRepository, layers: (any PaintingLayerStore)? = nil,
-         recordings: (any PaintingRecordingStore)? = nil, camera: CameraStage, id: Painting.ID, origin: ViewOrigin) {
+         camera: CameraStage, id: Painting.ID, origin: ViewOrigin) {
         self.router = router
         self.origin = origin
         self.camera = camera
         let audio = GrooveEngine()
         _audio = State(initialValue: audio)
-        _stage = State(initialValue: PaintingStage(id: id, repository: repository, layers: layers, recordings: recordings,
-                                                   audio: audio))
+        _stage = State(initialValue: PaintingStage(id: id, repository: repository, layers: layers, audio: audio))
     }
 
     var body: some View {
@@ -63,8 +62,8 @@ struct PaintingView: View {
 
     @ViewBuilder private var content: some View {
         if let review = stage.review {
-            ReviewView(stage: review, relay: camera.hands, audio: audio,
-                       replacesSave: .init(title: "Hapus", isDisabled: stage.page.isBusy, action: stage.askToRemove))
+            ReviewView(stage: review, relay: camera.hands, audio: audio, showsSave: false,
+                       removeIsDisabled: stage.page.isBusy, askToRemove: stage.askToRemove)
         } else {
             ZStack {
                 PageBackground()

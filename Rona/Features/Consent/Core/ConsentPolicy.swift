@@ -9,7 +9,7 @@ import Foundation
 
 // Decides if the parent must agree again; raise currentVersion when the agreement text changes.
 nonisolated enum ConsentPolicy {
-    static let currentVersion = 2
+    static let currentVersion = 3
 
     static func needsConsent(acceptedVersion: Int?, currentVersion: Int = ConsentPolicy.currentVersion) -> Bool {
         guard let acceptedVersion else { return true }

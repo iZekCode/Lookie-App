@@ -13,7 +13,7 @@ import SceneKit
 import UIKit
 import simd
 
-// The review page's brain: it plays the painting's process first, then the bare canvas stays still while the paint, on a springy see-through sheet, is held and let go; it also reads the hover-and-hold buttons and saves.
+// The review page's brain: the bare canvas stays still while the paint, on a springy see-through sheet, is held and let go; it also reads the hover-and-hold buttons and saves.
 @Observable
 final class ReviewStage {
     struct Cursor: Equatable, Identifiable {
@@ -26,7 +26,6 @@ final class ReviewStage {
     private(set) var flow = ReviewFlow()
     private(set) var cursors: [Cursor] = []
     private(set) var dwell: (id: String, progress: Double)?
-    private(set) var replay: TimelapseStage?
 
     @ObservationIgnored var onFinish: ((ReviewOutcome) -> Void)?
     @ObservationIgnored var targets: [HoverTarget] = []
@@ -56,12 +55,12 @@ final class ReviewStage {
     @ObservationIgnored private var ripples = SheetRipples()
     @ObservationIgnored private var aspect: Float = 16 / 10
     @ObservationIgnored private var halfHeight: Float = 3
+    @ObservationIgnored private var viewport = CGRect(x: 0, y: 0, width: 1, height: 1)
     @ObservationIgnored private var pointerVelocity = SIMD2<Float>.zero
     @ObservationIgnored private var pointerTime: Double = 0
     @ObservationIgnored private var meshIsFlat = false
     @ObservationIgnored private var hover = HoverDwell()
     @ObservationIgnored private var saveTask: Task<Void, Never>?
-    @ObservationIgnored private var playedFirstReplay = false
     @ObservationIgnored private lazy var texcoordSource = Self.makeTexcoords()
     @ObservationIgnored private lazy var element = Self.makeElement()
 
@@ -80,17 +79,11 @@ final class ReviewStage {
         updateMesh()
     }
 
-    // The first time the page opens, the painting's process plays at once; later opens (a screen turn, a wake-up) do not replay it.
     func start() {
         frameDriver.start()
-        guard !playedFirstReplay else { return }
-        playedFirstReplay = true
-        startReplay()
     }
 
     func stop() {
-        replay?.stop()
-        replay = nil
         frameDriver.stop()
         hands.reset()
         pointer = nil
@@ -101,16 +94,9 @@ final class ReviewStage {
 
     func ingest(_ frame: HandFrame) { hands.ingest(frame) }
 
-    var canReplay: Bool { draft.recording?.canReplay == true }
-
-    // Takes a choice from a touch or a finished hover-and-hold, also while the replay plays ("Ulangi" starts it over); the first one wins and later ones do nothing.
+    // Takes a choice from a touch or a finished hover-and-hold; the first one wins and later ones do nothing.
     func choose(_ choice: ReviewChoice) {
         guard flow.canChoose else { return }
-        stopReplay()
-        if choice == .replay {
-            if startReplay() { audio?.play(.honk) }
-            return
-        }
         let startsSave = flow.choose(choice)
         audio?.play(.honk)
         if startsSave {
@@ -118,26 +104,6 @@ final class ReviewStage {
         } else if case .finished(let outcome) = flow.step {
             onFinish?(outcome)
         }
-    }
-
-    // Closes a replay that is still playing, so a choice made during it takes over at once.
-    private func stopReplay() {
-        replay?.stop()
-        replay = nil
-    }
-
-    // Opens the replay over the painting; a hand still resting where a button was does not press anything when it ends.
-    @discardableResult
-    private func startReplay() -> Bool {
-        guard replay == nil, let recording = draft.recording, recording.canReplay else { return false }
-        let replay = TimelapseStage(recording: recording, finalImage: UIImage(cgImage: draft.photos.whole), audio: audio,
-                                    camera: draft.cameraTimelapse)
-        replay.onFinish = { [weak self] in
-            self?.replay = nil
-            self?.hover.requireRelease()
-        }
-        self.replay = replay
-        return true
     }
 
     private func save() async {
@@ -154,20 +120,25 @@ final class ReviewStage {
         }
     }
 
-    // Frames the sheet to cover the whole window, like the replay's saved picture; a sliver of the edge may be cut and the buttons sit on top.
-    func layout(size: CGSize) {
-        guard size.width > 0, size.height > 0 else { return }
+    // Frames the sheet to cover the 3D view of the given size, a sliver of its edge may be cut; `viewport` is where that view sits in the window, as shares of it, so hands and touches anywhere in the window land on the right spot of the sheet.
+    func layout(size: CGSize, viewport: CGRect = CGRect(x: 0, y: 0, width: 1, height: 1)) {
+        guard size.width > 0, size.height > 0, viewport.width > 0, viewport.height > 0 else { return }
+        self.viewport = viewport
         aspect = Float(size.width / size.height)
         let sheet = SheetSolver.size
         halfHeight = min(sheet.y * 0.5, sheet.x * 0.5 / aspect)
         cameraNode.camera?.orthographicScale = Double(halfHeight)
     }
 
+    // A point given as shares of the window, turned into a point on the sheet.
     func sheetPoint(fromView uv: SIMD2<Float>) -> SIMD2<Float> {
-        SIMD2((uv.x - 0.5) * 2 * halfHeight * aspect, (0.5 - uv.y) * 2 * halfHeight)
+        let local = (uv - SIMD2(Float(viewport.minX), Float(viewport.minY))) / viewportSize
+        return SIMD2((local.x - 0.5) * 2 * halfHeight * aspect, (0.5 - local.y) * 2 * halfHeight)
     }
 
-    private var viewToSheetScale: SIMD2<Float> { SIMD2(2 * halfHeight * aspect, -2 * halfHeight) }
+    private var viewportSize: SIMD2<Float> { SIMD2(Float(viewport.width), Float(viewport.height)) }
+
+    private var viewToSheetScale: SIMD2<Float> { SIMD2(2 * halfHeight * aspect, -2 * halfHeight) / viewportSize }
 
     // MARK: - Frame
 
@@ -182,7 +153,6 @@ final class ReviewStage {
                                         velocity: pointerVelocity * viewToSheetScale, tracking: true))
         }
 
-        if replay != nil { sheetHands = [] }
         let hovering = updateDwell(states, dt: Double(dt))
         if hovering { sheetHands.removeAll { $0.slot < 2 && $0.pose != .fist } }
 

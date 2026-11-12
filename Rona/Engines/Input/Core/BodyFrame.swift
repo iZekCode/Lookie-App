@@ -14,6 +14,7 @@ nonisolated enum BodyJoint: Int, CaseIterable, Sendable {
     case leftElbow, rightElbow
     case leftWrist, rightWrist
     case leftHip, rightHip
+    case nose
 }
 
 // One point on the body and how sure the camera is about it.

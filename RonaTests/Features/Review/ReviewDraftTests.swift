@@ -12,19 +12,13 @@ import Testing
 
 struct ReviewDraftTests {
     @Test func theSavedPaintingKeepsTheDraftIdAndIsDatedByItsEnd() {
-        let start = Date(timeIntervalSince1970: 1_000)
         let end = Date(timeIntervalSince1970: 1_300)
         let id = UUID()
         let draft = ReviewDraft.sample(templateID: "cat", now: end, id: id)
-        var changed = draft
-        changed.startedAt = start
-        changed.recording = StrokeRecording(events: [])
 
         #expect(draft.painting.id == id)
         #expect(draft.painting.templateID == "cat")
         #expect(draft.painting.paintedAt == end)
-        #expect(!draft.painting.hasRecording)
-        #expect(changed.painting.hasRecording)
         #expect(draft.painting.deletedAt == nil)
     }
 
