@@ -9,7 +9,7 @@ import Foundation
 
 // Every thing the guide can say, and the recorded clip in Resources/voice-command that says it.
 nonisolated enum GuideClip: Equatable, Sendable {
-    // Telling the child what to do
+    // Tell the child what to do
     case goal
     case raiseHand(GuideSide)
     case aimAtStart
