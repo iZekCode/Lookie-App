@@ -14,6 +14,8 @@ struct TemplateChooseView: View {
     let quest: TemplateDesign
     let onStart: (TemplateDesign) -> Void
     let onPreview: (TemplateDesign) -> Void
+    // PROTOTYPE: opens the template lab from the "+" slot.
+    var onCreate: (() -> Void)?
 
     var body: some View {
         ScrollView(showsIndicators: false) {
@@ -60,6 +62,22 @@ struct TemplateChooseView: View {
     private var grid: some View {
         let columns = Array(repeating: GridItem(.fixed(434.667 * scale), spacing: 32 * scale), count: 3)
         return LazyVGrid(columns: columns, alignment: .leading, spacing: 32 * scale) {
+            if let onCreate {
+                Button(action: onCreate) {
+                    FigureFrame(width: 434.667 * scale) {
+                        VStack(spacing: 8 * scale) {
+                            Image(systemName: "plus").font(.system(size: 90 * scale, weight: .bold))
+                            Text("Buat Sendiri").font(Theme.signFont(size: Theme.FontSize.body * scale))
+                        }
+                        .foregroundStyle(Theme.ink.opacity(0.6))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
+                    .shadow(color: .black.opacity(0.25), radius: 5.333 * scale, x: 6.667 * scale, y: 6.667 * scale)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.tapSound)
+                .accessibilityLabel("Buat Sendiri")
+            }
             ForEach(designs.filter { $0.id != quest.id }) { design in
                 Button { onPreview(design) } label: {
                     FigureFrame(width: 434.667 * scale) {

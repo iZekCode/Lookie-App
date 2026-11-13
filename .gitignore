@@ -16,3 +16,6 @@ tools/nca/runs/
 tools/nca/**/__pycache__/
 tools/nca/**/*.pt
 tools/nca/**/*.pth
+
+# Gemini key for "Buat sendiri" templates; never commit it
+Rona/Resources/GeminiKey.plist

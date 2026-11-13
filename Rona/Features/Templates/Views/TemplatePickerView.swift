@@ -9,7 +9,7 @@ import SwiftUI
 
 // Pick what to paint in two steps: a free canvas or a picture, then which picture (today's star picture is shown big, any other one opens a preview first); all are open.
 struct TemplatePickerView: View {
-    private enum Step { case mode, choose }
+    private enum Step { case mode, choose, create }
 
     let router: AppRouter
     let menu: TemplateMenu
@@ -17,6 +17,7 @@ struct TemplatePickerView: View {
 
     @State private var step: Step = .mode
     @State private var preview: TemplateDesign?
+    @State private var made: [TemplateDesign] = TemplateMakerRegistry.designs
 
     init(router: AppRouter, quests: any QuestSource, now: Date = Date()) {
         self.router = router
@@ -48,9 +49,11 @@ struct TemplatePickerView: View {
             case .mode:
                 TemplateModeView(scale: scale, onFree: { pick(.freeCanvas) }, onTemplate: { step = .choose })
             case .choose:
-                TemplateChooseView(scale: scale, designs: menu.designs, quest: quest, onStart: { pick(.template(id: $0.id)) }, onPreview: { preview = $0 })
+                TemplateChooseView(scale: scale, designs: made + menu.designs, quest: quest, onStart: { pick(.template(id: $0.id)) }, onPreview: { preview = $0 }, onCreate: { step = .create })
+            case .create:
+                TemplateMakerView(scale: scale, onStart: startMade)
             }
-            TitleSign(title: step == .mode ? "Pilih Mode" : "Pilih Template", scale: scale)
+            TitleSign(title: title, scale: scale)
                 .frame(width: size.width, alignment: .top)
             WoodBackButton(scale: scale, action: back)
                 .padding(.leading, 28 * scale)
@@ -62,7 +65,23 @@ struct TemplatePickerView: View {
         switch step {
         case .mode: router.home()
         case .choose: step = .mode
+        case .create: step = .choose
         }
+    }
+
+    private var title: LocalizedStringKey {
+        switch step {
+        case .mode: "Pilih Mode"
+        case .choose: "Pilih Template"
+        case .create: "Buat Sendiri"
+        }
+    }
+
+    // PROTOTYPE: a picture made with "Buat sendiri" joins the grid and opens on the easel.
+    private func startMade(_ design: TemplateDesign) {
+        TemplateMakerRegistry.add(design)
+        made = TemplateMakerRegistry.designs
+        pick(.template(id: design.id))
     }
 
     private func pick(_ choice: TemplateChoice) {

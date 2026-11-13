@@ -23,7 +23,7 @@ nonisolated enum TemplateCatalog {
 
     private static let byID: [String: TemplateDesign] = Dictionary(authored.map { ($0.id, $0) }) { first, _ in first }
 
-    static func design(id: String) -> TemplateDesign? { byID[id] }
+    static func design(id: String) -> TemplateDesign? { byID[id] ?? TemplateMakerRegistry.design(id: id) }
 
     // The abstract shape with this id, if it is one (old paintings store those ids).
     static func kind(id: String) -> TemplateKind? { TemplateKind(rawValue: id) }
