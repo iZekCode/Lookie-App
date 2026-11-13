@@ -122,6 +122,7 @@ final class Playground {
         strokeBook.clear()
         paintLayer.clear()
         voiceGuide = outline.flatMap { VoiceGuide(lines: $0.lines) }
+        if let guide = voiceGuide { outline?.showProgress(covered: guide.covered, finished: false) }
         guideVoice.stop()
         audio.play(.pop)
     }
@@ -251,15 +252,19 @@ final class Playground {
 
     // MARK: Voice guide
 
-    // Feeds both hands, as points on the canvas, to the guide and plays the clip it picks.
+    // Feeds both hands to the guide (the tip of each brush, and whether it is painting) and plays what it picks; the dashes light up from the same data.
     private func speakGuidance(hands: [HandState], dt: Float) {
         guard voiceGuide != nil, !isAway else { return }
+        guideVoice.advance()
         let inputs = hands.map { hand in
-            let world = easel.layout.worldPoint(hand.position, z: CanvasLayout.canvasZ)
-            return GuideHandInput(slot: hand.slot, position: SIMD2(world.x, world.y), tracking: hand.tracking)
+            let tip = buddies.first { $0.slot == hand.slot }?.toolPosition
+            let point = tip.map { SIMD2($0.x, $0.y) } ?? { let world = easel.layout.worldPoint(hand.position, z: CanvasLayout.canvasZ); return SIMD2(world.x, world.y) }()
+            return GuideHandInput(slot: hand.slot, position: point, tracking: hand.tracking,
+                                  painting: hand.tracking && BuddyMode.mode(for: hand.pose) == .paint)
         }
-        guard let cue = voiceGuide?.update(dt: dt, hands: inputs, speaking: guideVoice.isSpeaking) else { return }
-        guideVoice.play(cue)
+        let cue = voiceGuide?.update(dt: dt, hands: inputs, speaking: guideVoice.isSpeaking)
+        if let guide = voiceGuide { outline?.showProgress(covered: guide.covered, finished: guide.isFinished) }
+        if let cue { guideVoice.play(cue) }
     }
 
     // MARK: Painting

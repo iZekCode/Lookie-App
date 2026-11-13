@@ -13,6 +13,8 @@ nonisolated struct GuideHandInput: Equatable, Sendable {
     let slot: Int
     let position: SIMD2<Float>
     let tracking: Bool
+    // True while the hand is a fist, so paint is really landing.
+    let painting: Bool
 }
 
 // One hand followed over time: where it is, how fast it moves, and how long it has been gone.
@@ -21,6 +23,7 @@ nonisolated struct GuideHandTrack: Sendable {
     private(set) var position: SIMD2<Float> = .zero
     private(set) var velocity: SIMD2<Float> = .zero
     private(set) var isTracking = false
+    private(set) var painting = false
     private(set) var lostFor: Float = 0
     private var seen = false
 
@@ -34,10 +37,12 @@ nonisolated struct GuideHandTrack: Sendable {
     mutating func observe(_ input: GuideHandInput?, dt: Float) {
         guard let input, input.tracking else {
             isTracking = false
+            painting = false
             lostFor += dt
             velocity = .zero
             return
         }
+        painting = input.painting
         defer {
             isTracking = true
             lostFor = 0

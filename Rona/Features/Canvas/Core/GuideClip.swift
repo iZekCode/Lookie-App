@@ -9,22 +9,35 @@ import Foundation
 
 // Every thing the guide can say, and the recorded clip in Resources/voice-command that says it.
 nonisolated enum GuideClip: Equatable, Sendable {
-    case start
+    // Telling the child what to do
+    case goal
+    case raiseHand(GuideSide)
+    case aimAtStart
+    case makeFist
+    // Which hand a direction is for, said just before the direction
+    case hand(GuideSide)
     case move(GuideDirection, little: Bool, again: Bool)
-    case praise(Int)
-    case almostDone
-    case lineDone
+    // Cheering, each one tied to something that really happened on the line
+    case praise
+    case partDone
     case nextPart
+    case almostDone
     case finished
+    case finishedCheer
 
     var fileName: String {
         switch self {
-        case .start: "yuk-mulai-dari-sini"
-        case .praise(let count): count % 2 == 0 ? "bagus" : "hebat"
-        case .almostDone: "hampir-selesai"
-        case .lineDone: "garisnya-sudah-selesai"
+        case .goal: "yuk-ikuti-garis-putus-putusnya"
+        case .raiseHand(let side): "angkat-tangan-\(side.word)"
+        case .aimAtStart: "arahkan-ke-titik-awal"
+        case .makeFist: "genggam-tanganmu"
+        case .hand(let side): "tangan-\(side.word)"
+        case .praise: "bagus-terus-ikuti"
+        case .partDone: "hebat"
         case .nextPart: "bagian-berikutnya"
+        case .almostDone: "sedikit-lagi"
         case .finished: "hore-hebat-sekali"
+        case .finishedCheer: "kamu-berhasil"
         case .move(let direction, let little, let again): Self.moveName(direction, little: little, again: again)
         }
     }
@@ -45,8 +58,27 @@ nonisolated enum GuideClip: Equatable, Sendable {
     }
 }
 
-// A clip to play now, panned toward the side of the hand it is about (0 when it is about neither or about one hand only).
+// Clips to play one after the other, panned toward the side of the hand they are about (0 when about neither or about one hand only).
 nonisolated struct GuideCue: Equatable, Sendable {
-    let clip: GuideClip
+    let clips: [GuideClip]
     let pan: Float
+
+    init(clips: [GuideClip], pan: Float = 0) {
+        self.clips = clips
+        self.pan = pan
+    }
+
+    // The clip that carries the meaning; a hand name in front of it is only there to say who it is for.
+    var clip: GuideClip {
+        clips.first { if case .hand = $0 { false } else { true } } ?? clips[0]
+    }
+
+    // The hand the cue names, if it names one.
+    var namedSide: GuideSide? {
+        for clip in clips {
+            if case .hand(let side) = clip { return side }
+            if case .raiseHand(let side) = clip { return side }
+        }
+        return nil
+    }
 }

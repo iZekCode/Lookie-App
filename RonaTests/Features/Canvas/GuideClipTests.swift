@@ -11,7 +11,8 @@ import Testing
 
 struct GuideClipTests {
     private var everyClip: [GuideClip] {
-        var clips: [GuideClip] = [.start, .almostDone, .lineDone, .nextPart, .finished, .praise(0), .praise(1)]
+        var clips: [GuideClip] = [.goal, .aimAtStart, .makeFist, .praise, .partDone, .nextPart, .almostDone, .finished, .finishedCheer]
+        for side in [GuideSide.left, .right] { clips += [.raiseHand(side), .hand(side)] }
         for direction in GuideDirection.allCases {
             for little in [false, true] {
                 for again in [false, true] { clips.append(.move(direction, little: little, again: again)) }
@@ -30,9 +31,23 @@ struct GuideClipTests {
         #expect(GuideClip.move(.south, little: true, again: true).fileName == "terus-turun-sedikit-lagi")
     }
 
-    @Test func praiseTakesTurns() {
-        #expect(GuideClip.praise(0).fileName != GuideClip.praise(1).fileName)
-        #expect(GuideClip.praise(2).fileName == GuideClip.praise(0).fileName)
+    @Test func handClipsNameTheSide() {
+        #expect(GuideClip.hand(.right).fileName == "tangan-kanan")
+        #expect(GuideClip.hand(.left).fileName == "tangan-kiri")
+        #expect(GuideClip.raiseHand(.right).fileName == "angkat-tangan-kanan")
+        #expect(GuideClip.raiseHand(.left).fileName == "angkat-tangan-kiri")
+    }
+
+    @Test func slotZeroIsTheLeftHand() {
+        #expect(GuideSide(slot: 0) == .left)
+        #expect(GuideSide(slot: 1) == .right)
+    }
+
+    @Test func aCueIsKnownByItsMainClipNotByTheHandNameInFront() {
+        let cue = GuideCue(clips: [.hand(.left), .move(.east, little: false, again: false)])
+        #expect(cue.clip == .move(.east, little: false, again: false))
+        #expect(cue.namedSide == .left)
+        #expect(GuideCue(clips: [.praise]).namedSide == nil)
     }
 
     // Looks in the app itself, as the player does, so it also works on Xcode Cloud where the source files are missing.

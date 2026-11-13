@@ -13,7 +13,7 @@ struct GuideHandTrackTests {
     private let dt: Float = 1.0 / 30
 
     private func input(_ x: Float, _ y: Float, tracking: Bool = true) -> GuideHandInput {
-        GuideHandInput(slot: 0, position: SIMD2(x, y), tracking: tracking)
+        GuideHandInput(slot: 0, position: SIMD2(x, y), tracking: tracking, painting: true)
     }
 
     @Test func aNewHandAppearsWhereItIsWithoutRushingIn() {
