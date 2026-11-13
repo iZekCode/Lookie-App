@@ -15,21 +15,24 @@ nonisolated final class CameraPreviewLayer: AVCaptureVideoPreviewLayer {
     // Keeps the camera picture upright when the iPad is turned around; safe to call often.
     func followDeviceRotation() {
         if let rotation {
-            apply(rotation.videoRotationAngleForHorizonLevelPreview)
+            _ = apply(rotation.videoRotationAngleForHorizonLevelPreview)
             return
         }
-        guard let device = (session?.inputs.first as? AVCaptureDeviceInput)?.device else { return }
+        guard connection != nil,
+              let device = (session?.inputs.first as? AVCaptureDeviceInput)?.device else { return }
         let coordinator = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: self)
+        guard apply(coordinator.videoRotationAngleForHorizonLevelPreview) else { return }
         rotation = coordinator
-        apply(coordinator.videoRotationAngleForHorizonLevelPreview)
         rotationObserver = coordinator.observe(\.videoRotationAngleForHorizonLevelPreview) { [weak self] coordinator, _ in
             let angle = coordinator.videoRotationAngleForHorizonLevelPreview
-            DispatchQueue.main.async { self?.apply(angle) }
+            DispatchQueue.main.async { _ = self?.apply(angle) }
         }
     }
 
-    private func apply(_ angle: CGFloat) {
-        guard let connection, connection.isVideoRotationAngleSupported(angle) else { return }
+    @discardableResult
+    private func apply(_ angle: CGFloat) -> Bool {
+        guard let connection, connection.isVideoRotationAngleSupported(angle) else { return false }
         connection.videoRotationAngle = angle
+        return true
     }
 }
