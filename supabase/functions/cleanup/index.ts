@@ -25,11 +25,12 @@ Deno.serve(async (req) => {
   const admin = createClient(Deno.env.get("SUPABASE_URL")!, serviceKey, { auth: { persistSession: false } });
 
   const purged = await purgeTombstones(admin);
+  const templates = await purgeTemplateRows(admin);
   const users = await deleteAbandonedUsers(admin);
-  const failed = purged.error ?? users.error;
+  const failed = purged.error ?? templates.error ?? users.error;
 
   return Response.json(
-    { purgedPaintings: purged.count, deletedUsers: users.count, error: failed ?? null },
+    { purgedPaintings: purged.count, purgedTemplates: templates.count, deletedUsers: users.count, error: failed ?? null },
     { status: failed ? 500 : 200 },
   );
 });
@@ -56,6 +57,18 @@ async function purgeTombstones(admin: ReturnType<typeof createClient>): Promise<
     count += rows.length;
   }
   return { count };
+}
+
+// Child-made templates have no files, so old tombstones are just deleted; the request log only needs the last day.
+async function purgeTemplateRows(admin: ReturnType<typeof createClient>): Promise<Result> {
+  const { count, error } = await admin
+    .from("custom_templates")
+    .delete({ count: "exact" })
+    .lt("deleted_at", daysAgo(TOMBSTONE_DAYS));
+  if (error) return { count: 0, error: "Could not delete template tombstones" };
+  const { error: logError } = await admin.from("template_generations").delete().lt("created_at", daysAgo(2));
+  if (logError) return { count: count ?? 0, error: "Could not trim the template request log" };
+  return { count: count ?? 0 };
 }
 
 // A user who never saved a painting can still have an orphaned upload, so their folder is cleared too.

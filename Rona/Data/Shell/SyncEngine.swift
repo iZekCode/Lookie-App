@@ -12,6 +12,7 @@ actor SyncEngine {
     private let local: any LocalSyncStore
     private let remote: any RemoteGallery
     private let uploader: any ImageUploader
+    private let templates: TemplateSync?
     private let backoff: Backoff
     private let maxAttempts: Int
     private let sleep: @Sendable (TimeInterval) async -> Void
@@ -22,7 +23,7 @@ actor SyncEngine {
     private var again = false
     private var uploadFailures: [Painting.ID: Int] = [:]
 
-    init(local: any LocalSyncStore, remote: any RemoteGallery, uploader: any ImageUploader,
+    init(local: any LocalSyncStore, remote: any RemoteGallery, uploader: any ImageUploader, templates: TemplateSync? = nil,
          backoff: Backoff = .standard, maxAttempts: Int = 6,
          sleep: @escaping @Sendable (TimeInterval) async -> Void = { seconds in
              try? await Task.sleep(for: .seconds(seconds))
@@ -30,6 +31,7 @@ actor SyncEngine {
         self.local = local
         self.remote = remote
         self.uploader = uploader
+        self.templates = templates
         self.backoff = backoff
         self.maxAttempts = maxAttempts
         self.sleep = sleep
@@ -85,9 +87,15 @@ actor SyncEngine {
 
     // MARK: One pass
 
-    // Does one round of backup; true when everything went through.
+    // Does one round of backup, child-made templates first; true when everything went through.
     private func syncOnce() async -> Bool {
         let started = generation
+        let templatesOK = await templates?.syncOnce() ?? true
+        guard generation == started else { return true }
+        return await syncPaintings(started: started) && templatesOK
+    }
+
+    private func syncPaintings(started: Int) async -> Bool {
         do {
             let theirs = try await remote.allPaintings()
             let snapshot = try await currentSnapshot()

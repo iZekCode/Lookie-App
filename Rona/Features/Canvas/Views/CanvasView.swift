@@ -19,11 +19,12 @@ struct CanvasView: View {
     @State private var keepsCamera = false
     @State private var reveal = ButtonReveal()
 
-    init(router: AppRouter, camera: CameraStage, sound: SoundBoard? = nil, templateID: String?) {
+    init(router: AppRouter, camera: CameraStage, sound: SoundBoard? = nil, templateID: String?,
+         lookup: (String) -> TemplateDesign? = TemplateCatalog.design(id:)) {
         self.router = router
         self.camera = camera
         _playground = State(initialValue: PlaygroundShelf.shared.take(templateID: templateID)
-            ?? Playground(templateID: templateID, sound: sound))
+            ?? Playground(templateID: templateID, sound: sound, lookup: lookup))
     }
 
     var body: some View {

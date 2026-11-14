@@ -10,7 +10,8 @@ import Testing
 @testable import Rona
 
 // Needs a running local Supabase (`supabase start`) and TEST_RUNNER_SUPABASE_INTEGRATION=1, otherwise skipped.
-@Suite(.enabled(if: ProcessInfo.processInfo.environment["SUPABASE_INTEGRATION"] != nil))
+// The tests share one login on the device, so they run one after another.
+@Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["SUPABASE_INTEGRATION"] != nil))
 struct SupabaseRepositoriesIntegrationTests {
     @Test func paintingAndStatsRoundTripThroughSupabase() async throws {
         let client = SupabaseConfig.makeClient()
@@ -42,5 +43,24 @@ struct SupabaseRepositoriesIntegrationTests {
         #expect(try await gallery.paintings().isEmpty)
         let unknown = UUID()
         await #expect(throws: GalleryStoreError.notFound(unknown)) { try await gallery.delete(id: unknown) }
+    }
+
+    @Test func customTemplateRoundTripsThroughSupabase() async throws {
+        let client = SupabaseConfig.makeClient()
+        let state = try await SupabaseAuthService(client: client).signInAnonymously()
+        guard case .signedIn(let userID, _) = state else { Issue.record("not signed in"); return }
+        try await SupabaseProfileRepository(client: client)
+            .record(ConsentRecord(acceptedAt: Date(timeIntervalSince1970: 1_000), version: 1), for: userID)
+        let remote = SupabaseTemplateRepository(client: client)
+        var template = CustomTemplate(title: "Kucing", paths: ["M 600 300 L 700 200 L 800 300"], eyes: [[720, 450]],
+                                      createdAt: Date(timeIntervalSince1970: 1_762_300_000))
+
+        try await remote.push(template)
+        try await remote.push(template)
+        #expect(try await remote.allTemplates() == [template])
+
+        template.deletedAt = Date(timeIntervalSince1970: 1_762_400_000)
+        try await remote.push(template)
+        #expect(try await remote.allTemplates() == [template])
     }
 }
