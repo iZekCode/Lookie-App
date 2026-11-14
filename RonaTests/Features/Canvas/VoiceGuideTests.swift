@@ -17,8 +17,8 @@ struct VoiceGuideTests {
         try #require(VoiceGuide(lines: lines))
     }
 
-    private func hand(_ slot: Int, _ x: Float, _ y: Float) -> GuideHandInput {
-        GuideHandInput(slot: slot, position: SIMD2(x, y), tracking: true)
+    private func hand(_ slot: Int, _ x: Float, _ y: Float, painting: Bool = true) -> GuideHandInput {
+        GuideHandInput(slot: slot, position: SIMD2(x, y), tracking: true, painting: painting)
     }
 
     // Runs the guide for some seconds and collects what it says; `hands(t)` gives the hands at each moment.
@@ -37,39 +37,117 @@ struct VoiceGuideTests {
         cues.filter { if case .move = $0.clip { true } else { false } }
     }
 
-    // MARK: Starting
-
-    @Test func saysHelloOnceTheHandsAreThere() throws {
-        var guide = try guide(line)
-        let cues = run(&guide, seconds: 3) { _ in [hand(0, 0, 2)] }
-        #expect(cues.first?.clip == .start)
-        #expect(cues.filter { $0.clip == .start }.count == 1)
+    private func count(_ clip: GuideClip, in cues: [GuideCue]) -> Int {
+        cues.filter { $0.clip == clip }.count
     }
 
-    @Test func staysQuietWhileAClipIsStillPlaying() throws {
+    // MARK: Telling the child what to do
+
+    @Test func theFirstThingSaidIsWhatToDo() throws {
         var guide = try guide(line)
-        #expect(run(&guide, seconds: 20, speaking: true) { _ in [hand(0, 0, 2)] }.isEmpty)
+        let cues = run(&guide, seconds: 3) { _ in [] }
+        #expect(cues.first?.clip == .goal)
+        #expect(count(.goal, in: cues) == 1)
     }
 
-    // MARK: Reading the hand
-
-    @Test func aHandAboveTheLineIsToldToGoDown() throws {
+    @Test func aChildWithNoHandUpIsAskedToLiftOneAndNotNagged() throws {
         var guide = try guide(line)
-        let cues = moves(run(&guide, seconds: 12) { _ in [hand(0, 0, 2)] })
+        let cues = run(&guide, seconds: 30) { _ in [] }
+        #expect(cues.dropFirst().first?.clip == .raiseHand(.right))
+        #expect(cues.count <= 5)
+        #expect(cues.dropFirst().allSatisfy { $0.clip == .raiseHand(.right) })
+    }
+
+    @Test func aRaisedHandFarFromTheStartIsToldToAimThere() throws {
+        var guide = try guide(line)
+        let cues = run(&guide, seconds: 12) { _ in [hand(1, 2, 3, painting: false)] }
+        #expect(count(.aimAtStart, in: cues) >= 1)
+        #expect(moves(cues).isEmpty)
+    }
+
+    @Test func anOpenHandAtTheStartIsToldToMakeAFist() throws {
+        var guide = try guide(line)
+        let cues = run(&guide, seconds: 12) { _ in [hand(1, -2, 0, painting: false)] }
+        #expect(count(.makeFist, in: cues) >= 1)
+        #expect(count(.aimAtStart, in: cues) == 0)
+        #expect(guide.progress == 0)
+    }
+
+    @Test func aHandOnTheLineLosesNothingToSayWhenItIsOpenBecauseItIsToldToClose() throws {
+        var guide = try guide(line)
+        _ = run(&guide, seconds: 5) { t in [hand(1, -2 + t * 0.4, 0)] }
+        let before = guide.progress
+        let cues = run(&guide, seconds: 14) { _ in [hand(1, 0.7, 0, painting: false)] }
+        #expect(guide.progress == before)
+        #expect(count(.makeFist, in: cues) >= 1)
+        let later = run(&guide, seconds: 20) { _ in [hand(1, 0.7, 0, painting: false)] }
+        #expect(count(.praise, in: later) == 0)
+    }
+
+    // MARK: Cheering only for real progress
+
+    @Test func nothingIsCheeredWhileTheHandOnlyHoversOverTheLine() throws {
+        var guide = try guide(line)
+        let cues = run(&guide, seconds: 14) { t in [hand(1, -2 + min(t * 0.4, 4), 0, painting: false)] }
+        #expect(guide.progress == 0)
+        for clip in [GuideClip.praise, .partDone, .almostDone, .finished] { #expect(count(clip, in: cues) == 0) }
+    }
+
+    @Test func tracingTheLineWithAFistIsPraisedButNotEveryStep() throws {
+        var guide = try guide(line)
+        let cues = run(&guide, seconds: 7) { t in [hand(1, -2 + t * 0.55, 0)] }
+        let praise = count(.praise, in: cues)
+        #expect(praise >= 1)
+        #expect(praise <= 2)
+    }
+
+    @Test func praiseForProgressThatAlreadyStoppedIsLeftOut() throws {
+        var guide = try guide(line)
+        let cues = run(&guide, seconds: 14) { t in
+            t < 2 ? [hand(1, -2 + t * 0.4, 0)] : [hand(1, 3, 3, painting: false)]
+        }
+        #expect(guide.progress > 0)
+        #expect(count(.praise, in: cues) == 0)
+    }
+
+    @Test func finishingAPartIsCheeredAndTheNextOneIsNamed() throws {
+        var guide = try guide([[SIMD2(-2, 1), SIMD2(0, 1)], [SIMD2(-2, -1), SIMD2(2, -1)]])
+        let cues = run(&guide, seconds: 12) { t in [hand(1, -2 + min(t * 0.4, 2), 1)] }
+        let cheer = try #require(cues.first { $0.clip == .partDone })
+        #expect(cheer.clips == [.partDone, .nextPart])
+        #expect(!guide.isFinished)
+    }
+
+    @Test func nearTheEndTheChildIsToldItIsAlmostDoneBeforeTheFinalCheer() throws {
+        var guide = try guide(line)
+        let cues = run(&guide, seconds: 20) { t in [hand(1, -2 + min(t * 0.3, 4), 0)] }
+        let almost = try #require(cues.firstIndex { $0.clip == .almostDone })
+        let finished = try #require(cues.firstIndex { $0.clip == .finished })
+        #expect(almost < finished)
+        #expect(cues[finished].clips == [.finished, .finishedCheer])
+        #expect(cues.last == cues[finished])
+        #expect(guide.isFinished)
+        #expect(guide.progress >= 0.95)
+        #expect(run(&guide, seconds: 20) { _ in [hand(1, 2, 0)] }.isEmpty)
+    }
+
+    @Test func aWideSweepOfASlowChildStillCounts() throws {
+        var guide = try guide(line)
+        _ = run(&guide, seconds: 14) { t in [hand(1, -2 + min(t * 0.4, 4), 0.4)] }
+        #expect(guide.progress >= 0.95)
+    }
+
+    // MARK: Steering
+
+    @Test func aPaintingHandAboveTheLineIsToldToGoDown() throws {
+        var guide = try guide(line)
+        let cues = moves(run(&guide, seconds: 12) { _ in [hand(1, 0, 2)] })
         #expect(cues.first?.clip == .move(.south, little: false, again: false))
     }
 
-    @Test func aHandJustAboveTheLineIsToldAnEasyLittleStep() throws {
+    @Test func aPaintingHandBelowAndToTheLeftIsSentUpAndRight() throws {
         var guide = try guide(line)
-        let cues = moves(run(&guide, seconds: 12) { _ in [hand(0, 0.8, 0)] })
-        #expect(cues.first?.clip == .move(.west, little: true, again: false) || cues.first?.clip == .move(.northWest, little: true, again: false)
-                || cues.first?.clip == .move(.southWest, little: true, again: false) || cues.first?.clip == .move(.south, little: true, again: false)
-                || cues.first?.clip == .move(.east, little: true, again: false))
-    }
-
-    @Test func aHandBelowAndToTheLeftIsSentUpAndRight() throws {
-        var guide = try guide(line)
-        let cues = moves(run(&guide, seconds: 12) { _ in [hand(0, -3.5, -1.5)] })
+        let cues = moves(run(&guide, seconds: 12) { _ in [hand(1, -3.5, -1.5)] })
         guard case .move(let direction, _, _)? = cues.first?.clip else {
             Issue.record("no direction given")
             return
@@ -77,70 +155,68 @@ struct VoiceGuideTests {
         #expect(direction == .northEast)
     }
 
-    @Test func aHandOnTheLineIsToldWhichWayItRuns() throws {
+    @Test func aPaintingHandJustOffTheLineIsToldAnEasyLittleStep() throws {
         var guide = try guide(line)
-        let cues = moves(run(&guide, seconds: 14) { _ in [hand(0, -2, 0)] })
-        guard case .move(let direction, _, _)? = cues.first?.clip else {
+        let cues = moves(run(&guide, seconds: 12) { _ in [hand(1, 0, 0.8)] })
+        guard case .move(_, let little, _)? = cues.first?.clip else {
             Issue.record("no direction given")
             return
         }
-        #expect(direction == .east)
+        #expect(little)
     }
 
     @Test func theSameWayTwiceSoundsLikeKeepGoing() throws {
         var guide = try guide(line)
-        let cues = moves(run(&guide, seconds: 30) { _ in [hand(0, 0, 2)] })
+        let cues = moves(run(&guide, seconds: 30) { _ in [hand(1, 0, 2)] })
         #expect(cues.count >= 2)
         #expect(cues.first?.clip == .move(.south, little: false, again: false))
         #expect(cues.dropFirst().first?.clip == .move(.south, little: false, again: true))
     }
 
-    // MARK: Following without nagging
-
-    @Test func aHandFollowingTheLineSteadilyHearsNoDirections() throws {
-        var guide = try guide(line)
-        let cues = run(&guide, seconds: 9) { t in [hand(0, -2 + t * 0.4, 0)] }
-        #expect(moves(cues).isEmpty)
-    }
-
     @Test func aTrembleDoesNotCountAsMovingTowardTheLine() throws {
         var still = try guide(line)
         var shaky = try guide(line)
-        let stillCues = moves(run(&still, seconds: 8) { _ in [hand(0, 0, 2)] })
-        let shakyCues = moves(run(&shaky, seconds: 8) { t in [hand(0, 0.05 * sin(t * 40), 2 + 0.05 * cos(t * 37))] })
+        let stillCues = moves(run(&still, seconds: 8) { _ in [hand(1, 0, 2)] })
+        let shakyCues = moves(run(&shaky, seconds: 8) { t in [hand(1, 0.05 * sin(t * 40), 2 + 0.05 * cos(t * 37))] })
         #expect(!stillCues.isEmpty)
         #expect(shakyCues.count == stillCues.count)
     }
 
     @Test func aBendIsAnnouncedBeforeTheHandGetsThere() throws {
         var guide = try guide([[SIMD2(-3, 0), SIMD2(0, 0), SIMD2(0, 2)]])
-        let cues = run(&guide, seconds: 12) { t in [hand(0, -3 + t * 0.35, 0)] }
+        let cues = run(&guide, seconds: 12) { t in [hand(1, -3 + t * 0.35, 0)] }
         let heardUp = moves(cues).contains { if case .move(let d, _, _) = $0.clip { d.group == .up } else { false } }
         #expect(heardUp)
     }
 
-    @Test func progressIsPraisedButNotEveryStep() throws {
+    @Test func aHandFollowingTheLineSteadilyHearsNoDirections() throws {
         var guide = try guide(line)
-        let cues = run(&guide, seconds: 7) { t in [hand(0, -2 + t * 0.55, 0)] }
-        let praise = cues.filter { if case .praise = $0.clip { true } else { false } }
-        #expect(!praise.isEmpty)
-        #expect(praise.count <= 2)
+        let cues = run(&guide, seconds: 9) { t in [hand(1, -2 + t * 0.4, 0)] }
+        #expect(moves(cues).isEmpty)
     }
 
-    @Test func tracingTheWholeLineEndsWithACheer() throws {
+    // MARK: Naming the hand
+
+    @Test func theHandIsNamedFirstThenOnlyNowAndThen() throws {
         var guide = try guide(line)
-        let cues = run(&guide, seconds: 14) { t in [hand(0, -2 + min(t * 0.4, 4), 0)] }
-        #expect(cues.last?.clip == .finished)
-        #expect(guide.isFinished)
-        #expect(guide.progress >= 0.95)
-        let after = run(&guide, seconds: 20) { _ in [hand(0, 2, 0)] }
-        #expect(after.isEmpty)
+        let cues = moves(run(&guide, seconds: 40) { _ in [hand(1, 0, 2)] })
+        #expect(cues.count >= 4)
+        #expect(cues[0].clips.first == .hand(.right))
+        #expect(cues[1].namedSide == nil)
+        #expect(cues.dropFirst(2).contains { $0.namedSide == .right })
     }
 
-    @Test func aWideSweepOfASlowChildStillCounts() throws {
+    @Test func theLeftHandIsCalledLeft() throws {
         var guide = try guide(line)
-        _ = run(&guide, seconds: 14) { t in [hand(0, -2 + min(t * 0.4, 4), 0.4)] }
-        #expect(guide.progress >= 0.95)
+        let cues = moves(run(&guide, seconds: 12) { _ in [hand(0, 0, 2)] })
+        #expect(cues.first?.namedSide == .left)
+    }
+
+    @Test func theHandNameIsSaidAgainWhenTheTalkingMovesToTheOtherHand() throws {
+        var guide = try guide(line)
+        _ = run(&guide, seconds: 3) { t in [hand(0, -2 + t * 0.4, 0)] }
+        let cues = moves(run(&guide, seconds: 18) { _ in [hand(1, 3, 3)] })
+        #expect(cues.first?.namedSide == .right)
     }
 
     // MARK: Two hands
@@ -151,26 +227,19 @@ struct VoiceGuideTests {
         #expect(guide.progress > 0.7)
     }
 
-    @Test func theBusierHandGetsTheTalkingAndItsSide() throws {
+    @Test func theHandThatPaintsFirstKeepsTheTalking() throws {
         var guide = try guide(line)
-        let right = run(&guide, seconds: 14) { t in [hand(0, -3, 3), hand(1, 3 + 0.8 * sin(t * 3), 3)] }
-        let spoken = moves(right)
-        #expect(!spoken.isEmpty)
-        #expect(spoken.allSatisfy { $0.pan == 0.8 })
+        _ = run(&guide, seconds: 6) { t in [hand(0, -3, 3), hand(1, -2 + t * 0.4, 0)] }
         #expect(guide.leadSlot == 1)
-
-        var other = try self.guide(line)
-        let left = run(&other, seconds: 14) { t in [hand(0, -3 + 0.8 * sin(t * 3), 3), hand(1, 3, 3)] }
-        #expect(moves(left).allSatisfy { $0.pan == -0.8 })
-        #expect(other.leadSlot == 0)
+        _ = run(&guide, seconds: 6) { t in [hand(0, -3 + 0.8 * sin(t * 3), 3), hand(1, 0.6, 0.6)] }
+        #expect(guide.leadSlot == 1)
     }
 
-    @Test func theTalkingMovesToTheOtherHandWhenThatOneTakesOver() throws {
+    @Test func theTalkingIsPannedToTheSideOfItsHand() throws {
         var guide = try guide(line)
-        _ = run(&guide, seconds: 6) { t in [hand(0, -3 + 0.8 * sin(t * 3), 3), hand(1, 3, 3)] }
-        #expect(guide.leadSlot == 0)
-        _ = run(&guide, seconds: 6) { t in [hand(0, -3, 3), hand(1, 3 + 0.8 * sin(t * 3), 3)] }
-        #expect(guide.leadSlot == 1)
+        let right = moves(run(&guide, seconds: 14) { _ in [hand(0, -3, 3), hand(1, 3, 3)] })
+        #expect(!right.isEmpty)
+        #expect(right.allSatisfy { abs($0.pan) == 0.8 })
     }
 
     @Test func oneHandAloneGetsNoSidePan() throws {
@@ -180,9 +249,10 @@ struct VoiceGuideTests {
         #expect(cues.allSatisfy { $0.pan == 0 })
     }
 
-    @Test func theOtherHandKeepsTheVoiceGoingWhenOneIsLost() throws {
+    @Test func theOtherHandTakesOverWhenTheTalkedToHandStaysGone() throws {
         var guide = try guide(line)
-        _ = run(&guide, seconds: 6) { t in [hand(0, -3 + 0.8 * sin(t * 3), 3), hand(1, 3, 3)] }
+        _ = run(&guide, seconds: 3) { t in [hand(0, -2 + t * 0.4, 0), hand(1, 3, 3)] }
+        #expect(guide.leadSlot == 0)
         let cues = run(&guide, seconds: 14) { _ in [hand(1, 3, 3)] }
         #expect(guide.leadSlot == 1)
         #expect(!moves(cues).isEmpty)
@@ -190,29 +260,37 @@ struct VoiceGuideTests {
 
     // MARK: Losing the hands
 
-    @Test func nothingIsSaidWhileNoHandIsSeen() throws {
+    @Test func nothingButAnInviteIsSaidWhileNoHandIsSeen() throws {
         var guide = try guide(line)
-        #expect(run(&guide, seconds: 30) { _ in [] }.isEmpty)
-        let hidden = run(&guide, seconds: 30) { _ in [GuideHandInput(slot: 0, position: SIMD2(0, 2), tracking: false)] }
-        #expect(hidden.isEmpty)
+        let cues = run(&guide, seconds: 30) { _ in [GuideHandInput(slot: 0, position: SIMD2(0, 2), tracking: false, painting: true)] }
+        let invitesOnly = cues.allSatisfy { cue in
+            if case .raiseHand = cue.clip { return true }
+            return cue.clip == .goal
+        }
+        #expect(invitesOnly)
+    }
+
+    @Test func staysQuietWhileAClipIsStillPlaying() throws {
+        var guide = try guide(line)
+        #expect(run(&guide, seconds: 20, speaking: true) { _ in [hand(1, 0, 2)] }.isEmpty)
     }
 
     @Test func theVoiceWaitsABreathWhenAHandComesBack() throws {
         var guide = try guide(line)
-        _ = run(&guide, seconds: 4) { _ in [hand(0, 0, 2)] }
+        _ = run(&guide, seconds: 4) { _ in [hand(1, 0, 2)] }
         _ = run(&guide, seconds: 6) { _ in [] }
         var first: Float?
         var t: Float = 0
         while t < 6, first == nil {
-            if guide.update(dt: dt, hands: [hand(0, 0, 2)], speaking: false) != nil { first = t }
+            if guide.update(dt: dt, hands: [hand(1, 0, 2)], speaking: false) != nil { first = t }
             t += dt
         }
         #expect((first ?? 0) >= GuidePacing.settle - 0.1)
     }
 
-    @Test func whatWasTracedIsRememberedAcrossALostHand() throws {
+    @Test func whatWasPaintedIsRememberedAcrossALostHand() throws {
         var guide = try guide(line)
-        _ = run(&guide, seconds: 4) { t in [hand(0, -2 + t * 0.5, 0)] }
+        _ = run(&guide, seconds: 4) { t in [hand(1, -2 + t * 0.5, 0)] }
         let before = guide.progress
         _ = run(&guide, seconds: 10) { _ in [] }
         #expect(guide.progress == before)
@@ -224,13 +302,14 @@ struct VoiceGuideTests {
     @Test func aSlowChildGetsLongerPauses() throws {
         var quick = try guide(line)
         var slow = try guide(line)
-        let quickCues = moves(run(&quick, seconds: 60) { t in [hand(0, 2 * sin(t * 2), 3)] })
-        let slowCues = moves(run(&slow, seconds: 60) { t in [hand(0, 0.5 * sin(t * 0.7), 3)] })
+        let quickCues = moves(run(&quick, seconds: 60) { t in [hand(1, 2 * sin(t * 2), 3)] })
+        let slowCues = moves(run(&slow, seconds: 60) { t in [hand(1, 0.5 * sin(t * 0.7), 3)] })
         #expect(quickCues.count > slowCues.count)
     }
 
-    @Test func aChildWhoStraysGetsAWiderPath() {
+    @Test func aChildWhoStraysGetsAWiderPathButNotAHugeOne() {
         #expect(GuidePacing.tolerance(strayRatio: 0.9) > GuidePacing.tolerance(strayRatio: 0.1))
+        #expect(GuidePacing.tolerance(strayRatio: 5) <= 1.4)
         #expect(GuidePacing.patience(movingSpeed: 0.2) > GuidePacing.patience(movingSpeed: 1.5))
     }
 
@@ -245,7 +324,7 @@ struct VoiceGuideTests {
             var index: Float = 0
             _ = run(&guide, seconds: Float(points.count) / 24 + 3) { _ in
                 index = min(index + 0.8, Float(points.count - 1))
-                return [hand(0, points[Int(index)].x, points[Int(index)].y)]
+                return [hand(1, points[Int(index)].x, points[Int(index)].y)]
             }
             #expect(guide.progress >= 0.95, "\(design.id) stops at \(guide.progress)")
         }

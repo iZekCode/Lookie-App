@@ -113,7 +113,10 @@ nonisolated final class PoseTracker: NSObject, AVCaptureVideoDataOutputSampleBuf
         sessionQueue.async {
             let ok = self.configureIfNeeded()
             if ok && !self.session.isRunning { self.session.startRunning() }
-            Task { @MainActor in completion(ok ? .running : .unavailable) }
+            Task { @MainActor in
+                if ok { self.previewLayer.followDeviceRotation() }
+                completion(ok ? .running : .unavailable)
+            }
         }
     }
 

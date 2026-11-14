@@ -8,33 +8,51 @@
 import AVFoundation
 import os
 
-// Plays the recorded guide clips from Resources/voice-command, one at a time, on the side of the hand they are about; the voice command slider on the settings board sets how loud.
+// Plays the recorded guide clips from Resources/voice-command, one after the other, on the side of the hand they are about; the voice command slider on the settings board sets how loud.
 final class GuideVoice {
     private var players: [String: AVAudioPlayer] = [:]
     private var current: AVAudioPlayer?
+    private var waiting: [AVAudioPlayer] = []
     private var volume: Float = 1
 
-    var isSpeaking: Bool { current?.isPlaying ?? false }
+    // True from the first clip of a cue until the last one has finished, so the guide never talks over itself.
+    var isSpeaking: Bool { (current?.isPlaying ?? false) || !waiting.isEmpty }
 
     func setVolume(_ level: Float) {
         volume = min(max(level, 0), 1)
         current?.volume = volume
     }
 
-    // Starts the clip; whatever was still playing is cut off.
+    // Starts the cue's clips one after the other; whatever was still playing is cut off.
     func play(_ cue: GuideCue) {
         stop()
-        guard let player = player(for: cue.clip.fileName) else { return }
-        player.pan = cue.pan
+        pan = cue.pan
+        waiting = cue.clips.compactMap { player(for: $0.fileName) }
+        playNext()
+    }
+
+    // Called every frame; moves on to the next clip of the cue when the one before has ended.
+    func advance() {
+        guard !waiting.isEmpty, !(current?.isPlaying ?? false) else { return }
+        playNext()
+    }
+
+    func stop() {
+        waiting = []
+        current?.stop()
+        current = nil
+    }
+
+    private var pan: Float = 0
+
+    private func playNext() {
+        guard !waiting.isEmpty else { return }
+        let player = waiting.removeFirst()
+        player.pan = pan
         player.volume = volume
         player.currentTime = 0
         player.play()
         current = player
-    }
-
-    func stop() {
-        current?.stop()
-        current = nil
     }
 
     private func player(for name: String) -> AVAudioPlayer? {
