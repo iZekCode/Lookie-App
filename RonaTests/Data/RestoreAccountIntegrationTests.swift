@@ -10,8 +10,8 @@ import Supabase
 import Testing
 @testable import Rona
 
-// A guest iPad moves to an existing account on a real local Supabase; needs `supabase start` and TEST_RUNNER_SUPABASE_INTEGRATION=1.
-// The Apple step itself cannot run locally (it needs a real Apple token), so the test swaps the session with the saved one.
+// A guest iPad signs in to an existing account on a real local Supabase; needs `supabase start` and TEST_RUNNER_SUPABASE_INTEGRATION=1.
+// The Apple step itself cannot run locally (it needs a real Apple token), so the test signs in again with the saved session.
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["SUPABASE_INTEGRATION"] != nil))
 struct RestoreAccountIntegrationTests {
     private struct StoredConsent: Decodable {
@@ -34,7 +34,6 @@ struct RestoreAccountIntegrationTests {
         let engine = SyncEngine(local: store, remote: remote, uploader: uploader,
                                 backoff: Backoff(first: 1, ceiling: 2), maxAttempts: 3)
         uploader.setOnFinish { id, success in Task { await engine.imageUploadFinished(id, success: success) } }
-        await engine.enable()
         return Device(store: store, engine: engine, folder: folder)
     }
 
@@ -47,11 +46,6 @@ struct RestoreAccountIntegrationTests {
         Issue.record("timed out waiting for: \(what)")
     }
 
-    private func userID(_ state: AuthState) -> UUID? {
-        if case .signedIn(let id, _) = state { return id }
-        return nil
-    }
-
     @Test func aGuestIPadGetsTheExistingAccountsPaintingsAndKeepsItsOwn() async throws {
         let client = SupabaseConfig.makeClient()
         let service = SupabaseAuthService(client: client)
@@ -61,9 +55,10 @@ struct RestoreAccountIntegrationTests {
         let png = try #require(Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="))
 
         // The existing account, with a newer agreement and one painting with stats.
-        let existingID = try #require(userID(try await service.signInAnonymously()))
+        let existingID = try await IntegrationAccount.makeUser(client)
         try await profiles.record(ConsentRecord(acceptedAt: Date(timeIntervalSince1970: 2_000), version: 2), for: existingID)
         let old = await makeDevice(service: service, remote: remote)
+        await old.engine.enable()
         defer { try? FileManager.default.removeItem(at: old.folder) }
         let theirs = Painting(templateID: "cat", paintedAt: Date(timeIntervalSince1970: 1_762_300_000))
         var stats = SessionStats()
@@ -75,20 +70,14 @@ struct RestoreAccountIntegrationTests {
         }
         let saved = try await client.auth.session
 
-        // A new iPad: a guest with one painting of its own, already backed up to the guest.
-        let guestID = try #require(userID(try await service.signInAnonymously()))
-        #expect(guestID != existingID)
-        try await profiles.record(ConsentRecord(acceptedAt: Date(timeIntervalSince1970: 1_000), version: 1), for: guestID)
+        // A new iPad: a guest with one painting of its own, with no account, so nothing is backed up.
+        try await client.auth.signOut(scope: .local)
         let device = await makeDevice(service: service, remote: remote)
         defer { try? FileManager.default.removeItem(at: device.folder) }
         let mine = Painting(templateID: "fish", paintedAt: Date(timeIntervalSince1970: 1_762_400_000))
         try await device.store.save(mine, png: png)
-        try await syncUntil(device, "the guest's painting on the server") {
-            try await device.store.syncSnapshot().first?.sync.imageUploaded == true
-        }
 
-        // The switch, as AuthStage does it: pause, change the user, forget the backup state, resume.
-        await device.engine.disable()
+        // Signing in, as AuthStage does it: sign in, forget the backup state, record the agreement, start the backup.
         try await client.auth.setSession(accessToken: saved.accessToken, refreshToken: saved.refreshToken)
         try await device.store.resetSyncState()
         try await profiles.record(ConsentRecord(acceptedAt: Date(timeIntervalSince1970: 1_000), version: 1), for: existingID)

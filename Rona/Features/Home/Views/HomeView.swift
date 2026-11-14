@@ -10,9 +10,6 @@ import SwiftUI
 // The home page: a treehouse with three wooden signs to paint, see the report or open the gallery; uses touch, since hands are not tracked here.
 struct HomeView: View {
     let router: AppRouter
-    let auth: AuthStage
-
-    @State private var showAccount = false
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -40,13 +37,13 @@ struct HomeView: View {
             }
             .ignoresSafeArea()
 
-            Button { showAccount = true } label: {
+            Button { router.openProfile() } label: {
                 Image(systemName: "person.crop.circle")
                     .scaledFont(size: 40, weight: .semibold)
                     .foregroundStyle(Theme.ink.opacity(0.55))
                     .frame(width: Theme.minTap, height: Theme.minTap)
             }
-            .accessibilityLabel("Akun")
+            .accessibilityLabel("Profil")
             .padding(20)
 
             #if DEBUG
@@ -61,10 +58,9 @@ struct HomeView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             #endif
         }
-        .sheet(isPresented: $showAccount) { LinkAccountView(auth: auth) }
     }
 }
 
 #Preview(traits: .landscapeLeft) {
-    HomeView(router: AppRouter(), auth: .preview)
+    HomeView(router: AppRouter())
 }

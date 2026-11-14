@@ -30,6 +30,22 @@ nonisolated struct SupabaseProfileRepository: ProfileRepository {
         }
     }
 
+    private struct StoredNickname: Decodable {
+        let nickname: String?
+    }
+
+    // Always sends the key, so a nil nickname clears the column instead of being left out.
+    private struct NicknameUpdate: Encodable {
+        let nickname: String?
+
+        enum CodingKeys: String, CodingKey { case nickname }
+
+        func encode(to encoder: Encoder) throws {
+            var container = encoder.container(keyedBy: CodingKeys.self)
+            try container.encode(nickname, forKey: .nickname)
+        }
+    }
+
     func record(_ consent: ConsentRecord, for userID: UUID) async throws {
         let stored: [StoredConsent] = try await client.from("profiles")
             .select("consent_version")
@@ -40,5 +56,21 @@ nonisolated struct SupabaseProfileRepository: ProfileRepository {
                                                agreedVersion: consent.version) else { return }
         let row = Row(id: userID, consentedAt: consent.acceptedAt, consentVersion: consent.version)
         try await client.from("profiles").upsert(row, onConflict: "id").execute()
+    }
+
+    func nickname(for userID: UUID) async throws -> String? {
+        let rows: [StoredNickname] = try await client.from("profiles")
+            .select("nickname")
+            .eq("id", value: userID)
+            .execute()
+            .value
+        return rows.first?.nickname
+    }
+
+    func setNickname(_ nickname: String?, for userID: UUID) async throws {
+        try await client.from("profiles")
+            .update(NicknameUpdate(nickname: nickname))
+            .eq("id", value: userID)
+            .execute()
     }
 }

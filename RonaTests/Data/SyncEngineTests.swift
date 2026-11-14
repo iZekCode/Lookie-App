@@ -236,6 +236,62 @@ struct SyncEngineTests {
         #expect(await remote.listCalls == 2)
         #expect(await sleeps.values == [2])
     }
+    // MARK: finishing the backup before signing out
+
+    @Test func finishingSendsWhatIsMissingAndSaysDone() async {
+        let p = painting()
+        let local = FakeLocal([p], states: [p.id: SyncState(imageUploaded: true, imageInFlight: false, statsPushed: false)])
+        let remote = FakeRemote()
+        let engine = makeEngine(local: local, remote: remote)
+        await engine.enable()
+
+        #expect(await engine.finishBackup(maxChecks: 3))
+        #expect(await remote.rows == [p])
+    }
+
+    @Test func finishingSaysNotDoneWhileAPictureIsStillUploading() async {
+        let p = painting()
+        let local = FakeLocal([p])
+        let sleeps = SleepLog()
+        let engine = makeEngine(local: local, remote: FakeRemote(), sleeps: sleeps)
+        await engine.enable()
+
+        #expect(await engine.finishBackup(maxChecks: 3) == false)
+        #expect(await sleeps.values == [1, 1, 1])
+    }
+
+    @Test func finishingSaysNotDoneWhenTheServerCannotBeReachedAndDoesNotWait() async {
+        let local = FakeLocal([painting()])
+        let sleeps = SleepLog()
+        let engine = makeEngine(local: local, remote: FakeRemote(failing: true), sleeps: sleeps)
+        await engine.enable()
+
+        #expect(await engine.finishBackup(maxChecks: 5) == false)
+        #expect(await sleeps.values.isEmpty)
+    }
+
+    @Test func finishingDoesNothingWhileTheBackupIsOff() async {
+        let uploader = FakeUploader()
+        let engine = makeEngine(local: FakeLocal([painting()]), remote: FakeRemote(), uploader: uploader)
+
+        #expect(await engine.finishBackup(maxChecks: 3) == false)
+        #expect(await uploader.started.isEmpty)
+    }
+
+    @Test func finishingIsDoneWhenThereIsNothingToBackUp() async {
+        let engine = makeEngine(local: FakeLocal([]), remote: FakeRemote())
+        await engine.enable()
+
+        #expect(await engine.finishBackup(maxChecks: 3))
+    }
+
+    @Test func aDeletedPaintingThatWasNeverUploadedDoesNotBlockFinishing() async {
+        let gone = painting(100, deleted: true)
+        let engine = makeEngine(local: FakeLocal([gone]), remote: FakeRemote())
+        await engine.enable()
+
+        #expect(await engine.finishBackup(maxChecks: 3))
+    }
 }
 
 // MARK: fakes

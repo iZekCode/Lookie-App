@@ -24,6 +24,7 @@ struct ContentView: View {
             }
         }
         .immersive()
+        .fullScreenCover(isPresented: $router.showsProfile) { ProfileView(auth: auth) }
         .environment(\.onButtonPress) { AppServices.shared.sound.tap() }
         .onChange(of: consent.needsConsent ? nil : router.route.music, initial: true) { _, track in
             AppServices.shared.sound.playMusic(track)
@@ -52,7 +53,7 @@ struct ContentView: View {
     @ViewBuilder private var page: some View {
         switch router.route {
         case .home:
-            HomeView(router: router, auth: auth).transition(.opacity)
+            HomeView(router: router).transition(.opacity)
         case .gallery3D(let start, let justHung):
             GallerySlidesView(router: router, repository: AppServices.shared.localStore, camera: AppServices.shared.camera,
                               start: start, justHung: justHung)
@@ -61,7 +62,7 @@ struct ContentView: View {
             GalleryGridView(router: router, repository: AppServices.shared.localStore).transition(.opacity)
         case .templates:
             TemplatePickerView(router: router, quests: AppServices.shared.quests, library: AppServices.shared.templates,
-                               generator: AppServices.shared.templateGenerator).transition(.opacity)
+                               generator: AppServices.shared.templateGenerator, auth: auth).transition(.opacity)
         case .instruction(let templateID):
             GetReadyView(router: router, camera: AppServices.shared.camera, sound: AppServices.shared.sound,
                          templateID: templateID)

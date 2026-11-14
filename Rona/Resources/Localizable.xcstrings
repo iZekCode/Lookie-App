@@ -1,266 +1,15 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "Kebijakan Privasi" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Privacy Policy"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kebijakan Privasi"
-          }
-        }
-      }
-    },
-    "Mengerti dan Setuju" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Understood and Agree"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mengerti dan Setuju"
-          }
-        }
-      }
-    },
-    "Kamera depan digunakan untuk mengenali gerakan tangan dan lengan anak selama bermain. Video tidak akan dikirim atau dibagikan ke mana pun." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The front camera is used to recognise your child's hand and arm movements while playing. Video is never sent or shared anywhere."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kamera depan digunakan untuk mengenali gerakan tangan dan lengan anak selama bermain. Video tidak akan dikirim atau dibagikan ke mana pun."
-          }
-        }
-      }
-    },
-    "Data gerakan yang ditampilkan merupakan perkiraan berdasarkan kamera 2D, bukan hasil pemeriksaan atau pengukuran medis." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The movement data shown is an estimate from a 2D camera, not a medical check or measurement."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Data gerakan yang ditampilkan merupakan perkiraan berdasarkan kamera 2D, bukan hasil pemeriksaan atau pengukuran medis."
-          }
-        }
-      }
-    },
-    "Akun dan seluruh data di dalamnya dapat dihapus kapan saja." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The account and all its data can be deleted at any time."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Akun dan seluruh data di dalamnya dapat dihapus kapan saja."
-          }
-        }
-      }
-    },
-    "Angkat kedua tanganmu" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Raise both hands"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Angkat kedua tanganmu"
-          }
-        }
-      }
-    },
-    "Efek Suara" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sound Effects"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Efek Suara"
-          }
-        }
-      }
-    },
-    "Hapus" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hapus"
-          }
-        }
-      }
-    },
-    "Hasil Karyamu!" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your Artwork!"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hasil Karyamu!"
-          }
-        }
-      }
-    },
-    "Mati" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Off"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mati"
-          }
-        }
-      }
-    },
-    "Musik" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Music"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Musik"
-          }
-        }
-      }
-    },
-    "Nyala" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Nyala"
-          }
-        }
-      }
-    },
-    "Perintah Suara" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Voice Command"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perintah Suara"
-          }
-        }
-      }
-    },
-    "Tangkap kuasnya!" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Catch the brushes!"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tangkap kuasnya!"
-          }
-        }
-      }
-    },
-    "Genggam kuasnya!" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Squeeze the brushes!"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Genggam kuasnya!"
-          }
-        }
-      }
-    },
     "" : {
 
     },
     "—" : {
 
+    },
+    "·" : {
+      "comment" : "A period used to separate two items in a list.",
+      "isCommentAutoGenerated" : true
     },
     "*Pengukuran berdasarkan perkiraan kamera, bukan pengukuran klinis" : {
       "extractionState" : "manual",
@@ -376,6 +125,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld lukisan"
+          }
+        }
+      }
+    },
+    "%lld menit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld min"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld menit"
           }
         }
       }
@@ -608,23 +374,6 @@
         }
       }
     },
-    "Akun Apple ini sudah punya lukisan. Lukisan di iPad ini ikut disimpan ke sana." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "This Apple account already has paintings. The paintings on this iPad will be saved there too."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Akun Apple ini sudah punya lukisan. Lukisan di iPad ini ikut disimpan ke sana."
-          }
-        }
-      }
-    },
     "Akun dan semua datanya bisa dihapus kapan saja." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -642,19 +391,138 @@
         }
       }
     },
-    "Akun sudah tersimpan di Apple" : {
+    "Anak hampir selalu melukis dengan tangan kanan. Coba ajak ia melukis dengan tangan kiri juga, supaya kedua tangannya sama-sama terlatih." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Account is saved with Apple"
+            "value" : "Your child almost always painted with the right hand. Try inviting them to paint with the left hand too, so both hands get practice."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Akun sudah tersimpan di Apple"
+            "value" : "Anak hampir selalu melukis dengan tangan kanan. Coba ajak ia melukis dengan tangan kiri juga, supaya kedua tangannya sama-sama terlatih."
+          }
+        }
+      }
+    },
+    "Anak hampir selalu melukis dengan tangan kiri. Coba ajak ia melukis dengan tangan kanan juga, supaya kedua tangannya sama-sama terlatih." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your child almost always painted with the left hand. Try inviting them to paint with the right hand too, so both hands get practice."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anak hampir selalu melukis dengan tangan kiri. Coba ajak ia melukis dengan tangan kanan juga, supaya kedua tangannya sama-sama terlatih."
+          }
+        }
+      }
+    },
+    "Anak lebih banyak memakai %@, paling banyak di %@ kanvas, sementara %@ paling banyak di %@ kanvas." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your child used the %@ more, mostly around %@ of the canvas, while the %@ was mostly around %@ of the canvas."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anak lebih banyak memakai %@, paling banyak di %@ kanvas, sementara %@ paling banyak di %@ kanvas."
+          }
+        }
+      }
+    },
+    "Anak lebih sering melukis dengan tangan kanan, tapi tangan kirinya juga ikut bergerak. Ini wajar." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your child painted more with the right hand, but the left hand moved too. This is normal."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anak lebih sering melukis dengan tangan kanan, tapi tangan kirinya juga ikut bergerak. Ini wajar."
+          }
+        }
+      }
+    },
+    "Anak lebih sering melukis dengan tangan kiri, tapi tangan kanannya juga ikut bergerak. Ini wajar." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your child painted more with the left hand, but the right hand moved too. This is normal."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anak lebih sering melukis dengan tangan kiri, tapi tangan kanannya juga ikut bergerak. Ini wajar."
+          }
+        }
+      }
+    },
+    "Anak melukis hampir hanya dengan %@, paling banyak di %@ kanvas. Coba ajak anak memakai %@ juga supaya kedua tangannya terlatih." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your child painted almost only with the %@, mostly around %@ of the canvas. Try inviting them to use the %@ too so both hands get practice."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anak melukis hampir hanya dengan %@, paling banyak di %@ kanvas. Coba ajak anak memakai %@ juga supaya kedua tangannya terlatih."
+          }
+        }
+      }
+    },
+    "Anak memakai kedua tangannya dengan seimbang. Tangan kanan paling banyak di %@ kanvas, tangan kiri di %@ kanvas." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your child used both hands evenly. The right hand was mostly around %@ of the canvas, the left hand around %@ of the canvas."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anak memakai kedua tangannya dengan seimbang. Tangan kanan paling banyak di %@ kanvas, tangan kiri di %@ kanvas."
+          }
+        }
+      }
+    },
+    "Anak memakai tangan kiri dan kanan hampir sama banyak. Bagus, artinya kedua tangannya aktif." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your child used the left and right hand about equally. That's great, it means both hands are active."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Anak memakai tangan kiri dan kanan hampir sama banyak. Bagus, artinya kedua tangannya aktif."
           }
         }
       }
@@ -672,6 +540,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Angka gerakan adalah perkiraan 2D dari kamera, bukan ukuran medis."
+          }
+        }
+      }
+    },
+    "Angkat kedua tanganmu" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Raise both hands"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Angkat kedua tanganmu"
+          }
+        }
+      }
+    },
+    "Apa itu heatmap" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is the heatmap"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apa itu heatmap"
           }
         }
       }
@@ -710,40 +612,6 @@
         }
       }
     },
-    "Tangan yang lebih sering dipakai" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The hand used more often"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tangan yang lebih sering dipakai"
-          }
-        }
-      }
-    },
-    "Apa itu heatmap" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What is the heatmap"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apa itu heatmap"
-          }
-        }
-      }
-    },
     "Apel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -757,6 +625,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Apel"
+          }
+        }
+      }
+    },
+    "Area gerakan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movement area"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Area gerakan"
           }
         }
       }
@@ -795,6 +680,74 @@
         }
       }
     },
+    "bagian atas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the top"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bagian atas"
+          }
+        }
+      }
+    },
+    "bagian bawah" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the bottom"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bagian bawah"
+          }
+        }
+      }
+    },
+    "bagian kanan atas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the top right"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bagian kanan atas"
+          }
+        }
+      }
+    },
+    "bagian kanan bawah" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the bottom right"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bagian kanan bawah"
+          }
+        }
+      }
+    },
     "Bagian kanvas yang paling sering dilukis" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -812,6 +765,57 @@
         }
       }
     },
+    "bagian kiri atas" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the top left"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bagian kiri atas"
+          }
+        }
+      }
+    },
+    "bagian kiri bawah" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the bottom left"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bagian kiri bawah"
+          }
+        }
+      }
+    },
+    "bagian tengah" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the middle"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "bagian tengah"
+          }
+        }
+      }
+    },
     "Bagus sekali, tahan sebentar ya" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -825,6 +829,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bagus sekali, tahan sebentar ya"
+          }
+        }
+      }
+    },
+    "Bagus!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Great!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Bagus!"
           }
         }
       }
@@ -910,6 +931,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Belum ada data"
+          }
+        }
+      }
+    },
+    "Belum ada data gerakan untuk dibaca." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No movement data to read yet."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada data gerakan untuk dibaca."
           }
         }
       }
@@ -1067,19 +1105,19 @@
         }
       }
     },
-    "Belum tersambung. Coba lagi nanti." : {
+    "Belum tersimpan. Tetap keluar?" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Not connected yet. Try again later."
+            "value" : "Not saved yet. Sign out anyway?"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Belum tersambung. Coba lagi nanti."
+            "value" : "Belum tersimpan. Tetap keluar?"
           }
         }
       }
@@ -1182,6 +1220,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Bersiap!"
+          }
+        }
+      }
+    },
+    "Boleh dikosongkan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "You can leave this empty"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Boleh dikosongkan"
+          }
+        }
+      }
+    },
+    "Buat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buat"
+          }
+        }
+      }
+    },
+    "Buat gambar" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make picture"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buat gambar"
+          }
+        }
+      }
+    },
+    "Buat Sendiri" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make Your Own"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buat Sendiri"
           }
         }
       }
@@ -1305,6 +1411,23 @@
         }
       }
     },
+    "Cerita" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tell"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerita"
+          }
+        }
+      }
+    },
     "Coba lagi" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1335,6 +1458,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Coba Template Lainnya"
+          }
+        }
+      }
+    },
+    "Daftar lukisan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paintings list"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daftar lukisan"
+          }
+        }
+      }
+    },
+    "dan %lld lukisan lainnya" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "and %lld more paintings"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "dan %lld lukisan lainnya"
           }
         }
       }
@@ -1386,6 +1543,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Daun"
+          }
+        }
+      }
+    },
+    "Dengan menekan Mulai, kamu setuju dengan [Kebijakan Privasi](rona-link://privacy) dan [Syarat Penggunaan](rona-link://terms)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By tapping Start, you agree to our [Privacy Policy](rona-link://privacy) and [Terms of Use](rona-link://terms)."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengan menekan Mulai, kamu setuju dengan [Kebijakan Privasi](rona-link://privacy) dan [Syarat Penggunaan](rona-link://terms)."
           }
         }
       }
@@ -1444,6 +1618,23 @@
         }
       }
     },
+    "Dibuat pada %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Created on %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dibuat pada %@"
+          }
+        }
+      }
+    },
     "Dinosaurus" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1495,6 +1686,23 @@
         }
       }
     },
+    "Efek Suara" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sound Effects"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Efek Suara"
+          }
+        }
+      }
+    },
     "Es krim" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1512,6 +1720,23 @@
         }
       }
     },
+    "Foto" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Photo"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Foto"
+          }
+        }
+      }
+    },
     "GAGAL" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1525,6 +1750,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "GAGAL"
+          }
+        }
+      }
+    },
+    "Gagal keluar. Coba lagi nanti." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Could not sign out. Try again later."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gagal keluar. Coba lagi nanti."
           }
         }
       }
@@ -1580,23 +1822,6 @@
         }
       }
     },
-    "Gagal menyimpan akun. Coba lagi nanti." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Could not save the account. Try again later."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gagal menyimpan akun. Coba lagi nanti."
-          }
-        }
-      }
-    },
     "Galeri" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1627,6 +1852,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gambar %lld · %@"
+          }
+        }
+      }
+    },
+    "Gambar tidak ditemukan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Picture not found"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gambar tidak ditemukan"
+          }
+        }
+      }
+    },
+    "Ganti" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Change"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ganti"
           }
         }
       }
@@ -1669,6 +1928,74 @@
         }
       }
     },
+    "Genggam kuasnya!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Squeeze the brushes!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Genggam kuasnya!"
+          }
+        }
+      }
+    },
+    "Gerakan %@ masih terkumpul di satu area. Ajak anak melukis di bagian kanvas yang lain." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movement of the %@ stayed in one area. Invite your child to paint other parts of the canvas."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerakan %@ masih terkumpul di satu area. Ajak anak melukis di bagian kanvas yang lain."
+          }
+        }
+      }
+    },
+    "Gerakan kedua tangan masih terkumpul di satu area. Ajak anak melukis di bagian kanvas yang lain." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Movement of both hands stayed in one area. Invite your child to paint other parts of the canvas."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerakan kedua tangan masih terkumpul di satu area. Ajak anak melukis di bagian kanvas yang lain."
+          }
+        }
+      }
+    },
+    "Gerakannya pun menyebar luas ke seluruh kanvas." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The movement also spread widely across the whole canvas."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gerakannya pun menyebar luas ke seluruh kanvas."
+          }
+        }
+      }
+    },
     "Gurita" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1682,6 +2009,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gurita"
+          }
+        }
+      }
+    },
+    "Hapus" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus"
           }
         }
       }
@@ -1805,6 +2149,40 @@
         }
       }
     },
+    "Hari ini sudah cukup. Besok lagi ya!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That's enough for today. Come back tomorrow!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hari ini sudah cukup. Besok lagi ya!"
+          }
+        }
+      }
+    },
+    "Hasil Karyamu!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your Artwork!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hasil Karyamu!"
+          }
+        }
+      }
+    },
     "Hati" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1869,6 +2247,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ikan"
+          }
+        }
+      }
+    },
+    "Ini gambar apa?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is it?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ini gambar apa?"
+          }
+        }
+      }
+    },
+    "Insight untuk orang tua" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insights for parents"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Insight untuk orang tua"
           }
         }
       }
@@ -1954,6 +2366,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Jangkauan gerak"
+          }
+        }
+      }
+    },
+    "Jangkauan lengan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Arm reach"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jangkauan lengan"
+          }
+        }
+      }
+    },
+    "Jumlah lukisan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Number of paintings"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Jumlah lukisan"
           }
         }
       }
@@ -2128,6 +2574,23 @@
         }
       }
     },
+    "Kebijakan Privasi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Privacy Policy"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kebijakan Privasi"
+          }
+        }
+      }
+    },
     "Kedua tangan" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2145,6 +2608,23 @@
         }
       }
     },
+    "Kedua tangannya bahkan sampai menjangkau sisi seberang kanvas, bagus untuk kerja sama kedua sisi tubuh." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Both hands even reached the opposite side of the canvas, which is good for both sides of the body working together."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kedua tangannya bahkan sampai menjangkau sisi seberang kanvas, bagus untuk kerja sama kedua sisi tubuh."
+          }
+        }
+      }
+    },
     "Keluar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2158,6 +2638,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Keluar"
+          }
+        }
+      }
+    },
+    "Keluar dari akun?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign out?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keluar dari akun?"
+          }
+        }
+      }
+    },
+    "Keluar menghapus lukisan di iPad ini. Lukisan tetap tersimpan di akunmu." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing out removes the paintings from this iPad. They stay saved in your account."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Keluar menghapus lukisan di iPad ini. Lukisan tetap tersimpan di akunmu."
           }
         }
       }
@@ -2298,6 +2812,23 @@
         }
       }
     },
+    "Kiri %lld%%, kanan %lld%%" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left %lld%%, right %lld%%"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kiri %lld%%, kanan %lld%%"
+          }
+        }
+      }
+    },
     "Kiri %lldx · Kanan %lldx" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2328,6 +2859,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kuas"
+          }
+        }
+      }
+    },
+    "Kucing tidur, roket, rumah…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A sleeping cat, a rocket, a house…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kucing tidur, roket, rumah…"
           }
         }
       }
@@ -2451,6 +2999,57 @@
         }
       }
     },
+    "Laporan Aktivitas Keseluruhan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overall Activity Report"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laporan Aktivitas Keseluruhan"
+          }
+        }
+      }
+    },
+    "Laporan Aktivitas Menggambar – %@" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drawing Activity Report – %@"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laporan Aktivitas Menggambar – %@"
+          }
+        }
+      }
+    },
+    "Laporan aktivitas menggambar anak" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Child drawing activity report"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laporan aktivitas menggambar anak"
+          }
+        }
+      }
+    },
     "Laporan belum bisa dibuka" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2481,6 +3080,193 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Laporan bermain"
+          }
+        }
+      }
+    },
+    "Laporan harian" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Daily report"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laporan harian"
+          }
+        }
+      }
+    },
+    "Laporan keseluruhan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Overall report"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laporan keseluruhan"
+          }
+        }
+      }
+    },
+    "Laporan Lukisan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Painting Report"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laporan Lukisan"
+          }
+        }
+      }
+    },
+    "Laporan lukisan ini" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Report for this painting"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Laporan lukisan ini"
+          }
+        }
+      }
+    },
+    "Lengan anak belum banyak terangkat ke samping. Ajak anak melukis lebih tinggi, misalnya matahari atau awan." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your child's arms were not lifted much to the side. Invite them to paint higher, like the sun or clouds."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lengan anak belum banyak terangkat ke samping. Ajak anak melukis lebih tinggi, misalnya matahari atau awan."
+          }
+        }
+      }
+    },
+    "Lengan anak terangkat dengan baik ke samping." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your child lifted their arms well to the side."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lengan anak terangkat dengan baik ke samping."
+          }
+        }
+      }
+    },
+    "Lengan anak terangkat tinggi sekali ke samping. Jangkauan lengannya sangat baik." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your child lifted their arms very high to the side. The arm reach is very good."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lengan anak terangkat tinggi sekali ke samping. Jangkauan lengannya sangat baik."
+          }
+        }
+      }
+    },
+    "Lengan kanan anak makin tinggi: naik sekitar %lld° dari awal periode. Perkembangan yang bagus!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your child's right arm is lifting higher: up about %lld° since the start of the period. Great progress!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lengan kanan anak makin tinggi: naik sekitar %lld° dari awal periode. Perkembangan yang bagus!"
+          }
+        }
+      }
+    },
+    "Lengan kanan terangkat lebih tinggi daripada lengan kiri. Ajak anak melukis di bagian atas dengan lengan kiri juga." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The right arm went higher than the left arm. Invite your child to paint at the top with the left arm too."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lengan kanan terangkat lebih tinggi daripada lengan kiri. Ajak anak melukis di bagian atas dengan lengan kiri juga."
+          }
+        }
+      }
+    },
+    "Lengan kiri anak makin tinggi: naik sekitar %lld° dari awal periode. Perkembangan yang bagus!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your child's left arm is lifting higher: up about %lld° since the start of the period. Great progress!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lengan kiri anak makin tinggi: naik sekitar %lld° dari awal periode. Perkembangan yang bagus!"
+          }
+        }
+      }
+    },
+    "Lengan kiri terangkat lebih tinggi daripada lengan kanan. Ajak anak melukis di bagian atas dengan lengan kanan juga." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The left arm went higher than the right arm. Invite your child to paint at the top with the right arm too."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lengan kiri terangkat lebih tinggi daripada lengan kanan. Ajak anak melukis di bagian atas dengan lengan kanan juga."
           }
         }
       }
@@ -2604,6 +3390,23 @@
         }
       }
     },
+    "Lukisan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paintings"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lukisan"
+          }
+        }
+      }
+    },
     "Lukisan berikutnya" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2617,6 +3420,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lukisan berikutnya"
+          }
+        }
+      }
+    },
+    "Lukisan hanya ada di iPad ini. Masuk dengan Apple supaya tidak hilang kalau iPad diganti." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paintings are only on this iPad. Sign in with Apple so they are not lost if the iPad is replaced."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lukisan hanya ada di iPad ini. Masuk dengan Apple supaya tidak hilang kalau iPad diganti."
           }
         }
       }
@@ -2672,6 +3492,23 @@
         }
       }
     },
+    "Lukisannya terlalu singkat, jadi pola geraknya belum bisa dibaca." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The painting was too short to read a movement pattern."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lukisannya terlalu singkat, jadi pola geraknya belum bisa dibaca."
+          }
+        }
+      }
+    },
     "Maju sedikit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2689,36 +3526,36 @@
         }
       }
     },
-    "Masuk dengan Apple supaya lukisan tidak hilang kalau iPad diganti." : {
+    "Masuk dengan Apple dulu?" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sign in with Apple so your paintings are not lost if you change iPad."
+            "value" : "Sign in with Apple first?"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masuk dengan Apple supaya lukisan tidak hilang kalau iPad diganti."
+            "value" : "Masuk dengan Apple dulu?"
           }
         }
       }
     },
-    "Masuk ke akun ini" : {
+    "Masuk..." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sign in to this account"
+            "value" : "Signing in..."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Masuk ke akun ini"
+            "value" : "Masuk..."
           }
         }
       }
@@ -2736,6 +3573,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Matahari"
+          }
+        }
+      }
+    },
+    "Mati" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Off"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mati"
+          }
+        }
+      }
+    },
+    "Mau gambar apa?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What do you want to draw?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mau gambar apa?"
           }
         }
       }
@@ -2791,6 +3662,23 @@
         }
       }
     },
+    "Melukis di udara" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paint in the air"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Melukis di udara"
+          }
+        }
+      }
+    },
     "Membangunkan kamera…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2808,6 +3696,23 @@
         }
       }
     },
+    "Mengerti" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Got it"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mengerti"
+          }
+        }
+      }
+    },
     "Menggambar" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2821,6 +3726,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menggambar"
+          }
+        }
+      }
+    },
+    "Menghapus akun..." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting account..."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menghapus akun..."
           }
         }
       }
@@ -2855,6 +3777,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menyebar"
+          }
+        }
+      }
+    },
+    "Menyimpan lukisan..." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving paintings..."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menyimpan lukisan..."
           }
         }
       }
@@ -2995,6 +3934,23 @@
         }
       }
     },
+    "Musik" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Music"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Musik"
+          }
+        }
+      }
+    },
     "Musik & efek suara" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3008,6 +3964,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Musik & efek suara"
+          }
+        }
+      }
+    },
+    "Nama panggilan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nickname"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nama panggilan"
+          }
+        }
+      }
+    },
+    "Nyala" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nyala"
           }
         }
       }
@@ -3042,6 +4032,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Payung"
+          }
+        }
+      }
+    },
+    "PDF belum bisa dibuat" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The PDF could not be made"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PDF belum bisa dibuat"
           }
         }
       }
@@ -3131,6 +4138,57 @@
         }
       }
     },
+    "Perintah Suara" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Voice Command"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perintah Suara"
+          }
+        }
+      }
+    },
+    "Perkembangan lengan kanan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Right arm progress"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perkembangan lengan kanan"
+          }
+        }
+      }
+    },
+    "Perkembangan lengan kiri" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Left arm progress"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perkembangan lengan kiri"
+          }
+        }
+      }
+    },
     "Perkembangan ROM" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3216,6 +4274,23 @@
         }
       }
     },
+    "Pilih laporan yang mau diunduh" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Choose the report to download"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilih laporan yang mau diunduh"
+          }
+        }
+      }
+    },
     "Pilih Mode" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3297,6 +4372,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Pohon"
+          }
+        }
+      }
+    },
+    "Profil" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profile"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Profil"
           }
         }
       }
@@ -3433,6 +4525,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sebelumnya"
+          }
+        }
+      }
+    },
+    "Sedang menggambar…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Drawing…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedang menggambar…"
           }
         }
       }
@@ -3624,19 +4733,36 @@
         }
       }
     },
-    "Simpan akun" : {
+    "sisi kanan" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Save account"
+            "value" : "the right side"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Simpan akun"
+            "value" : "sisi kanan"
+          }
+        }
+      }
+    },
+    "sisi kiri" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "the left side"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "sisi kiri"
           }
         }
       }
@@ -3654,6 +4780,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sudut tertinggi saat lengan diangkat ke samping."
+          }
+        }
+      }
+    },
+    "Syarat Penggunaan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Terms of Use"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Syarat Penggunaan"
           }
         }
       }
@@ -3726,6 +4869,23 @@
         }
       }
     },
+    "Tangan kanannya bahkan sampai menjangkau sisi kiri kanvas, bagus untuk kerja sama kedua sisi tubuh." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The right hand even reached the left side of the canvas, which is good for both sides of the body working together."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tangan kanannya bahkan sampai menjangkau sisi kiri kanvas, bagus untuk kerja sama kedua sisi tubuh."
+          }
+        }
+      }
+    },
     "Tangan kiri" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3743,6 +4903,23 @@
         }
       }
     },
+    "Tangan kirinya bahkan sampai menjangkau sisi kanan kanvas, bagus untuk kerja sama kedua sisi tubuh." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The left hand even reached the right side of the canvas, which is good for both sides of the body working together."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tangan kirinya bahkan sampai menjangkau sisi kanan kanvas, bagus untuk kerja sama kedua sisi tubuh."
+          }
+        }
+      }
+    },
     "Tangan yang dipakai" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3756,6 +4933,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tangan yang dipakai"
+          }
+        }
+      }
+    },
+    "Tangan yang lebih sering dipakai" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The hand used more often"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tangan yang lebih sering dipakai"
+          }
+        }
+      }
+    },
+    "Tangkap kuasnya!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Catch the brushes!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tangkap kuasnya!"
+          }
+        }
+      }
+    },
+    "tanpa data gerakan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "no movement data"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "tanpa data gerakan"
           }
         }
       }
@@ -3828,6 +5056,23 @@
         }
       }
     },
+    "Tersimpan di akun Apple." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved to your Apple account."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tersimpan di akun Apple."
+          }
+        }
+      }
+    },
     "Tertinggi saat lengan diangkat ke samping" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3892,6 +5137,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tidak bisa dibatalkan."
+          }
+        }
+      }
+    },
+    "Tinggi angkatan lengan kanan anak stabil sepanjang periode ini." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The lift of your child's right arm stayed steady over this period."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinggi angkatan lengan kanan anak stabil sepanjang periode ini."
+          }
+        }
+      }
+    },
+    "Tinggi angkatan lengan kanan anak turun sekitar %lld° dari awal periode. Ajak anak melukis lebih tinggi lagi." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The lift of your child's right arm dropped about %lld° since the start of the period. Invite them to paint higher again."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinggi angkatan lengan kanan anak turun sekitar %lld° dari awal periode. Ajak anak melukis lebih tinggi lagi."
+          }
+        }
+      }
+    },
+    "Tinggi angkatan lengan kiri anak stabil sepanjang periode ini." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The lift of your child's left arm stayed steady over this period."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinggi angkatan lengan kiri anak stabil sepanjang periode ini."
+          }
+        }
+      }
+    },
+    "Tinggi angkatan lengan kiri anak turun sekitar %lld° dari awal periode. Ajak anak melukis lebih tinggi lagi." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The lift of your child's left arm dropped about %lld° since the start of the period. Invite them to paint higher again."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tinggi angkatan lengan kiri anak turun sekitar %lld° dari awal periode. Ajak anak melukis lebih tinggi lagi."
           }
         }
       }
@@ -4015,6 +5328,23 @@
         }
       }
     },
+    "Ulang" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Again"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ulang"
+          }
+        }
+      }
+    },
     "Ulangi" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4045,6 +5375,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ulangi kanvas?"
+          }
+        }
+      }
+    },
+    "Unduh laporan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Download report"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Unduh laporan"
           }
         }
       }
@@ -4133,1315 +5480,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zig-zag"
-          }
-        }
-      }
-    },
-    "Kiri %lld%%, kanan %lld%%" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Left %lld%%, right %lld%%"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kiri %lld%%, kanan %lld%%"
-          }
-        }
-      }
-    },
-    "Anak memakai tangan kiri dan kanan hampir sama banyak. Bagus, artinya kedua tangannya aktif." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your child used the left and right hand about equally. That's great, it means both hands are active."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anak memakai tangan kiri dan kanan hampir sama banyak. Bagus, artinya kedua tangannya aktif."
-          }
-        }
-      }
-    },
-    "Anak lebih sering melukis dengan tangan kiri, tapi tangan kanannya juga ikut bergerak. Ini wajar." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your child painted more with the left hand, but the right hand moved too. This is normal."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anak lebih sering melukis dengan tangan kiri, tapi tangan kanannya juga ikut bergerak. Ini wajar."
-          }
-        }
-      }
-    },
-    "Anak lebih sering melukis dengan tangan kanan, tapi tangan kirinya juga ikut bergerak. Ini wajar." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your child painted more with the right hand, but the left hand moved too. This is normal."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anak lebih sering melukis dengan tangan kanan, tapi tangan kirinya juga ikut bergerak. Ini wajar."
-          }
-        }
-      }
-    },
-    "Anak hampir selalu melukis dengan tangan kiri. Coba ajak ia melukis dengan tangan kanan juga, supaya kedua tangannya sama-sama terlatih." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your child almost always painted with the left hand. Try inviting them to paint with the right hand too, so both hands get practice."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anak hampir selalu melukis dengan tangan kiri. Coba ajak ia melukis dengan tangan kanan juga, supaya kedua tangannya sama-sama terlatih."
-          }
-        }
-      }
-    },
-    "Anak hampir selalu melukis dengan tangan kanan. Coba ajak ia melukis dengan tangan kiri juga, supaya kedua tangannya sama-sama terlatih." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your child almost always painted with the right hand. Try inviting them to paint with the left hand too, so both hands get practice."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anak hampir selalu melukis dengan tangan kanan. Coba ajak ia melukis dengan tangan kiri juga, supaya kedua tangannya sama-sama terlatih."
-          }
-        }
-      }
-    },
-    "Lukisannya terlalu singkat, jadi pola geraknya belum bisa dibaca." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The painting was too short to read a movement pattern."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lukisannya terlalu singkat, jadi pola geraknya belum bisa dibaca."
-          }
-        }
-      }
-    },
-    "Lengan anak belum banyak terangkat ke samping. Ajak anak melukis lebih tinggi, misalnya matahari atau awan." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your child's arms were not lifted much to the side. Invite them to paint higher, like the sun or clouds."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lengan anak belum banyak terangkat ke samping. Ajak anak melukis lebih tinggi, misalnya matahari atau awan."
-          }
-        }
-      }
-    },
-    "Lengan anak terangkat dengan baik ke samping." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your child lifted their arms well to the side."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lengan anak terangkat dengan baik ke samping."
-          }
-        }
-      }
-    },
-    "Lengan anak terangkat tinggi sekali ke samping. Jangkauan lengannya sangat baik." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your child lifted their arms very high to the side. The arm reach is very good."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lengan anak terangkat tinggi sekali ke samping. Jangkauan lengannya sangat baik."
-          }
-        }
-      }
-    },
-    "Lengan kiri terangkat lebih tinggi daripada lengan kanan. Ajak anak melukis di bagian atas dengan lengan kanan juga." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The left arm went higher than the right arm. Invite your child to paint at the top with the right arm too."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lengan kiri terangkat lebih tinggi daripada lengan kanan. Ajak anak melukis di bagian atas dengan lengan kanan juga."
-          }
-        }
-      }
-    },
-    "Lengan kanan terangkat lebih tinggi daripada lengan kiri. Ajak anak melukis di bagian atas dengan lengan kiri juga." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The right arm went higher than the left arm. Invite your child to paint at the top with the left arm too."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lengan kanan terangkat lebih tinggi daripada lengan kiri. Ajak anak melukis di bagian atas dengan lengan kiri juga."
-          }
-        }
-      }
-    },
-    "bagian kiri atas" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "the top left"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bagian kiri atas"
-          }
-        }
-      }
-    },
-    "bagian atas" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "the top"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bagian atas"
-          }
-        }
-      }
-    },
-    "bagian kanan atas" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "the top right"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bagian kanan atas"
-          }
-        }
-      }
-    },
-    "sisi kiri" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "the left side"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sisi kiri"
-          }
-        }
-      }
-    },
-    "bagian tengah" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "the middle"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bagian tengah"
-          }
-        }
-      }
-    },
-    "sisi kanan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "the right side"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "sisi kanan"
-          }
-        }
-      }
-    },
-    "bagian kiri bawah" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "the bottom left"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bagian kiri bawah"
-          }
-        }
-      }
-    },
-    "bagian bawah" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "the bottom"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bagian bawah"
-          }
-        }
-      }
-    },
-    "bagian kanan bawah" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "the bottom right"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "bagian kanan bawah"
-          }
-        }
-      }
-    },
-    "Anak melukis hampir hanya dengan %@, paling banyak di %@ kanvas. Coba ajak anak memakai %@ juga supaya kedua tangannya terlatih." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your child painted almost only with the %@, mostly around %@ of the canvas. Try inviting them to use the %@ too so both hands get practice."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anak melukis hampir hanya dengan %@, paling banyak di %@ kanvas. Coba ajak anak memakai %@ juga supaya kedua tangannya terlatih."
-          }
-        }
-      }
-    },
-    "Anak lebih banyak memakai %@, paling banyak di %@ kanvas, sementara %@ paling banyak di %@ kanvas." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your child used the %@ more, mostly around %@ of the canvas, while the %@ was mostly around %@ of the canvas."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anak lebih banyak memakai %@, paling banyak di %@ kanvas, sementara %@ paling banyak di %@ kanvas."
-          }
-        }
-      }
-    },
-    "Anak memakai kedua tangannya dengan seimbang. Tangan kanan paling banyak di %@ kanvas, tangan kiri di %@ kanvas." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your child used both hands evenly. The right hand was mostly around %@ of the canvas, the left hand around %@ of the canvas."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Anak memakai kedua tangannya dengan seimbang. Tangan kanan paling banyak di %@ kanvas, tangan kiri di %@ kanvas."
-          }
-        }
-      }
-    },
-    "Bagus!" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Great!"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Bagus!"
-          }
-        }
-      }
-    },
-    "Gerakan kedua tangan masih terkumpul di satu area. Ajak anak melukis di bagian kanvas yang lain." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Movement of both hands stayed in one area. Invite your child to paint other parts of the canvas."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerakan kedua tangan masih terkumpul di satu area. Ajak anak melukis di bagian kanvas yang lain."
-          }
-        }
-      }
-    },
-    "Gerakan %@ masih terkumpul di satu area. Ajak anak melukis di bagian kanvas yang lain." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Movement of the %@ stayed in one area. Invite your child to paint other parts of the canvas."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerakan %@ masih terkumpul di satu area. Ajak anak melukis di bagian kanvas yang lain."
-          }
-        }
-      }
-    },
-    "Kedua tangannya bahkan sampai menjangkau sisi seberang kanvas, bagus untuk kerja sama kedua sisi tubuh." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Both hands even reached the opposite side of the canvas, which is good for both sides of the body working together."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kedua tangannya bahkan sampai menjangkau sisi seberang kanvas, bagus untuk kerja sama kedua sisi tubuh."
-          }
-        }
-      }
-    },
-    "Tangan kanannya bahkan sampai menjangkau sisi kiri kanvas, bagus untuk kerja sama kedua sisi tubuh." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The right hand even reached the left side of the canvas, which is good for both sides of the body working together."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tangan kanannya bahkan sampai menjangkau sisi kiri kanvas, bagus untuk kerja sama kedua sisi tubuh."
-          }
-        }
-      }
-    },
-    "Tangan kirinya bahkan sampai menjangkau sisi kanan kanvas, bagus untuk kerja sama kedua sisi tubuh." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The left hand even reached the right side of the canvas, which is good for both sides of the body working together."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tangan kirinya bahkan sampai menjangkau sisi kanan kanvas, bagus untuk kerja sama kedua sisi tubuh."
-          }
-        }
-      }
-    },
-    "Gerakannya pun menyebar luas ke seluruh kanvas." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The movement also spread widely across the whole canvas."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gerakannya pun menyebar luas ke seluruh kanvas."
-          }
-        }
-      }
-    },
-    "Laporan aktivitas menggambar anak" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Child drawing activity report"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laporan aktivitas menggambar anak"
-          }
-        }
-      }
-    },
-    "Dibuat pada %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Created on %@"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dibuat pada %@"
-          }
-        }
-      }
-    },
-    "Insight untuk orang tua" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Insights for parents"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Insight untuk orang tua"
-          }
-        }
-      }
-    },
-    "Belum ada data gerakan untuk dibaca." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No movement data to read yet."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belum ada data gerakan untuk dibaca."
-          }
-        }
-      }
-    },
-    "Daftar lukisan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paintings list"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daftar lukisan"
-          }
-        }
-      }
-    },
-    "dan %lld lukisan lainnya" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "and %lld more paintings"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "dan %lld lukisan lainnya"
-          }
-        }
-      }
-    },
-    "tanpa data gerakan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "no movement data"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "tanpa data gerakan"
-          }
-        }
-      }
-    },
-    "%lld menit" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld min"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%lld menit"
-          }
-        }
-      }
-    },
-    "Laporan Lukisan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Painting Report"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laporan Lukisan"
-          }
-        }
-      }
-    },
-    "Gambar tidak ditemukan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Picture not found"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Gambar tidak ditemukan"
-          }
-        }
-      }
-    },
-    "Laporan Aktivitas Menggambar – %@" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drawing Activity Report – %@"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laporan Aktivitas Menggambar – %@"
-          }
-        }
-      }
-    },
-    "Jumlah lukisan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Number of paintings"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jumlah lukisan"
-          }
-        }
-      }
-    },
-    "Lukisan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paintings"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lukisan"
-          }
-        }
-      }
-    },
-    "Laporan Aktivitas Keseluruhan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overall Activity Report"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laporan Aktivitas Keseluruhan"
-          }
-        }
-      }
-    },
-    "PDF belum bisa dibuat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The PDF could not be made"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "PDF belum bisa dibuat"
-          }
-        }
-      }
-    },
-    "Mengerti" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Got it"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mengerti"
-          }
-        }
-      }
-    },
-    "Area gerakan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Movement area"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Area gerakan"
-          }
-        }
-      }
-    },
-    "Jangkauan lengan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Arm reach"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Jangkauan lengan"
-          }
-        }
-      }
-    },
-    "Perkembangan lengan kiri" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Left arm progress"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perkembangan lengan kiri"
-          }
-        }
-      }
-    },
-    "Perkembangan lengan kanan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Right arm progress"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Perkembangan lengan kanan"
-          }
-        }
-      }
-    },
-    "Lengan kanan anak makin tinggi: naik sekitar %lld° dari awal periode. Perkembangan yang bagus!" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your child's right arm is lifting higher: up about %lld° since the start of the period. Great progress!"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lengan kanan anak makin tinggi: naik sekitar %lld° dari awal periode. Perkembangan yang bagus!"
-          }
-        }
-      }
-    },
-    "Tinggi angkatan lengan kanan anak stabil sepanjang periode ini." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The lift of your child's right arm stayed steady over this period."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tinggi angkatan lengan kanan anak stabil sepanjang periode ini."
-          }
-        }
-      }
-    },
-    "Tinggi angkatan lengan kanan anak turun sekitar %lld° dari awal periode. Ajak anak melukis lebih tinggi lagi." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The lift of your child's right arm dropped about %lld° since the start of the period. Invite them to paint higher again."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tinggi angkatan lengan kanan anak turun sekitar %lld° dari awal periode. Ajak anak melukis lebih tinggi lagi."
-          }
-        }
-      }
-    },
-    "Lengan kiri anak makin tinggi: naik sekitar %lld° dari awal periode. Perkembangan yang bagus!" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your child's left arm is lifting higher: up about %lld° since the start of the period. Great progress!"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lengan kiri anak makin tinggi: naik sekitar %lld° dari awal periode. Perkembangan yang bagus!"
-          }
-        }
-      }
-    },
-    "Tinggi angkatan lengan kiri anak stabil sepanjang periode ini." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The lift of your child's left arm stayed steady over this period."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tinggi angkatan lengan kiri anak stabil sepanjang periode ini."
-          }
-        }
-      }
-    },
-    "Tinggi angkatan lengan kiri anak turun sekitar %lld° dari awal periode. Ajak anak melukis lebih tinggi lagi." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The lift of your child's left arm dropped about %lld° since the start of the period. Invite them to paint higher again."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tinggi angkatan lengan kiri anak turun sekitar %lld° dari awal periode. Ajak anak melukis lebih tinggi lagi."
-          }
-        }
-      }
-    },
-    "Laporan lukisan ini" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Report for this painting"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laporan lukisan ini"
-          }
-        }
-      }
-    },
-    "Laporan harian" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Daily report"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laporan harian"
-          }
-        }
-      }
-    },
-    "Laporan keseluruhan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Overall report"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Laporan keseluruhan"
-          }
-        }
-      }
-    },
-    "Unduh laporan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Download report"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Unduh laporan"
-          }
-        }
-      }
-    },
-    "Pilih laporan yang mau diunduh" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Choose the report to download"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pilih laporan yang mau diunduh"
-          }
-        }
-      }
-    },
-    "Buat Sendiri" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Make Your Own"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buat Sendiri"
-          }
-        }
-      }
-    },
-    "Foto" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Photo"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Foto"
-          }
-        }
-      }
-    },
-    "Cerita" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tell"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Cerita"
-          }
-        }
-      }
-    },
-    "Ini gambar apa?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What is it?"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ini gambar apa?"
-          }
-        }
-      }
-    },
-    "Boleh dikosongkan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "You can leave this empty"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Boleh dikosongkan"
-          }
-        }
-      }
-    },
-    "Ganti" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Change"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ganti"
-          }
-        }
-      }
-    },
-    "Buat" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Make"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buat"
-          }
-        }
-      }
-    },
-    "Mau gambar apa?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What do you want to draw?"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mau gambar apa?"
-          }
-        }
-      }
-    },
-    "Kucing tidur, roket, rumah…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "A sleeping cat, a rocket, a house…"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kucing tidur, roket, rumah…"
-          }
-        }
-      }
-    },
-    "Buat gambar" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Make picture"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Buat gambar"
-          }
-        }
-      }
-    },
-    "Sedang menggambar…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Drawing…"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sedang menggambar…"
-          }
-        }
-      }
-    },
-    "Ulang" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Again"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ulang"
-          }
-        }
-      }
-    },
-    "Hari ini sudah cukup. Besok lagi ya!" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "That's enough for today. Come back tomorrow!"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hari ini sudah cukup. Besok lagi ya!"
-          }
-        }
-      }
-    },
-    "Yang diunggah: gambar lukisan, angka gerakan (jangkauan, genggaman, peta gerak), dan gambar garis buatan anak. Tanpa nama atau email." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What is uploaded: the painting image, movement numbers (reach, grip, movement map) and the outlines your child makes. No name or email."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Yang diunggah: gambar lukisan, angka gerakan (jangkauan, genggaman, peta gerak), dan gambar garis buatan anak. Tanpa nama atau email."
-          }
-        }
-      }
-    },
-    "Di “Buat Sendiri”, foto atau kata yang dipilih dikirim ke Google Gemini untuk dijadikan gambar garis. Fotonya tidak kami simpan." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "In “Make Your Own”, the photo or words you choose are sent to Google Gemini to turn into an outline. We do not keep the photo."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Di “Buat Sendiri”, foto atau kata yang dipilih dikirim ke Google Gemini untuk dijadikan gambar garis. Fotonya tidak kami simpan."
           }
         }
       }

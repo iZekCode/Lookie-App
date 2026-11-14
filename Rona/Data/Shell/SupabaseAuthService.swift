@@ -20,23 +20,15 @@ nonisolated struct SupabaseAuthService: AuthService {
         }
     }
 
-    func signInAnonymously() async throws -> AuthState {
-        Self.state(of: try await client.auth.signInAnonymously())
-    }
-
-    func linkApple(idToken: String, nonce: String) async throws -> AuthState {
-        let credentials = OpenIDConnectCredentials(provider: .apple, idToken: idToken, nonce: nonce)
-        do {
-            return Self.state(of: try await client.auth.linkIdentityWithIdToken(credentials: credentials))
-        } catch let error as AuthError where error.errorCode == .identityAlreadyExists {
-            throw AccountLinkError.alreadyUsed
-        }
-    }
-
-    // Replaces the guest login with the existing account of this Apple ID; a failure keeps the guest login.
+    // The first sign-in with an Apple ID makes the account; later ones log in to it.
     func signInWithApple(idToken: String, nonce: String) async throws -> AuthState {
         let credentials = OpenIDConnectCredentials(provider: .apple, idToken: idToken, nonce: nonce)
         return Self.state(of: try await client.auth.signInWithIdToken(credentials: credentials))
+    }
+
+    // Forgets the login here only, so the same account stays logged in on other iPads.
+    func signOut() async throws {
+        try await client.auth.signOut(scope: .local)
     }
 
     // Asks the server to erase the account, then forgets the login on this iPad.
@@ -52,6 +44,6 @@ nonisolated struct SupabaseAuthService: AuthService {
     }
 
     private static func state(of session: Session) -> AuthState {
-        .signedIn(userID: session.user.id, isAnonymous: session.user.isAnonymous)
+        .signedIn(userID: session.user.id)
     }
 }

@@ -9,11 +9,10 @@
 nonisolated protocol AuthService: Sendable {
     // Picks up the last login, or says nobody is logged in.
     func restore() async throws -> AuthState
-    func signInAnonymously() async throws -> AuthState
-    // Connects an Apple account to the guest account, keeping the same user.
-    func linkApple(idToken: String, nonce: String) async throws -> AuthState
-    // Logs in to an Apple account that already belongs to another user, for a new iPad or a reinstall.
+    // Logs in with Apple; a new Apple ID gets a new account, a known one gets its account back.
     func signInWithApple(idToken: String, nonce: String) async throws -> AuthState
+    // Forgets the login on this iPad only.
+    func signOut() async throws
     // Deletes the account and everything saved online.
     func deleteAccount() async throws
 }

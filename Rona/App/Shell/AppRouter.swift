@@ -8,10 +8,11 @@
 import Observation
 import SwiftUI
 
-// Knows which page is on screen; changing it shows a different page.
+// Knows which page is on screen, and whether the profile sheet is open over it; changing the route shows a different page.
 @Observable
 final class AppRouter {
     private(set) var route: Route
+    var showsProfile = false
 
     init(route: Route = .home) {
         self.route = route
@@ -22,4 +23,6 @@ final class AppRouter {
     }
 
     func home() { go(.home) }
+
+    func openProfile() { showsProfile = true }
 }

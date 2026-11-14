@@ -15,8 +15,7 @@ import Testing
 struct SupabaseTemplateGeneratorIntegrationTests {
     @Test func wordsBecomeADrawableTemplate() async throws {
         let client = SupabaseConfig.makeClient()
-        let state = try await SupabaseAuthService(client: client).signInAnonymously()
-        guard case .signedIn(let userID, _) = state else { Issue.record("not signed in"); return }
+        let userID = try await IntegrationAccount.makeUser(client)
         try await SupabaseProfileRepository(client: client)
             .record(ConsentRecord(acceptedAt: Date(timeIntervalSince1970: 1_000), version: 1), for: userID)
         let generator = SupabaseTemplateGenerator(client: client, baseURL: SupabaseConfig.url, apiKey: SupabaseConfig.key)

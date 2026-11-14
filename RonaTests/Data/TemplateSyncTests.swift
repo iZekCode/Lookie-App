@@ -13,14 +13,19 @@ struct TemplateSyncTests {
     private actor FakeRemote: RemoteTemplates {
         var rows: [CustomTemplate]
         var failPush = false
+        var failList = false
         init(_ rows: [CustomTemplate]) { self.rows = rows }
-        func allTemplates() async throws -> [CustomTemplate] { rows }
+        func allTemplates() async throws -> [CustomTemplate] {
+            if failList { throw URLError(.notConnectedToInternet) }
+            return rows
+        }
         func push(_ template: CustomTemplate) async throws {
             if failPush { throw URLError(.notConnectedToInternet) }
             rows.removeAll { $0.id == template.id }
             rows.append(template)
         }
         func setFailPush(_ fail: Bool) { failPush = fail }
+        func setFailList(_ fail: Bool) { failList = fail }
     }
 
     private actor Counter {
@@ -71,5 +76,27 @@ struct TemplateSyncTests {
         await remote.setFailPush(false)
         #expect(await sync.syncOnce())
         #expect(await remote.rows.map(\.id) == [mine.id])
+    }
+
+    @Test func isBackedUpIsFalseWhileSomethingWaitsAndTrueAfterTheRound() async throws {
+        let dir = folder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let local = LocalTemplateStore(folder: dir)
+        try await local.save(template())
+        let sync = TemplateSync(local: local, remote: FakeRemote([]))
+
+        #expect(await sync.isBackedUp() == false)
+        #expect(await sync.syncOnce())
+        #expect(await sync.isBackedUp() == true)
+    }
+
+    @Test func isBackedUpIsNilWhenTheServerCannotBeReached() async throws {
+        let dir = folder()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let remote = FakeRemote([])
+        await remote.setFailList(true)
+        let sync = TemplateSync(local: LocalTemplateStore(folder: dir), remote: remote)
+
+        #expect(await sync.isBackedUp() == nil)
     }
 }

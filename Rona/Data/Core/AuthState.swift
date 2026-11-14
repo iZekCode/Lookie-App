@@ -7,8 +7,8 @@
 
 import Foundation
 
-// Who the app is logged in as; a guest until the parent connects an Apple account.
+// Who the app is logged in as; nobody (a guest who stays on the iPad) until the parent signs in with Apple.
 nonisolated enum AuthState: Equatable, Sendable {
     case signedOut
-    case signedIn(userID: UUID, isAnonymous: Bool)
+    case signedIn(userID: UUID)
 }
