@@ -10,12 +10,10 @@ supabase/.branches/
 .env
 .env.local
 
-# NCA tools: virtual environment, training runs and checkpoints stay local
 tools/nca/.venv/
 tools/nca/runs/
 tools/nca/**/__pycache__/
 tools/nca/**/*.pt
 tools/nca/**/*.pth
 
-# Gemini key for "Buat sendiri" templates; never commit it
 Rona/Resources/GeminiKey.plist
