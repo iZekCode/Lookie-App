@@ -15,8 +15,7 @@ import Testing
 struct SupabaseRepositoriesIntegrationTests {
     @Test func paintingAndStatsRoundTripThroughSupabase() async throws {
         let client = SupabaseConfig.makeClient()
-        let state = try await SupabaseAuthService(client: client).signInAnonymously()
-        guard case .signedIn(let userID, _) = state else { Issue.record("not signed in"); return }
+        let userID = try await IntegrationAccount.makeUser(client)
         try await SupabaseProfileRepository(client: client)
             .record(ConsentRecord(acceptedAt: Date(timeIntervalSince1970: 1_000), version: 1), for: userID)
         let gallery = SupabaseGalleryRepository(client: client)
@@ -47,8 +46,7 @@ struct SupabaseRepositoriesIntegrationTests {
 
     @Test func customTemplateRoundTripsThroughSupabase() async throws {
         let client = SupabaseConfig.makeClient()
-        let state = try await SupabaseAuthService(client: client).signInAnonymously()
-        guard case .signedIn(let userID, _) = state else { Issue.record("not signed in"); return }
+        let userID = try await IntegrationAccount.makeUser(client)
         try await SupabaseProfileRepository(client: client)
             .record(ConsentRecord(acceptedAt: Date(timeIntervalSince1970: 1_000), version: 1), for: userID)
         let remote = SupabaseTemplateRepository(client: client)
@@ -62,5 +60,23 @@ struct SupabaseRepositoriesIntegrationTests {
         template.deletedAt = Date(timeIntervalSince1970: 1_762_400_000)
         try await remote.push(template)
         #expect(try await remote.allTemplates() == [template])
+    }
+
+    @Test func nicknameRoundTripsThroughSupabase() async throws {
+        let client = SupabaseConfig.makeClient()
+        let userID = try await IntegrationAccount.makeUser(client)
+        let profiles = SupabaseProfileRepository(client: client)
+        try await profiles.record(ConsentRecord(acceptedAt: Date(timeIntervalSince1970: 1_000), version: 1), for: userID)
+
+        #expect(try await profiles.nickname(for: userID) == nil)
+        try await profiles.setNickname("Bintang", for: userID)
+        #expect(try await profiles.nickname(for: userID) == "Bintang")
+        try await profiles.record(ConsentRecord(acceptedAt: Date(timeIntervalSince1970: 2_000), version: 2), for: userID)
+        #expect(try await profiles.nickname(for: userID) == "Bintang")
+        try await profiles.setNickname(nil, for: userID)
+        #expect(try await profiles.nickname(for: userID) == nil)
+        await #expect(throws: (any Error).self) {
+            try await profiles.setNickname(String(repeating: "a", count: 21), for: userID)
+        }
     }
 }

@@ -71,6 +71,33 @@ actor SyncEngine {
         } while again && enabled
     }
 
+    // Works until everything on this iPad is online, for a parent who is about to sign out. False when it is not finished
+    // (no connection, or an upload that keeps failing), so the page can warn before anything is erased.
+    func finishBackup(maxChecks: Int = 20) async -> Bool {
+        guard enabled else { return false }
+        for _ in 0..<maxChecks {
+            if !running {
+                running = true
+                _ = await syncOnce()
+                running = false
+            }
+            guard let done = await isBackedUp() else { return false }
+            if done { return true }
+            await sleep(1)
+        }
+        return false
+    }
+
+    // True when the server has everything this iPad has and nothing is on its way; nil when the server cannot be reached.
+    private func isBackedUp() async -> Bool? {
+        guard let theirs = try? await remote.allPaintings(), let snapshot = try? await local.syncSnapshot() else { return nil }
+        guard SyncPlan.actions(local: snapshot, remote: theirs).isEmpty,
+              !snapshot.contains(where: { $0.sync.imageInFlight && !$0.painting.isDeleted }) else { return false }
+        guard let templates else { return true }
+        guard let templatesDone = await templates.isBackedUp() else { return nil }
+        return templatesDone
+    }
+
     // Hears that a picture finished uploading, even if the app was just woken up for it.
     func imageUploadFinished(_ id: Painting.ID, success: Bool) async {
         if success {

@@ -16,13 +16,14 @@ extension AuthStage {
 
 private struct PreviewAuth: AuthService {
     func restore() async throws -> AuthState { .signedOut }
-    func signInAnonymously() async throws -> AuthState { .signedOut }
-    func linkApple(idToken: String, nonce: String) async throws -> AuthState { .signedOut }
     func signInWithApple(idToken: String, nonce: String) async throws -> AuthState { .signedOut }
+    func signOut() async throws {}
     func deleteAccount() async throws {}
 }
 
 private struct PreviewProfiles: ProfileRepository {
     func record(_ consent: ConsentRecord, for userID: UUID) async throws {}
+    func nickname(for userID: UUID) async throws -> String? { nil }
+    func setNickname(_ nickname: String?, for userID: UUID) async throws {}
 }
 #endif

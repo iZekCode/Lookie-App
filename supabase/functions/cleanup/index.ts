@@ -1,16 +1,15 @@
 import "@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
-import { BUCKET, removeUserFiles } from "../_shared/storage.ts";
+import { BUCKET } from "../_shared/storage.ts";
 
 // A device that was offline longer than this could bring a deleted painting back, so keep tombstones long.
 const TOMBSTONE_DAYS = 90;
-const ABANDONED_USER_DAYS = 30;
 const BATCH_SIZE = 100;
 const MAX_BATCHES = 50;
 
 const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
 
-// Called on a schedule with the service role key: purges old tombstones, then deletes abandoned anonymous users.
+// Called on a schedule with the service role key: purges old tombstones and old template request logs.
 Deno.serve(async (req) => {
   if (req.method !== "POST") {
     return new Response("Method not allowed", { status: 405 });
@@ -26,11 +25,10 @@ Deno.serve(async (req) => {
 
   const purged = await purgeTombstones(admin);
   const templates = await purgeTemplateRows(admin);
-  const users = await deleteAbandonedUsers(admin);
-  const failed = purged.error ?? templates.error ?? users.error;
+  const failed = purged.error ?? templates.error;
 
   return Response.json(
-    { purgedPaintings: purged.count, purgedTemplates: templates.count, deletedUsers: users.count, error: failed ?? null },
+    { purgedPaintings: purged.count, purgedTemplates: templates.count, error: failed ?? null },
     { status: failed ? 500 : 200 },
   );
 });
@@ -69,27 +67,4 @@ async function purgeTemplateRows(admin: ReturnType<typeof createClient>): Promis
   const { error: logError } = await admin.from("template_generations").delete().lt("created_at", daysAgo(2));
   if (logError) return { count: count ?? 0, error: "Could not trim the template request log" };
   return { count: count ?? 0 };
-}
-
-// A user who never saved a painting can still have an orphaned upload, so their folder is cleared too.
-async function deleteAbandonedUsers(admin: ReturnType<typeof createClient>): Promise<Result> {
-  let count = 0;
-  for (let batch = 0; batch < MAX_BATCHES; batch++) {
-    const { data: ids, error } = await admin.rpc("abandoned_anonymous_users", {
-      cutoff: daysAgo(ABANDONED_USER_DAYS),
-      max_rows: BATCH_SIZE,
-    });
-    if (error) return { count, error: "Could not list abandoned users" };
-    if (!ids || ids.length === 0) break;
-
-    let deletedInBatch = 0;
-    for (const id of ids as string[]) {
-      if (await removeUserFiles(admin, id)) continue;
-      const { error: deleteError } = await admin.auth.admin.deleteUser(id);
-      if (!deleteError) deletedInBatch++;
-    }
-    count += deletedInBatch;
-    if (deletedInBatch === 0) return { count, error: "No abandoned user could be deleted" };
-  }
-  return { count };
 }

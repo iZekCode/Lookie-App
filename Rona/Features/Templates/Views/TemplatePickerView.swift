@@ -16,14 +16,18 @@ struct TemplatePickerView: View {
     let quest: TemplateDesign
     let library: TemplateLibrary
     let generator: any TemplateGenerator
+    let auth: AuthStage
 
     @State private var step: Step = .mode
     @State private var preview: TemplateDesign?
+    @State private var askToSignIn = false
 
-    init(router: AppRouter, quests: any QuestSource, library: TemplateLibrary, generator: any TemplateGenerator, now: Date = Date()) {
+    init(router: AppRouter, quests: any QuestSource, library: TemplateLibrary, generator: any TemplateGenerator, auth: AuthStage,
+         now: Date = Date()) {
         self.router = router
         self.library = library
         self.generator = generator
+        self.auth = auth
         let menu = TemplateMenu(date: now, source: quests)
         self.menu = menu
         quest = menu.quest ?? menu.designs[0]
@@ -41,6 +45,7 @@ struct TemplatePickerView: View {
                 }
             }
             .animation(.easeInOut(duration: 0.2), value: preview)
+            .signDialog("Masuk dengan Apple dulu?", isPresented: $askToSignIn) { router.openProfile() }
         }
         .ignoresSafeArea()
     }
@@ -52,7 +57,7 @@ struct TemplatePickerView: View {
             case .mode:
                 TemplateModeView(scale: scale, onFree: { pick(.freeCanvas) }, onTemplate: { step = .choose })
             case .choose:
-                TemplateChooseView(scale: scale, designs: library.made + menu.designs, quest: quest, onStart: { pick(.template(id: $0.id)) }, onPreview: { preview = $0 }, onCreate: { step = .create })
+                TemplateChooseView(scale: scale, designs: library.made + menu.designs, quest: quest, onStart: { pick(.template(id: $0.id)) }, onPreview: { preview = $0 }, onCreate: create)
             case .create:
                 TemplateMakerView(scale: scale, generator: generator, library: library, onStart: { pick(.template(id: $0.id)) })
             }
@@ -62,6 +67,11 @@ struct TemplatePickerView: View {
                 .padding(.leading, 28 * scale)
                 .padding(.top, 24 * scale)
         }
+    }
+
+    // "Buat Sendiri" needs an account, so a guest is first offered the profile page where Sign in with Apple lives.
+    private func create() {
+        if auth.isSignedIn { step = .create } else { askToSignIn = true }
     }
 
     private func back() {
@@ -87,5 +97,5 @@ struct TemplatePickerView: View {
 
 #Preview(traits: .landscapeLeft) {
     TemplatePickerView(router: AppRouter(route: .templates), quests: DailyQuestSource(),
-                       library: TemplateLibrary(repository: LocalTemplateStore()), generator: AppServices.shared.templateGenerator)
+                       library: TemplateLibrary(repository: LocalTemplateStore()), generator: AppServices.shared.templateGenerator, auth: .preview)
 }

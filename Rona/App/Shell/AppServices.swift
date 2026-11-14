@@ -50,19 +50,16 @@ final class AppServices {
         sync = engine
         library.onSaved = { Task { await engine.run() } }
         auth = AuthStage(
-            service: service, profiles: SupabaseProfileRepository(client: client),
-            pauseBackup: { await engine.disable() },
+            service: service, profiles: SupabaseProfileRepository(client: client), nickname: NicknameStore(),
             forgetBackupState: {
                 await imageUploader.cancelAll()
                 try? await store.resetSyncState()
                 try? await templateStore.resetTemplateSyncState()
             },
-            resumeBackup: {
-                await engine.enable()
-                await engine.run()
-            },
+            finishBackup: { await engine.finishBackup() },
             clearLocalData: {
                 await engine.disable()
+                await imageUploader.cancelAll()
                 try? await store.deleteAll()
                 try? await templateStore.deleteAll()
                 await library.reload()
