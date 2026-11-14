@@ -5,24 +5,25 @@
 //  Created by Filbert Naldo Wijaya on 13/11/26.
 //
 
-// PROTOTYPE (branch prototype/custom-template-lab): not production code yet.
-
 import SwiftUI
 import PhotosUI
 import UIKit
 
-// PROTOTYPE: the "Buat sendiri" step of the picker. Pick a photo, take one, or say what to draw; the picture comes back in the gallery frame, ready to paint. Sizes follow the 1561-point Figma frame.
+// The "Buat Sendiri" step of the picker: pick a photo, take one, or say what to draw; the new picture comes back in the gallery frame, ready to paint. Sizes follow the 1561-point Figma frame.
 struct TemplateMakerView: View {
     enum Stage: Equatable {
         case source
         case photo
         case idea
         case working
-        case done(TemplateDesign)
+        case done(CustomTemplate)
+        case limit
         case failed(String)
     }
 
     let scale: CGFloat
+    let generator: any TemplateGenerator
+    let library: TemplateLibrary
     let onStart: (TemplateDesign) -> Void
 
     @State private var stage: Stage
@@ -32,8 +33,11 @@ struct TemplateMakerView: View {
     @State private var showsCamera = false
     @State private var job: Task<Void, Never>?
 
-    init(scale: CGFloat, onStart: @escaping (TemplateDesign) -> Void, stage: Stage = .source) {
+    init(scale: CGFloat, generator: any TemplateGenerator, library: TemplateLibrary,
+         onStart: @escaping (TemplateDesign) -> Void, stage: Stage = .source) {
         self.scale = scale
+        self.generator = generator
+        self.library = library
         self.onStart = onStart
         _stage = State(initialValue: stage)
     }
@@ -45,8 +49,9 @@ struct TemplateMakerView: View {
             case .photo: photoStep
             case .idea: ideaStep
             case .working: working
-            case .done(let design): result(design)
-            case .failed(let reason): failed(reason)
+            case .done(let template): result(template)
+            case .limit: message("Hari ini sudah cukup. Besok lagi ya!", detail: nil)
+            case .failed(let reason): message("Belum berhasil. Coba lagi ya!", detail: reason)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -144,7 +149,7 @@ struct TemplateMakerView: View {
     }
 
     private func paper(placeholder: LocalizedStringKey, width: CGFloat, height: CGFloat) -> some View {
-        TextField(placeholder, text: $words, axis: .vertical)
+        TextField("", text: $words, prompt: Text(placeholder).foregroundStyle(Theme.signInk.opacity(0.45)), axis: .vertical)
             .font(Theme.signFont(size: Theme.FontSize.body * scale))
             .foregroundStyle(Theme.signInk)
             .lineLimit(3...5)
@@ -178,33 +183,36 @@ struct TemplateMakerView: View {
         .accessibilityElement(children: .combine)
     }
 
-    private func result(_ design: TemplateDesign) -> some View {
-        VStack(spacing: 25 * scale) {
+    private func result(_ template: CustomTemplate) -> some View {
+        let design = TemplateDesign(custom: template)
+        return VStack(spacing: 25 * scale) {
             FigureFrame(width: 1000 * scale) {
-                TemplateSketchView(design: design).padding(36 * scale)
+                if let design { TemplateSketchView(design: design).padding(36 * scale) }
             }
             .compositingGroup()
             .shadow(color: .black.opacity(0.25), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(design.title)
+            .accessibilityLabel(template.title)
             HStack(spacing: 24 * scale) {
                 PaperButton(title: "Ulang", scale: scale) { make() }
                 Spacer(minLength: 0)
-                PaperButton(title: "Mulai melukis", scale: scale, wide: true) { onStart(design) }
+                PaperButton(title: "Mulai melukis", scale: scale, wide: true) { start(template) }
             }
             .frame(width: 1000 * scale)
         }
     }
 
-    private func failed(_ reason: String) -> some View {
+    private func message(_ text: LocalizedStringKey, detail: String?) -> some View {
         VStack(spacing: 25 * scale) {
             FigureFrame(width: 1000 * scale) {
                 VStack(spacing: 20 * scale) {
-                    Text("Belum berhasil. Coba lagi ya!")
+                    Text(text)
                         .font(Theme.signFont(size: Theme.FontSize.title * scale))
                         .foregroundStyle(Theme.signInk)
                     #if DEBUG
-                    Text(reason).font(.caption).foregroundStyle(.secondary).padding(.horizontal, 40 * scale)
+                    if let detail {
+                        Text(detail).font(.caption).foregroundStyle(.secondary).padding(.horizontal, 40 * scale)
+                    }
                     #endif
                 }
             }
@@ -213,7 +221,9 @@ struct TemplateMakerView: View {
             HStack(spacing: 24 * scale) {
                 PaperButton(title: "Ganti", scale: scale) { photo = nil; stage = .source }
                 Spacer(minLength: 0)
-                PaperButton(title: "Coba lagi", scale: scale, wide: true) { make() }
+                if detail != nil {
+                    PaperButton(title: "Coba lagi", scale: scale, wide: true) { make() }
+                }
             }
             .frame(width: 1000 * scale)
         }
@@ -227,23 +237,38 @@ struct TemplateMakerView: View {
     }
 
     private func make() {
-        let photo = photo
-        let words = words
+        let photo = photo.flatMap { UIImage(cgImage: $0).jpegData(compressionQuality: 0.7) }
+        let words = words.trimmingCharacters(in: .whitespacesAndNewlines)
         stage = .working
         job?.cancel()
         job = Task {
             do {
-                let design = try await TemplateMaker.make(photo: photo, words: words)
-                if !Task.isCancelled { stage = .done(design) }
+                let generated = try await generator.generate(photoJPEG: photo, words: words.isEmpty ? nil : words)
+                guard !Task.isCancelled else { return }
+                if let template = TemplatePathCleaner.template(from: generated, createdAt: Date()) {
+                    stage = .done(template)
+                } else {
+                    stage = .failed("Nothing drawable in the reply")
+                }
+            } catch TemplateGeneratorError.limitReached {
+                if !Task.isCancelled { stage = .limit }
             } catch {
-                if !Task.isCancelled { stage = .failed(error.localizedDescription) }
+                if !Task.isCancelled { stage = .failed("\(error)") }
             }
         }
     }
 
-    // A photo turned the right way up and shrunk to at most 1024 points on its long side.
+    // Keeps the picture, then opens it on the easel; if keeping fails the child can still paint it now.
+    private func start(_ template: CustomTemplate) {
+        Task {
+            try? await library.add(template)
+            if let design = TemplateDesign(custom: template) { onStart(design) }
+        }
+    }
+
+    // A photo turned the right way up and shrunk to at most 768 pixels on its long side, which is plenty for an outline.
     private static func upright(_ image: UIImage) -> CGImage? {
-        let factor = min(1, 1024 / max(image.size.width, image.size.height))
+        let factor = min(1, 768 / max(image.size.width, image.size.height))
         let size = CGSize(width: image.size.width * factor, height: image.size.height * factor)
         let format = UIGraphicsImageRendererFormat()
         format.scale = 1
@@ -251,38 +276,18 @@ struct TemplateMakerView: View {
     }
 }
 
-// PROTOTYPE: the system camera screen, handing back one photo or nil when cancelled.
-struct TemplateMakerCamera: UIViewControllerRepresentable {
-    let onDone: (UIImage?) -> Void
-
-    func makeUIViewController(context: Context) -> UIImagePickerController {
-        let picker = UIImagePickerController()
-        picker.sourceType = .camera
-        picker.delegate = context.coordinator
-        return picker
-    }
-
-    func updateUIViewController(_ controller: UIImagePickerController, context: Context) {}
-
-    func makeCoordinator() -> Coordinator { Coordinator(onDone: onDone) }
-
-    final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        let onDone: (UIImage?) -> Void
-        init(onDone: @escaping (UIImage?) -> Void) { self.onDone = onDone }
-
-        func imagePickerController(_ picker: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]) {
-            onDone(info[.originalImage] as? UIImage)
-        }
-
-        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { onDone(nil) }
-    }
-}
-
 #Preview(traits: .landscapeLeft) {
     GeometryReader { proxy in
         ZStack {
             WallBackdrop(size: proxy.size, showsFloor: false, dim: 0.5)
-            TemplateMakerView(scale: proxy.size.width / 1561, onStart: { _ in })
+            TemplateMakerView(scale: proxy.size.width / 1561, generator: PreviewGenerator(),
+                              library: TemplateLibrary(repository: LocalTemplateStore()), onStart: { _ in })
         }
+    }
+}
+
+private struct PreviewGenerator: TemplateGenerator {
+    func generate(photoJPEG: Data?, words: String?) async throws -> GeneratedTemplate {
+        GeneratedTemplate(title: "Bola", paths: ["M 600 500 C 600 300 1000 300 1000 500 C 1000 700 600 700 600 500 Z"], eyes: [])
     }
 }

@@ -436,6 +436,12 @@ entrypoint = "./functions/delete-account/index.ts"
 # For example, if you want to serve static HTML pages in your function:
 # static_files = [ "./functions/delete-account/*.html" ]
 
+[functions.make-template]
+enabled = true
+verify_jwt = false
+import_map = "./functions/make-template/deno.json"
+entrypoint = "./functions/make-template/index.ts"
+
 [functions.cleanup]
 enabled = true
 verify_jwt = false

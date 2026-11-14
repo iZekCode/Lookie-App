@@ -17,6 +17,9 @@ final class AppServices {
     let localStore: LocalGalleryStore
     let uploader: BackgroundImageUploader
     let sync: SyncEngine
+    let templateStore: LocalTemplateStore
+    let templates: TemplateLibrary
+    let templateGenerator: any TemplateGenerator
     let camera = CameraStage(source: PoseTracker())
     let quests: any QuestSource = DailyQuestSource()
     let sound = SoundBoard()
@@ -32,18 +35,27 @@ final class AppServices {
             try await service.uploadCredentials()
         }
         uploader = imageUploader
+        let templateStore = LocalTemplateStore()
+        self.templateStore = templateStore
+        let library = TemplateLibrary(repository: templateStore)
+        templates = library
+        templateGenerator = SupabaseTemplateGenerator(client: client, baseURL: SupabaseConfig.url, apiKey: SupabaseConfig.key)
         let engine = SyncEngine(
             local: localStore,
             remote: SupabaseRemoteGallery(gallery: SupabaseGalleryRepository(client: client),
                                           stats: SupabaseStatsRepository(client: client)),
-            uploader: imageUploader)
+            uploader: imageUploader,
+            templates: TemplateSync(local: templateStore, remote: SupabaseTemplateRepository(client: client),
+                                    onChange: { await library.reload() }))
         sync = engine
+        library.onSaved = { Task { await engine.run() } }
         auth = AuthStage(
             service: service, profiles: SupabaseProfileRepository(client: client),
             pauseBackup: { await engine.disable() },
             forgetBackupState: {
                 await imageUploader.cancelAll()
                 try? await store.resetSyncState()
+                try? await templateStore.resetTemplateSyncState()
             },
             resumeBackup: {
                 await engine.enable()
@@ -52,6 +64,8 @@ final class AppServices {
             clearLocalData: {
                 await engine.disable()
                 try? await store.deleteAll()
+                try? await templateStore.deleteAll()
+                await library.reload()
             })
         imageUploader.setOnFinish { id, success in
             Task { await engine.imageUploadFinished(id, success: success) }
@@ -65,6 +79,7 @@ final class AppServices {
 
     // Logs back in (once the parent has agreed) and starts the backup.
     func bootstrap() async {
+        await templates.reload()
         await auth.start(agreement: ConsentStore().agreement)
         await startSyncIfReady()
     }

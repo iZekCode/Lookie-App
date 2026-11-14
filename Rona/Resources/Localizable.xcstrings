@@ -5411,6 +5411,23 @@
           }
         }
       }
+    },
+    "Hari ini sudah cukup. Besok lagi ya!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That's enough for today. Come back tomorrow!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hari ini sudah cukup. Besok lagi ya!"
+          }
+        }
+      }
     }
   },
   "version" : "1.1"

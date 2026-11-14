@@ -60,13 +60,15 @@ struct ContentView: View {
         case .gallery2D:
             GalleryGridView(router: router, repository: AppServices.shared.localStore).transition(.opacity)
         case .templates:
-            TemplatePickerView(router: router, quests: AppServices.shared.quests).transition(.opacity)
+            TemplatePickerView(router: router, quests: AppServices.shared.quests, library: AppServices.shared.templates,
+                               generator: AppServices.shared.templateGenerator).transition(.opacity)
         case .instruction(let templateID):
             GetReadyView(router: router, camera: AppServices.shared.camera, sound: AppServices.shared.sound,
                          templateID: templateID)
                 .transition(.opacity)
         case .canvas(let templateID):
-            CanvasView(router: router, camera: AppServices.shared.camera, sound: AppServices.shared.sound, templateID: templateID).transition(.opacity)
+            CanvasView(router: router, camera: AppServices.shared.camera, sound: AppServices.shared.sound, templateID: templateID,
+                       lookup: AppServices.shared.templates.design(id:)).transition(.opacity)
         case .performanceGate:
             PerformanceGateView(router: router).transition(.opacity)
         case .report:

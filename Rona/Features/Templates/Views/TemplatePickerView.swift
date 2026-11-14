@@ -14,13 +14,16 @@ struct TemplatePickerView: View {
     let router: AppRouter
     let menu: TemplateMenu
     let quest: TemplateDesign
+    let library: TemplateLibrary
+    let generator: any TemplateGenerator
 
     @State private var step: Step = .mode
     @State private var preview: TemplateDesign?
-    @State private var made: [TemplateDesign] = TemplateMakerRegistry.designs
 
-    init(router: AppRouter, quests: any QuestSource, now: Date = Date()) {
+    init(router: AppRouter, quests: any QuestSource, library: TemplateLibrary, generator: any TemplateGenerator, now: Date = Date()) {
         self.router = router
+        self.library = library
+        self.generator = generator
         let menu = TemplateMenu(date: now, source: quests)
         self.menu = menu
         quest = menu.quest ?? menu.designs[0]
@@ -49,9 +52,9 @@ struct TemplatePickerView: View {
             case .mode:
                 TemplateModeView(scale: scale, onFree: { pick(.freeCanvas) }, onTemplate: { step = .choose })
             case .choose:
-                TemplateChooseView(scale: scale, designs: made + menu.designs, quest: quest, onStart: { pick(.template(id: $0.id)) }, onPreview: { preview = $0 }, onCreate: { step = .create })
+                TemplateChooseView(scale: scale, designs: library.made + menu.designs, quest: quest, onStart: { pick(.template(id: $0.id)) }, onPreview: { preview = $0 }, onCreate: { step = .create })
             case .create:
-                TemplateMakerView(scale: scale, onStart: startMade)
+                TemplateMakerView(scale: scale, generator: generator, library: library, onStart: { pick(.template(id: $0.id)) })
             }
             TitleSign(title: title, scale: scale)
                 .frame(width: size.width, alignment: .top)
@@ -77,18 +80,12 @@ struct TemplatePickerView: View {
         }
     }
 
-    // PROTOTYPE: a picture made with "Buat sendiri" joins the grid and opens on the easel.
-    private func startMade(_ design: TemplateDesign) {
-        TemplateMakerRegistry.add(design)
-        made = TemplateMakerRegistry.designs
-        pick(.template(id: design.id))
-    }
-
     private func pick(_ choice: TemplateChoice) {
         router.go(Flow.picked(choice))
     }
 }
 
 #Preview(traits: .landscapeLeft) {
-    TemplatePickerView(router: AppRouter(route: .templates), quests: DailyQuestSource())
+    TemplatePickerView(router: AppRouter(route: .templates), quests: DailyQuestSource(),
+                       library: TemplateLibrary(repository: LocalTemplateStore()), generator: AppServices.shared.templateGenerator)
 }

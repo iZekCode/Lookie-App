@@ -62,7 +62,9 @@ final class Playground {
     var cameraNode: SCNNode { easel.cameraNode }
 
     // pixelsAcross is the paint resolution; the performance gate (C4) decides the value per iPad.
-    init(templateID: String?, sound: SoundBoard? = nil, pixelsAcross: Int = PaintLayer.defaultResolution) {
+    // `lookup` finds the outline behind a template id, child-made ones included.
+    init(templateID: String?, sound: SoundBoard? = nil, pixelsAcross: Int = PaintLayer.defaultResolution,
+         lookup: (String) -> TemplateDesign? = TemplateCatalog.design(id:)) {
         self.templateID = templateID
         self.sound = sound
         let effects = Effects(scene: SCNScene())
@@ -73,7 +75,7 @@ final class Playground {
         easel = EaselScene(scene: effects.scene, paint: paintLayer.node)
         addBuddies()
         addPerches()
-        showOutline(for: templateID)
+        showOutline(for: templateID.flatMap(lookup))
         frameDriver.onFrame = { [weak self] dt in self?.step(dt: Float(dt)) }
     }
 
@@ -153,8 +155,8 @@ final class Playground {
         }
     }
 
-    private func showOutline(for templateID: String?) {
-        guard let templateID, let design = TemplateCatalog.design(id: templateID) else { return }
+    private func showOutline(for design: TemplateDesign?) {
+        guard let design else { return }
         let outline = TemplateOutline(art: design.art, canvasCenter: SIMD2(0, 0.1), canvasSize: CanvasLayout.canvasSize,
                                       z: CanvasLayout.canvasZ + 0.0008)
         scene.rootNode.addChildNode(outline.node)

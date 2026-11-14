@@ -1,17 +1,15 @@
 //
-//  TemplateMakerPath.swift
+//  TemplatePathCleaner.swift
 //  Rona
 //
 //  Created by Filbert Naldo Wijaya on 13/11/26.
 //
 
-// PROTOTYPE (branch prototype/custom-template-lab): not production code yet.
-
 import Foundation
 import simd
 
-// PROTOTYPE: cleans whatever path text the model returns into the plain M/L/C/Z form the outline reader understands.
-nonisolated enum TemplateMakerPath {
+// Cleans the outline paths the drawing service returns into the plain M/L/C/Z form the outline reader understands.
+nonisolated enum TemplatePathCleaner {
     // Any SVG path data (relative commands, commas, H/V/Q/S/A) into absolute "M x y L x y C ... Z", or nil when nothing drawable is left.
     static func normalize(_ d: String) -> String? {
         let pattern = /[A-Za-z]|[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?/
@@ -104,6 +102,16 @@ nonisolated enum TemplateMakerPath {
         stride(from: 0, to: numbers.count - 1, by: 2).forEach { xs.append(numbers[$0]); ys.append(numbers[$0 + 1]) }
         guard let x0 = xs.min(), let x1 = xs.max(), let y0 = ys.min(), let y1 = ys.max() else { return false }
         return x1 - x0 > 10 && y1 - y0 > 10
+    }
+
+    // A generated picture as a template to keep, or nil when nothing drawable is left after cleaning.
+    static func template(from generated: GeneratedTemplate, id: UUID = UUID(), createdAt: Date) -> CustomTemplate? {
+        let paths = generated.paths.compactMap(normalize)
+        let eyes = generated.eyes.filter { $0.count == 2 }
+        let points = eyes.map { SIMD2(Float($0[0]), Float($0[1])) }
+        guard !paths.isEmpty, isDrawable(paths, eyes: points) else { return nil }
+        let title = generated.title.trimmingCharacters(in: .whitespacesAndNewlines)
+        return CustomTemplate(id: id, title: title.isEmpty ? "Gambarku" : String(title.prefix(40)), paths: paths, eyes: eyes, createdAt: createdAt)
     }
 
     private static func fmt(_ v: Double) -> String {

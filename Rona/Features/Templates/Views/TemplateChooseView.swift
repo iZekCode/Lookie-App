@@ -14,7 +14,7 @@ struct TemplateChooseView: View {
     let quest: TemplateDesign
     let onStart: (TemplateDesign) -> Void
     let onPreview: (TemplateDesign) -> Void
-    // PROTOTYPE: opens the template lab from the "+" slot.
+    // Opens "Buat Sendiri" from the "+" slot, the first cell of the grid.
     var onCreate: (() -> Void)?
 
     var body: some View {
