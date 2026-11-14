@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The first screen, for the parent: a wooden board of four short notes; nothing is logged in or uploaded until they agree. Sizes follow the Figma frame, 1561 points wide.
+// The first screen, for the parent: a wooden board of five short notes; nothing is logged in or uploaded until they agree. Sizes follow the Figma frame, 1561 points wide.
 struct ConsentView: View {
     let consent: ConsentStore
 
@@ -17,12 +17,13 @@ struct ConsentView: View {
 
     private static let frame = CGSize(width: 1561, height: 1090)
     private static let stripTop: CGFloat = 262
-    private static let stripHeight: CGFloat = 112
-    private static let stripGap: CGFloat = 22
+    private static let stripHeight: CGFloat = 92
+    private static let stripGap: CGFloat = 14
 
     private static let notes: [(symbol: String, text: LocalizedStringKey)] = [
         ("camera", "Kamera depan digunakan untuk mengenali gerakan tangan dan lengan anak selama bermain. Video tidak akan dikirim atau dibagikan ke mana pun."),
-        ("icloud.and.arrow.up", "Yang diunggah: gambar lukisan dan angka gerakan (jangkauan, genggaman, peta gerak). Tanpa nama, email, atau foto."),
+        ("icloud.and.arrow.up", "Yang diunggah: gambar lukisan, angka gerakan (jangkauan, genggaman, peta gerak), dan gambar garis buatan anak. Tanpa nama atau email."),
+        ("photo.on.rectangle.angled", "Di “Buat Sendiri”, foto atau kata yang dipilih dikirim ke Google Gemini untuk dijadikan gambar garis. Fotonya tidak kami simpan."),
         ("ruler", "Data gerakan yang ditampilkan merupakan perkiraan berdasarkan kamera 2D, bukan hasil pemeriksaan atau pengukuran medis."),
         ("trash", "Akun dan seluruh data di dalamnya dapat dihapus kapan saja."),
     ]
