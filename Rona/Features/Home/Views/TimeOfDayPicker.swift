@@ -8,31 +8,36 @@
 import SwiftUI
 
 #if DEBUG
-// Debug only: five small buttons on Home to force morning, day, sunset or night in the room; the clock button goes back to the real time.
+// Debug only: one small button on Home, like the performance one; a tap opens a menu to force morning, day, sunset or night in the room, or go back to the real time.
 struct TimeOfDayPicker: View {
     @Binding var selection: TimeOfDay?
 
     var body: some View {
-        HStack(spacing: 8) {
-            button(nil, icon: "clock", label: "Jam asli")
-            button(.morning, icon: "sunrise.fill", label: "Pagi")
-            button(.day, icon: "sun.max.fill", label: "Siang")
-            button(.sunset, icon: "sunset.fill", label: "Sore")
-            button(.night, icon: "moon.stars.fill", label: "Malam")
+        Menu {
+            Picker("Waktu", selection: $selection) {
+                Label("Jam asli", systemImage: "clock").tag(TimeOfDay?.none)
+                Label("Pagi", systemImage: "sunrise.fill").tag(TimeOfDay?.some(.morning))
+                Label("Siang", systemImage: "sun.max.fill").tag(TimeOfDay?.some(.day))
+                Label("Sore", systemImage: "sunset.fill").tag(TimeOfDay?.some(.sunset))
+                Label("Malam", systemImage: "moon.stars.fill").tag(TimeOfDay?.some(.night))
+            }
+        } label: {
+            Image(systemName: icon)
+                .scaledFont(size: 28, weight: .semibold)
+                .foregroundStyle(Theme.ink.opacity(0.35))
+                .frame(width: Theme.minTap, height: Theme.minTap)
         }
-        .padding(8)
-        .background(.ultraThinMaterial, in: Capsule())
+        .accessibilityLabel("Waktu ruangan")
     }
 
-    private func button(_ time: TimeOfDay?, icon: String, label: String) -> some View {
-        Button { selection = time } label: {
-            Image(systemName: icon)
-                .scaledFont(size: 24, weight: .semibold)
-                .foregroundStyle(selection == time ? Color.white : Theme.ink.opacity(0.7))
-                .frame(width: Theme.minTap, height: Theme.minTap)
-                .background(selection == time ? Theme.ink.opacity(0.7) : Color.clear, in: Circle())
+    private var icon: String {
+        switch selection {
+        case nil: "clock"
+        case .morning: "sunrise.fill"
+        case .day: "sun.max.fill"
+        case .sunset: "sunset.fill"
+        case .night: "moon.stars.fill"
         }
-        .accessibilityLabel(label)
     }
 }
 #endif

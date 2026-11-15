@@ -17,9 +17,11 @@ final class HomeRoom {
 
     // Strength 1 from the manifest to SceneKit intensities; raise one if the animals look too dark, lower it if they wash out.
     private let lightScale = 800.0, ambientScale = 600.0
+    // The animals also get a warm glow like the room lamp that lights them in Blender; it grows as the sun or moon gets weaker, so night animals are not left blue and dark.
+    private let glowScale = 300.0, glowColor = SIMD3<Double>(1, 0.85, 0.65)
 
     private let manifest: HomeRoomManifest
-    private let lightNode = SCNNode(), ambientNode = SCNNode()
+    private let lightNode = SCNNode(), ambientNode = SCNNode(), glowNode = SCNNode()
     private var materialsByAtlas: [String: [SCNMaterial]] = [:]
     private var lightmapsOf: TimeOfDay?
     private var shown: TimeOfDay?
@@ -87,6 +89,7 @@ final class HomeRoom {
         }
         set(lightNode, direction: look.light.direction, color: look.light.color, intensity: look.light.strength * lightScale)
         set(ambientNode, direction: nil, color: look.ambient.color, intensity: look.ambient.strength * ambientScale)
+        set(glowNode, direction: nil, color: glowColor, intensity: (1 - min(max(look.light.strength, 0), 1)) * glowScale)
         SCNTransaction.commit()
     }
 
@@ -132,8 +135,11 @@ final class HomeRoom {
         lightNode.light?.type = .directional
         ambientNode.light = SCNLight()
         ambientNode.light?.type = .ambient
+        glowNode.light = SCNLight()
+        glowNode.light?.type = .ambient
         scene.rootNode.addChildNode(lightNode)
         scene.rootNode.addChildNode(ambientNode)
+        scene.rootNode.addChildNode(glowNode)
     }
 
     private func set(_ node: SCNNode, direction: SIMD3<Double>?, color: SIMD3<Double>, intensity: Double) {
