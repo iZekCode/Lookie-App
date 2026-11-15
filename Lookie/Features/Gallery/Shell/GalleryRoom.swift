@@ -40,6 +40,7 @@ final class GalleryRoom {
 
     private static let folder = "gallery-room"
     private static let backdropGrowth: Float = 1.5
+    private static let shadowShrink: Float = 0.85
     private static let blankPaper = UIColor(red: 0.95, green: 0.93, blue: 0.88, alpha: 1)
     private static let log = Logger(subsystem: "LittleCrew.Lookie", category: "GalleryRoom")
 
@@ -270,11 +271,12 @@ final class GalleryRoom {
         UIColor(red: c.x, green: c.y, blue: c.z, alpha: 1)
     }
 
-    // The frame template comes in with its shadow and wood made for a lit room; the shadow is a soft see-through picture that must not be lit.
+    // The frame template comes in with its shadow and wood made for a lit room; the shadow is a soft see-through picture that must not be lit, and it is shrunk so it hugs the frame.
     private func prepareFrame() {
         frameTemplate.enumerateHierarchy { node, _ in
             guard node.name == "Painting_Shadow" else { return }
             node.castsShadow = false
+            if node.geometry != nil { node.simdScale *= Self.shadowShrink }
             node.geometry?.materials.forEach { material in
                 material.lightingModel = .constant
                 material.writesToDepthBuffer = false

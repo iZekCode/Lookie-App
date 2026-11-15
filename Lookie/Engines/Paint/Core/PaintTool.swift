@@ -9,13 +9,13 @@ import simd
 
 // The four paint characters. Each has one colour, one name and its own way of painting.
 nonisolated enum PaintTool: Int, CaseIterable, Equatable, Sendable {
-    case ladybug, butterfly, frog, snail
+    case ladybug, butterfly, bee, snail
 
     var name: String {
         switch self {
         case .ladybug: return "Kepik"
         case .butterfly: return "Kupu-kupu"
-        case .frog: return "Katak"
+        case .bee: return "Lebah"
         case .snail: return "Siput"
         }
     }
@@ -24,7 +24,7 @@ nonisolated enum PaintTool: Int, CaseIterable, Equatable, Sendable {
         switch self {
         case .ladybug: return .ladybug
         case .butterfly: return .butterfly
-        case .frog: return .frog
+        case .bee: return .bee
         case .snail: return .snail
         }
     }
@@ -33,8 +33,8 @@ nonisolated enum PaintTool: Int, CaseIterable, Equatable, Sendable {
         switch self {
         case .ladybug: return 0
         case .butterfly: return 1
-        case .frog: return 4
-        case .snail: return 3
+        case .bee: return 3
+        case .snail: return 4
         }
     }
 
@@ -43,7 +43,7 @@ nonisolated enum PaintTool: Int, CaseIterable, Equatable, Sendable {
     // The paint for one frame's step from a to b along the character's path.
     func dabs(from a: SIMD2<Float>, to b: SIMD2<Float>, radius: Float, speed: Float) -> [BrushDab] {
         switch self {
-        case .ladybug, .frog:
+        case .ladybug, .bee:
             return [BrushDab(from: a, to: b, radius: radius, speed: speed, style: .wash)]
         case .butterfly:
             return [BrushDab(from: a, to: b, radius: radius * 1.15, speed: speed, style: .wash)]

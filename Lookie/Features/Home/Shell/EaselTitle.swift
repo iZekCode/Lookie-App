@@ -23,7 +23,7 @@ enum EaselTitle {
         }
     }
 
-    // The title in a gradient from orange through pink to blue, on a clear background: the gradient is drawn first, then only the letters are kept.
+    // The title in a colour gradient (plain black for now), on a clear background: the gradient is drawn first, then only the letters are kept.
     private static func coloredTitle(_ title: String, in size: CGSize, scale: CGFloat) -> UIImage? {
         func font(_ points: CGFloat) -> UIFont { UIFont(name: "Schoolbell-Regular", size: points) ?? .systemFont(ofSize: points, weight: .heavy) }
         let probe = (title as NSString).size(withAttributes: [.font: font(100)])
@@ -38,9 +38,7 @@ enum EaselTitle {
         }
         return UIGraphicsImageRenderer(size: size, format: format).image { context in
             let cg = context.cgContext
-            let colors = [UIColor(red: 1, green: 0.45, blue: 0.3, alpha: 1).cgColor,
-                          UIColor(red: 0.95, green: 0.35, blue: 0.65, alpha: 1).cgColor,
-                          UIColor(red: 0.4, green: 0.55, blue: 1, alpha: 1).cgColor]
+            let colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.black.cgColor]
             if let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: [0, 0.5, 1]) {
                 cg.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: size.width, y: 0), options: [])
             }

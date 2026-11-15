@@ -11,7 +11,7 @@ import simd
 
 struct CharacterRubTests {
     private let snail = CharacterRub.Perch(tool: .snail, position: SIMD3(-1, -1.6, CanvasLayout.characterZ))
-    private let worm = CharacterRub.Perch(tool: .frog, position: SIMD3(1, -1.6, CanvasLayout.characterZ))
+    private let worm = CharacterRub.Perch(tool: .bee, position: SIMD3(1, -1.6, CanvasLayout.characterZ))
 
     private func rubber(at perch: CharacterRub.Perch?, tool: PaintTool = .ladybug, idle: Bool = false,
                         speed: Float = 0) -> CharacterRub.Rubber {
@@ -34,7 +34,7 @@ struct CharacterRubTests {
     }
 
     @Test func switchingCharactersStartsOver() {
-        let s = step(rubber(at: snail), target: .frog, amount: 0.8)
+        let s = step(rubber(at: snail), target: .bee, amount: 0.8)
         #expect(s.started && s.amount < 0.8)
     }
 
@@ -54,7 +54,7 @@ struct CharacterRubTests {
     }
 
     @Test func progressIsTheFastestRubber() {
-        let rubs: [(target: PaintTool?, amount: Float)] = [(.snail, 0.3), (.snail, 0.6), (.frog, 0.9), (nil, 0)]
+        let rubs: [(target: PaintTool?, amount: Float)] = [(.snail, 0.3), (.snail, 0.6), (.bee, 0.9), (nil, 0)]
         #expect(CharacterRub.progress(of: .snail, rubs: rubs) == 0.6)
         #expect(CharacterRub.progress(of: .butterfly, rubs: rubs) == 0)
     }
