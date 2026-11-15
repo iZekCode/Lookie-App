@@ -18,6 +18,7 @@ nonisolated enum GalleryRoomLayout {
 
     // The camera stands the same way in every room: its height, how far in front of the back wall, and how wide it sees (a little wider than the designer's 55.1 degrees, which cut the frame at the far right of a room, but not so wide that the first frame of the next room peeks in).
     static let cameraHeight: Float = 1.4
+    static let wallHeight: Float = 4.0
     static let cameraDistance: Float = 6.6
     static let cameraLocalX: Float = 3.6
     static let horizontalFOV: Double = 57.2
@@ -30,6 +31,13 @@ nonisolated enum GalleryRoomLayout {
     static let frameSize = (SIMD2<Float>(0.96, 0.60) + SIMD2(repeating: 2 * designerEdge * edgeShare)) * frameScale
     // How far the frame sticks out of the wall.
     static let frameDepth: Float = 0.04 * frameScale
+
+    // On a squarer iPad the view is taller, and from the usual height its top edge would show above the wall as a black strip, so the camera comes down just enough to keep the top of the view on the wall.
+    static func cameraHeight(aspect: Float) -> Float {
+        guard aspect > 0 else { return cameraHeight }
+        let halfTall = cameraDistance * Float(tan(horizontalFOV * .pi / 360)) / aspect
+        return min(cameraHeight, wallHeight - 0.02 - halfTall)
+    }
 
     // The middle of the frame for a place in the painting row.
     static func hangPoint(place: Int) -> SIMD3<Float> {
@@ -55,7 +63,8 @@ nonisolated enum GalleryRoomLayout {
         let depth = cameraDistance - frameDepth
         let halfTan = Float(tan(horizontalFOV * .pi / 360))
         func u(_ x: Float) -> CGFloat { CGFloat(0.5 + (x - cameraX) / depth / halfTan / 2) }
-        func v(_ y: Float) -> CGFloat { CGFloat(0.5 - (y - cameraHeight) / depth / (halfTan / aspect) / 2) }
+        let height = cameraHeight(aspect: aspect)
+        func v(_ y: Float) -> CGFloat { CGFloat(0.5 - (y - height) / depth / (halfTan / aspect) / 2) }
         let left = u(middle.x - frameSize.x / 2), right = u(middle.x + frameSize.x / 2)
         let top = v(middle.y + frameSize.y / 2), bottom = v(middle.y - frameSize.y / 2)
         return CGRect(x: left, y: top, width: right - left, height: bottom - top)

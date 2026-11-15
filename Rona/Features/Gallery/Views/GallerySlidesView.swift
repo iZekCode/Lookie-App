@@ -70,6 +70,7 @@ struct GallerySlidesView: View {
             .coordinateSpace(.named(Self.space))
             .onChange(of: proxy.size, initial: true) { _, size in
                 viewSize = size
+                if size.height > 0 { room?.layout(aspect: Float(size.width / size.height)) }
                 updateTargets()
             }
         }
@@ -188,6 +189,7 @@ struct GallerySlidesView: View {
         room.focus(room: current, animated: false)
         await room.show(clock.time, animated: false)
         guard !Task.isCancelled else { return }
+        if viewSize.height > 0 { room.layout(aspect: Float(viewSize.width / viewSize.height)) }
         self.room = room
 
         hands.onSwipe = { go($0 == .next ? 1 : -1) }

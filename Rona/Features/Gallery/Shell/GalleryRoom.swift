@@ -107,6 +107,11 @@ final class GalleryRoom {
         loadPictures()
     }
 
+    // Sets the camera height for the shape of the screen, so the top of the view stays on the wall.
+    func layout(aspect: Float) {
+        cameraNode.position.y = GalleryRoomLayout.cameraHeight(aspect: aspect)
+    }
+
     // Slides the camera to a room; jumps there when not animated.
     func focus(room: Int, animated: Bool) {
         self.room = room

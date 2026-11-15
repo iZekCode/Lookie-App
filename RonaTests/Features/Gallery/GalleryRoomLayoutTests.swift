@@ -102,4 +102,16 @@ struct GalleryRoomLayoutTests {
         let rect = GalleryRoomLayout.screenFrame(place: 4, cameraX: 3.6, aspect: 1.5)
         #expect(rect.minX >= 1)
     }
+
+    @Test func theTopOfTheViewStaysOnTheWallOnAnyIPadShape() {
+        for aspect: Float in [1.33, 1.43, 1.78] {
+            let halfTall = GalleryRoomLayout.cameraDistance * Float(tan(GalleryRoomLayout.horizontalFOV * .pi / 360)) / aspect
+            #expect(GalleryRoomLayout.cameraHeight(aspect: aspect) + halfTall <= GalleryRoomLayout.wallHeight, "\(aspect)")
+        }
+    }
+
+    @Test func aWideScreenKeepsTheUsualCameraHeight() {
+        #expect(GalleryRoomLayout.cameraHeight(aspect: 1.78) == GalleryRoomLayout.cameraHeight)
+        #expect(GalleryRoomLayout.cameraHeight(aspect: 1.33) < GalleryRoomLayout.cameraHeight)
+    }
 }
