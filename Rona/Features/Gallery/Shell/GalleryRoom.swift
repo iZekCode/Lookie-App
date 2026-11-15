@@ -30,6 +30,8 @@ final class GalleryRoom {
     private let frameTemplate: SCNNode
     private let rowNode = SCNNode()
     private let woodMaterial: SCNMaterial
+    private var tinted: [SCNMaterial] = []
+    private var tint = GalleryRoomManifest.frameTint(for: GalleryRoomManifest.embeddedTime)
     private var materialsByAtlas: [String: [SCNMaterial]] = [:]
     private var slots: [Slot] = []
     private var lightmapsOf: TimeOfDay? = GalleryRoomManifest.embeddedTime
@@ -75,6 +77,8 @@ final class GalleryRoom {
         self.frameTemplate = frameTemplate
         furtherRoom = moduleRoot
         woodMaterial = Self.wood(of: frameTemplate)
+        Self.makeFlatTinted(woodMaterial)
+        tinted = [woodMaterial]
         rig = RoomLightRig(in: scene.rootNode)
         for root in [scene.rootNode, moduleRoot] { root.enumerateHierarchy { node, _ in node.camera = nil } }
         scene.background.contents = UIColor.black
@@ -92,6 +96,7 @@ final class GalleryRoom {
     // Hangs these paintings (newest first) in the frames, building as many rooms as they need; replaces what hung before.
     func hang(_ ids: [Painting.ID]) {
         rowNode.childNodes.forEach { $0.removeFromParentNode() }
+        tinted = [woodMaterial]
         let roomCount = GallerySlides(paintingCount: ids.count).slideCount
         addFurtherRooms(count: roomCount)
         slots = ids.enumerated().map { place, id in
@@ -149,6 +154,8 @@ final class GalleryRoom {
             scene.rootNode.childNode(withName: name, recursively: true)?.isHidden = name != look.backdrop
         }
         rig.apply(look)
+        tint = GalleryRoomManifest.frameTint(for: time)
+        for material in tinted { material.multiply.contents = Self.color(tint) }
         SCNTransaction.commit()
     }
 
@@ -187,9 +194,10 @@ final class GalleryRoom {
         addEdge(to: holder)
 
         let material = SCNMaterial()
-        material.lightingModel = .lambert
+        Self.makeFlatTinted(material)
         material.diffuse.contents = Self.blankPaper
-        material.diffuse.mipFilter = .linear
+        material.multiply.contents = Self.color(tint)
+        tinted.append(material)
         template.enumerateHierarchy { node, _ in
             guard node.name == "Painting_Canvas", let geometry = node.geometry?.copy() as? SCNGeometry else { return }
             geometry.materials = [material]
@@ -241,7 +249,17 @@ final class GalleryRoom {
         template.enumerateHierarchy { node, _ in
             if node.name == "Painting_Frame", found == nil, let material = node.geometry?.materials.first { found = material }
         }
-        return found ?? SCNMaterial()
+        return (found?.copy() as? SCNMaterial) ?? SCNMaterial()
+    }
+
+    // Frames and paintings ignore the room's SceneKit lights, which cannot match the baked light; a colour multiplied over them sets their brightness for the time of day.
+    private static func makeFlatTinted(_ material: SCNMaterial) {
+        material.lightingModel = .constant
+        material.diffuse.mipFilter = .linear
+    }
+
+    private static func color(_ c: SIMD3<Double>) -> UIColor {
+        UIColor(red: c.x, green: c.y, blue: c.z, alpha: 1)
     }
 
     // The frame template comes in with its shadow and wood made for a lit room; the shadow is a soft see-through picture that must not be lit.
