@@ -17,10 +17,12 @@ final class HomeRoom {
     private let manifest: HomeRoomManifest
     private let rig: RoomLightRig
     private var materialsByAtlas: [String: [SCNMaterial]] = [:]
+    private var easelArtMaterials: [SCNMaterial] = []
     private var lightmapsOf: TimeOfDay?
     private var shown: TimeOfDay?
 
     private static let folder = "home-room"
+    private static let easelTitle = "Rona"
     private static let log = Logger(subsystem: "LittleCrew.Rona", category: "HomeRoom")
 
     // Reads the manifest and the room file away from the main thread, which takes a moment.
@@ -49,6 +51,7 @@ final class HomeRoom {
         BakedRoomKit.loopAnimations(in: scene.rootNode)
         prepareBakedMaterials()
         prepareBackdrops()
+        prepareEaselArt()
         if cameraNode == nil { Self.log.error("\(manifest.camera) is not in the room file") }
     }
 
@@ -72,7 +75,36 @@ final class HomeRoom {
             scene.rootNode.childNode(withName: name, recursively: true)?.isHidden = name != look.backdrop
         }
         rig.apply(look)
+        if let tint = look.pictureTint {
+            for material in easelArtMaterials { material.multiply.contents = Self.color(linear: tint) }
+        }
         SCNTransaction.commit()
+    }
+
+    // A material picture can be a UIImage, a file, or a piece of the room file itself (its address ends in ?offset=…&size=…).
+    private static func image(of contents: Any?) -> UIImage? {
+        switch contents {
+        case let image as UIImage: return image
+        case let path as String: return UIImage(contentsOfFile: path)
+        case let url as URL:
+            let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
+            guard let offset = query.first(where: { $0.name == "offset" })?.value.flatMap(UInt64.init),
+                  let size = query.first(where: { $0.name == "size" })?.value.flatMap(Int.init),
+                  let file = try? FileHandle(forReadingFrom: url) else { return UIImage(contentsOfFile: url.path) }
+            defer { try? file.close() }
+            try? file.seek(toOffset: offset)
+            return (try? file.read(upToCount: size)).flatMap { UIImage(data: $0) }
+        default: return nil
+        }
+    }
+
+    // The tint in the manifest is a linear brightness factor; SceneKit reads a colour as sRGB, so convert it first.
+    private static func color(linear: SIMD3<Double>) -> UIColor {
+        func encode(_ v: Double) -> CGFloat {
+            let c = min(max(v, 0), 1)
+            return CGFloat(c <= 0.0031308 ? c * 12.92 : 1.055 * pow(c, 1 / 2.4) - 0.055)
+        }
+        return UIColor(red: encode(linear.x), green: encode(linear.y), blue: encode(linear.z), alpha: 1)
     }
 
     private func prepareBakedMaterials() {
@@ -88,6 +120,27 @@ final class HomeRoom {
         }
         for atlas in manifest.atlases where materialsByAtlas[atlas] == nil {
             Self.log.error("no material for atlas \(atlas) in the room file")
+        }
+    }
+
+    // The drawing on the easel is shown without light too; its brightness comes from a colour that multiplies the picture.
+    private func prepareEaselArt() {
+        guard let name = manifest.easelArtNode,
+              let node = scene.rootNode.childNode(withName: name, recursively: true) else {
+            Self.log.error("the easel drawing is not in the room file")
+            return
+        }
+        node.castsShadow = false
+        node.enumerateHierarchy { child, _ in
+            for material in child.geometry?.materials ?? [] {
+                BakedRoomKit.makeFlat(material)
+                material.diffuse.wrapS = .clamp
+                material.diffuse.wrapT = .clamp
+                if let picture = Self.image(of: material.diffuse.contents) {
+                    material.diffuse.contents = EaselTitle.drawing(picture, title: Self.easelTitle)
+                }
+                self.easelArtMaterials.append(material)
+            }
         }
     }
 

@@ -151,5 +151,69 @@
     "direction": "direction the light travels (Y-up), i.e. from the light towards the scene",
     "strength": "sun/moon energy / 5 (Day sun = 5 = 1.0)",
     "ambientStrength": "Blender world strength"
+  },
+  "easelArt": {
+    "node": "Dynamic/Easel_Art",
+    "mesh": "Easel_Art_Mesh",
+    "material": "Easel_Art_Mat",
+    "note": "Flat plane 4 mm in front of the easel canvas (portrait, about 1.87 x 2.45 m). UV 0-1, v=1 is the top. Replace the material's diffuse texture with the user's drawing at runtime; use lightingModel = .constant and multiply by the preset tint.",
+    "texture": "easel_art/easel_canvas_art.png",
+    "textureSize": [
+      1536,
+      2013
+    ],
+    "layout": {
+      "drawingRegion": "bottom 50% (v 0.0-0.5)",
+      "appNameRegion": "top 50% (v 0.5-1.0), left empty for the app title"
+    },
+    "tintLinearMultiplier": {
+      "MORNING": [
+        0.588,
+        0.4924,
+        0.3611
+      ],
+      "AFTERNOON": [
+        0.7589,
+        0.6908,
+        0.5542
+      ],
+      "EVENING": [
+        0.4999,
+        0.332,
+        0.2293
+      ],
+      "NIGHT": [
+        0.6422,
+        0.5415,
+        0.4023
+      ]
+    },
+    "targetPaperSRGB": {
+      "MORNING": [
+        200,
+        184,
+        160
+      ],
+      "AFTERNOON": [
+        224,
+        214,
+        194
+      ],
+      "EVENING": [
+        186,
+        154,
+        130
+      ],
+      "NIGHT": [
+        208,
+        192,
+        168
+      ]
+    },
+    "paperSRGB": [
+      253,
+      252,
+      252
+    ]
   }
 }

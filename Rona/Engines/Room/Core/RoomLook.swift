@@ -29,4 +29,6 @@ nonisolated struct RoomLook: Equatable, Sendable {
     let lightmaps: [String: String]
     let light: Light
     let ambient: Ambient
+    // How much of its own colour a picture drawn on top of the baked room shows (for example the easel drawing); nil when the room has none.
+    var pictureTint: SIMD3<Double>? = nil
 }

@@ -10,7 +10,7 @@ import Testing
 @testable import Rona
 
 struct HomeRoomManifestTests {
-    private func json(nightDirection: String = "[0.5, -0.5, -0.5]") -> Data {
+    private func json(nightDirection: String = "[0.5, -0.5, -0.5]", easelArt: String = "") -> Data {
         Data("""
         {
           "camera": "App_Camera",
@@ -18,6 +18,7 @@ struct HomeRoomManifestTests {
           "materialForAtlas": { "Room": "LM_Room" },
           "embeddedPreset": "Day",
           "dynamicObjects": ["Bird"],
+          \(easelArt)
           "presets": {
             "Day": {
               "backdrop": "Backdrop_Day",
@@ -70,6 +71,24 @@ struct HomeRoomManifestTests {
         #expect(try manifest(json()).backdrops == ["Backdrop_Day", "Backdrop_Night"])
     }
 
+    private let easelJSON = """
+        "easelArt": { "node": "Dynamic/Easel_Art",
+                      "tintLinearMultiplier": { "AFTERNOON": [0.75, 0.69, 0.55], "NIGHT": [0.64, 0.54, 0.4] } },
+        """
+
+    @Test func easelDrawingTintFollowsTheTimeOfDay() throws {
+        let m = try manifest(json(easelArt: easelJSON))
+        #expect(m.easelArtNode == "Easel_Art")
+        #expect(try #require(m.look(for: .day)).pictureTint == [0.75, 0.69, 0.55])
+        #expect(try #require(m.look(for: .night)).pictureTint == [0.64, 0.54, 0.4])
+    }
+
+    @Test func aManifestWithoutTheEaselDrawingHasNoTint() throws {
+        let m = try manifest(json())
+        #expect(m.easelArtNode == nil)
+        #expect(try #require(m.look(for: .day)).pictureTint == nil)
+    }
+
     @Test func theShippedManifestCoversEveryTimeOfDay() throws {
         let url = try #require(Bundle(for: BundleToken.self).url(forResource: "home_room_manifest", withExtension: "json", subdirectory: "home-room")
                                ?? Bundle.main.url(forResource: "home_room_manifest", withExtension: "json", subdirectory: "home-room")
@@ -78,6 +97,7 @@ struct HomeRoomManifestTests {
         for time in TimeOfDay.allCases {
             let look = try #require(m.look(for: time))
             #expect(Set(look.lightmaps.keys) == Set(m.atlases))
+            #expect(look.pictureTint != nil)
         }
     }
 }
