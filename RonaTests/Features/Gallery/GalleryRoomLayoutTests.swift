@@ -76,7 +76,9 @@ struct GalleryRoomLayoutTests {
     @Test func thePaperIsSixteenByTen() {
         let paper = GalleryRoomLayout.paperSize
         #expect(abs(paper.x / paper.y - 1.6) < 0.001)
-        #expect(abs(GalleryRoomLayout.frameSize.x / GalleryRoomLayout.frameSize.y - 1.1 / 0.74) < 0.001)
+        let edge = (GalleryRoomLayout.frameSize.x - paper.x) / 2
+        #expect(abs(edge - GalleryRoomLayout.designerEdge * GalleryRoomLayout.edgeShare * GalleryRoomLayout.frameScale) < 0.0001)
+        #expect(edge < GalleryRoomLayout.designerEdge * GalleryRoomLayout.frameScale)
     }
 
     @Test func aFrameInTheMiddleOfTheViewIsCentredLeftToRight() {

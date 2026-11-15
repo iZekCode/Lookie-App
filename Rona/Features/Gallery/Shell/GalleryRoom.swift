@@ -29,6 +29,7 @@ final class GalleryRoom {
     private let furtherRoom: SCNNode
     private let frameTemplate: SCNNode
     private let rowNode = SCNNode()
+    private let woodMaterial: SCNMaterial
     private var materialsByAtlas: [String: [SCNMaterial]] = [:]
     private var slots: [Slot] = []
     private var lightmapsOf: TimeOfDay? = GalleryRoomManifest.embeddedTime
@@ -73,6 +74,7 @@ final class GalleryRoom {
         self.thumbnails = thumbnails
         self.frameTemplate = frameTemplate
         furtherRoom = moduleRoot
+        woodMaterial = Self.wood(of: frameTemplate)
         rig = RoomLightRig(in: scene.rootNode)
         for root in [scene.rootNode, moduleRoot] { root.enumerateHierarchy { node, _ in node.camera = nil } }
         scene.background.contents = UIColor.black
@@ -179,6 +181,10 @@ final class GalleryRoom {
         template.simdEulerAngles = SIMD3(-.pi / 2, 0, 0)
         template.simdScale = SIMD3(repeating: GalleryRoomLayout.frameScale)
         holder.addChildNode(template)
+        template.enumerateHierarchy { node, _ in
+            if node.name == "Painting_Frame" { node.isHidden = true }
+        }
+        addEdge(to: holder)
 
         let material = SCNMaterial()
         material.lightingModel = .lambert
@@ -208,6 +214,34 @@ final class GalleryRoom {
             if name.hasPrefix("Aquarium_Water") { node.opacity = 0.4 }
             if name.hasPrefix("Bubble") { node.opacity = 0.7 }
         }
+    }
+
+    // The designer's wooden edge is thicker than wanted, so the frame is drawn again as four thinner bars of the same wood around the paper.
+    private func addEdge(to holder: SCNNode) {
+        let paper = GalleryRoomLayout.paperSize
+        let edge = GalleryRoomLayout.designerEdge * GalleryRoomLayout.edgeShare * GalleryRoomLayout.frameScale
+        let depth = GalleryRoomLayout.frameDepth
+        let bars: [(size: SIMD2<Float>, at: SIMD2<Float>)] = [
+            (SIMD2(paper.x + 2 * edge, edge), SIMD2(0, (paper.y + edge) / 2)),
+            (SIMD2(paper.x + 2 * edge, edge), SIMD2(0, -(paper.y + edge) / 2)),
+            (SIMD2(edge, paper.y), SIMD2(-(paper.x + edge) / 2, 0)),
+            (SIMD2(edge, paper.y), SIMD2((paper.x + edge) / 2, 0)),
+        ]
+        for bar in bars {
+            let box = SCNBox(width: CGFloat(bar.size.x), height: CGFloat(bar.size.y), length: CGFloat(depth), chamferRadius: 0)
+            box.materials = [woodMaterial]
+            let node = SCNNode(geometry: box)
+            node.simdPosition = SIMD3(bar.at.x, bar.at.y, depth / 2)
+            holder.addChildNode(node)
+        }
+    }
+
+    private static func wood(of template: SCNNode) -> SCNMaterial {
+        var found: SCNMaterial?
+        template.enumerateHierarchy { node, _ in
+            if node.name == "Painting_Frame", found == nil, let material = node.geometry?.materials.first { found = material }
+        }
+        return found ?? SCNMaterial()
     }
 
     // The frame template comes in with its shadow and wood made for a lit room; the shadow is a soft see-through picture that must not be lit.

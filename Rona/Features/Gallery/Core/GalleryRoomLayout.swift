@@ -22,10 +22,12 @@ nonisolated enum GalleryRoomLayout {
     static let cameraLocalX: Float = 3.6
     static let horizontalFOV: Double = 57.2
 
-    // The designer's 16:10 frame is 1.10 by 0.74 m with paper 0.96 by 0.60 m and 0.04 deep; it is made bigger to fill the wall like the old treehouse gallery.
+    // The designer's 16:10 frame is 1.10 by 0.74 m with paper 0.96 by 0.60 m (a 0.07 m wooden edge) and 0.04 deep; it is made bigger to fill the wall like the old treehouse gallery, and its wooden edge is made thinner by `edgeShare`.
     static let frameScale: Float = 1.8
-    static let frameSize = SIMD2<Float>(1.10, 0.74) * frameScale
+    static let designerEdge: Float = 0.07
+    static let edgeShare: Float = 0.5
     static let paperSize = SIMD2<Float>(0.96, 0.60) * frameScale
+    static let frameSize = (SIMD2<Float>(0.96, 0.60) + SIMD2(repeating: 2 * designerEdge * edgeShare)) * frameScale
     // How far the frame sticks out of the wall.
     static let frameDepth: Float = 0.04 * frameScale
 
