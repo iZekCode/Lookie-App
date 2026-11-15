@@ -1,0 +1,589 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 110;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		27BA2F72309ACB430006C100 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 27BA2F71309ACB430006C100 /* Supabase */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		27BA2F45309ACB430006C100 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 27BA2F2F309ACB420006C100 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 27BA2F36309ACB420006C100;
+			remoteInfo = Lookie;
+		};
+		27BA2F4F309ACB430006C100 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 27BA2F2F309ACB420006C100 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 27BA2F36309ACB420006C100;
+			remoteInfo = Lookie;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		27BA2F37309ACB420006C100 /* Lookie.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Lookie.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		27BA2F44309ACB430006C100 /* LookieTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LookieTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		27BA2F4E309ACB430006C100 /* LookieUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LookieUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		27BA2F39309ACB420006C100 /* Lookie */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Lookie;
+			sourceTree = "<group>";
+		};
+		27BA2F47309ACB430006C100 /* LookieTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LookieTests;
+			sourceTree = "<group>";
+		};
+		27BA2F51309ACB430006C100 /* LookieUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = LookieUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		27BA2F34309ACB420006C100 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+				27BA2F72309ACB430006C100 /* Supabase in Frameworks */,
+			);
+		};
+		27BA2F41309ACB430006C100 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+		27BA2F4B309ACB430006C100 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			files = (
+			);
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		27BA2F2E309ACB420006C100 = {
+			isa = PBXGroup;
+			children = (
+				27BA2F39309ACB420006C100 /* Lookie */,
+				27BA2F47309ACB430006C100 /* LookieTests */,
+				27BA2F51309ACB430006C100 /* LookieUITests */,
+				27BA2F38309ACB420006C100 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		27BA2F38309ACB420006C100 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				27BA2F37309ACB420006C100 /* Lookie.app */,
+				27BA2F44309ACB430006C100 /* LookieTests.xctest */,
+				27BA2F4E309ACB430006C100 /* LookieUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		27BA2F36309ACB420006C100 /* Lookie */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 27BA2F56309ACB430006C100 /* Build configuration list for PBXNativeTarget "Lookie" */;
+			buildPhases = (
+				27BA2F33309ACB420006C100 /* Sources */,
+				27BA2F34309ACB420006C100 /* Frameworks */,
+				27BA2F35309ACB420006C100 /* Resources */,
+			);
+			buildRules = (
+			);
+			fileSystemSynchronizedGroups = (
+				27BA2F39309ACB420006C100 /* Lookie */,
+			);
+			name = Lookie;
+			packageProductDependencies = (
+				27BA2F71309ACB430006C100 /* Supabase */,
+			);
+			productName = Lookie;
+			productReference = 27BA2F37309ACB420006C100 /* Lookie.app */;
+			productType = "com.apple.product-type.application";
+		};
+		27BA2F43309ACB430006C100 /* LookieTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 27BA2F59309ACB430006C100 /* Build configuration list for PBXNativeTarget "LookieTests" */;
+			buildPhases = (
+				27BA2F40309ACB430006C100 /* Sources */,
+				27BA2F41309ACB430006C100 /* Frameworks */,
+				27BA2F42309ACB430006C100 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				27BA2F46309ACB430006C100 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				27BA2F47309ACB430006C100 /* LookieTests */,
+			);
+			name = LookieTests;
+			productName = LookieTests;
+			productReference = 27BA2F44309ACB430006C100 /* LookieTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		27BA2F4D309ACB430006C100 /* LookieUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 27BA2F5C309ACB430006C100 /* Build configuration list for PBXNativeTarget "LookieUITests" */;
+			buildPhases = (
+				27BA2F4A309ACB430006C100 /* Sources */,
+				27BA2F4B309ACB430006C100 /* Frameworks */,
+				27BA2F4C309ACB430006C100 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				27BA2F50309ACB430006C100 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				27BA2F51309ACB430006C100 /* LookieUITests */,
+			);
+			name = LookieUITests;
+			productName = LookieUITests;
+			productReference = 27BA2F4E309ACB430006C100 /* LookieUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		27BA2F2F309ACB420006C100 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2700;
+				LastUpgradeCheck = 2700;
+				TargetAttributes = {
+					27BA2F36309ACB420006C100 = {
+						CreatedOnToolsVersion = 27.0;
+					};
+					27BA2F43309ACB430006C100 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 27BA2F36309ACB420006C100;
+					};
+					27BA2F4D309ACB430006C100 = {
+						CreatedOnToolsVersion = 27.0;
+						TestTargetID = 27BA2F36309ACB420006C100;
+					};
+				};
+			};
+			buildConfigurationList = 27BA2F32309ACB420006C100 /* Build configuration list for PBXProject "Lookie" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+				id,
+			);
+			mainGroup = 27BA2F2E309ACB420006C100;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				27BA2F70309ACB430006C100 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 27BA2F38309ACB420006C100 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				27BA2F36309ACB420006C100 /* Lookie */,
+				27BA2F43309ACB430006C100 /* LookieTests */,
+				27BA2F4D309ACB430006C100 /* LookieUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		27BA2F35309ACB420006C100 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		27BA2F42309ACB430006C100 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+		27BA2F4C309ACB430006C100 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		27BA2F33309ACB420006C100 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		27BA2F40309ACB430006C100 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+		27BA2F4A309ACB430006C100 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			files = (
+			);
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		27BA2F46309ACB430006C100 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 27BA2F36309ACB420006C100 /* Lookie */;
+			targetProxy = 27BA2F45309ACB430006C100 /* PBXContainerItemProxy */;
+		};
+		27BA2F50309ACB430006C100 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 27BA2F36309ACB420006C100 /* Lookie */;
+			targetProxy = 27BA2F4F309ACB430006C100 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		27BA2F54309ACB430006C100 /* Debug configuration for PBXProject "Lookie" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = ZU2326AL7G;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		27BA2F55309ACB430006C100 /* Release configuration for PBXProject "Lookie" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = ZU2326AL7G;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		27BA2F57309ACB430006C100 /* Debug configuration for PBXNativeTarget "Lookie" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Lookie/Lookie.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZU2326AL7G;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Info-Launch.plist";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Lookie uses the front camera to see your hand and arm so you can paint in the air. Pictures never leave this iPad.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = LittleCrew.Lookie;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Debug;
+		};
+		27BA2F58309ACB430006C100 /* Release configuration for PBXNativeTarget "Lookie" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Lookie/Lookie.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZU2326AL7G;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Info-Launch.plist";
+				INFOPLIST_KEY_NSCameraUsageDescription = "Lookie uses the front camera to see your hand and arm so you can paint in the air. Pictures never leave this iPad.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = LittleCrew.Lookie;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+			};
+			name = Release;
+		};
+		27BA2F5A309ACB430006C100 /* Debug configuration for PBXNativeTarget "LookieTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZU2326AL7G;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = LittleCrew.LookieTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lookie.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Lookie";
+			};
+			name = Debug;
+		};
+		27BA2F5B309ACB430006C100 /* Release configuration for PBXNativeTarget "LookieTests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZU2326AL7G;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = LittleCrew.LookieTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Lookie.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/Lookie";
+			};
+			name = Release;
+		};
+		27BA2F5D309ACB430006C100 /* Debug configuration for PBXNativeTarget "LookieUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZU2326AL7G;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = LittleCrew.LookieUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_TARGET_NAME = Lookie;
+			};
+			name = Debug;
+		};
+		27BA2F5E309ACB430006C100 /* Release configuration for PBXNativeTarget "LookieUITests" */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = ZU2326AL7G;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = LittleCrew.LookieUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = NO;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 2;
+				TEST_TARGET_NAME = Lookie;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		27BA2F32309ACB420006C100 /* Build configuration list for PBXProject "Lookie" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				27BA2F54309ACB430006C100 /* Debug configuration for PBXProject "Lookie" */,
+				27BA2F55309ACB430006C100 /* Release configuration for PBXProject "Lookie" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		27BA2F56309ACB430006C100 /* Build configuration list for PBXNativeTarget "Lookie" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				27BA2F57309ACB430006C100 /* Debug configuration for PBXNativeTarget "Lookie" */,
+				27BA2F58309ACB430006C100 /* Release configuration for PBXNativeTarget "Lookie" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		27BA2F59309ACB430006C100 /* Build configuration list for PBXNativeTarget "LookieTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				27BA2F5A309ACB430006C100 /* Debug configuration for PBXNativeTarget "LookieTests" */,
+				27BA2F5B309ACB430006C100 /* Release configuration for PBXNativeTarget "LookieTests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+		27BA2F5C309ACB430006C100 /* Build configuration list for PBXNativeTarget "LookieUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				27BA2F5D309ACB430006C100 /* Debug configuration for PBXNativeTarget "LookieUITests" */,
+				27BA2F5E309ACB430006C100 /* Release configuration for PBXNativeTarget "LookieUITests" */,
+			);
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		27BA2F70309ACB430006C100 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		27BA2F71309ACB430006C100 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 27BA2F70309ACB430006C100 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 27BA2F2F309ACB420006C100 /* Project object */;
+	validationLevel = 1;
+}

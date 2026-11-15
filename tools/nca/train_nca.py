@@ -1,4 +1,4 @@
-"""Train one neural cellular automaton (NCA) texture for Rona's brushes (ported unchanged from PuffyPond2 tools/nca).
+"""Train one neural cellular automaton (NCA) texture for Lookie's brushes (ported unchanged from PuffyPond2 tools/nca).
 
 Follows the official PyTorch notebook of "Self-Organising Textures" (Niklasson, Mordvintsev, Randazzo, Levin,
 Distill 2021): github.com/google-research/self-organising-systems/notebooks/texture_nca_pytorch.ipynb

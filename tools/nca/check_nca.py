@@ -1,11 +1,11 @@
 """Check a packed nca.bin against the layout PaintLayer reads. Plain Python, no packages needed.
 
 Usage:
-  python3 -I tools/nca/check_nca.py Rona/Resources/nca.bin
-  python3 -I tools/nca/check_nca.py Rona/Resources/nca.bin --split /tmp/nca-runs   # also cut it into run folders
-  python3 -I tools/nca/check_nca.py Rona/Resources/nca.bin --verify-models tools/nca/models
+  python3 -I tools/nca/check_nca.py Lookie/Resources/nca.bin
+  python3 -I tools/nca/check_nca.py Lookie/Resources/nca.bin --split /tmp/nca-runs   # also cut it into run folders
+  python3 -I tools/nca/check_nca.py Lookie/Resources/nca.bin --verify-models tools/nca/models
 
-What it checks (the same things RonaTests/Engines/Paint/NCAModelFileTests.swift checks):
+What it checks (the same things LookieTests/Engines/Paint/NCAModelFileTests.swift checks):
   - the size is exactly 6 models * 5856 weights + 6 means * 4 floats, in float32, 140640 bytes
   - every float is finite
   - each model has a non-zero w2 (a fresh, untrained model has w2 = 0) and weights of a sane size
@@ -34,7 +34,7 @@ MEAN_FLOATS = 4
 EXPECTED_BYTES = (MODELS * WEIGHTS + MODELS * MEAN_FLOATS) * 4
 SLOT_NAMES = ["red", "blue", "yellow", "orange", "green", "purple"]
 SLOT_USERS = ["Ladybug", "Butterfly", "unused", "Snail", "Frog", "unused"]
-# Paint.colors in Rona/Engines/Paint/Core/Paint.swift
+# Paint.colors in Lookie/Engines/Paint/Core/Paint.swift
 PAINT_COLORS = [
     (0.97, 0.38, 0.40),
     (0.36, 0.64, 0.89),

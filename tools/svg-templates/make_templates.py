@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Turns the dashed SVG pictures in Rona/Resources/template-svg into
-Rona/Features/Templates/Core/TemplateDesign+SVGPictures.swift.
+"""Turns the dashed SVG pictures in Lookie/Resources/template-svg into
+Lookie/Features/Templates/Core/TemplateDesign+SVGPictures.swift.
 
 Each <path> of an SVG is one dashed line. The dashes are put back in order and joined into one
 continuous line (the app cuts its own dashes again), so the voice guide can follow it from end to end.
@@ -14,8 +14,8 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SOURCE = ROOT / "Rona/Resources/template-svg"
-TARGET = ROOT / "Rona/Features/Templates/Core/TemplateDesign+SVGPictures.swift"
+SOURCE = ROOT / "Lookie/Resources/template-svg"
+TARGET = ROOT / "Lookie/Features/Templates/Core/TemplateDesign+SVGPictures.swift"
 
 TITLES = {
     "daun": "Daun", "apel": "Apel", "jamur": "Jamur", "biji-ek": "Biji Ek", "bunga": "Bunga",
@@ -139,7 +139,7 @@ def main():
     lines = [
         "//",
         "//  TemplateDesign+SVGPictures.swift",
-        "//  Rona",
+        "//  Lookie",
         "//",
         "//  Created by Filbert Naldo Wijaya on 12/11/26.",
         "//",

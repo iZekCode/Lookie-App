@@ -1,8 +1,8 @@
 # The six shipped models
 
-These are the models inside `Rona/Resources/nca.bin`, cut into one folder each with `check_nca.py --split`. Each folder has `nca.bin` (one model, 5856 float32 values) and `nca.json` (slot, colour, character, `meanRGB`). It is the same shape `train_nca.py` writes, so `pack_models.py` can pack them.
+These are the models inside `Lookie/Resources/nca.bin`, cut into one folder each with `check_nca.py --split`. Each folder has `nca.bin` (one model, 5856 float32 values) and `nca.json` (slot, colour, character, `meanRGB`). It is the same shape `train_nca.py` writes, so `pack_models.py` can pack them.
 
-There is no `model.pt` checkpoint and no original training preview: neither exists in PuffyPond2 or Rona. Only the packed weights survived. The pictures in `previews/` are new renders of these weights made by `preview_nca.py`, not the original training previews.
+There is no `model.pt` checkpoint and no original training preview: neither exists in PuffyPond2 or Lookie. Only the packed weights survived. The pictures in `previews/` are new renders of these weights made by `preview_nca.py`, not the original training previews.
 
 | Folder | Slot | Colour | Character |
 |---|---|---|---|
@@ -19,16 +19,16 @@ From the repo root. `pack_models.py` needs `numpy` (see `../README.md`, "Setup")
 
 ```bash
 tools/nca/.venv/bin/python tools/nca/pack_models.py /tmp/nca-repacked.bin tools/nca/models/model{0,1,2,3,4,5}
-cmp /tmp/nca-repacked.bin Rona/Resources/nca.bin && echo IDENTICAL
+cmp /tmp/nca-repacked.bin Lookie/Resources/nca.bin && echo IDENTICAL
 ```
 
 Result on 8 Nov 2026: `6 models -> ... (35160 floats, 140640 bytes)` and `IDENTICAL`. The same check without numpy:
 
 ```bash
-python3 -I tools/nca/check_nca.py Rona/Resources/nca.bin --verify-models tools/nca/models
+python3 -I tools/nca/check_nca.py Lookie/Resources/nca.bin --verify-models tools/nca/models
 ```
 
-If you change a model here, pack again and check before you replace `Rona/Resources/nca.bin`.
+If you change a model here, pack again and check before you replace `Lookie/Resources/nca.bin`.
 
 ## Previews
 
