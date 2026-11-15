@@ -68,10 +68,10 @@ struct ContentView: View {
     @ViewBuilder private var page: some View {
         switch router.route {
         case .home:
-            HomeView(router: router, roomLoader: AppServices.shared.homeRoom).transition(.opacity)
+            HomeView(router: router, roomLoader: AppServices.shared.homeRoom, clock: AppServices.shared.roomClock).transition(.opacity)
         case .gallery3D(let start, let justHung):
             GallerySlidesView(router: router, repository: AppServices.shared.localStore, camera: AppServices.shared.camera,
-                              start: start, justHung: justHung)
+                              clock: AppServices.shared.roomClock, start: start, justHung: justHung)
                 .transition(.opacity)
         case .gallery2D:
             GalleryGridView(router: router, repository: AppServices.shared.localStore).transition(.opacity)

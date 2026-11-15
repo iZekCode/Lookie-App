@@ -25,6 +25,7 @@ final class AppServices {
     let sound = SoundBoard()
     let launch = LaunchLoader()
     let homeRoom = HomeRoomLoader()
+    let roomClock = RoomClock()
 
     private let monitor = NWPathMonitor()
 

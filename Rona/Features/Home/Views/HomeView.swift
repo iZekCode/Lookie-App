@@ -11,25 +11,14 @@ import SwiftUI
 struct HomeView: View {
     let router: AppRouter
     let roomLoader: HomeRoomLoader
-
-    #if DEBUG
-    @State private var forcedTime: TimeOfDay?
-    #endif
-
-    private var shownTime: TimeOfDay? {
-        #if DEBUG
-        forcedTime
-        #else
-        nil
-        #endif
-    }
+    @Bindable var clock: RoomClock
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             GeometryReader { proxy in
                 let signWidth = proxy.size.width * 371 / 1561
                 ZStack {
-                    HomeRoomView(loader: roomLoader, forcedTime: shownTime)
+                    HomeRoomView(loader: roomLoader, forcedTime: clock.forced)
                         .frame(width: proxy.size.width, height: proxy.size.height)
                         .clipped()
                     VStack(spacing: signWidth * 0.06) {
@@ -69,7 +58,7 @@ struct HomeView: View {
                         .frame(width: Theme.minTap, height: Theme.minTap)
                 }
                 .accessibilityLabel("Uji performa")
-                TimeOfDayPicker(selection: $forcedTime)
+                TimeOfDayPicker(selection: $clock.forced)
             }
             .padding(20)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -79,5 +68,5 @@ struct HomeView: View {
 }
 
 #Preview(traits: .landscapeLeft) {
-    HomeView(router: AppRouter(), roomLoader: HomeRoomLoader())
+    HomeView(router: AppRouter(), roomLoader: HomeRoomLoader(), clock: RoomClock())
 }

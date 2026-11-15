@@ -11,6 +11,7 @@ import SwiftUI
 struct GallerySlidesView: View {
     let router: AppRouter
     let camera: CameraStage
+    let clock: RoomClock
     let start: Int
 
     @Environment(\.onButtonPress) private var onButtonPress
@@ -32,9 +33,10 @@ struct GallerySlidesView: View {
     private static let homeID = "home"
     private static let framePrefix = "frame-"
 
-    init(router: AppRouter, repository: any GalleryRepository, camera: CameraStage, start: Int, justHung: Bool) {
+    init(router: AppRouter, repository: any GalleryRepository, camera: CameraStage, clock: RoomClock, start: Int, justHung: Bool) {
         self.router = router
         self.camera = camera
+        self.clock = clock
         self.start = start
         _stage = State(initialValue: GalleryStage(repository: repository))
         _cheering = State(initialValue: justHung)
@@ -73,7 +75,7 @@ struct GallerySlidesView: View {
         }
         .ignoresSafeArea()
         .task { await open() }
-        .task(id: room == nil) { await followClock() }
+        .task(id: "\(room == nil)-\(clock.forced?.rawValue ?? "")") { await followClock() }
         .onChange(of: current) { _, _ in
             settled = false
             updateTargets()
@@ -184,7 +186,7 @@ struct GallerySlidesView: View {
         room.hang(stage.paintings.map(\.id))
         current = slides.slide(containing: max(start, 0))
         room.focus(room: current, animated: false)
-        await room.show(TimeOfDay(date: .now), animated: false)
+        await room.show(clock.time, animated: false)
         guard !Task.isCancelled else { return }
         self.room = room
 
@@ -212,8 +214,8 @@ struct GallerySlidesView: View {
     private func followClock() async {
         guard let room else { return }
         while !Task.isCancelled {
+            await room.show(clock.time, animated: true)
             try? await Task.sleep(for: .seconds(60))
-            await room.show(TimeOfDay(date: .now), animated: true)
         }
     }
 
@@ -259,7 +261,7 @@ struct GallerySlidesView: View {
 }
 
 #Preview(traits: .landscapeLeft) {
-    GallerySlidesView(router: AppRouter(), repository: PreviewWall(), camera: AppServices.shared.camera, start: 0, justHung: false)
+    GallerySlidesView(router: AppRouter(), repository: PreviewWall(), camera: AppServices.shared.camera, clock: RoomClock(), start: 0, justHung: false)
 }
 
 // Seven made-up paintings so the preview has two rooms to slide between.
