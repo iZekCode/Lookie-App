@@ -24,7 +24,7 @@ final class GalleryRoom {
     }
 
     private let manifest: GalleryRoomManifest
-    private let thumbnails: GalleryThumbnails
+    private var thumbnails: GalleryThumbnails?
     private let rig: RoomLightRig
     private let furtherRoom: SCNNode
     private let frameTemplate: SCNNode
@@ -44,7 +44,7 @@ final class GalleryRoom {
     private static let log = Logger(subsystem: "LittleCrew.Rona", category: "GalleryRoom")
 
     // The three room files and the manifest, read away from the main thread; nil when one is missing or cannot be read.
-    static func load(thumbnails: GalleryThumbnails) async -> GalleryRoom? {
+    static func load() async -> GalleryRoom? {
         guard let manifestURL = BakedRoomKit.url(for: "gallery_manifest.json", folder: folder),
               let data = try? Data(contentsOf: manifestURL),
               let manifest = try? GalleryRoomManifest.decoder.decode(GalleryRoomManifest.self, from: data) else {
@@ -66,14 +66,12 @@ final class GalleryRoom {
             log.error("a gallery room file has no room in it")
             return nil
         }
-        return GalleryRoom(scene: first, moduleRoot: moduleRoot, frameTemplate: template, manifest: manifest, thumbnails: thumbnails)
+        return GalleryRoom(scene: first, moduleRoot: moduleRoot, frameTemplate: template, manifest: manifest)
     }
 
-    private init(scene: SCNScene, moduleRoot: SCNNode, frameTemplate: SCNNode, manifest: GalleryRoomManifest,
-                 thumbnails: GalleryThumbnails) {
+    private init(scene: SCNScene, moduleRoot: SCNNode, frameTemplate: SCNNode, manifest: GalleryRoomManifest) {
         self.scene = scene
         self.manifest = manifest
-        self.thumbnails = thumbnails
         self.frameTemplate = frameTemplate
         furtherRoom = moduleRoot
         woodMaterial = Self.wood(of: frameTemplate)
@@ -91,6 +89,11 @@ final class GalleryRoom {
         prepareFrame()
         buildCamera()
         scene.rootNode.addChildNode(rowNode)
+    }
+
+    // The page that shows the rooms gives them its source of painting pictures each time it opens.
+    func attach(thumbnails: GalleryThumbnails) {
+        self.thumbnails = thumbnails
     }
 
     // Hangs these paintings (newest first) in the frames, building as many rooms as they need; replaces what hung before.
@@ -293,6 +296,7 @@ final class GalleryRoom {
                 slots[place].material.diffuse.contents = Self.blankPaper
                 continue
             }
+            guard let thumbnails else { continue }
             Task { [weak self, thumbnails] in
                 let image = await thumbnails.image(for: id, maxPixels: GalleryThumbnails.gridPixels)
                 guard let self, let image, self.slots.indices.contains(place), self.slots[place].id == id,

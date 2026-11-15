@@ -12,6 +12,7 @@ struct GallerySlidesView: View {
     let router: AppRouter
     let camera: CameraStage
     let clock: RoomClock
+    let loader: GalleryRoomLoader
     let start: Int
 
     @Environment(\.onButtonPress) private var onButtonPress
@@ -33,10 +34,12 @@ struct GallerySlidesView: View {
     private static let homeID = "home"
     private static let framePrefix = "frame-"
 
-    init(router: AppRouter, repository: any GalleryRepository, camera: CameraStage, clock: RoomClock, start: Int, justHung: Bool) {
+    init(router: AppRouter, repository: any GalleryRepository, camera: CameraStage, clock: RoomClock, loader: GalleryRoomLoader, start: Int,
+         justHung: Bool) {
         self.router = router
         self.camera = camera
         self.clock = clock
+        self.loader = loader
         self.start = start
         _stage = State(initialValue: GalleryStage(repository: repository))
         _cheering = State(initialValue: justHung)
@@ -176,7 +179,7 @@ struct GallerySlidesView: View {
 
     private func open() async {
         async let loaded: Void = stage.load()
-        async let built = GalleryRoom.load(thumbnails: stage.thumbnails)
+        async let built = loader.ready()
         await loaded
         let room = await built
         guard !Task.isCancelled else { return }
@@ -184,6 +187,7 @@ struct GallerySlidesView: View {
             failed = true
             return
         }
+        room.attach(thumbnails: stage.thumbnails)
         room.hang(stage.paintings.map(\.id))
         current = slides.slide(containing: max(start, 0))
         room.focus(room: current, animated: false)
@@ -263,7 +267,7 @@ struct GallerySlidesView: View {
 }
 
 #Preview(traits: .landscapeLeft) {
-    GallerySlidesView(router: AppRouter(), repository: PreviewWall(), camera: AppServices.shared.camera, clock: RoomClock(), start: 0, justHung: false)
+    GallerySlidesView(router: AppRouter(), repository: PreviewWall(), camera: AppServices.shared.camera, clock: RoomClock(), loader: GalleryRoomLoader(clock: RoomClock()), start: 0, justHung: false)
 }
 
 // Seven made-up paintings so the preview has two rooms to slide between.
