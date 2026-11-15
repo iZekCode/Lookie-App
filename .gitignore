@@ -16,4 +16,4 @@ tools/nca/**/__pycache__/
 tools/nca/**/*.pt
 tools/nca/**/*.pth
 
-Rona/Resources/GeminiKey.plist
+Lookie/Resources/GeminiKey.plist

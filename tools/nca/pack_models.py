@@ -1,15 +1,15 @@
-"""Pack trained NCA models into the one file the app loads (Rona/Resources/nca.bin).
+"""Pack trained NCA models into the one file the app loads (Lookie/Resources/nca.bin).
 
 Ported from PuffyPond2 tools/nca/pack_models.py. Same byte layout; the file sizes are now worked out from the
-channel and hidden counts, and the paths point at Rona.
+channel and hidden counts, and the paths point at Lookie.
 
 Layout (float32, little-endian): the weights of every model in order (each 5856 floats), then every model's
-mean colour as 4 floats (r, g, b, 0). The order must match Paint.colors in Rona/Engines/Paint/Core/Paint.swift.
+mean colour as 4 floats (r, g, b, 0). The order must match Paint.colors in Lookie/Engines/Paint/Core/Paint.swift.
 
 Usage (red blue yellow orange green purple, the order of Paint.colors; the butterfly's blue and green and the
 ladybug's red and orange are trained on their own targets in tools/nca/targets/<animal>/, yellow and purple reuse
 the octopus models):
-  python pack_models.py Rona/Resources/nca.bin runs/ladybug/red runs/butterfly/blue runs/octopus/yellow \
+  python pack_models.py Lookie/Resources/nca.bin runs/ladybug/red runs/butterfly/blue runs/octopus/yellow \
       runs/ladybug/orange runs/butterfly/green runs/octopus/purple
 
 Each run folder is what train_nca.py writes: nca.bin (one model) and nca.json (holds meanRGB).
