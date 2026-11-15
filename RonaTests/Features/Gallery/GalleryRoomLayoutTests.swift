@@ -1,0 +1,103 @@
+//
+//  GalleryRoomLayoutTests.swift
+//  RonaTests
+//
+//  Created by Filbert Naldo Wijaya on 15/11/26.
+//
+
+import CoreGraphics
+import Testing
+@testable import Rona
+
+struct GalleryRoomLayoutTests {
+    @Test func theAnchorsMatchTheSlideCapacities() {
+        #expect(GalleryRoomLayout.firstAnchors.count == GallerySlides.firstCapacity)
+        #expect(GalleryRoomLayout.laterAnchors.count == GallerySlides.laterCapacity)
+    }
+
+    @Test func theFirstFourFramesHangInTheFirstRoom() {
+        let xs = (0..<4).map { GalleryRoomLayout.hangPoint(place: $0).x }
+        #expect(xs == [3.60, 5.97, 3.60, 5.97])
+    }
+
+    @Test func laterFramesHangInTheNextRoomsOneRoomWidthApart() {
+        #expect(abs(GalleryRoomLayout.hangPoint(place: 4).x - (7.2 + 1.26)) < 0.0001)
+        #expect(abs(GalleryRoomLayout.hangPoint(place: 8).x - (7.2 + 5.38)) < 0.0001)
+        #expect(abs(GalleryRoomLayout.hangPoint(place: 9).x - (14.4 + 1.26)) < 0.0001)
+    }
+
+    @Test func everyFrameHangsOnTheWallInItsOwnRoom() {
+        let slides = GallerySlides(paintingCount: 40)
+        for place in 0..<40 {
+            let point = GalleryRoomLayout.hangPoint(place: place)
+            let room = slides.slide(containing: place)
+            #expect(point.x > GalleryRoomLayout.roomX(room), "\(place)")
+            #expect(point.x < GalleryRoomLayout.roomX(room + 1), "\(place)")
+            #expect(point.y > GalleryRoomLayout.frameSize.y / 2)
+            #expect(point.y + GalleryRoomLayout.frameSize.y / 2 < 4)
+            #expect(point.z == 0)
+        }
+    }
+
+    @Test func framesInOneRoomNeverOverlap() {
+        let slides = GallerySlides(paintingCount: 40)
+        let size = GalleryRoomLayout.frameSize
+        for a in 0..<40 {
+            for b in (a + 1)..<40 where slides.slide(containing: a) == slides.slide(containing: b) {
+                let pa = GalleryRoomLayout.hangPoint(place: a), pb = GalleryRoomLayout.hangPoint(place: b)
+                #expect(abs(pa.x - pb.x) >= size.x || abs(pa.y - pb.y) >= size.y, "\(a) \(b)")
+            }
+        }
+    }
+
+    @Test func framesInTheFirstRoomStayClearOfTheWindowAndAquarium() {
+        for place in 0..<4 {
+            #expect(GalleryRoomLayout.hangPoint(place: place).x - GalleryRoomLayout.frameSize.x / 2 >= 2.5)
+        }
+    }
+
+    @Test func everyFrameIsWhollyOnScreenOnAnyIPadShape() {
+        let slides = GallerySlides(paintingCount: 40)
+        for aspect: Float in [1.33, 1.43] {
+            for place in 0..<40 {
+                let rect = GalleryRoomLayout.screenFrame(place: place, cameraX: GalleryRoomLayout.cameraX(room: slides.slide(containing: place)),
+                                                         aspect: aspect)
+                #expect(rect.minX > 0 && rect.maxX < 1 && rect.minY > 0 && rect.maxY < 0.8, "\(place) \(aspect)")
+            }
+        }
+    }
+
+    @Test func theCameraStandsInTheMiddleOfItsRoom() {
+        #expect(GalleryRoomLayout.cameraX(room: 0) == 3.6)
+        #expect(abs(GalleryRoomLayout.cameraX(room: 2) - 18.0) < 0.0001)
+        #expect(GalleryRoomLayout.cameraX(room: -1) == 3.6)
+    }
+
+    @Test func thePaperIsSixteenByTen() {
+        let paper = GalleryRoomLayout.paperSize
+        #expect(abs(paper.x / paper.y - 1.6) < 0.001)
+        #expect(abs(GalleryRoomLayout.frameSize.x / GalleryRoomLayout.frameSize.y - 1.1 / 0.74) < 0.001)
+    }
+
+    @Test func aFrameInTheMiddleOfTheViewIsCentredLeftToRight() {
+        let rect = GalleryRoomLayout.screenFrame(place: 0, cameraX: GalleryRoomLayout.hangPoint(place: 0).x, aspect: 1.5)
+        #expect(abs(rect.midX - 0.5) < 0.0001)
+        #expect(rect.width > 0 && rect.height > 0)
+    }
+
+    @Test func aFrameRightOfTheCameraShowsRightOfTheMiddle() {
+        #expect(GalleryRoomLayout.screenFrame(place: 1, cameraX: 3.6, aspect: 1.5).midX > 0.5)
+    }
+
+    @Test func aWiderScreenKeepsTheFrameWidthAndMakesItTaller() {
+        let tall = GalleryRoomLayout.screenFrame(place: 1, cameraX: 3.6, aspect: 1.33)
+        let wide = GalleryRoomLayout.screenFrame(place: 1, cameraX: 3.6, aspect: 1.78)
+        #expect(abs(tall.width - wide.width) < 0.0001)
+        #expect(wide.height > tall.height)
+    }
+
+    @Test func theNextRoomsFirstFrameDoesNotPeekIntoTheView() {
+        let rect = GalleryRoomLayout.screenFrame(place: 4, cameraX: 3.6, aspect: 1.5)
+        #expect(rect.minX >= 1)
+    }
+}

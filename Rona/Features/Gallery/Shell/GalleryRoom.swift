@@ -1,0 +1,292 @@
+//
+//  GalleryRoom.swift
+//  Rona
+//
+//  Created by Filbert Naldo Wijaya on 15/11/26.
+//
+
+import os
+import SceneKit
+import UIKit
+
+// The gallery as one row of baked 3D rooms, the same world as the home room: the first room has the window and the animals, every room after it is the same empty room side by side. Paintings hang in the designer's frames and the camera slides from room to room. The light is baked into pictures, so the rooms only swap those pictures and the sky for the time of day.
+@MainActor
+final class GalleryRoom {
+    let scene: SCNScene
+    let cameraNode = SCNNode()
+
+    private struct Slot {
+        let id: Painting.ID
+        let node: SCNNode
+        let material: SCNMaterial
+        var loaded = false
+        var generation = 0
+    }
+
+    private let manifest: GalleryRoomManifest
+    private let thumbnails: GalleryThumbnails
+    private let rig: RoomLightRig
+    private let furtherRoom: SCNNode
+    private let frameTemplate: SCNNode
+    private let rowNode = SCNNode()
+    private var materialsByAtlas: [String: [SCNMaterial]] = [:]
+    private var slots: [Slot] = []
+    private var lightmapsOf: TimeOfDay? = GalleryRoomManifest.embeddedTime
+    private var shown: TimeOfDay?
+    private var room = 0
+
+    private static let folder = "gallery-room"
+    private static let backdropGrowth: Float = 1.5
+    private static let blankPaper = UIColor(red: 0.95, green: 0.93, blue: 0.88, alpha: 1)
+    private static let log = Logger(subsystem: "LittleCrew.Rona", category: "GalleryRoom")
+
+    // The three room files and the manifest, read away from the main thread; nil when one is missing or cannot be read.
+    static func load(thumbnails: GalleryThumbnails) async -> GalleryRoom? {
+        guard let manifestURL = BakedRoomKit.url(for: "gallery_manifest.json", folder: folder),
+              let data = try? Data(contentsOf: manifestURL),
+              let manifest = try? GalleryRoomManifest.decoder.decode(GalleryRoomManifest.self, from: data) else {
+            log.error("gallery_manifest.json is missing or cannot be read")
+            return nil
+        }
+        guard let firstURL = BakedRoomKit.url(for: "Room_01.usdz", folder: folder),
+              let moduleURL = BakedRoomKit.url(for: "Room_02.usdz", folder: folder),
+              let frameURL = BakedRoomKit.url(for: "painting_frame.usdz", folder: folder) else {
+            log.error("a gallery room file is not in the app bundle")
+            return nil
+        }
+        async let first = BakedRoomKit.loadScene(firstURL, log: log)
+        async let module = BakedRoomKit.loadScene(moduleURL, log: log)
+        async let frame = BakedRoomKit.loadScene(frameURL, log: log)
+        guard let first = await first, let module = await module, let frame = await frame,
+              let template = frame.rootNode.childNode(withName: "Painting_Frame_Template", recursively: true),
+              let moduleRoot = module.rootNode.childNode(withName: "root", recursively: false) else {
+            log.error("a gallery room file has no room in it")
+            return nil
+        }
+        return GalleryRoom(scene: first, moduleRoot: moduleRoot, frameTemplate: template, manifest: manifest, thumbnails: thumbnails)
+    }
+
+    private init(scene: SCNScene, moduleRoot: SCNNode, frameTemplate: SCNNode, manifest: GalleryRoomManifest,
+                 thumbnails: GalleryThumbnails) {
+        self.scene = scene
+        self.manifest = manifest
+        self.thumbnails = thumbnails
+        self.frameTemplate = frameTemplate
+        furtherRoom = moduleRoot
+        rig = RoomLightRig(in: scene.rootNode)
+        for root in [scene.rootNode, moduleRoot] { root.enumerateHierarchy { node, _ in node.camera = nil } }
+        scene.background.contents = UIColor.black
+        stopSkeletons()
+        BakedRoomKit.loopAnimations(in: scene.rootNode)
+        prepareBakedMaterials(in: scene.rootNode)
+        prepareBakedMaterials(in: moduleRoot)
+        prepareBackdrops()
+        prepareAquarium()
+        prepareFrame()
+        buildCamera()
+        scene.rootNode.addChildNode(rowNode)
+    }
+
+    // Hangs these paintings (newest first) in the frames, building as many rooms as they need; replaces what hung before.
+    func hang(_ ids: [Painting.ID]) {
+        rowNode.childNodes.forEach { $0.removeFromParentNode() }
+        let roomCount = GallerySlides(paintingCount: ids.count).slideCount
+        addFurtherRooms(count: roomCount)
+        slots = ids.enumerated().map { place, id in
+            let (node, material) = makeFrame(place: place)
+            rowNode.addChildNode(node)
+            return Slot(id: id, node: node, material: material)
+        }
+        loadPictures()
+    }
+
+    // Slides the camera to a room; jumps there when not animated.
+    func focus(room: Int, animated: Bool) {
+        self.room = room
+        SCNTransaction.begin()
+        SCNTransaction.animationDuration = animated ? 0.6 : 0
+        SCNTransaction.animationTimingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        cameraNode.position.x = GalleryRoomLayout.cameraX(room: room)
+        SCNTransaction.commit()
+        loadPictures()
+    }
+
+    // The animals and the frames cheer the new painting: it pops out a little and springs back.
+    func cheer(place: Int) {
+        guard slots.indices.contains(place) else { return }
+        let node = slots[place].node
+        SCNTransaction.begin()
+        SCNTransaction.animationDuration = 0
+        node.scale = SCNVector3(1.18, 1.18, 1.18)
+        SCNTransaction.commit()
+        SCNTransaction.begin()
+        SCNTransaction.animationDuration = 0.5
+        SCNTransaction.animationTimingFunction = CAMediaTimingFunction(controlPoints: 0.2, 1.6, 0.4, 1)
+        node.scale = SCNVector3(1, 1, 1)
+        SCNTransaction.commit()
+    }
+
+    // Shows the rooms for a time of day: swaps the baked pictures when they differ, then the sky and the light for the animals and frames. Does nothing when they already show it.
+    func show(_ time: TimeOfDay, animated: Bool) async {
+        guard time != shown else { return }
+        let look = manifest.look(for: time)
+        if time != lightmapsOf {
+            guard let pictures = await BakedRoomKit.pictures(look.lightmaps, folder: Self.folder, log: Self.log) else { return }
+            guard !Task.isCancelled else { return }
+            for (atlas, image) in pictures {
+                for material in materialsByAtlas[atlas] ?? [] { material.diffuse.contents = image }
+            }
+            lightmapsOf = time
+        }
+        guard !Task.isCancelled else { return }
+        shown = time
+
+        SCNTransaction.begin()
+        SCNTransaction.animationDuration = animated ? 1.5 : 0
+        for name in GalleryRoomManifest.backdrops {
+            scene.rootNode.childNode(withName: name, recursively: true)?.isHidden = name != look.backdrop
+        }
+        rig.apply(look)
+        SCNTransaction.commit()
+    }
+
+    // MARK: Rooms
+
+    // Rooms after the first are copies of the one empty room; only the last one gets the end wall, and a gallery with one room gets it at the right end of that one.
+    private func addFurtherRooms(count: Int) {
+        for old in scene.rootNode.childNodes where old.name == "further-room" { old.removeFromParentNode() }
+        let lastIsFirst = count == 1
+        for index in (lastIsFirst ? [0] : Array(1..<count)) {
+            let holder = SCNNode()
+            holder.name = "further-room"
+            holder.position.x = GalleryRoomLayout.roomX(index)
+            let copy = furtherRoom.clone()
+            copy.childNode(withName: "Baked_Room02", recursively: true)?.isHidden = lastIsFirst
+            copy.childNode(withName: "EndCap", recursively: true)?.isHidden = index != count - 1
+            holder.addChildNode(copy)
+            scene.rootNode.addChildNode(holder)
+        }
+    }
+
+    // MARK: Frames
+
+    private func makeFrame(place: Int) -> (SCNNode, SCNMaterial) {
+        let holder = SCNNode()
+        holder.name = "frame-\(place)"
+        holder.simdPosition = GalleryRoomLayout.hangPoint(place: place)
+
+        let template = frameTemplate.clone()
+        template.simdEulerAngles = SIMD3(-.pi / 2, 0, 0)
+        template.simdScale = SIMD3(repeating: GalleryRoomLayout.frameScale)
+        holder.addChildNode(template)
+
+        let material = SCNMaterial()
+        material.lightingModel = .lambert
+        material.diffuse.contents = Self.blankPaper
+        material.diffuse.mipFilter = .linear
+        template.enumerateHierarchy { node, _ in
+            guard node.name == "Painting_Canvas", let geometry = node.geometry?.copy() as? SCNGeometry else { return }
+            geometry.materials = [material]
+            node.geometry = geometry
+        }
+        return (holder, material)
+    }
+
+    // The snail and the ladybug are skinned with USD skeletons, which SceneKit plays wrong (they tumble and float out of the aquarium and off the table). Their parts stay as they were modelled and still follow their path, which is a plain animation on the rig node; only the small crawling motion is lost.
+    private func stopSkeletons() {
+        scene.rootNode.enumerateHierarchy { node, _ in
+            for key in node.animationKeys where key.hasPrefix("/root/") { node.removeAnimation(forKey: key) }
+            if node.skinner != nil { node.skinner = nil }
+        }
+    }
+
+    // The room file has the aquarium glass and water as solid (the see-through part of the material is lost in the export), so the glass is hidden and the water and bubbles are made see-through here.
+    private func prepareAquarium() {
+        scene.rootNode.childNode(withName: "Aquarium_Glass", recursively: true)?.isHidden = true
+        scene.rootNode.enumerateHierarchy { node, _ in
+            guard node.geometry != nil, let name = node.name else { return }
+            if name.hasPrefix("Aquarium_Water") { node.opacity = 0.4 }
+            if name.hasPrefix("Bubble") { node.opacity = 0.7 }
+        }
+    }
+
+    // The frame template comes in with its shadow and wood made for a lit room; the shadow is a soft see-through picture that must not be lit.
+    private func prepareFrame() {
+        frameTemplate.enumerateHierarchy { node, _ in
+            guard node.name == "Painting_Shadow" else { return }
+            node.castsShadow = false
+            node.geometry?.materials.forEach { material in
+                material.lightingModel = .constant
+                material.writesToDepthBuffer = false
+            }
+        }
+    }
+
+    // Loads the pictures of the paintings in the rooms next to the one in view and lets go of the rest, so many paintings stay light on memory.
+    private func loadPictures() {
+        let slides = GallerySlides(paintingCount: slots.count)
+        for place in slots.indices {
+            let wanted = abs(slides.slide(containing: place) - room) <= 1
+            guard wanted != slots[place].loaded else { continue }
+            slots[place].loaded = wanted
+            slots[place].generation += 1
+            let generation = slots[place].generation
+            let id = slots[place].id
+            guard wanted else {
+                slots[place].material.diffuse.contents = Self.blankPaper
+                continue
+            }
+            Task { [weak self, thumbnails] in
+                let image = await thumbnails.image(for: id, maxPixels: GalleryThumbnails.gridPixels)
+                guard let self, let image, self.slots.indices.contains(place), self.slots[place].id == id,
+                      self.slots[place].generation == generation else { return }
+                self.slots[place].material.diffuse.contents = image
+            }
+        }
+    }
+
+    // MARK: Scene
+
+    private func prepareBakedMaterials(in root: SCNNode) {
+        root.enumerateHierarchy { node, _ in
+            for material in node.geometry?.materials ?? [] {
+                guard let name = material.name, name.hasPrefix("LM_") else { continue }
+                BakedRoomKit.makeFlat(material)
+                material.diffuse.wrapS = .clamp
+                material.diffuse.wrapT = .clamp
+                self.materialsByAtlas[String(name.dropFirst(3)), default: []].append(material)
+            }
+        }
+    }
+
+    // The sky pictures sit behind the window wall, and from the camera's side the window shows more sky to the left than the picture reaches (a black strip), so each picture is made bigger around its middle.
+    private func prepareBackdrops() {
+        for name in GalleryRoomManifest.backdrops {
+            guard let backdrop = scene.rootNode.childNode(withName: name, recursively: true) else { continue }
+            backdrop.enumerateHierarchy { node, _ in
+                node.geometry?.materials.forEach(BakedRoomKit.makeFlat)
+                node.castsShadow = false
+            }
+            guard let parent = backdrop.parent else { continue }
+            let (low, high) = backdrop.boundingBox
+            let middle = SCNVector3((low.x + high.x) / 2, (low.y + high.y) / 2, (low.z + high.z) / 2)
+            let placed = backdrop.convertPosition(middle, to: parent)
+            backdrop.pivot = SCNMatrix4MakeTranslation(middle.x, middle.y, middle.z)
+            backdrop.position = placed
+            backdrop.simdScale *= Self.backdropGrowth
+        }
+    }
+
+    // The same pose in every room, seeing the whole width of the room whatever the shape of the iPad.
+    private func buildCamera() {
+        let camera = SCNCamera()
+        camera.projectionDirection = .horizontal
+        camera.fieldOfView = GalleryRoomLayout.horizontalFOV
+        camera.zNear = 0.5
+        camera.zFar = 60
+        cameraNode.camera = camera
+        cameraNode.simdPosition = SIMD3(GalleryRoomLayout.cameraX(room: 0), GalleryRoomLayout.cameraHeight,
+                                        GalleryRoomLayout.cameraDistance)
+        scene.rootNode.addChildNode(cameraNode)
+    }
+}

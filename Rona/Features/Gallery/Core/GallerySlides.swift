@@ -7,7 +7,7 @@
 
 import Foundation
 
-// Cuts the row of paintings into wall slides: the first slide holds four, every slide after it holds five.
+// Cuts the row of paintings into room slides: the first room holds four frames, every room after it holds five.
 nonisolated struct GallerySlides: Equatable, Sendable {
     static let firstCapacity = 4
     static let laterCapacity = 5
