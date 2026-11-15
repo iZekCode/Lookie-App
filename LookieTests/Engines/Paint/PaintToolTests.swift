@@ -11,7 +11,7 @@ import simd
 
 struct PaintToolTests {
     @Test func eachToolHasItsOwnColour() {
-        #expect(PaintTool.allCases.map(\.colorIndex) == [0, 1, 4, 3])
+        #expect(PaintTool.allCases.map(\.colorIndex) == [0, 1, 3, 4])
         #expect(Set(PaintTool.allCases.map(\.colorIndex)).count == 4)
     }
 

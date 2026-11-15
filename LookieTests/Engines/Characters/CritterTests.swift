@@ -31,8 +31,8 @@ struct CritterTests {
     }
 
     @Test func startsTinyAtItsStartSpot() {
-        let critter = Critter(kind: .frog, color: Paint.colors[4], at: SIMD3(1, 2, 3))
-        #expect(critter.kind == .frog)
+        let critter = Critter(kind: .bee, color: Paint.colors[3], at: SIMD3(1, 2, 3))
+        #expect(critter.kind == .bee)
         #expect(critter.bodyNode.simdPosition == SIMD3(1, 2, 3))
         #expect(critter.bodyNode.simdScale.x < 0.01)
         #expect(critter.root.childNodes.contains(critter.bodyNode))
