@@ -13,9 +13,24 @@ struct ContentView: View {
 
     @State private var router = AppRouter()
     @State private var consent = ConsentStore()
+    @State private var loaded = false
     @Environment(\.scenePhase) private var scenePhase
 
+    // A black screen covers the app on the first launch while the heavy parts (the 3D rooms) load, then fades away.
     var body: some View {
+        ZStack {
+            content
+            if !loaded {
+                Color.black.ignoresSafeArea().transition(.opacity)
+            }
+        }
+        .task {
+            await AppServices.shared.launch.finished()
+            withAnimation(.easeOut(duration: 0.4)) { loaded = true }
+        }
+    }
+
+    private var content: some View {
         Group {
             if consent.needsConsent {
                 ConsentView(consent: consent)
@@ -53,7 +68,7 @@ struct ContentView: View {
     @ViewBuilder private var page: some View {
         switch router.route {
         case .home:
-            HomeView(router: router).transition(.opacity)
+            HomeView(router: router, roomLoader: AppServices.shared.homeRoom).transition(.opacity)
         case .gallery3D(let start, let justHung):
             GallerySlidesView(router: router, repository: AppServices.shared.localStore, camera: AppServices.shared.camera,
                               start: start, justHung: justHung)

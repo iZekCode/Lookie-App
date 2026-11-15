@@ -10,15 +10,26 @@ import SwiftUI
 // The home page: a treehouse with three wooden signs to paint, see the report or open the gallery; uses touch, since hands are not tracked here.
 struct HomeView: View {
     let router: AppRouter
+    let roomLoader: HomeRoomLoader
+
+    #if DEBUG
+    @State private var forcedTime: TimeOfDay?
+    #endif
+
+    private var shownTime: TimeOfDay? {
+        #if DEBUG
+        forcedTime
+        #else
+        nil
+        #endif
+    }
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             GeometryReader { proxy in
                 let signWidth = proxy.size.width * 371 / 1561
                 ZStack {
-                    Image("treehouseScenery")
-                        .resizable()
-                        .scaledToFill()
+                    HomeRoomView(loader: roomLoader, forcedTime: shownTime)
                         .frame(width: proxy.size.width, height: proxy.size.height)
                         .clipped()
                     VStack(spacing: 0) {
@@ -47,13 +58,16 @@ struct HomeView: View {
             .padding(20)
 
             #if DEBUG
-            Button { router.go(.performanceGate) } label: {
-                Image(systemName: "speedometer")
-                    .scaledFont(size: 28, weight: .semibold)
-                    .foregroundStyle(Theme.ink.opacity(0.35))
-                    .frame(width: Theme.minTap, height: Theme.minTap)
+            HStack(spacing: 0) {
+                Button { router.go(.performanceGate) } label: {
+                    Image(systemName: "speedometer")
+                        .scaledFont(size: 28, weight: .semibold)
+                        .foregroundStyle(Theme.ink.opacity(0.35))
+                        .frame(width: Theme.minTap, height: Theme.minTap)
+                }
+                .accessibilityLabel("Uji performa")
+                TimeOfDayPicker(selection: $forcedTime)
             }
-            .accessibilityLabel("Uji performa")
             .padding(20)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             #endif
@@ -62,5 +76,5 @@ struct HomeView: View {
 }
 
 #Preview(traits: .landscapeLeft) {
-    HomeView(router: AppRouter())
+    HomeView(router: AppRouter(), roomLoader: HomeRoomLoader())
 }
