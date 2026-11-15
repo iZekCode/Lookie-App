@@ -12,12 +12,9 @@ import UIKit
 // The 3D art room behind the home page: its light is baked into pictures, so the room only swaps those pictures and the sky for the time of day, and lights the moving animals with one small light.
 final class HomeRoom {
     let scene: SCNScene
-    // The camera the designer put in the room file.
     let cameraNode: SCNNode?
 
-    // Strength 1 from the manifest to SceneKit intensities; raise one if the animals look too dark, lower it if they wash out.
     private let lightScale = 800.0, ambientScale = 600.0
-    // The animals also get a warm glow like the room lamp that lights them in Blender; it grows as the sun or moon gets weaker, so night animals are not left blue and dark.
     private let glowScale = 300.0, glowColor = SIMD3<Double>(1, 0.85, 0.65)
 
     private let manifest: HomeRoomManifest

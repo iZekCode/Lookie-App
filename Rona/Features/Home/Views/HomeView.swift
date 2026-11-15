@@ -10,6 +10,7 @@ import SwiftUI
 // The home page: a treehouse with three wooden signs to paint, see the report or open the gallery; uses touch, since hands are not tracked here.
 struct HomeView: View {
     let router: AppRouter
+    let roomLoader: HomeRoomLoader
 
     #if DEBUG
     @State private var forcedTime: TimeOfDay?
@@ -28,7 +29,7 @@ struct HomeView: View {
             GeometryReader { proxy in
                 let signWidth = proxy.size.width * 371 / 1561
                 ZStack {
-                    HomeRoomView(forcedTime: shownTime)
+                    HomeRoomView(loader: roomLoader, forcedTime: shownTime)
                         .frame(width: proxy.size.width, height: proxy.size.height)
                         .clipped()
                     VStack(spacing: 0) {
@@ -75,5 +76,5 @@ struct HomeView: View {
 }
 
 #Preview(traits: .landscapeLeft) {
-    HomeView(router: AppRouter())
+    HomeView(router: AppRouter(), roomLoader: HomeRoomLoader())
 }

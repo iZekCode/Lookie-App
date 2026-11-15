@@ -23,6 +23,8 @@ final class AppServices {
     let camera = CameraStage(source: PoseTracker())
     let quests: any QuestSource = DailyQuestSource()
     let sound = SoundBoard()
+    let launch = LaunchLoader()
+    let homeRoom = HomeRoomLoader()
 
     private let monitor = NWPathMonitor()
 
@@ -71,6 +73,7 @@ final class AppServices {
             if path.status == .satisfied { Task { await engine.run() } }
         }
         monitor.start(queue: DispatchQueue(label: "rona.network"))
+        launch.add { [homeRoom] in _ = await homeRoom.ready() }
         Task { await bootstrap() }
     }
 

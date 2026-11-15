@@ -8,23 +8,28 @@
 import SceneKit
 import SwiftUI
 
-// The 3D room that fills the home page; its look follows the clock unless a time is forced, and the treehouse picture shows while the room loads.
+// The 3D room that fills the home page; its look follows the clock unless a time is forced, and a plain wall colour shows only if the room is not loaded yet.
 struct HomeRoomView: View {
+    let loader: HomeRoomLoader
     var forcedTime: TimeOfDay?
 
     @State private var room: HomeRoom?
 
+    init(loader: HomeRoomLoader, forcedTime: TimeOfDay? = nil) {
+        self.loader = loader
+        self.forcedTime = forcedTime
+        _room = State(initialValue: loader.room)
+    }
+
     var body: some View {
         ZStack {
-            Image("treehouseScenery")
-                .resizable()
-                .scaledToFill()
+            Color(red: 0.93, green: 0.89, blue: 0.82)
             if let room {
                 HomeRoomSceneView(room: room)
             }
         }
         .task(id: forcedTime) {
-            if room == nil { room = await HomeRoom.load() }
+            if room == nil { room = await loader.ready() }
             guard let room else { return }
             var animated = false
             while !Task.isCancelled {
