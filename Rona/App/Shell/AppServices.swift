@@ -25,6 +25,8 @@ final class AppServices {
     let sound = SoundBoard()
     let launch = LaunchLoader()
     let homeRoom = HomeRoomLoader()
+    let roomClock = RoomClock()
+    lazy var galleryRoom = GalleryRoomLoader(clock: roomClock)
 
     private let monitor = NWPathMonitor()
 
@@ -74,6 +76,7 @@ final class AppServices {
         }
         monitor.start(queue: DispatchQueue(label: "rona.network"))
         launch.add { [homeRoom] in _ = await homeRoom.ready() }
+        launch.add { [galleryRoom] in _ = await galleryRoom.ready() }
         Task { await bootstrap() }
     }
 

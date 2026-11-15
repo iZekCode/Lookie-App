@@ -7,34 +7,39 @@
 
 import SwiftUI
 
-// The gallery as one long wall of slides: swipe or use the signs and the wall slides sideways without a break; touch a frame to open it. Camera hands work too: swipe an open palm to slide, rest it on a sign, or hold a fist over a frame. Positions follow the Figma wall (1561 by 1090) stretched to any iPad.
+// The gallery as a row of baked 3D rooms, one per slide: swipe or use the glass buttons and the camera slides to the next room; touch a frame to open it. Camera hands work too: swipe an open palm to slide, rest it on a button, or hold a fist over a frame. The room follows the clock like the home room.
 struct GallerySlidesView: View {
     let router: AppRouter
     let camera: CameraStage
+    let clock: RoomClock
+    let loader: GalleryRoomLoader
     let start: Int
 
     @Environment(\.onButtonPress) private var onButtonPress
     @State private var stage: GalleryStage
     @State private var hands = GalleryHandStage()
-    @State private var page: Int?
+    @State private var room: GalleryRoom?
+    @State private var current = 0
     @State private var cheering: Bool
+    @State private var failed = false
     @State private var viewSize = CGSize.zero
-    @State private var previousFrame = CGRect.zero
-    @State private var nextFrame = CGRect.zero
+    @State private var leftFrame = CGRect.zero
+    @State private var rightFrame = CGRect.zero
     @State private var settled = true
     @State private var settling: Task<Void, Never>?
 
-    private static let space = "wall"
+    private static let space = "rooms"
     private static let previousID = "previous"
     private static let nextID = "next"
     private static let homeID = "home"
-    private static let signMiddle = CGPoint(x: 0, y: 977 + TornSignButton.size.height / 2)
-    private static let signMargin: CGFloat = 28
     private static let framePrefix = "frame-"
 
-    init(router: AppRouter, repository: any GalleryRepository, camera: CameraStage, start: Int, justHung: Bool) {
+    init(router: AppRouter, repository: any GalleryRepository, camera: CameraStage, clock: RoomClock, loader: GalleryRoomLoader, start: Int,
+         justHung: Bool) {
         self.router = router
         self.camera = camera
+        self.clock = clock
+        self.loader = loader
         self.start = start
         _stage = State(initialValue: GalleryStage(repository: repository))
         _cheering = State(initialValue: justHung)
@@ -42,39 +47,40 @@ struct GallerySlidesView: View {
 
     private var slides: GallerySlides { GallerySlides(paintingCount: stage.paintings.count) }
 
-    private var current: Int { min(page ?? 0, slides.slideCount - 1) }
-
     private var hasPrevious: Bool { current > 0 }
 
     private var hasNext: Bool { current < slides.slideCount - 1 }
 
+    private var leftID: String { hasPrevious ? Self.previousID : Self.homeID }
+
     var body: some View {
         GeometryReader { proxy in
-            let fit = GalleryWallScale(screen: proxy.size)
-            ZStack(alignment: .topLeading) {
-                if stage.isLoaded {
-                    pager(fit: fit)
-                    if stage.paintings.isEmpty { emptySign(fit: fit) }
-                    arrows(fit: fit)
-                    handOverlay(fit: fit)
+            let signWidth = proxy.size.width * 371 / 1561
+            ZStack {
+                Color.black
+                if let room {
+                    GalleryRoomSceneView(room: room)
+                    pager
+                    if stage.paintings.isEmpty { emptySign(width: signWidth, in: proxy.size) }
+                    buttons(width: signWidth, in: proxy.size)
+                    handOverlay
+                } else if failed {
+                    GlassButton(title: "Home", width: signWidth, action: router.home)
                 } else {
-                    Color.black.opacity(0.2)
-                    ProgressView().controlSize(.large).frame(width: proxy.size.width, height: proxy.size.height)
+                    ProgressView().controlSize(.large).tint(.white)
                 }
             }
             .coordinateSpace(.named(Self.space))
             .onChange(of: proxy.size, initial: true) { _, size in
                 viewSize = size
+                if size.height > 0 { room?.layout(aspect: Float(size.width / size.height)) }
                 updateTargets()
             }
         }
         .ignoresSafeArea()
         .task { await open() }
-        .onChange(of: stage.paintings.count) { _, _ in
-            if let page, page >= slides.slideCount { self.page = slides.slideCount - 1 }
-            updateTargets()
-        }
-        .onChange(of: page) { _, _ in
+        .task(id: "\(room == nil)-\(clock.forced?.rawValue ?? "")") { await followClock() }
+        .onChange(of: current) { _, _ in
             settled = false
             updateTargets()
             settling?.cancel()
@@ -94,118 +100,102 @@ struct GallerySlidesView: View {
         }
     }
 
-    // MARK: The wall
+    // MARK: Touch
 
-    private func pager(fit: GalleryWallScale) -> some View {
-        ScrollView(.horizontal) {
-            LazyHStack(spacing: 0) {
-                ForEach(0..<slides.slideCount, id: \.self) { index in
-                    slide(index, fit: fit)
-                        .frame(width: fit.screen.width, height: fit.screen.height)
-                        .id(index)
+    // An invisible layer over the room: a swipe slides to the next room and a tap on a frame opens it.
+    private var pager: some View {
+        Color.clear
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 30).onEnded { drag in
+                if drag.translation.width < -60 { go(1) } else if drag.translation.width > 60 { go(-1) }
+            })
+            .gesture(SpatialTapGesture().onEnded { tap in
+                guard viewSize.width > 0, viewSize.height > 0 else { return }
+                let point = CGPoint(x: tap.location.x / viewSize.width, y: tap.location.y / viewSize.height)
+                if let place = slides.paintings(on: current).first(where: { frameRect(place: $0).contains(point) }) {
+                    openPainting(at: place)
                 }
-            }
-            .scrollTargetLayout()
-        }
-        .scrollTargetBehavior(.paging)
-        .scrollPosition(id: $page)
-        .scrollIndicators(.hidden)
-        .ignoresSafeArea()
+            })
     }
 
-    private func slide(_ index: Int, fit: GalleryWallScale) -> some View {
-        let range = slides.paintings(on: index)
-        let spots = GalleryWall.slots(onSlide: index)
-        let size = fit.screen
+    private func emptySign(width: CGFloat, in size: CGSize) -> some View {
+        GlassButton(title: "Mulai", width: width) { router.go(Flow.paint) }
+            .position(x: size.width / 2, y: size.height * 0.45)
+    }
+
+    // MARK: Buttons and hands
+
+    private func buttons(width: CGFloat, in size: CGSize) -> some View {
+        let margin = size.width * 28 / 1561
+        let middleY = size.height - margin - width * (146.232 / 370.877) / 2
         return ZStack(alignment: .topLeading) {
-            WallBackdrop(size: size)
-            if index == 0 {
-                Image("galleryWindow")
-                    .resizable()
-                    .frame(width: size.width, height: size.height)
-                Image("galleryTree")
-                    .resizable()
-                    .frame(width: size.width, height: size.height)
-                    .allowsHitTesting(false)
+            GlassButton(title: hasPrevious ? "Sebelumnya" : "Home", width: width) {
+                hasPrevious ? go(-1) : router.home()
             }
-            ForEach(Array(range), id: \.self) { place in
-                let painting = stage.paintings[place]
-                let spot = spots[place - range.lowerBound]
-                let middle = fit.point(spot.center)
-                GalleryFrameView(painting: painting, slot: spot, scale: fit.uniform, thumbnails: stage.thumbnails,
-                                 open: { openPainting(at: place) })
-                    .scaleEffect(place == 0 && cheering ? 1.18 : 1)
-                    .position(x: middle.x, y: middle.y)
+            .overlay { ring(for: leftID) }
+            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: {
+                leftFrame = $0
+                updateTargets()
             }
-        }
-        .frame(width: size.width, height: size.height)
-        .clipped()
-    }
-
-    private func emptySign(fit: GalleryWallScale) -> some View {
-        SignButton(title: "Mulai", width: 371 * fit.uniform) { router.go(Flow.paint) }
-            .position(x: fit.screen.width / 2, y: fit.screen.height * 0.45)
-    }
-
-    // MARK: Arrows and hands
-
-    private func arrows(fit: GalleryWallScale) -> some View {
-        let half = TornSignButton.size.width / 2 * fit.uniform
-        let middleY = fit.point(Self.signMiddle).y
-        return ZStack(alignment: .topLeading) {
-            TornSignButton(title: hasPrevious ? "Sebelumnya" : "Home", arrow: .left, scale: fit.uniform) { hasPrevious ? go(-1) : router.home() }
-                .overlay { ring(for: leftID) }
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: {
-                    previousFrame = $0
-                    updateTargets()
-                }
-                .position(x: Self.signMargin * fit.x + half, y: middleY)
-            TornSignButton(title: "Selanjutnya", arrow: .right, scale: fit.uniform) { go(1) }
+            .position(x: margin + width / 2, y: middleY)
+            GlassButton(title: "Selanjutnya", width: width) { go(1) }
                 .overlay { ring(for: Self.nextID) }
                 .opacity(hasNext ? 1 : 0)
                 .disabled(!hasNext)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: {
-                    nextFrame = $0
+                    rightFrame = $0
                     updateTargets()
                 }
-                .position(x: fit.screen.width - Self.signMargin * fit.x - half, y: middleY)
+                .position(x: size.width - margin - width / 2, y: middleY)
         }
-        .frame(width: fit.screen.width, height: fit.screen.height, alignment: .topLeading)
+        .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
-
-    private var leftID: String { hasPrevious ? Self.previousID : Self.homeID }
 
     @ViewBuilder private func ring(for id: String) -> some View {
         if hands.dwell?.id == id, let progress = hands.dwell?.progress, progress > 0 {
-            HoldRing(progress: progress, tint: Theme.signInk).scaleEffect(1.8)
+            HoldRing(progress: progress, tint: .black).scaleEffect(1.8)
         }
     }
 
-    private func handOverlay(fit: GalleryWallScale) -> some View {
-        let size = fit.screen
-        return ZStack {
+    private var handOverlay: some View {
+        ZStack {
             ForEach(hands.cursors) { cursor in
                 HandCursor(fist: cursor.fist)
                     .scaleEffect(0.6)
                     .opacity(0.8)
-                    .position(x: CGFloat(cursor.position.x) * size.width, y: CGFloat(cursor.position.y) * size.height)
+                    .position(x: CGFloat(cursor.position.x) * viewSize.width, y: CGFloat(cursor.position.y) * viewSize.height)
             }
-            if let hold = hands.fistHold, let place = place(of: hold.id), let rect = frameRect(place: place, fit: fit) {
+            if let hold = hands.fistHold, let place = place(of: hold.id) {
+                let rect = frameRect(place: place)
                 HoldRing(progress: hold.progress)
                     .scaleEffect(1.8)
-                    .position(x: rect.midX, y: rect.midY)
+                    .position(x: rect.midX * viewSize.width, y: rect.midY * viewSize.height)
             }
         }
         .allowsHitTesting(false)
     }
 
-
     // MARK: Actions
 
     private func open() async {
-        await stage.load()
+        async let loaded: Void = stage.load()
+        async let built = loader.ready()
+        await loaded
+        let room = await built
         guard !Task.isCancelled else { return }
-        page = slides.slide(containing: max(start, 0))
+        guard let room else {
+            failed = true
+            return
+        }
+        room.attach(thumbnails: stage.thumbnails)
+        room.hang(stage.paintings.map(\.id))
+        current = slides.slide(containing: max(start, 0))
+        room.focus(room: current, animated: false)
+        await room.show(clock.time, animated: false)
+        guard !Task.isCancelled else { return }
+        if viewSize.height > 0 { room.layout(aspect: Float(viewSize.width / viewSize.height)) }
+        self.room = room
+
         hands.onSwipe = { go($0 == .next ? 1 : -1) }
         hands.onPress = { id in
             switch id {
@@ -219,14 +209,27 @@ struct GallerySlidesView: View {
         camera.hands.listen(owner: hands) { [hands] frame in hands.ingest(frame) }
         camera.start()
         hands.start()
-        try? await Task.sleep(for: .milliseconds(350))
-        withAnimation(.spring(response: 0.5, dampingFraction: 0.45)) { cheering = false }
+        if cheering {
+            try? await Task.sleep(for: .milliseconds(350))
+            room.cheer(place: 0)
+            cheering = false
+        }
+    }
+
+    // Checks the clock now and then, so a gallery left open turns from afternoon to evening by itself.
+    private func followClock() async {
+        guard let room else { return }
+        while !Task.isCancelled {
+            await room.show(clock.time, animated: true)
+            try? await Task.sleep(for: .seconds(60))
+        }
     }
 
     private func go(_ steps: Int) {
         let next = slides.stepped(from: current, by: steps)
         guard next != current else { return }
-        withAnimation(.easeInOut(duration: 0.45)) { page = next }
+        current = next
+        room?.focus(room: next, animated: true)
     }
 
     private func openPainting(at place: Int) {
@@ -241,39 +244,33 @@ struct GallerySlidesView: View {
         id.hasPrefix(Self.framePrefix) ? Int(id.dropFirst(Self.framePrefix.count)) : nil
     }
 
-    // The box a frame fills on screen, ignoring its small tilt; only frames of the slide in view.
-    private func frameRect(place: Int, fit: GalleryWallScale) -> CGRect? {
-        let range = slides.paintings(on: current)
-        guard range.contains(place) else { return nil }
-        let spot = GalleryWall.slots(onSlide: current)[place - range.lowerBound]
-        let middle = fit.point(spot.center)
-        let width = spot.width * fit.uniform
-        let height = width * GalleryWall.frameAspect
-        return CGRect(x: middle.x - width / 2, y: middle.y - height / 2, width: width, height: height)
+    // Where a frame is on screen while the camera stands in the room in view.
+    private func frameRect(place: Int) -> CGRect {
+        let aspect = viewSize.height > 0 ? Float(viewSize.width / viewSize.height) : 4.0 / 3.0
+        return GalleryRoomLayout.screenFrame(place: place, cameraX: GalleryRoomLayout.cameraX(room: current), aspect: aspect)
     }
 
     private func updateTargets() {
         guard viewSize.width > 0, viewSize.height > 0 else { return }
-        let fit = GalleryWallScale(screen: viewSize)
         func uv(_ rect: CGRect) -> CGRect {
             CGRect(x: rect.minX / viewSize.width, y: rect.minY / viewSize.height,
                    width: rect.width / viewSize.width, height: rect.height / viewSize.height)
         }
-        var buttons: [HoverTarget] = []
-        if !previousFrame.isEmpty { buttons.append(HoverTarget(id: leftID, frame: uv(previousFrame))) }
-        if hasNext, !nextFrame.isEmpty { buttons.append(HoverTarget(id: Self.nextID, frame: uv(nextFrame))) }
-        hands.buttons = buttons
-        hands.frames = !settled ? [] : slides.paintings(on: current).compactMap { place in
-            frameRect(place: place, fit: fit).map { HoverTarget(id: Self.framePrefix + String(place), frame: uv($0)) }
+        var targets: [HoverTarget] = []
+        if !leftFrame.isEmpty { targets.append(HoverTarget(id: leftID, frame: uv(leftFrame))) }
+        if hasNext, !rightFrame.isEmpty { targets.append(HoverTarget(id: Self.nextID, frame: uv(rightFrame))) }
+        hands.buttons = targets
+        hands.frames = !settled ? [] : slides.paintings(on: current).map {
+            HoverTarget(id: Self.framePrefix + String($0), frame: frameRect(place: $0))
         }
     }
 }
 
 #Preview(traits: .landscapeLeft) {
-    GallerySlidesView(router: AppRouter(), repository: PreviewWall(), camera: AppServices.shared.camera, start: 0, justHung: false)
+    GallerySlidesView(router: AppRouter(), repository: PreviewWall(), camera: AppServices.shared.camera, clock: RoomClock(), loader: GalleryRoomLoader(clock: RoomClock()), start: 0, justHung: false)
 }
 
-// Seven made-up paintings so the preview has two slides to slide between.
+// Seven made-up paintings so the preview has two rooms to slide between.
 private struct PreviewWall: GalleryRepository {
     func paintings() async throws -> [Painting] {
         (0..<7).map { Painting(templateID: $0 % 2 == 0 ? "cat" : nil, paintedAt: Date().addingTimeInterval(Double(-$0) * 3_600)) }

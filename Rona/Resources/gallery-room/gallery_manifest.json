@@ -1,0 +1,170 @@
+{
+  "version": 2,
+  "name": "galleryPage",
+  "units": "metre",
+  "up_axis": "Y",
+  "fps": 24,
+  "coordinate_note": "Files are Y-up, +Z toward the viewer. Blender (x, y, z) -> engine (x, z, -y). Back wall is at engine z = 0, the room extends toward +Z.",
+  "module": {
+    "width_m": 7.2,
+    "depth_m": 6.0,
+    "wall_height_m": 4.0,
+    "pitch_m": 7.2
+  },
+  "models": {
+    "Room_01": {
+      "file": "models/Room_01.usdz",
+      "x_offset_m": 0.0,
+      "role": "ArtRoom / animal room (window, aquarium, creatures)",
+      "atlases": {
+        "Room01": 4096,
+        "Room01Props": 2048
+      },
+      "dynamic_roots": [
+        "Room_01_Root_Dyn",
+        "Aquarium_Root_Dyn"
+      ],
+      "creatures": [
+        "Snail_Armature",
+        "Ladybug_Armature",
+        "Butterfly_Armature",
+        "Bee_Armature"
+      ],
+      "backdrops": [
+        "Backdrop_Day",
+        "Backdrop_Sunset",
+        "Backdrop_Night"
+      ],
+      "camera_node": "App_Camera"
+    },
+    "Room_02": {
+      "file": "models/Room_02.usdz",
+      "x_offset_m": 7.2,
+      "role": "Gallery module. REUSABLE and repeated forever (endless slide).",
+      "repeat_every_m": 7.2,
+      "atlases": {
+        "Room02": 4096,
+        "EndCap": 1024
+      },
+      "nodes": {
+        "anchors": "Baked/Room_02_Root/Paint_Anchor_Back_00..05",
+        "end_cap": "Baked/EndCap",
+        "camera": "App_Camera"
+      },
+      "end_cap_rule": "EndCap closes the corridor. Show it ONLY on the last module; hide it on every other module.",
+      "authored": "module-local (x 0..7.2). Place module k (k=1,2,..) at X offset 7.2*k.",
+      "anchors_local_x_m": [
+        0.6,
+        1.8,
+        3.0,
+        4.2,
+        5.4,
+        6.6
+      ]
+    },
+    "painting_frame": {
+      "file": "models/painting_frame.usdz",
+      "aspect": "16:10",
+      "frame_outer_m": [
+        1.1,
+        0.74
+      ],
+      "canvas_m": [
+        0.96,
+        0.6
+      ],
+      "frame_depth_m": 0.04,
+      "canvas_depth_from_wall_m": 0.025,
+      "shadow_quad_m": [
+        1.4,
+        1.04
+      ],
+      "shadow_depth_from_wall_m": 0.003,
+      "origin": "centre of the frame, back plane on the wall",
+      "nodes": [
+        "Painting_Frame_Template/Painting_Frame",
+        "Painting_Frame_Template/Painting_Canvas",
+        "Painting_Frame_Template/Painting_Shadow"
+      ],
+      "canvas_uv": "0..1 over the whole canvas (set uv map 'st'); artwork must be 16:10 (recommended 1920x1200)",
+      "dynamic": true
+    }
+  },
+  "gallery_slots": {
+    "per_module": 6,
+    "first_anchor_x_m": 7.8,
+    "spacing_m": 1.2,
+    "anchor_y_m": 1.6,
+    "anchor_z_m": 0.0,
+    "formula": "painting index n (0-based) -> world position (7.8 + 1.2*n, 1.6, 0); module k = floor(n/6)+1 is Room_02.usdz placed at X offset 7.2*k",
+    "modules_needed": "floor(n/6)+1  (always one empty slot ahead)"
+  },
+  "cameras": {
+    "lens_mm": 40,
+    "sensor_width_mm": 36,
+    "fov_h_deg": 48.455,
+    "aspect": "16:9",
+    "pitch_deg": 0,
+    "yaw_deg": 0,
+    "roll_deg": 0,
+    "height_m": 1.5,
+    "distance_from_back_wall_m": 7.4,
+    "note": "Level camera (no tilt, verticals parallel to the window). Floor is slightly visible at the bottom.",
+    "Room_01": {
+      "position_engine": [
+        2.8,
+        1.5,
+        7.4
+      ],
+      "note": "a little left of centre so a sliver of the left wall is visible"
+    },
+    "Room_02_module_k": {
+      "position_engine": "[10.8 + 7.2*(k-1), 1.5, 7.4] (world)",
+      "note": "exactly centred on the module, same height/distance/lens as Room_01 so sliding between rooms is smooth",
+      "in_file_local_position": [
+        3.6,
+        1.5,
+        7.4
+      ]
+    },
+    "each_usdz_has_node": "App_Camera (Room_01: world pose; Room_02: module-local pose, add the module's X offset)",
+    "previews": "previews/preview_Room01.png, previews/preview_Room02.png (Room_02 is an empty module, frames are added by the app; the sliver at the right edge is the EndCap of the last module)"
+  },
+  "lighting": {
+    "presets_file": "lighting_presets.json",
+    "same_as": "ArtRoom_v2 (homepage room) - one preset set shared by Room_01 and Room_02",
+    "modes": {
+      "MORNING": "Morning",
+      "AFTERNOON": "Day",
+      "EVENING": "Sunset",
+      "NIGHT": "Night"
+    },
+    "time_of_day_hours": {
+      "Morning": "05-10",
+      "Day": "10-17",
+      "Sunset": "17-19",
+      "Night": "19-05"
+    },
+    "lightmaps": {
+      "folder": "lightmaps",
+      "pattern": "LM_<Atlas>_<Preset>.png",
+      "format": "8-bit sRGB PNG, uv 'st'",
+      "embedded_in_usdz": "Day",
+      "material": "one per atlas named LM_<Atlas>, lightingModel constant (unlit)"
+    },
+    "dynamic_tint_note": "creatures, frames, canvas and shadow are NOT baked: tint them with runtime_suggestion from lighting_presets.json"
+  },
+  "animation": {
+    "file": "Room_01.usdz",
+    "fps": 24,
+    "export_range": [
+      1,
+      5761
+    ],
+    "loop_period_s": 240,
+    "loop_note": "frame 5761 == frame 1 for every creature. Wrap time modulo 240 s (5760 frames). Never cut it shorter: ladybug loops every 1440 frames, snail 1152, butterfly/bee 576, so a shorter range makes them jump and drift off side."
+  },
+  "reference": {
+    "ArtRoom_RoomLighting.swift": "SceneKit code of the homepage ArtRoom lighting (time-of-day logic + presets). Room_02 must follow the same time-of-day state."
+  }
+}

@@ -24,6 +24,9 @@ enum Theme {
                  Color(red: 0.4, green: 0.55, blue: 1)],
         startPoint: .leading, endPoint: .trailing)
 
+    // The milky white that tints the liquid glass buttons.
+    static let glassTint = Color.white
+
     // The brown the hand-written text is painted in on the cream wooden signs.
     static let signInk = Color(red: 0.325, green: 0.165, blue: 0.075)
 

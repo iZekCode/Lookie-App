@@ -35,7 +35,8 @@ struct GallerySlidesTests {
     @Test func aSlideNeverHoldsMoreThanItsSpots() {
         let slides = GallerySlides(paintingCount: 33)
         for slide in 0..<slides.slideCount {
-            #expect(slides.paintings(on: slide).count <= GalleryWall.slots(onSlide: slide).count)
+            let spots = slide == 0 ? GalleryRoomLayout.firstAnchors : GalleryRoomLayout.laterAnchors
+            #expect(slides.paintings(on: slide).count <= spots.count)
         }
     }
 
