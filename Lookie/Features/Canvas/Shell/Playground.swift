@@ -283,6 +283,7 @@ final class Playground {
         let from = strokeBook.stampStart(slot: slot, at: p)
         let radius = CanvasLayout.strokeRadius * settings.characterSize
         let dabs = buddy.tool.dabs(from: from, to: p, radius: radius, speed: buddy.critter.speed)
+            + buddy.critter.holdDabs(at: p, radius: radius)
         lay(dabs, color: buddy.color, ncaModel: buddy.colorIndex,
             seed: Float(slot) * 13.7 + Float(strokeBook.count) * 2.3, brush: buddy.critter.kind)
         strokeBook.stamped(slot: slot, at: p)

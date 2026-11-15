@@ -234,6 +234,9 @@ class Critter {
     // Secondary motion of the animal's own parts, after the body is placed for this frame.
     func animate(dt: Float, painting: Bool, beatPulse: Float, scale: Float, hidden: Bool) {}
 
+    // Extra paint around the brush point while the fist stays closed and still (the characters ooze it outward).
+    func holdDabs(at point: SIMD2<Float>, radius: Float) -> [BrushDab] { [] }
+
     // The paint this animal lays for the brush path a to b while its fist is closed.
     func dabs(from a: SIMD2<Float>, to b: SIMD2<Float>, radius: Float, speed: Float) -> [BrushDab] {
         [BrushDab(from: a, to: b, radius: radius, speed: speed)]
