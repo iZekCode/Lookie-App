@@ -315,7 +315,7 @@ final class GalleryRoom {
         return (holder, material)
     }
 
-    // Puts a frame's wooden edge, shadow and blank paper into a holder, `scale` times the gallery frame, wide or tall; gives back the paper's material. With an `order` the frame is drawn over everything at a lower order, the floor included, so it can float off the bottom of the screen.
+    // Puts a frame's wooden edge, shadow and blank paper into a holder, `scale` times the gallery frame, wide or tall (a tall frame's shadow still falls below it, not to its side); gives back the paper's material. With an `order` the frame is drawn over everything at a lower order, the floor included, so it can float off the bottom of the screen.
     private func fill(_ holder: SCNNode, scale: Float, portrait: Bool, order: Int? = nil) -> SCNMaterial {
         let template = frameTemplate.clone()
         template.simdEulerAngles = SIMD3(-.pi / 2, 0, 0)
@@ -325,6 +325,7 @@ final class GalleryRoom {
             body.simdEulerAngles = SIMD3(0, 0, .pi / 2)
             body.addChildNode(template)
             holder.addChildNode(body)
+            addTallShadow(to: holder, hiding: template, scale: scale)
         } else {
             holder.addChildNode(template)
         }
@@ -359,6 +360,51 @@ final class GalleryRoom {
             }
         }
         return material
+    }
+
+    // A tall frame is the wide one turned on its side, and its shadow would turn with it and fall to the side. So the turned shadow is hidden, and a second shadow that is not turned is stretched to the tall frame: it keeps the same soft edge around the frame and the same drop below it as a wide frame's.
+    private func addTallShadow(to holder: SCNNode, hiding turned: SCNNode, scale: Float) {
+        let wrap = SCNNode()
+        let flat = frameTemplate.clone()
+        flat.simdEulerAngles = SIMD3(-.pi / 2, 0, 0)
+        flat.simdScale = SIMD3(repeating: GalleryRoomLayout.frameScale * scale)
+        wrap.addChildNode(flat)
+        holder.addChildNode(wrap)
+
+        var box: (low: SIMD2<Float>, high: SIMD2<Float>)?
+        flat.enumerateHierarchy { node, _ in
+            if node.name != "Painting_Shadow" {
+                if node.geometry != nil { node.isHidden = true }
+                return
+            }
+            guard node.geometry != nil else { return }
+            let (low, high) = node.boundingBox
+            for x in [low.x, high.x] {
+                for y in [low.y, high.y] {
+                    for z in [low.z, high.z] {
+                        let spot = node.convertPosition(SCNVector3(x, y, z), to: holder)
+                        let point = SIMD2(spot.x, spot.y)
+                        box = box.map { (min($0.low, point), max($0.high, point)) } ?? (point, point)
+                    }
+                }
+            }
+        }
+        turned.enumerateHierarchy { node, _ in
+            if node.name == "Painting_Shadow" { node.isHidden = true }
+        }
+        guard let box else { return }
+
+        let edge = GalleryRoomLayout.designerEdge * GalleryRoomLayout.edgeShare * GalleryRoomLayout.frameScale * scale
+        let wide = GalleryRoomLayout.paperSize * scale + SIMD2(repeating: 2 * edge)
+        let tall = SIMD2(wide.y, wide.x)
+        let marginLow = -wide / 2 - box.low
+        let marginHigh = box.high - wide / 2
+        let target = (low: -tall / 2 - marginLow, high: tall / 2 + marginHigh)
+        let from = box.high - box.low, to = target.high - target.low
+        let stretch = SIMD2(to.x / from.x, to.y / from.y)
+        wrap.simdScale = SIMD3(stretch.x, stretch.y, 1)
+        let move = (target.low + target.high) / 2 - stretch * (box.low + box.high) / 2
+        wrap.simdPosition = SIMD3(move.x, move.y, 0)
     }
 
     // A copy of a material that ignores the depth buffer; a tinted one follows the time of day like the frames do.

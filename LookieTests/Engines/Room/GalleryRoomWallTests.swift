@@ -95,4 +95,27 @@ struct GalleryRoomWallTests {
         #expect(!all.isEmpty)
         #expect(all.allSatisfy { $0.readsFromDepthBuffer })
     }
+
+    // Where the middle of the soft shadow is, from the middle of the frame, in the frame holder's own directions (x right, y up).
+    private func shadowMiddle(of node: SCNNode) -> SIMD3<Float>? {
+        var found: SIMD3<Float>?
+        node.enumerateHierarchy { child, _ in
+            guard child.name == "Painting_Shadow", child.geometry != nil, !child.isHidden else { return }
+            let (low, high) = child.boundingBox
+            let middle = SCNVector3((low.x + high.x) / 2, (low.y + high.y) / 2, (low.z + high.z) / 2)
+            let spot = child.convertPosition(middle, to: node)
+            found = SIMD3(spot.x, spot.y, spot.z)
+        }
+        return found
+    }
+
+    @Test(arguments: [WallFrame.Shape.landscape, .portrait])
+    func theShadowFallsBelowTheFrameNotBesideIt(shape: WallFrame.Shape) async throws {
+        let room = try #require(await GalleryRoom.load())
+        room.showWall([WallFrame(id: "a", center: [0, 2], scale: 1, shape: shape)])
+        let node = try #require(room.wallFrameNode("a"))
+        let middle = try #require(shadowMiddle(of: node))
+        #expect(abs(middle.x) < 0.001, "\(shape)")
+        #expect(middle.y < -0.01, "\(shape)")
+    }
 }
