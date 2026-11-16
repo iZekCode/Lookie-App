@@ -27,7 +27,9 @@ final class CalibrationScene {
     private static let dropRadius: Float = 0.0213
     // The same 2048 texels across as the canvas, and a drop as wide, in picture heights, as a canvas stroke is in canvas heights, so the paint grows the same texture.
     private static let paintResolution = PaintLayer.defaultResolution
-    private static let paintCleanAfter: Float = 1
+    private static let dropLift: Float = 0.12
+    // How long the paint takes to vanish from the animal to the bucket once the fist opens.
+    private static let withdrawTime: Float = 0.8
     private static let animalScale: Float = 0.3
     // The animals sit in front of the hat (0.5), the bucket (0.2) and the paint (-0.1), so none of them hides an animal.
     private static let animalDepth: Float = 1.5
@@ -53,8 +55,10 @@ final class CalibrationScene {
     private var paintLayer: PaintLayer?
     private var paintAspect: Float = 0
     private var dropCount: Float = 0
-    private var idleTime: Float = 0
     private var hasPaint = false
+    private var wasPouring: [Bool] = []
+    private var origins: [SIMD2<Float>?] = []
+    private var withdrawn: [Float?] = []
     private var hatSpot: SIMD2<Float>?
 
     init() {
@@ -102,15 +106,19 @@ final class CalibrationScene {
         placeHat(step: step, head: head, shoulderWidth: shoulderWidth, aspect: aspect, dt: dt)
         placeBucket(step: step, fill: fill, base: bucketBase, aspect: aspect)
         let mouth = bucketBase - SIMD2(0, Self.bucketRimHeight)
+        let surface = SIMD2(mouth.x, bucketBase.y - (Self.liquidBase + fill.level * Self.liquidTop) * Self.bucketScale * 0.94)
         var anyPouring = false
         for (i, animal) in animals.enumerated() {
             let spot = CalibrationSpace.scenePoint(critters[i].position, aspect: aspect)
             let pouring = step == .filling && critters[i].isPouring
             anyPouring = anyPouring || pouring
             animal.update(dt: dt, target: SIMD3(spot.x, spot.y, Self.animalDepth), visible: step.showsAnimals, painting: pouring, beatPulse: 0)
-            flowPaint(from: i, critter: critters[i], pouring: pouring, mouth: mouth, aspect: aspect, dt: dt)
+            flowPaint(from: i, critter: critters[i], pouring: pouring, mouth: mouth, surface: surface, aspect: aspect, dt: dt)
         }
-        cleanPaint(anyPouring: anyPouring, dt: dt)
+        if hasPaint && !anyPouring && withdrawn.allSatisfy({ $0 == nil }) {
+            paintLayer?.clear()
+            hasPaint = false
+        }
         paintLayer?.update(dt: dt)
     }
 
@@ -184,7 +192,7 @@ final class CalibrationScene {
 
     // The paint layer is the canvas's own (same shader and grown paint texture), laid over the picture just behind the animals. It holds hundreds of megabytes of textures, so it only exists while the bucket is being filled.
     private func updatePaintLayer(step: CalibrationStep, aspect: Float) {
-        let needed = step == .filling || step == .releasing
+        let needed = step == .filling || step == .releasing || hasPaint
         guard needed else {
             if paintLayer != nil {
                 paintLayer?.node.removeFromParentNode()
@@ -216,13 +224,20 @@ final class CalibrationScene {
         }
         drops = critters.map { _ in Array(repeating: Drop(), count: Self.dropsPerAnimal) }
         spawnClock = Array(repeating: 0, count: critters.count)
+        wasPouring = Array(repeating: false, count: critters.count)
+        origins = Array(repeating: nil, count: critters.count)
+        withdrawn = Array(repeating: nil, count: critters.count)
         paintLayer?.clear()
         hasPaint = false
     }
 
-    // Drops of the animal's paint leave it at a steady rate while it pours and arc into the bucket; each one lays wet paint along its path.
-    private func flowPaint(from index: Int, critter: CalibrationCritter, pouring: Bool, mouth: SIMD2<Float>, aspect: Float, dt: Float) {
+    // Drops of the animal's paint leave it at a steady rate while it pours, arc over the bucket and fall onto the liquid; each one lays wet paint along its path. When the fist opens the paint stops at the animal and vanishes from there towards the bucket.
+    private func flowPaint(from index: Int, critter: CalibrationCritter, pouring: Bool, mouth: SIMD2<Float>, surface: SIMD2<Float>,
+                           aspect: Float, dt: Float) {
         if pouring {
+            wasPouring[index] = true
+            withdrawn[index] = nil
+            origins[index] = critter.position
             spawnClock[index] += dt
             while spawnClock[index] >= 1 / Self.dropsPerSecond {
                 spawnClock[index] -= 1 / Self.dropsPerSecond
@@ -234,13 +249,21 @@ final class CalibrationScene {
             }
         } else {
             spawnClock[index] = 0
+            if wasPouring[index] {
+                wasPouring[index] = false
+                for j in drops[index].indices {
+                    drops[index][j].age = .infinity
+                    drops[index][j].last = nil
+                }
+                if hasPaint { withdrawn[index] = 0 }
+            }
         }
         guard let paintLayer else { return }
         for j in drops[index].indices {
             drops[index][j].age += dt
             let t = drops[index][j].age / Self.dropLife
             guard t < 1 else { continue }
-            let uv = PourArc.point(from: drops[index][j].from, to: mouth, t: t, lift: 0.12)
+            let uv = PourPath.point(from: drops[index][j].from, mouth: mouth, surface: surface, t: t, lift: Self.dropLift)
             let spot = CalibrationSpace.scenePoint(uv, aspect: aspect)
             let before = drops[index][j].last.map { CalibrationSpace.scenePoint($0, aspect: aspect) } ?? spot
             dropCount += 1
@@ -250,18 +273,21 @@ final class CalibrationScene {
             drops[index][j].last = uv
             hasPaint = true
         }
+        withdrawPaint(index: index, mouth: mouth, surface: surface, aspect: aspect, dt: dt)
     }
 
-    // Wet paint stays where it lands, so once nobody pours for a moment the layer is wiped and the picture is clean again.
-    private func cleanPaint(anyPouring: Bool, dt: Float) {
-        if anyPouring {
-            idleTime = 0
-        } else {
-            idleTime += dt
-            if hasPaint && idleTime > Self.paintCleanAfter {
-                paintLayer?.clear()
-                hasPaint = false
-            }
+    // A wiping spot walks along the stream from the animal to the bucket, so the paint nearest the hand goes first.
+    private func withdrawPaint(index: Int, mouth: SIMD2<Float>, surface: SIMD2<Float>, aspect: Float, dt: Float) {
+        guard let paintLayer, let front = withdrawn[index], let origin = origins[index] else { return }
+        let next = min(front + dt / Self.withdrawTime, 1)
+        let radius = Self.dropRadius * 1.8
+        let length = simd_length(mouth - origin) + simd_length(surface - mouth)
+        let steps = max(Int(((next - front) * length / (radius * 0.8)).rounded(.up)), 1)
+        for k in 0...steps {
+            let t = front + (next - front) * Float(k) / Float(steps)
+            let uv = PourPath.point(from: origin, mouth: mouth, surface: surface, t: t, lift: Self.dropLift)
+            paintLayer.erase(at: CalibrationSpace.scenePoint(uv, aspect: aspect), radius: radius, dt: 0.1)
         }
+        withdrawn[index] = next >= 1 ? nil : next
     }
 }
