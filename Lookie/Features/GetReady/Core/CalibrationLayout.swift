@@ -19,8 +19,8 @@ nonisolated enum CalibrationLayout {
     static let playX: ClosedRange<Float> = 0.10...0.90
     static let playY: ClosedRange<Float> = 0.20...0.78
     static let overlayCorner = Corner(x: 0...0.34, y: 0.58...1)
-    static let bucketCorner = Corner(x: 0.66...1, y: 0.52...1)
-    static let bucketMouth = SIMD2<Float>(0.85, 0.62)
+    static let bucketCorner = Corner(x: 0.66...1, y: 0.38...1)
+    static let bucketMouth = SIMD2<Float>(0.85, 0.56)
     static let bucketBase = SIMD2<Float>(0.85, 0.80)
 
     static func isFlyable(_ point: SIMD2<Float>) -> Bool {

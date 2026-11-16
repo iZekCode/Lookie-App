@@ -53,6 +53,8 @@ final class CalibrationModels {
         part.enumerateHierarchy { node, _ in
             for key in node.animationKeys { node.removeAnimation(forKey: key) }
             node.skinner = nil
+            // SceneKit smooths the dome and band into a huge blocky shape, so the smoothing stays off.
+            node.geometry?.subdivisionLevel = 0
         }
         // The files are Z-up (Blender); SceneKit stands on Y, so tip the part upright and put its origin at the bottom middle.
         part.position = SCNVector3Zero
