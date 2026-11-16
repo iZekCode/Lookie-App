@@ -24,7 +24,22 @@ private struct ScaledFont: ViewModifier {
     }
 }
 
+// Keeps a line of text to a few lines at the normal size, and lets it wrap onto more lines once the iPad's Larger Text is in the accessibility sizes.
+private struct WrapsAtLargeText: ViewModifier {
+    let normal: Int
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    func body(content: Content) -> some View {
+        content.lineLimit(typeSize.isAccessibilitySize ? 4 : normal)
+    }
+}
+
 extension View {
+    // Use for text that sits in a box which can grow taller, so Larger Text is never cut short or squeezed small.
+    func wrapsAtLargeText(normal: Int = 1) -> some View {
+        modifier(WrapsAtLargeText(normal: normal))
+    }
+
     // Use in place of `.scaledFont(size:)`, which would stay the same size whatever the Larger Text setting is.
     func scaledFont(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> some View {
         modifier(ScaledFont(size: size, weight: weight, design: design))

@@ -67,7 +67,7 @@ struct OverallReportView: View {
     private var emptyRange: some View {
         ReportCard {
             VStack(spacing: 8 * scale) {
-                Text("🎨").scaledFont(size: 56 * scale)
+                Text("🎨").scaledFont(size: 56 * scale).accessibilityHidden(true)
                 Text("Belum ada lukisan di rentang ini")
                     .font(ReportFont.make(28 * scale))
                     .foregroundStyle(.black)

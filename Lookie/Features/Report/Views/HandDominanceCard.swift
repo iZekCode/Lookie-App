@@ -25,7 +25,7 @@ struct HandDominanceCard: View {
                 ReportHeading(title: "Tangan dominan")
                     .foregroundStyle(.white)
                 Button { explaining = true } label: {
-                    Image("reportInfo").renderingMode(.template).resizable().scaledToFit()
+                    Image(decorative: "reportInfo").renderingMode(.template).resizable().scaledToFit()
                         .frame(width: 24 * scale, height: 24 * scale)
                         .foregroundStyle(.white)
                 }
@@ -69,7 +69,7 @@ struct HandDominanceCard: View {
     private var glow: some View {
         GeometryReader { proxy in
             let grow = max(1, proxy.size.width / (917 * scale))
-            Image("reportDominanceGlow").resizable().scaledToFill()
+            Image(decorative: "reportDominanceGlow").resizable().scaledToFill()
                 .frame(width: 1141.546 * grow * scale, height: 656.487 * grow * scale)
                 .offset(x: 224.546 * grow * scale, y: 238.25 * grow * scale)
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottomTrailing)

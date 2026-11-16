@@ -52,6 +52,7 @@ struct ReviewView: View {
                             .padding(.bottom, 28 * scale)
                             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                             .allowsHitTesting(false)
+                            .onAppear { AccessibilityNotification.Announcement("Belum berhasil. Coba lagi ya!").post() }
                     }
 
                     ForEach(stage.cursors) { cursor in
@@ -59,6 +60,7 @@ struct ReviewView: View {
                             .position(x: CGFloat(cursor.position.x) * proxy.size.width,
                                       y: CGFloat(cursor.position.y) * proxy.size.height)
                             .allowsHitTesting(false)
+                            .accessibilityHidden(true)
                     }
                 }
                 .coordinateSpace(.named(Self.space))
@@ -92,6 +94,9 @@ struct ReviewView: View {
                   antialiasingMode: .multisampling4X)
             .frame(width: picture.width, height: picture.height)
             .clipped()
+            .accessibilityElement()
+            .accessibilityLabel("Hasil lukisanmu")
+            .accessibilityAddTraits(.isImage)
             .gesture(DragGesture(minimumDistance: 0, coordinateSpace: .named(Self.space))
                 .onChanged { drag in stage.pointer = uv(drag.location, in: size) }
                 .onEnded { _ in stage.pointer = nil })

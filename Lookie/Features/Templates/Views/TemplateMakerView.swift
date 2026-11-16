@@ -159,6 +159,7 @@ struct TemplateMakerView: View {
             Image(systemName: symbol)
                 .font(.system(size: rect.width * 0.42, weight: .bold))
                 .foregroundStyle(.black)
+                .accessibilityHidden(true)
             black(title, size: Theme.FontSize.title * scale)
         }
         .frame(width: rect.width, height: rect.height)
@@ -211,7 +212,7 @@ struct TemplateMakerView: View {
             VStack(spacing: 30 * scale) {
                 TimelineView(.animation) { context in
                     let t = context.date.timeIntervalSinceReferenceDate
-                    Image("iconPencil")
+                    Image(decorative: "iconPencil")
                         .resizable()
                         .frame(width: 220 * scale, height: 194.6 * scale)
                         .rotationEffect(.degrees(sin(t * 3) * 12))
@@ -221,6 +222,7 @@ struct TemplateMakerView: View {
             }
         }
         .accessibilityElement(children: .combine)
+        .onAppear { AccessibilityNotification.ScreenChanged(nil).post() }
     }
 
     private func result(_ template: CustomTemplate, _ size: CGSize) -> some View {
@@ -228,6 +230,8 @@ struct TemplateMakerView: View {
             Color.clear
                 .accessibilityElement()
                 .accessibilityLabel(template.title)
+                .accessibilityAddTraits(.isImage)
+                .onAppear { AccessibilityNotification.ScreenChanged(nil).post() }
             GlassButton(title: "Ulang", width: 280 * scale) { make() }
                 .position(underFrame(-1.3, size))
             GlassButton(title: "Mulai melukis", width: 280 * scale) { start(template) }

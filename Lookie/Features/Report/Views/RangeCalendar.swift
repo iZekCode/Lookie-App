@@ -36,6 +36,7 @@ struct RangeCalendar: View {
                         .font(ReportFont.make(18 * scale))
                         .foregroundStyle(ReportPalette.gray)
                         .frame(maxWidth: .infinity)
+                        .accessibilityHidden(true)
                 }
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0), count: 7), spacing: 6 * scale) {
@@ -56,6 +57,7 @@ struct RangeCalendar: View {
                 .month(.wide).year())
                 .font(ReportFont.make(26 * scale))
                 .foregroundStyle(.black)
+                .accessibilityAddTraits(.isHeader)
             Spacer()
             arrow("chevron.right", by: 1, label: "Bulan berikutnya")
         }
@@ -94,5 +96,9 @@ struct RangeCalendar: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(Text(day, format: Date.FormatStyle(locale: .current, calendar: calendar, timeZone: calendar.timeZone)
+            .weekday(.wide).day().month(.wide)))
+        .accessibilityValue(hasPainting ? "Ada lukisan" : "")
+        .accessibilityAddTraits(edge || inside ? .isSelected : [])
     }
 }

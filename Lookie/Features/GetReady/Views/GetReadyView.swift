@@ -72,6 +72,10 @@ struct GetReadyView: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { stage.retryCameraIfBlocked() }
         }
+        .onChange(of: stage.line?.text) { _, text in
+            guard let text else { return }
+            AccessibilityNotification.Announcement(String(localized: String.LocalizationValue(text))).post()
+        }
     }
 
     @ViewBuilder private func content(scale: CGFloat, size: CGSize) -> some View {
@@ -121,12 +125,14 @@ struct GetReadyView: View {
         return ZStack(alignment: .topLeading) {
             CameraPreview(previewLayer: stage.previewLayer, fillsView: true)
                 .frame(width: size.width, height: size.height)
+                .accessibilityHidden(true)
             Color.black.opacity(0.25)
             // The beret goes under the hand dots; the animals, bucket and paint go over them (see below).
             CalibrationSceneView(scene: hat3D.scene, cameraNode: hat3D.cameraNode)
                 .frame(width: fill.width, height: fill.height)
                 .position(x: size.width / 2, y: size.height / 2)
             HandDots(frame: stage.handFrame, size: size, opacity: 0.9)
+                .accessibilityHidden(true)
             if step.showsBodyGuide { bodyGuide(scale: scale, size: size).transition(.opacity) }
             // The animals, bucket and paint come after the hand dots and the body figure, so nothing hides them.
             CalibrationSceneView(scene: scene3D.scene, cameraNode: scene3D.cameraNode)
@@ -156,7 +162,7 @@ struct GetReadyView: View {
             .font(Theme.signFont(size: Theme.FontSize.title * scale))
             .foregroundStyle(.black)
             .boldened(.black, by: 1.2 * scale)
-            .lineLimit(1)
+            .wrapsAtLargeText()
             .minimumScaleFactor(0.5)
             .padding(.horizontal, 60 * scale)
             .padding(.vertical, 28 * scale)

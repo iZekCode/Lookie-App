@@ -43,6 +43,7 @@ struct HomeView: View {
                     }
                     .buttonStyle(.tapSound)
                     .accessibilityLabel("Profil")
+                    .accessibilityHint("Membuka profil dan akun")
                     .padding(48)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 }

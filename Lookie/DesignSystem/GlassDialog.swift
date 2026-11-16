@@ -30,6 +30,7 @@ struct GlassDialog: View {
                         .multilineTextAlignment(.center)
                         .lineLimit(2)
                         .minimumScaleFactor(0.6)
+                        .accessibilityAddTraits(.isHeader)
                     HStack(spacing: 40 * scale) {
                         GlassButton(title: "Batal", width: 240 * scale, action: cancel)
                         GlassButton(title: "Ya", width: 240 * scale, action: confirm)
@@ -43,6 +44,9 @@ struct GlassDialog: View {
         }
         .ignoresSafeArea()
         .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape, cancel)
+        .onAppear { AccessibilityNotification.ScreenChanged(nil).post() }
     }
 }
 

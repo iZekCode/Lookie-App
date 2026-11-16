@@ -18,11 +18,11 @@ struct WallBackdrop: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Image("galleryWall")
+            Image(decorative: "galleryWall")
                 .resizable()
                 .frame(width: size.width, height: size.height)
             if showsFloor {
-                Image("galleryFloor")
+                Image(decorative: "galleryFloor")
                     .resizable()
                     .frame(width: size.width, height: floorHeight)
                     .offset(y: size.height - floorHeight)

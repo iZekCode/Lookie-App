@@ -25,7 +25,8 @@ struct CanvasSettingsBoard: View {
             Color.black.opacity(0.6)
                 .contentShape(Rectangle())
                 .onTapGesture(perform: resume)
-            Image("boardWood")
+                .accessibilityHidden(true)
+            Image(decorative: "boardWood")
                 .resizable()
                 .frame(width: 1056.8 * scale, height: (699.4 + taller) * scale)
                 .contentShape(Rectangle())
@@ -34,6 +35,8 @@ struct CanvasSettingsBoard: View {
                 .offset(x: 253 * scale, y: (214 + lift) * scale)
             SignButton(title: "Pengaturan", width: 300 * scale, bold: true) {}
                 .allowsHitTesting(false)
+                .accessibilityRemoveTraits(.isButton)
+                .accessibilityAddTraits(.isHeader)
                 .signShadow(scale)
                 .offset(x: 631 * scale, y: (140 + lift) * scale)
 
@@ -63,6 +66,10 @@ struct CanvasSettingsBoard: View {
                 .offset(x: 796 * scale, y: (832 + taller + lift) * scale)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape, resume)
+        .onAppear { AccessibilityNotification.ScreenChanged(nil).post() }
     }
 
     // The Figma frame holds four strips; with the voice strip the board has five, so it is taller and moves up by half a strip to stay in the middle.
@@ -80,7 +87,7 @@ struct CanvasSettingsBoard: View {
         let width: CGFloat = 898
         let top = Self.rowTop + lift + CGFloat(index) * Self.rowStep
         return ZStack(alignment: .topLeading) {
-            Image("boardRow").resizable().frame(width: width * scale, height: Self.rowHeight * scale)
+            Image(decorative: "boardRow").resizable().frame(width: width * scale, height: Self.rowHeight * scale)
             content().frame(width: width * scale, height: Self.rowHeight * scale)
         }
         .frame(width: width * scale, height: Self.rowHeight * scale, alignment: .topLeading)
@@ -117,7 +124,7 @@ struct CanvasSettingsBoard: View {
         Group {
             switch symbol {
             case .asset(let name):
-                Image(name).resizable().frame(width: 58 * scale, height: 58 * scale)
+                Image(decorative: name).resizable().frame(width: 58 * scale, height: 58 * scale)
             case .system(let name):
                 Image(systemName: name)
                     .scaledFont(size: 44 * scale, weight: .regular)

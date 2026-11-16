@@ -42,6 +42,8 @@ struct BreakView: View {
         }
         .ignoresSafeArea()
         .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .onAppear { AccessibilityNotification.ScreenChanged(nil).post() }
     }
 
     // Soft pastel clouds of colour behind the glass, over a dimmed painting.
@@ -54,6 +56,7 @@ struct BreakView: View {
         }
         .contentShape(Rectangle())
         .onTapGesture {}
+        .accessibilityHidden(true)
     }
 
     @ViewBuilder

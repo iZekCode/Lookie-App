@@ -90,8 +90,10 @@ struct GalleryHallView: View {
                                   y: CGFloat(cursor.position.y) * proxy.size.height)
                 }
                 .allowsHitTesting(false)
+                .accessibilityHidden(true)
                 if let progress = hall.fistProgress {
                     HoldRing(progress: progress)
+                        .accessibilityHidden(true)
                         .scaleEffect(1.8)
                         .position(x: hall.paintingFrame.midX * proxy.size.width,
                                   y: hall.paintingFrame.midY * proxy.size.height)
@@ -106,6 +108,25 @@ struct GalleryHallView: View {
             if drag.translation.width < -60 { step(1) } else if drag.translation.width > 60 { step(-1) }
         })
         .onTapGesture { openCurrent() }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Lukisan")
+        .accessibilityValue(paintingValue)
+        .accessibilityHint("Ketuk dua kali untuk membuka. Usap ke atas atau ke bawah untuk memilih lukisan lain.")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: step(1)
+            case .decrement: step(-1)
+            @unknown default: break
+            }
+        }
+        .accessibilityAction { openCurrent() }
+    }
+
+    private var paintingValue: Text {
+        guard let current else { return Text("") }
+        let date = current.paintedAt.formatted(.dateTime.day().month(.wide))
+        return Text("\(index + 1) dari \(stage.paintings.count), \(date)")
     }
 
     private var controls: some View {
@@ -139,9 +160,11 @@ struct GalleryHallView: View {
             HStack {
                 GalleryRoundButton(symbol: "chevron.left", tint: Theme.report, label: "Sebelumnya") { step(-1) }
                     .opacity(index > 0 ? 1 : 0)
+                    .accessibilityHidden(index <= 0)
                 Spacer()
                 GalleryRoundButton(symbol: "chevron.right", tint: Theme.report, label: "Berikutnya") { step(1) }
                     .opacity(index < stage.paintings.count - 1 ? 1 : 0)
+                    .accessibilityHidden(index >= stage.paintings.count - 1)
             }
         }
         .padding(20)
@@ -167,6 +190,8 @@ struct GalleryHallView: View {
         .padding(.horizontal, 28)
         .padding(.vertical, 10)
         .background(.white.opacity(0.88), in: Capsule())
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
     }
 
     private var emptyState: some View {
@@ -174,6 +199,7 @@ struct GalleryHallView: View {
             Text("Belum ada lukisan")
                 .scaledFont(size: 36, weight: .black, design: .rounded)
                 .foregroundStyle(Theme.ink)
+                .accessibilityAddTraits(.isHeader)
             BigButton(title: "Mulai menggambar", symbol: "paintbrush.pointed.fill", tint: Theme.paint) {
                 router.go(Flow.paint)
             }

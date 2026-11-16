@@ -19,10 +19,23 @@ extension View {
             }
     }
 
-    // Shows a group of buttons only while revealed; hidden ones take no touches and VoiceOver skips them.
+    // Shows a group of buttons only while revealed; hidden ones take no touches and VoiceOver skips them. With VoiceOver or Switch Control on, the buttons always stay.
     func revealed(_ shown: Bool) -> some View {
-        opacity(shown ? 1 : 0)
-            .allowsHitTesting(shown)
-            .accessibilityHidden(!shown)
+        modifier(Revealed(shown: shown))
+    }
+}
+
+// Keeps the buttons on screen for anyone using an assistive technology, who cannot tap the page to bring them back.
+private struct Revealed: ViewModifier {
+    let shown: Bool
+    @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+    @Environment(\.accessibilitySwitchControlEnabled) private var switchControl
+
+    func body(content: Content) -> some View {
+        let visible = shown || voiceOver || switchControl
+        content
+            .opacity(visible ? 1 : 0)
+            .allowsHitTesting(visible)
+            .accessibilityHidden(!visible)
     }
 }

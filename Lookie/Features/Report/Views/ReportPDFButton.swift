@@ -29,7 +29,7 @@ struct ReportPDFButton: View {
             HStack(spacing: 20 * scale) {
                 ZStack {
                     if busy {
-                        ProgressView().tint(ReportPalette.green)
+                        ProgressView().tint(ReportPalette.green).accessibilityHidden(true)
                     } else {
                         Image(systemName: "arrow.down.doc.fill")
                             .scaledFont(size: 32 * scale)
@@ -40,7 +40,7 @@ struct ReportPDFButton: View {
                 Text("Unduh laporan")
                     .font(ReportFont.make(22 * scale))
                     .foregroundStyle(ReportPalette.green)
-                    .lineLimit(1)
+                    .wrapsAtLargeText()
                     .minimumScaleFactor(0.7)
             }
             .padding(.horizontal, 28 * scale)
@@ -53,6 +53,8 @@ struct ReportPDFButton: View {
         }
         .buttonStyle(.tapSound)
         .disabled(busy)
+        .accessibilityValue(busy ? "Sedang dibuat" : "")
+        .accessibilityHint("Membuat berkas PDF yang bisa dibagikan")
         .confirmationDialog("Pilih laporan yang mau diunduh", isPresented: $asking, titleVisibility: .visible) {
             ForEach(choices.indices, id: \.self) { index in
                 Button(choices[index].title) { start(choices[index]) }

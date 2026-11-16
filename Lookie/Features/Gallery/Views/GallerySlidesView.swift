@@ -60,7 +60,9 @@ struct GallerySlidesView: View {
                 Color.black
                 if let room {
                     GalleryRoomSceneView(room: room)
+                        .accessibilityHidden(true)
                     pager
+                    paintingElements
                     if stage.paintings.isEmpty { emptySign(width: signWidth, in: proxy.size) }
                     buttons(width: signWidth, in: proxy.size)
                     handOverlay
@@ -106,6 +108,7 @@ struct GallerySlidesView: View {
     private var pager: some View {
         Color.clear
             .contentShape(Rectangle())
+            .accessibilityHidden(true)
             .gesture(DragGesture(minimumDistance: 30).onEnded { drag in
                 if drag.translation.width < -60 { go(1) } else if drag.translation.width > 60 { go(-1) }
             })
@@ -116,6 +119,29 @@ struct GallerySlidesView: View {
                     openPainting(at: place)
                 }
             })
+    }
+
+    private var paintingElements: some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(Array(slides.paintings(on: current)), id: \.self) { place in
+                let rect = frameRect(place: place)
+                Color.clear
+                    .frame(width: rect.width * viewSize.width, height: rect.height * viewSize.height)
+                    .position(x: rect.midX * viewSize.width, y: rect.midY * viewSize.height)
+                    .accessibilityElement()
+                    .accessibilityLabel(Text("Lukisan \(place + 1)"))
+                    .accessibilityValue(paintedDate(of: place))
+                    .accessibilityHint("Ketuk dua kali untuk membuka")
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { openPainting(at: place) }
+            }
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func paintedDate(of place: Int) -> Text {
+        guard stage.paintings.indices.contains(place) else { return Text("") }
+        return Text(stage.paintings[place].paintedAt.formatted(.dateTime.day().month(.wide)))
     }
 
     private func emptySign(width: CGFloat, in size: CGSize) -> some View {
@@ -142,6 +168,7 @@ struct GallerySlidesView: View {
                 .overlay { ring(for: Self.nextID) }
                 .opacity(hasNext ? 1 : 0)
                 .disabled(!hasNext)
+                .accessibilityHidden(!hasNext)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: {
                     rightFrame = $0
                     updateTargets()
@@ -153,7 +180,7 @@ struct GallerySlidesView: View {
 
     @ViewBuilder private func ring(for id: String) -> some View {
         if hands.dwell?.id == id, let progress = hands.dwell?.progress, progress > 0 {
-            HoldRing(progress: progress, tint: .black).scaleEffect(1.8)
+            HoldRing(progress: progress, tint: .black).scaleEffect(1.8).accessibilityHidden(true)
         }
     }
 
@@ -173,6 +200,7 @@ struct GallerySlidesView: View {
             }
         }
         .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 
     // MARK: Actions
