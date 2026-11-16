@@ -35,7 +35,10 @@ final class CalibrationScene {
     // The animal can drift this far (in picture heights) before its stream moves with it.
     private static let followDistance: Float = 0.05
     private static let followWipeSeconds: Float = 0.2
+    private static let tidyEvery: Float = 0.5
     private static let streamRadius: Float = 0.0213
+    // Each stamp is a short straight stroke between two points of the path. The paint layer takes at most 256 stamps a frame and silently drops the rest, so the strokes are long (about two radii) to keep two streams being laid again and the wiping well under that.
+    private static let stampSpacing: Float = 0.04
     // The same 2048 texels across as the canvas, and a drop as wide, in picture heights, as a canvas stroke is in canvas heights, so the paint grows the same texture.
     private static let paintResolution = PaintLayer.defaultResolution
     private static let streamLift: Float = 0.12
@@ -64,6 +67,8 @@ final class CalibrationScene {
     private var paintAspect: Float = 0
     private var stampCount: Float = 0
     private var hasPaint = false
+    private var needsTidy = false
+    private var tidyClock: Float = 0
 
     init() {
         cameraNode = CalibrationStudio.prepare(scene)
@@ -80,6 +85,17 @@ final class CalibrationScene {
         let surface = SIMD2(mouth.x, bucketBase.y - (Self.liquidBase + fill.level * Self.liquidTop) * Self.bucketScale * 0.94)
         var anyPouring = false
         wipeGhosts(mouth: mouth, surface: surface, aspect: aspect, dt: dt)
+        // Wiping leaves faint specks, so once the old streams are gone (or every half second while the animals keep moving) the layer is cleared and the streams that are left are laid down again.
+        if needsTidy {
+            tidyClock += dt
+            if ghosts.isEmpty || tidyClock > Self.tidyEvery {
+                paintLayer?.clear()
+                ghosts.removeAll()
+                for i in streams.indices { streams[i]?.refresh = 0.05 }
+                needsTidy = false
+                tidyClock = 0
+            }
+        }
         for (i, animal) in animals.enumerated() {
             let spot = CalibrationSpace.scenePoint(critters[i].position, aspect: aspect)
             let pouring = step == .filling && critters[i].isPouring
@@ -194,6 +210,7 @@ final class CalibrationScene {
         if streams[index] != nil && drift > Self.followDistance {
             ghosts.append(Ghost(origin: stream.origin, extent: stream.painted, seconds: Self.followWipeSeconds))
             if ghosts.count > 8 { ghosts.removeFirst() }
+            needsTidy = true
             stream = Stream(origin: critter.position, painted: 0, refresh: Self.followWipeSeconds + 0.1)
             instant = true
         }
@@ -201,7 +218,7 @@ final class CalibrationScene {
         stream.refresh = max(stream.refresh - dt, 0)
         stream.painted = instant ? 1 : min(stream.painted + dt / Self.growSeconds, 1)
         let length = streamLength(origin: stream.origin, mouth: mouth, surface: surface, aspect: aspect)
-        let steps = max(Int(((stream.painted - before) * length / (Self.streamRadius * 0.5)).rounded(.up)), 1)
+        let steps = max(Int(((stream.painted - before) * length / Self.stampSpacing).rounded(.up)), 1)
         var previous = streamPoint(stream.origin, t: before, mouth: mouth, surface: surface, aspect: aspect)
         for k in 1...steps {
             let t = before + (stream.painted - before) * Float(k) / Float(steps)
