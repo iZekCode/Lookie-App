@@ -15,6 +15,8 @@ struct CalibrationNoteTests {
     @Test func distanceComesFirst() {
         #expect(CalibrationNote.text(step: .finding, hint: close, allPartsSeen: false) == "Mundur sedikit")
         #expect(CalibrationNote.text(step: .catching, hint: close, allPartsSeen: true) == "Mundur sedikit")
+        #expect(CalibrationNote.text(step: .filling, hint: close, allPartsSeen: true) == "Mundur sedikit")
+        #expect(CalibrationNote.text(step: .releasing, hint: close, allPartsSeen: true) == "Mundur sedikit")
     }
 
     @Test func inPlaceButHandsMissingAsksToRaiseThem() {
@@ -22,9 +24,10 @@ struct CalibrationNoteTests {
         #expect(CalibrationNote.text(step: .finding, hint: good, allPartsSeen: true) == good.text)
     }
 
-    @Test func eachBrushStepHasItsOwnWords() {
-        #expect(CalibrationNote.text(step: .catching, hint: good, allPartsSeen: true) == CalibrationNote.catchBrushes)
-        #expect(CalibrationNote.text(step: .squeezing, hint: good, allPartsSeen: true) == CalibrationNote.squeezeBrushes)
+    @Test func eachGameStepHasItsOwnWords() {
+        #expect(CalibrationNote.text(step: .catching, hint: good, allPartsSeen: true) == "Tangkap hewannya!")
+        #expect(CalibrationNote.text(step: .filling, hint: good, allPartsSeen: true) == "Genggam untuk mengisi cat!")
+        #expect(CalibrationNote.text(step: .releasing, hint: good, allPartsSeen: true) == "Buka tanganmu!")
     }
 
     @Test func quietWhileOpeningAndCountingDown() {

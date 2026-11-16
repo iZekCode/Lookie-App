@@ -12,6 +12,8 @@ nonisolated enum CalibrationCue: Equatable, Sendable {
     case found
     case caught
     case dropped
-    case squeezed
+    case poured
+    case filled
+    case released
     case tick
 }

@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// Calibration before painting, with almost no words: the iPad's eye opens, an upper-body figure turns from red to green as the iPad sees each part, white dots show the hands it sees, one short note says what to do, a painter's hat drops on, and two brushes wait to be caught and squeezed. "Lewati" is there for grown-ups. Sizes follow the 1561-point Figma frame.
+// Calibration before painting, with almost no words: the iPad's eye opens, an upper-body figure turns from red to green as the iPad sees each part, white dots show the hands it sees, one short note says what to do, two animals fly to be caught, and fists fill a paint bucket. "Lewati" is there for grown-ups. Sizes follow the 1561-point Figma frame.
 struct GetReadyView: View {
     let router: AppRouter
     let templateID: String?
@@ -18,8 +18,6 @@ struct GetReadyView: View {
 
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
-
-    private static let brushColors: [Color] = [Color(red: 0.2, green: 0.55, blue: 0.95), Color(red: 1, green: 0.55, blue: 0.15)]
 
     init(router: AppRouter, camera: CameraStage, sound: SoundBoard? = nil, templateID: String?,
          clock: RoomClock, loader: GalleryRoomLoader) {
@@ -90,10 +88,6 @@ struct GetReadyView: View {
                     .transition(.opacity)
             }
             HandDots(frame: stage.handFrame, size: size, opacity: 0.9)
-            if step.showsGear {
-                hat(in: fill)
-                brushes(in: fill, scale: scale)
-            }
             if let text = CalibrationNote.text(step: step, hint: stage.hint,
                                                allPartsSeen: stage.seenParts.count == UpperBodyPart.allCases.count) {
                 note(LocalizedStringKey(text), scale: scale, size: size)
@@ -101,7 +95,6 @@ struct GetReadyView: View {
             if case .countdown(let number) = step { countdown(number, scale: scale, size: size) }
         }
         .frame(width: size.width, height: size.height)
-        .animation(.easeInOut(duration: 0.6), value: step.showsGear)
         .mask(eyeMask(size: size))
         .allowsHitTesting(false)
     }
@@ -111,49 +104,6 @@ struct GetReadyView: View {
         Ellipse()
             .frame(width: size.width * (eyeOpen ? 2.2 : 1.1), height: eyeOpen ? size.height * 2.6 : 6)
             .position(x: size.width / 2, y: size.height / 2)
-    }
-
-    private func shoulderWidth(in fill: CGRect) -> CGFloat {
-        let width = stage.bodyFrame?.shoulders?.width ?? Float(SkeletonOutline.shoulderFraction)
-        return CGFloat(width) * fill.width
-    }
-
-    @ViewBuilder private func hat(in fill: CGRect) -> some View {
-        if let nose = stage.bodyFrame?[.nose]?.location {
-            let width = shoulderWidth(in: fill)
-            let head = ImageFill.point(nose, in: fill)
-            PainterHat(width: width * 0.9)
-                .position(x: head.x, y: head.y - width * 0.5)
-                .animation(.easeOut(duration: 0.1), value: head)
-                .transition(.scale(scale: 2.5).combined(with: .opacity))
-        }
-    }
-
-    private func brushes(in fill: CGRect, scale: CGFloat) -> some View {
-        let catchSize = CGFloat(CalibrationFlow.catchRadius) * fill.height * 2
-        return ZStack(alignment: .topLeading) {
-            ForEach(Array(stage.brushes.enumerated()), id: \.offset) { index, brush in
-                let home = ImageFill.point(brush.home, in: fill)
-                let spot = ImageFill.point(brush.position, in: fill)
-                if !brush.isHeld {
-                    Circle()
-                        .strokeBorder(.white.opacity(0.85), style: StrokeStyle(lineWidth: 6 * scale, dash: [18 * scale, 12 * scale]))
-                        .frame(width: catchSize, height: catchSize)
-                        .position(home)
-                    BrushArrows(radius: catchSize / 2)
-                        .position(home)
-                }
-                BrushBuddy(color: Self.brushColors[index % 2], height: 190 * scale,
-                           isHeld: brush.isHeld, isSqueezed: brush.isSqueezed)
-                    .position(x: spot.x, y: spot.y - (brush.isHeld ? 70 * scale : 0))
-                    .animation(.easeOut(duration: 0.12), value: spot)
-                if stage.step == .squeezing, brush.isHeld, !brush.isSqueezed {
-                    SqueezeHint(size: 110 * scale)
-                        .position(x: spot.x, y: spot.y - 240 * scale)
-                        .animation(.easeOut(duration: 0.12), value: spot)
-                }
-            }
-        }
     }
 
     // The paper note at the bottom with one short sentence for the child.

@@ -9,9 +9,28 @@ import Testing
 @testable import Lookie
 
 struct CalibrationStepTests {
-    @Test func gearShowsOnlyAfterTheChildIsFound() {
-        #expect(!CalibrationStep.finding.showsGear)
-        #expect(CalibrationStep.catching.showsGear)
-        #expect(CalibrationStep.countdown(2).showsGear)
+    @Test func theHatShowsFromFindingOn() {
+        #expect(!CalibrationStep.opening.showsHat)
+        #expect(CalibrationStep.finding.showsHat)
+        #expect(CalibrationStep.catching.showsHat)
+        #expect(CalibrationStep.countdown(2).showsHat)
+        #expect(CalibrationStep.done.showsHat)
+    }
+
+    @Test func animalsShowWhileTheyAreCaughtAndUsedOnly() {
+        #expect(CalibrationStep.catching.showsAnimals)
+        #expect(CalibrationStep.filling.showsAnimals)
+        #expect(CalibrationStep.releasing.showsAnimals)
+        #expect(!CalibrationStep.finding.showsAnimals)
+        #expect(!CalibrationStep.countdown(3).showsAnimals)
+        #expect(!CalibrationStep.done.showsAnimals)
+    }
+
+    @Test func theBucketShowsFromFillingThroughTheCountdown() {
+        #expect(CalibrationStep.filling.showsBucket)
+        #expect(CalibrationStep.releasing.showsBucket)
+        #expect(CalibrationStep.countdown(1).showsBucket)
+        #expect(!CalibrationStep.catching.showsBucket)
+        #expect(!CalibrationStep.done.showsBucket)
     }
 }

@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// An open hand that closes into a fist and opens again, over and over, asking the child to squeeze the brush.
+// An open hand that closes into a fist and opens again, over and over, asking the child to squeeze the animal.
 struct SqueezeHint: View {
     let size: CGFloat
 

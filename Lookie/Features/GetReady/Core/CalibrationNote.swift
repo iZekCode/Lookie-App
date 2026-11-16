@@ -10,8 +10,9 @@ import Foundation
 // The one short sentence on the note at the bottom of the screen; standing in the right place always comes first.
 nonisolated enum CalibrationNote {
     static let raiseHands = "Angkat kedua tanganmu"
-    static let catchBrushes = "Tangkap kuasnya!"
-    static let squeezeBrushes = "Genggam kuasnya!"
+    static let catchAnimals = "Tangkap hewannya!"
+    static let fillBucket = "Genggam untuk mengisi cat!"
+    static let openHands = "Buka tanganmu!"
 
     static func text(step: CalibrationStep, hint: DistanceHint, allPartsSeen: Bool) -> String? {
         switch step {
@@ -19,9 +20,11 @@ nonisolated enum CalibrationNote {
             if hint.isInBand && !allPartsSeen { return raiseHands }
             return hint.text
         case .catching:
-            return hint.isInBand ? catchBrushes : hint.text
-        case .squeezing:
-            return hint.isInBand ? squeezeBrushes : hint.text
+            return hint.isInBand ? catchAnimals : hint.text
+        case .filling:
+            return hint.isInBand ? fillBucket : hint.text
+        case .releasing:
+            return hint.isInBand ? openHands : hint.text
         case .opening, .countdown, .done:
             return nil
         }
