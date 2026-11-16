@@ -33,4 +33,14 @@ struct CalibrationStepTests {
         #expect(!CalibrationStep.catching.showsBucket)
         #expect(!CalibrationStep.done.showsBucket)
     }
+
+    @Test func theBodyFigureStaysOnlyUntilTheAnimalsCome() {
+        #expect(CalibrationStep.opening.showsBodyGuide)
+        #expect(CalibrationStep.finding.showsBodyGuide)
+        #expect(!CalibrationStep.catching.showsBodyGuide)
+        #expect(!CalibrationStep.filling.showsBodyGuide)
+        #expect(!CalibrationStep.releasing.showsBodyGuide)
+        #expect(!CalibrationStep.countdown(3).showsBodyGuide)
+        #expect(!CalibrationStep.done.showsBodyGuide)
+    }
 }

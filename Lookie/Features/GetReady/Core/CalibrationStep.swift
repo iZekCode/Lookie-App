@@ -27,6 +27,9 @@ nonisolated enum CalibrationStep: Equatable, Sendable {
         }
     }
 
+    // The small body figure helps the child stand in place, so it goes away as soon as the animals come.
+    var showsBodyGuide: Bool { self == .opening || self == .finding }
+
     // The bucket stays on screen through the countdown.
     var showsBucket: Bool {
         switch self {

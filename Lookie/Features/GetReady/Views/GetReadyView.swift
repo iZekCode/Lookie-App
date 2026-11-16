@@ -134,7 +134,7 @@ struct GetReadyView: View {
                 .position(x: size.width / 2, y: size.height / 2)
             HandDots(frame: stage.handFrame, size: size, opacity: 0.9)
             squeezeHints(in: fill, scale: scale)
-            bodyGuide(scale: scale, size: size)
+            if step.showsBodyGuide { bodyGuide(scale: scale, size: size).transition(.opacity) }
             if let text = CalibrationNote.text(step: step, hint: stage.hint,
                                                allPartsSeen: stage.seenParts.count == UpperBodyPart.allCases.count) {
                 note(LocalizedStringKey(text), scale: scale, size: size)
@@ -142,6 +142,7 @@ struct GetReadyView: View {
             if case .countdown(let number) = step { countdown(number, scale: scale, size: size) }
         }
         .frame(width: size.width, height: size.height)
+        .animation(.easeInOut(duration: 0.4), value: step.showsBodyGuide)
         .mask(eyeMask(size: size))
         .allowsHitTesting(false)
     }

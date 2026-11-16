@@ -12,11 +12,20 @@ struct CalibrationNoteTests {
     private let good = DistanceHint(.holding(progress: 0.2))
     private let close = DistanceHint(.tooClose)
 
-    @Test func distanceComesFirst() {
+    @Test func distanceComesFirstWhileFinding() {
         #expect(CalibrationNote.text(step: .finding, hint: close, allPartsSeen: false) == "Mundur sedikit")
-        #expect(CalibrationNote.text(step: .catching, hint: close, allPartsSeen: true) == "Mundur sedikit")
-        #expect(CalibrationNote.text(step: .filling, hint: close, allPartsSeen: true) == "Mundur sedikit")
-        #expect(CalibrationNote.text(step: .releasing, hint: close, allPartsSeen: true) == "Mundur sedikit")
+        #expect(CalibrationNote.text(step: .finding, hint: close, allPartsSeen: true) == "Mundur sedikit")
+    }
+
+    @Test func gameStepsNeverShowTheFindingTexts() {
+        let hints = [DistanceGate.State.noPerson, .tooClose, .tooFar, .offCenter, .holding(progress: 0.5), .ready].map(DistanceHint.init)
+        for hint in hints {
+            for seen in [true, false] {
+                #expect(CalibrationNote.text(step: .catching, hint: hint, allPartsSeen: seen) == "Tangkap hewannya!")
+                #expect(CalibrationNote.text(step: .filling, hint: hint, allPartsSeen: seen) == "Genggam untuk mengisi cat!")
+                #expect(CalibrationNote.text(step: .releasing, hint: hint, allPartsSeen: seen) == "Buka tanganmu!")
+            }
+        }
     }
 
     @Test func inPlaceButHandsMissingAsksToRaiseThem() {

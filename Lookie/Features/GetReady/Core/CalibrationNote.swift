@@ -7,7 +7,7 @@
 
 import Foundation
 
-// The one short sentence on the note at the bottom of the screen; standing in the right place always comes first.
+// The one short sentence on the note at the top of the screen: while the iPad looks for the child it is about standing in place, and once the animals appear it is only about the game.
 nonisolated enum CalibrationNote {
     static let raiseHands = "Angkat kedua tanganmu"
     static let catchAnimals = "Tangkap hewannya!"
@@ -20,11 +20,11 @@ nonisolated enum CalibrationNote {
             if hint.isInBand && !allPartsSeen { return raiseHands }
             return hint.text
         case .catching:
-            return hint.isInBand ? catchAnimals : hint.text
+            return catchAnimals
         case .filling:
-            return hint.isInBand ? fillBucket : hint.text
+            return fillBucket
         case .releasing:
-            return hint.isInBand ? openHands : hint.text
+            return openHands
         case .opening, .countdown, .done:
             return nil
         }
