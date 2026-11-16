@@ -16,6 +16,7 @@ struct GetReadyView: View {
     @State private var stage: GetReadyStage
     @State private var eyeOpen = false
     @State private var scene3D = CalibrationScene()
+    @State private var hat3D = CalibrationHatScene()
     @State private var driver = FrameDriver()
     @State private var voice: GuideVoice
     @State private var screenSize = CGSize(width: 1561, height: 1100)
@@ -101,8 +102,9 @@ struct GetReadyView: View {
 
     private func tick(dt: Float) {
         let body = stage.bodyFrame
+        hat3D.update(dt: dt, aspect: Float(stage.aspect), step: stage.step, head: body?[.nose]?.location,
+                     shoulderWidth: body?.shoulders?.width ?? Float(SkeletonOutline.shoulderFraction))
         scene3D.update(dt: dt, aspect: Float(stage.aspect), step: stage.step, critters: stage.critters, fill: stage.fill,
-                       head: body?[.nose]?.location, shoulderWidth: body?.shoulders?.width ?? Float(SkeletonOutline.shoulderFraction),
                        bucketBase: bucketBase)
     }
 
@@ -120,10 +122,14 @@ struct GetReadyView: View {
             CameraPreview(previewLayer: stage.previewLayer, fillsView: true)
                 .frame(width: size.width, height: size.height)
             Color.black.opacity(0.25)
+            // The beret goes under the hand dots; the animals, bucket and paint go over them (see below).
+            CalibrationSceneView(scene: hat3D.scene, cameraNode: hat3D.cameraNode)
+                .frame(width: fill.width, height: fill.height)
+                .position(x: size.width / 2, y: size.height / 2)
             HandDots(frame: stage.handFrame, size: size, opacity: 0.9)
             if step.showsBodyGuide { bodyGuide(scale: scale, size: size).transition(.opacity) }
-            // The animals, hat and bucket come after the hand dots and the body figure, so nothing hides them.
-            CalibrationSceneView(calibration: scene3D)
+            // The animals, bucket and paint come after the hand dots and the body figure, so nothing hides them.
+            CalibrationSceneView(scene: scene3D.scene, cameraNode: scene3D.cameraNode)
                 .frame(width: fill.width, height: fill.height)
                 .position(x: size.width / 2, y: size.height / 2)
             if let text = stage.line?.text {
