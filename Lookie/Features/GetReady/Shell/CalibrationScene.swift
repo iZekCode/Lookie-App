@@ -29,6 +29,8 @@ final class CalibrationScene {
     private static let paintResolution = PaintLayer.defaultResolution
     private static let paintCleanAfter: Float = 1
     private static let animalScale: Float = 0.3
+    // The animals sit in front of the hat (0.5), the bucket (0.2) and the paint (-0.1), so none of them hides an animal.
+    private static let animalDepth: Float = 1.5
     private static let bucketScale: Float = 0.27
     private static let bucketRimHeight: Float = 0.9 * 0.27 * 0.94
     // How far the bucket reaches from its base on a side and below it, in picture heights; the page uses these to keep it off the screen edge.
@@ -105,7 +107,7 @@ final class CalibrationScene {
             let spot = CalibrationSpace.scenePoint(critters[i].position, aspect: aspect)
             let pouring = step == .filling && critters[i].isPouring
             anyPouring = anyPouring || pouring
-            animal.update(dt: dt, target: SIMD3(spot.x, spot.y, 0), visible: step.showsAnimals, painting: pouring, beatPulse: 0)
+            animal.update(dt: dt, target: SIMD3(spot.x, spot.y, Self.animalDepth), visible: step.showsAnimals, painting: pouring, beatPulse: 0)
             flowPaint(from: i, critter: critters[i], pouring: pouring, mouth: mouth, aspect: aspect, dt: dt)
         }
         cleanPaint(anyPouring: anyPouring, dt: dt)
@@ -207,7 +209,7 @@ final class CalibrationScene {
         animals.forEach { $0.root.removeFromParentNode() }
         animals = critters.map { critter in
             let spot = CalibrationSpace.scenePoint(critter.position, aspect: aspect)
-            let animal = critter.kind.make(at: SIMD3(spot.x, spot.y, 0))
+            let animal = critter.kind.make(at: SIMD3(spot.x, spot.y, Self.animalDepth))
             animal.sizeScale = Self.animalScale
             scene.rootNode.addChildNode(animal.root)
             return animal

@@ -108,20 +108,6 @@ struct GetReadyView: View {
                                 shoulderCenter: CGPoint(x: 28 * scale + 1.15 * width, y: size.height - 28 * scale - width))
     }
 
-    // An open hand and a fist take turns above each held animal that is not pouring yet.
-    @ViewBuilder private func squeezeHints(in fill: CGRect, scale: CGFloat) -> some View {
-        if stage.step == .filling {
-            ForEach(Array(stage.critters.enumerated()), id: \.offset) { _, critter in
-                if critter.isHeld && !critter.isPouring {
-                    let spot = ImageFill.point(critter.position, in: fill)
-                    SqueezeHint(size: 110 * scale)
-                        .position(x: spot.x, y: spot.y - 200 * scale)
-                        .animation(.easeOut(duration: 0.12), value: spot)
-                }
-            }
-        }
-    }
-
     private func cameraScene(scale: CGFloat, size: CGSize) -> some View {
         let fill = ImageFill.rect(imageAspect: stage.aspect, in: size)
         let step = stage.step
@@ -129,12 +115,12 @@ struct GetReadyView: View {
             CameraPreview(previewLayer: stage.previewLayer, fillsView: true)
                 .frame(width: size.width, height: size.height)
             Color.black.opacity(0.25)
+            HandDots(frame: stage.handFrame, size: size, opacity: 0.9)
+            if step.showsBodyGuide { bodyGuide(scale: scale, size: size).transition(.opacity) }
+            // The animals, hat and bucket come after the hand dots and the body figure, so nothing hides them.
             CalibrationSceneView(calibration: scene3D)
                 .frame(width: fill.width, height: fill.height)
                 .position(x: size.width / 2, y: size.height / 2)
-            HandDots(frame: stage.handFrame, size: size, opacity: 0.9)
-            squeezeHints(in: fill, scale: scale)
-            if step.showsBodyGuide { bodyGuide(scale: scale, size: size).transition(.opacity) }
             if let text = CalibrationNote.text(step: step, hint: stage.hint,
                                                allPartsSeen: stage.seenParts.count == UpperBodyPart.allCases.count) {
                 note(LocalizedStringKey(text), scale: scale, size: size)
