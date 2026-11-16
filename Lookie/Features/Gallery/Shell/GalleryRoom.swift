@@ -50,7 +50,7 @@ final class GalleryRoom {
     private static let dimOrder = 500
     private static let popupOrder = 1000
     private static let backdropGrowth: Float = 1.5
-    private static let shadowShrink: Float = 0.85
+    private static let shadowShrink: Float = 0.78
     // The soft shadow behind a frame before it is shrunk: its size, how far it hangs below the middle of the frame, and how far it sits off the wall.
     private static let shadowSize = SIMD2<Float>(2.52, 1.872)
     private static let shadowDrop: Float = 0.063
@@ -316,7 +316,7 @@ final class GalleryRoom {
         let holder = SCNNode()
         holder.name = "frame-\(place)"
         holder.simdPosition = GalleryRoomLayout.hangPoint(place: place)
-        let material = fill(holder, scale: 1, portrait: false)
+        let material = fill(holder, scale: GalleryRoomLayout.galleryScale, portrait: false)
         return (holder, material)
     }
 
