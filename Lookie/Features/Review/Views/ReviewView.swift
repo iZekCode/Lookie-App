@@ -34,7 +34,7 @@ struct ReviewView: View {
                 ZStack(alignment: .topLeading) {
                     sheet(in: picture, size: proxy.size)
 
-                    GlassTitle(title: "Hasil Karyamu!", scale: scale)
+                    PageTitle(title: "Hasil Karyamu!", scale: scale)
                         .padding(.top, 24 * scale)
                         .frame(maxWidth: .infinity)
                         .allowsHitTesting(false)

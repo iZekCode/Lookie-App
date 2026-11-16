@@ -66,7 +66,7 @@ struct TemplatePickerView: View {
             case .create:
                 TemplateMakerView(wall: stage, scale: scale, generator: generator, library: library, onStart: { pick(.template(id: $0.id)) })
             }
-            GlassTitle(title: title, scale: scale)
+            PageTitle(title: title, scale: scale)
                 .padding(.top, 24 * scale)
                 .frame(width: size.width, alignment: .top)
             GlassIconButton(symbol: "chevron.backward", label: "Kembali", action: back)

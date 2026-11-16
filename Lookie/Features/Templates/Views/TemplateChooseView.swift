@@ -59,7 +59,7 @@ struct TemplateChooseView: View {
     // The title above the grid starts where the grid does.
     private func gridTitle(size: CGSize, scale: CGFloat) -> some View {
         let left = at(layout.gridLabelLeftX, 0, size: size).x
-        return GlassTitle(title: "Coba Template Lainnya", scale: scale)
+        return PageTitle(title: "Coba Template Lainnya", scale: scale)
             .frame(width: size.width, alignment: .leading)
             .padding(.leading, left)
             .position(x: (size.width + left) / 2, y: at(0, layout.gridLabelY, size: size).y)
