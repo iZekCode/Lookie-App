@@ -82,16 +82,16 @@ struct CanvasView: View {
         let shown = reveal.hidesAt != nil
         return ZStack(alignment: .topLeading) {
             HStack(spacing: 16 * scale) {
-                WoodSliceButton(scale: scale, symbol: "chevron.left", label: "Keluar") {
+                GlassIconButton(symbol: "chevron.left", label: "Keluar", size: 86 * scale) {
                     reveal.hide()
                     quit()
                 }
-                WoodSliceButton(scale: scale) {
+                GlassIconButton(symbol: "gearshape.fill", label: "Pengaturan", size: 86 * scale) {
                     reveal.hide()
                     showingSettings = true
                 }
                 cameraButton(scale: scale)
-                WoodSliceButton(scale: scale, symbol: "arrow.uturn.backward", label: "Urungkan") {
+                GlassIconButton(symbol: "arrow.uturn.backward", label: "Urungkan", size: 86 * scale) {
                     playground.undoStroke()
                     reveal.keepUp(at: Date())
                 }
@@ -100,7 +100,7 @@ struct CanvasView: View {
             }
             .padding(.leading, 28 * scale)
             .padding(.top, 28 * scale)
-            PaperButton(title: "Selesai", scale: scale, action: saveImage)
+            GlassButton(title: "Selesai", width: 250 * scale, action: saveImage)
                 .frame(maxWidth: .infinity, alignment: .topTrailing)
                 .padding(.trailing, 28 * scale)
                 .padding(.top, 28 * scale)
@@ -113,7 +113,7 @@ struct CanvasView: View {
     // Flips between the plain fabric and the see-through camera picture over it; the sign shows which one is on.
     private func cameraButton(scale: CGFloat) -> some View {
         let on = playground.settings.cameraMode == .overlay
-        return WoodSliceButton(scale: scale, symbol: on ? "video.fill" : "video.slash.fill", label: "Kamera") {
+        return GlassIconButton(symbol: on ? "video.fill" : "video.slash.fill", label: "Kamera", size: 86 * scale) {
             playground.settings.cameraMode = playground.settings.cameraMode.toggled
             reveal.keepUp(at: Date())
         }

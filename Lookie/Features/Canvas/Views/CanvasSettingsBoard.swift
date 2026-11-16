@@ -55,10 +55,10 @@ struct CanvasSettingsBoard: View {
                 WoodSlider(value: $settings.sensitivity, range: CanvasSettings.sensitivityRange, scale: scale, label: "Sensitivitas")
             }
 
-            SignButton(title: "Mulai Ulang", width: Self.signWidth * scale, action: restart)
+            GlassButton(title: "Mulai Ulang", width: Self.signWidth * scale, action: restart)
                 .signShadow(scale)
                 .offset(x: 426 * scale, y: (832 + taller + lift) * scale)
-            SignButton(title: "Lanjutkan", width: Self.signWidth * scale, action: resume)
+            GlassButton(title: "Lanjutkan", width: Self.signWidth * scale, action: resume)
                 .signShadow(scale)
                 .offset(x: 796 * scale, y: (832 + taller + lift) * scale)
         }
