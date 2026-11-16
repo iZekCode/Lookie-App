@@ -31,8 +31,8 @@ struct GlassDialog: View {
                         .lineLimit(2)
                         .minimumScaleFactor(0.6)
                     HStack(spacing: 40 * scale) {
-                        GlassButton(title: "Batal", width: 260 * scale, action: cancel)
-                        GlassButton(title: "Ya", width: 260 * scale, action: confirm)
+                        GlassButton(title: "Batal", width: 240 * scale, action: cancel)
+                        GlassButton(title: "Ya", width: 240 * scale, action: confirm)
                     }
                 }
                 .padding(.horizontal, 64 * scale * Theme.grown(growth))

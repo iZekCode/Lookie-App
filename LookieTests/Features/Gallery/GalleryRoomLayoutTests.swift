@@ -17,12 +17,12 @@ struct GalleryRoomLayoutTests {
 
     @Test func theFirstFourFramesHangInTheFirstRoom() {
         let xs = (0..<4).map { GalleryRoomLayout.hangPoint(place: $0).x }
-        #expect(xs == [3.60, 5.97, 3.60, 5.97])
+        #expect(xs == [3.60, 5.85, 3.60, 5.85])
     }
 
     @Test func laterFramesHangInTheNextRoomsOneRoomWidthApart() {
         #expect(abs(GalleryRoomLayout.hangPoint(place: 4).x - (7.2 + 1.26)) < 0.0001)
-        #expect(abs(GalleryRoomLayout.hangPoint(place: 8).x - (7.2 + 5.38)) < 0.0001)
+        #expect(abs(GalleryRoomLayout.hangPoint(place: 8).x - (7.2 + 5.00)) < 0.0001)
         #expect(abs(GalleryRoomLayout.hangPoint(place: 9).x - (14.4 + 1.26)) < 0.0001)
     }
 
@@ -77,8 +77,7 @@ struct GalleryRoomLayoutTests {
         let paper = GalleryRoomLayout.paperSize
         #expect(abs(paper.x / paper.y - 1.6) < 0.001)
         let edge = (GalleryRoomLayout.frameSize.x - paper.x) / 2
-        #expect(abs(edge - GalleryRoomLayout.designerEdge * GalleryRoomLayout.edgeShare * GalleryRoomLayout.frameScale) < 0.0001)
-        #expect(edge < GalleryRoomLayout.designerEdge * GalleryRoomLayout.frameScale)
+        #expect(abs(edge - GalleryRoomLayout.frameEdge * GalleryRoomLayout.frameScale) < 0.0001)
     }
 
     @Test func aFrameInTheMiddleOfTheViewIsCentredLeftToRight() {
@@ -110,9 +109,10 @@ struct GalleryRoomLayoutTests {
         }
     }
 
-    @Test func aWideScreenKeepsTheUsualCameraHeight() {
-        #expect(GalleryRoomLayout.cameraHeight(aspect: 1.78) == GalleryRoomLayout.cameraHeight)
-        #expect(GalleryRoomLayout.cameraHeight(aspect: 1.33) < GalleryRoomLayout.cameraHeight)
+    @Test func theCameraKeepsItsHeightOnAnyIPadShape() {
+        for aspect: Float in [1.33, 1.43, 1.78] {
+            #expect(GalleryRoomLayout.cameraHeight(aspect: aspect) == GalleryRoomLayout.cameraHeight, "\(aspect)")
+        }
     }
 
     @Test func aRectAtTheCameraIsCentredLeftToRight() {
@@ -128,7 +128,7 @@ struct GalleryRoomLayoutTests {
     @Test func screenFrameIsTheRectOfItsHangPoint() {
         for place in 0..<9 {
             let point = GalleryRoomLayout.hangPoint(place: place)
-            let expected = GalleryRoomLayout.screenRect(center: [point.x, point.y], size: GalleryRoomLayout.frameSize,
+            let expected = GalleryRoomLayout.screenRect(center: [point.x, point.y], size: GalleryRoomLayout.frameSize * GalleryRoomLayout.galleryScale,
                                                         cameraX: 3.6, aspect: 1.6)
             #expect(GalleryRoomLayout.screenFrame(place: place, cameraX: 3.6, aspect: 1.6) == expected, "\(place)")
         }

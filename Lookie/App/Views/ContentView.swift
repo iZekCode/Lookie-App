@@ -74,8 +74,6 @@ struct ContentView: View {
                               clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom,
                               start: start, justHung: justHung)
                 .transition(.opacity)
-        case .gallery2D:
-            GalleryGridView(router: router, repository: AppServices.shared.localStore).transition(.opacity)
         case .templates:
             TemplatePickerView(router: router, quests: AppServices.shared.quests, library: AppServices.shared.templates,
                                generator: AppServices.shared.templateGenerator, auth: auth,
