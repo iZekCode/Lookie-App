@@ -30,6 +30,7 @@ nonisolated enum CalibrationLayout {
 
     // Whether a straight flight from one point to another stays where flying is allowed.
     static func isClear(from start: SIMD2<Float>, to end: SIMD2<Float>) -> Bool {
-        (0...12).allSatisfy { isFlyable(start + (end - start) * (Float($0) / 12)) }
+        let steps = max(Int(simd_length(end - start) / 0.003), 1)
+        return (0...steps).allSatisfy { isFlyable(start + (end - start) * (Float($0) / Float(steps))) }
     }
 }

@@ -58,6 +58,7 @@ struct GetReadyView: View {
         }
         .onDisappear {
             driver.stop()
+            driver.onFrame = nil
             stage.end()
         }
         .onChange(of: scenePhase) { _, phase in
