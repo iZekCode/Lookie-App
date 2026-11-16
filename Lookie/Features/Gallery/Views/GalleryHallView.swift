@@ -122,9 +122,7 @@ struct GalleryHallView: View {
                 }
                 Spacer()
                 HStack(alignment: .bottom) {
-                    GalleryRoundButton(symbol: "square.grid.2x2.fill", tint: Theme.gallery, label: "Semua lukisan") {
-                        router.go(.gallery2D)
-                    }
+                    Color.clear.frame(width: Theme.minTap, height: Theme.minTap)
                     Spacer()
                     VStack(spacing: 10) {
                         DwellButton(title: "Buka", symbol: "eye.fill", tint: Theme.paint, progress: openProgress,

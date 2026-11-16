@@ -10,13 +10,11 @@ import Foundation
 // Remembers which page opened a painting, so the back button returns there.
 nonisolated enum ViewOrigin: Hashable, Sendable {
     case gallery3D(index: Int)
-    case gallery2D
     case report
 
     var route: Route {
         switch self {
         case .gallery3D(let index): .gallery3D(start: index, justHung: false)
-        case .gallery2D: .gallery2D
         case .report: .report
         }
     }
@@ -30,7 +28,6 @@ nonisolated enum Route: Hashable, Sendable {
     case canvas(templateID: String?)
     case review(draftID: UUID)
     case gallery3D(start: Int, justHung: Bool)
-    case gallery2D
     case viewPainting(id: UUID, origin: ViewOrigin)
     case report
     case performanceGate

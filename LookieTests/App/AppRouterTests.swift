@@ -20,7 +20,7 @@ struct AppRouterTests {
     }
 
     @Test func homeReturnsFromAnyPage() {
-        let router = AppRouter(route: .gallery2D)
+        let router = AppRouter(route: .report)
         router.home()
         #expect(router.route == .home)
     }

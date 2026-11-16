@@ -20,7 +20,6 @@ struct RouteTests {
 
     @Test func viewOriginGoesBackToWhereItCameFrom() {
         #expect(ViewOrigin.gallery3D(index: 4).route == .gallery3D(start: 4, justHung: false))
-        #expect(ViewOrigin.gallery2D.route == .gallery2D)
         #expect(ViewOrigin.report.route == .report)
     }
 

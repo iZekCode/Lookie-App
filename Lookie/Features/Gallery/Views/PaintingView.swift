@@ -95,7 +95,7 @@ struct PaintingView: View {
 
 #Preview(traits: .landscapeLeft) {
     PaintingView(router: AppRouter(), repository: PreviewPainting(), camera: AppServices.shared.camera, clock: RoomClock(), loader: AppServices.shared.galleryRoom, id: UUID(),
-                 origin: .gallery2D)
+                 origin: .gallery3D(index: 0))
 }
 
 // A gallery with no pictures, so the preview shows the calm "cannot open" state.
