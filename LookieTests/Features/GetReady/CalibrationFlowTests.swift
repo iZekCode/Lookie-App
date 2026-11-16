@@ -5,6 +5,7 @@
 //  Created by Filbert Naldo Wijaya on 11/11/26.
 //
 
+import Foundation
 import Testing
 import simd
 @testable import Lookie
@@ -18,6 +19,15 @@ struct CalibrationFlowTests {
                            leftShoulder: left, rightShoulder: right, hands: hands, aspect: 1.5)
     }
 
+    private func hand(_ p: SIMD2<Float>, fist: Bool = false) -> CalibrationHand { CalibrationHand(position: p, isFist: fist) }
+
+    private func positions(_ flow: CalibrationFlow) -> [SIMD2<Float>] { flow.critters.map(\.position) }
+
+    // Hands exactly where each animal is; one flag per animal says whether that hand is a fist.
+    private func holding(_ flow: CalibrationFlow, _ fists: Bool...) -> CalibrationReading {
+        reading(hands: zip(positions(flow), fists).map { hand($0, fist: $1) })
+    }
+
     private func found() -> CalibrationFlow {
         var flow = CalibrationFlow()
         flow.update(reading(), at: 1.3)
@@ -26,7 +36,32 @@ struct CalibrationFlowTests {
         return flow
     }
 
-    private func hand(_ p: SIMD2<Float>, fist: Bool = false) -> CalibrationHand { CalibrationHand(position: p, isFist: fist) }
+    // Both animals caught at 2.4, so the bucket is out.
+    private func caught() -> (flow: CalibrationFlow, time: TimeInterval) {
+        var flow = found()
+        flow.update(reading(hands: positions(flow).map { hand($0) }), at: 2.4)
+        return (flow, 2.4)
+    }
+
+    // Both fists on until the bucket is full.
+    private func filled() -> (flow: CalibrationFlow, time: TimeInterval) {
+        var (flow, time) = caught()
+        while flow.step == .filling && time < 20 {
+            time += 0.1
+            flow.update(holding(flow, true, true), at: time)
+        }
+        return (flow, time)
+    }
+
+    // Open hands for half a second after the bucket is full, so the countdown has just begun.
+    private func released() -> (flow: CalibrationFlow, time: TimeInterval) {
+        var (flow, time) = filled()
+        time += 0.1
+        flow.update(holding(flow, false, false), at: time)
+        time += 0.5
+        flow.update(holding(flow, false, false), at: time)
+        return (flow, time)
+    }
 
     @Test func startsWithTheEyeOpeningFromTheGivenTime() {
         var flow = CalibrationFlow(startedAt: 5)
@@ -51,116 +86,213 @@ struct CalibrationFlowTests {
         flow.update(reading(head: false), at: 1.3)
         flow.update(reading(inBand: false), at: 2.5)
         #expect(flow.step == .finding)
+        #expect(flow.critters.isEmpty)
         flow.update(reading(), at: 3.0)
         flow.update(reading(), at: 3.5)
         #expect(flow.step == .finding)
         let cues = flow.update(reading(), at: 3.85)
         #expect(flow.step == .catching)
         #expect(cues == [.found])
-        #expect(flow.brushes.count == 2)
+        #expect(flow.critters.map(\.kind) == [.ladybug, .butterfly])
     }
 
-    @Test func brushesWaitAboveAndOutsideTheShoulders() {
-        let homes = CalibrationFlow.homes(reading())
-        #expect(homes[0].x < left.x)
-        #expect(homes[1].x > right.x)
-        #expect(homes[0].y < left.y)
-        #expect(abs(homes[0].y - homes[1].y) < 0.0001)
-    }
-
-    @Test func aHandNearAHomeCatchesThatBrushOnly() {
+    @Test func freeAnimalsWanderWhileCatching() {
         var flow = found()
-        let home = flow.brushes[0].home
-        let cues = flow.update(reading(hands: [hand(home + SIMD2(0.02, 0))]), at: 2.4)
+        let before = positions(flow)
+        for i in 1...50 { flow.update(reading(), at: 2.3 + Double(i) * 0.1) }
+        #expect(positions(flow) != before)
+        #expect(flow.critters.allSatisfy { !$0.isHeld })
+        #expect(flow.step == .catching)
+    }
+
+    @Test func aHandNearAnAnimalCatchesThatAnimalOnly() {
+        var flow = found()
+        let cues = flow.update(reading(hands: [hand(flow.critters[0].position + SIMD2(0.02, 0))]), at: 2.4)
         #expect(cues == [.caught])
-        #expect(flow.brushes[0].isHeld)
-        #expect(!flow.brushes[1].isHeld)
+        #expect(flow.critters[0].isHeld)
+        #expect(!flow.critters[1].isHeld)
+        #expect(flow.step == .catching)
     }
 
-    @Test func aHandFarFromEveryHomeCatchesNothing() {
+    @Test func aHandFarFromBothCatchesNothing() {
         var flow = found()
-        flow.update(reading(hands: [hand(SIMD2(0.5, 0.9))]), at: 2.4)
-        #expect(flow.brushes.allSatisfy { !$0.isHeld })
+        flow.update(reading(hands: [hand(SIMD2(0.5, 0.95))]), at: 2.4)
+        #expect(flow.critters.allSatisfy { !$0.isHeld })
     }
 
-    @Test func oneHandCannotHoldBothBrushes() {
+    @Test func oneHandBetweenTwoAnimalsCatchesOnlyTheNearer() {
         var flow = found()
-        let middle = (flow.brushes[0].home + flow.brushes[1].home) / 2
-        var fake = reading(hands: [hand(middle)])
-        fake.aspect = 0.1
-        flow.update(fake, at: 2.4)
-        #expect(flow.brushes.filter(\.isHeld).count <= 1)
+        let middle = (flow.critters[0].position + flow.critters[1].position) / 2
+        var squeezed = reading(hands: [hand(middle)])
+        squeezed.aspect = 0.1
+        flow.update(squeezed, at: 2.4)
+        #expect(flow.critters.filter(\.isHeld).count == 1)
     }
 
-    @Test func aHeldBrushFollowsItsHand() {
+    @Test func theSameHandReportedTwiceStillHoldsOneAnimal() {
         var flow = found()
-        let home = flow.brushes[0].home
-        flow.update(reading(hands: [hand(home)]), at: 2.4)
-        flow.update(reading(hands: [hand(home + SIMD2(0.1, 0.05))]), at: 2.5)
-        #expect(simd_distance(flow.brushes[0].position, home + SIMD2(0.1, 0.05)) < 0.0001)
+        let spot = flow.critters[0].position
+        flow.update(reading(hands: [hand(spot), hand(spot)]), at: 2.4)
+        #expect(flow.critters.filter(\.isHeld).count == 1)
     }
 
-    @Test func aLostHandDropsItsBrushAfterAMoment() {
+    @Test func aHeldAnimalFollowsItsHand() {
         var flow = found()
-        flow.update(reading(hands: [hand(flow.brushes[0].home)]), at: 2.4)
+        let spot = flow.critters[0].position
+        flow.update(reading(hands: [hand(spot)]), at: 2.4)
+        flow.update(reading(hands: [hand(spot + SIMD2(0.1, 0.05))]), at: 2.5)
+        #expect(simd_distance(flow.critters[0].position, spot + SIMD2(0.1, 0.05)) < 0.0001)
+    }
+
+    @Test func aLostHandDropsItsAnimalAfterSixTenthsAndItFliesAgain() {
+        var flow = found()
+        flow.update(reading(hands: [hand(flow.critters[0].position)]), at: 2.4)
         flow.update(reading(), at: 2.8)
-        #expect(flow.brushes[0].isHeld)
+        #expect(flow.critters[0].isHeld)
         let cues = flow.update(reading(), at: 3.1)
         #expect(cues == [.dropped])
-        #expect(!flow.brushes[0].isHeld)
-        #expect(flow.brushes[0].position == flow.brushes[0].home)
+        #expect(!flow.critters[0].isHeld)
+        let spot = flow.critters[0].position
+        flow.update(reading(), at: 3.2)
+        #expect(flow.critters[0].position != spot)
+        flow.update(reading(hands: [hand(flow.critters[0].position)]), at: 3.3)
+        #expect(flow.critters[0].isHeld)
     }
 
-    @Test func bothBrushesCaughtAsksForASqueeze() {
+    @Test func bothCaughtOpensTheBucket() {
         var flow = found()
-        let homes = flow.brushes.map(\.home)
-        flow.update(reading(hands: homes.map { hand($0) }), at: 2.4)
-        #expect(flow.step == .squeezing)
+        let cues = flow.update(reading(hands: positions(flow).map { hand($0) }), at: 2.4)
+        #expect(cues == [.caught, .caught])
+        #expect(flow.step == .filling)
+        #expect(flow.fill.level == 0)
     }
 
-    @Test func squeezingBothBrushesStartsTheCountdown() {
-        var flow = found()
-        let homes = flow.brushes.map(\.home)
-        flow.update(reading(hands: homes.map { hand($0) }), at: 2.4)
-        flow.update(reading(hands: homes.map { hand($0, fist: true) }), at: 2.5)
-        #expect(flow.step == .squeezing)
-        let cues = flow.update(reading(hands: homes.map { hand($0, fist: true) }), at: 2.6)
-        #expect(cues == [.squeezed, .squeezed, .tick])
+    @Test func onlyAHeldFistPours() {
+        var (flow, time) = caught()
+        var cues: [CalibrationCue] = []
+        for _ in 0..<3 {
+            time += 0.1
+            cues += flow.update(holding(flow, false, false), at: time)
+        }
+        #expect(flow.fill.level == 0)
+        for _ in 0..<4 {
+            time += 0.1
+            cues += flow.update(holding(flow, true, false), at: time)
+        }
+        #expect(cues.filter { $0 == .poured }.count == 1)
+        #expect(flow.fill.level > 0.02 && flow.fill.level < 0.06)
+        #expect(flow.fill.poured[.ladybug, default: 0] > 0)
+        #expect(flow.fill.poured[.butterfly, default: 0] == 0)
+    }
+
+    @Test func twoFistsFillTheBucketInAboutFourSeconds() {
+        var (flow, time) = caught()
+        var cues: [CalibrationCue] = []
+        while flow.step == .filling && time < 20 {
+            time += 0.1
+            cues += flow.update(holding(flow, true, true), at: time)
+        }
+        #expect(flow.step == .releasing)
+        #expect(cues.filter { $0 == .filled }.count == 1)
+        #expect(flow.fill.isFull)
+        #expect(time - 2.4 > 3.9 && time - 2.4 < 4.6)
+    }
+
+    @Test func anOpenHandPausesAndALostHandDoesNotDrain() {
+        var (flow, time) = caught()
+        for _ in 0..<10 {
+            time += 0.1
+            flow.update(holding(flow, true, true), at: time)
+        }
+        let level = flow.fill.level
+        #expect(level > 0.2)
+        for _ in 0..<10 {
+            time += 0.1
+            flow.update(holding(flow, false, false), at: time)
+        }
+        #expect(flow.fill.level == level)
+        for _ in 0..<10 {
+            time += 0.1
+            flow.update(reading(), at: time)
+        }
+        #expect(flow.fill.level == level)
+        #expect(flow.step == .filling)
+    }
+
+    @Test func aDroppedAnimalCanBeCaughtAgainWhileFilling() {
+        var (flow, time) = caught()
+        for _ in 0..<8 {
+            time += 0.1
+            flow.update(reading(), at: time)
+        }
+        #expect(flow.critters.allSatisfy { !$0.isHeld })
+        #expect(flow.step == .filling)
+        time += 0.1
+        flow.update(reading(hands: [hand(flow.critters[1].position)]), at: time)
+        #expect(flow.critters[1].isHeld)
+        #expect(flow.step == .filling)
+    }
+
+    @Test func leavingTheRightDistanceDoesNotChangeTheStep() {
+        var (flow, time) = caught()
+        time += 0.1
+        var away = holding(flow, true, true)
+        away.inBand = false
+        flow.update(away, at: time)
+        #expect(flow.step == .filling)
+    }
+
+    @Test func releasingWaitsWhileAFistIsHeld() {
+        var (flow, time) = filled()
+        #expect(flow.step == .releasing)
+        for _ in 0..<20 {
+            time += 0.1
+            flow.update(holding(flow, true, false), at: time)
+        }
+        #expect(flow.step == .releasing)
+    }
+
+    @Test func openHandsForFourTenthsReleaseAndCountDown() {
+        var (flow, time) = filled()
+        time += 0.1
+        #expect(flow.update(holding(flow, false, false), at: time).isEmpty)
+        time += 0.2
+        flow.update(holding(flow, false, false), at: time)
+        #expect(flow.step == .releasing)
+        time += 0.25
+        let cues = flow.update(holding(flow, false, false), at: time)
+        #expect(cues == [.released, .tick])
         #expect(flow.step == .countdown(3))
     }
 
-    @Test func withoutASqueezeItNeverCountsDown() {
-        var flow = found()
-        let homes = flow.brushes.map(\.home)
-        flow.update(reading(hands: homes.map { hand($0) }), at: 2.4)
-        flow.update(reading(hands: homes.map { hand($0) }), at: 60)
-        #expect(flow.step == .squeezing)
+    @Test func aFistInTheMiddleOfTheOpenHoldStartsItAgain() {
+        var (flow, time) = filled()
+        time += 0.1
+        flow.update(holding(flow, false, false), at: time)
+        time += 0.3
+        flow.update(holding(flow, true, false), at: time)
+        time += 0.3
+        flow.update(holding(flow, false, false), at: time)
+        #expect(flow.step == .releasing)
     }
 
-    @Test func squeezingOnlyOneBrushKeepsWaiting() {
-        var flow = found()
-        let homes = flow.brushes.map(\.home)
-        flow.update(reading(hands: homes.map { hand($0) }), at: 2.4)
-        let squeezeOne = [hand(homes[0], fist: true), hand(homes[1])]
-        flow.update(reading(hands: squeezeOne), at: 2.5)
-        flow.update(reading(hands: squeezeOne), at: 2.6)
-        flow.update(reading(hands: squeezeOne), at: 30)
-        #expect(flow.brushes[0].isSqueezed)
-        #expect(flow.step == .squeezing)
+    @Test func bothAnimalsDroppedAlsoReleases() {
+        var (flow, time) = filled()
+        for _ in 0..<12 {
+            time += 0.1
+            flow.update(reading(), at: time)
+        }
+        #expect(flow.step == .countdown(3))
     }
 
     @Test func theCountdownTicksThenFinishes() {
-        var flow = found()
-        let homes = flow.brushes.map(\.home)
-        flow.update(reading(hands: homes.map { hand($0) }), at: 2.4)
-        flow.update(reading(hands: homes.map { hand($0, fist: true) }), at: 2.5)
-        flow.update(reading(hands: homes.map { hand($0, fist: true) }), at: 3.0)
+        var (flow, time) = released()
         #expect(flow.step == .countdown(3))
-        #expect(flow.update(reading(), at: 4.1) == [.tick])
+        #expect(flow.update(reading(), at: time + 1.1) == [.tick])
         #expect(flow.step == .countdown(2))
-        flow.update(reading(), at: 5.1)
+        flow.update(reading(), at: time + 2.1)
         #expect(flow.step == .countdown(1))
-        flow.update(reading(), at: 6.0)
+        flow.update(reading(), at: time + 3.05)
         #expect(flow.step == .done)
     }
 }

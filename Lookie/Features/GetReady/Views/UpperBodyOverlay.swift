@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// A see-through figure with raised open hands for the child to stand in; each piece is red until the iPad sees that part of the body, then green.
+// A see-through figure with raised open hands for the child to sit or stand in; each piece is red until the iPad sees that part of the body, then green.
 struct UpperBodyOverlay: View {
     let seen: Set<UpperBodyPart>
     let shoulderWidth: CGFloat

@@ -7,7 +7,7 @@
 
 import CoreGraphics
 
-// The head and shoulders to stand in, as wide as the middle of the distance the gate accepts.
+// The head and shoulders to sit or stand in, as wide as the middle of the distance the gate accepts.
 nonisolated enum SkeletonOutline {
     static var shoulderFraction: CGFloat { CGFloat((DistanceGate.nearWidth + DistanceGate.farWidth) / 2) }
 

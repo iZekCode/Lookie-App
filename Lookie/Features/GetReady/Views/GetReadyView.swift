@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// Calibration before painting, with almost no words: the iPad's eye opens, an upper-body figure turns from red to green as the iPad sees each part, white dots show the hands it sees, one short note says what to do, a painter's hat drops on, and two brushes wait to be caught and squeezed. "Lewati" is there for grown-ups. Sizes follow the 1561-point Figma frame.
+// Calibration before painting, with almost no words: the iPad's eye opens, an upper-body figure turns from red to green as the iPad sees each part, white dots show the hands it sees, one short note says what to do, two animals fly to be caught, and fists fill a paint bucket. "Lewati" is there for grown-ups. Sizes follow the 1561-point Figma frame.
 struct GetReadyView: View {
     let router: AppRouter
     let templateID: String?
@@ -15,11 +15,14 @@ struct GetReadyView: View {
     let loader: GalleryRoomLoader
     @State private var stage: GetReadyStage
     @State private var eyeOpen = false
+    @State private var scene3D = CalibrationScene()
+    @State private var hat3D = CalibrationHatScene()
+    @State private var driver = FrameDriver()
+    @State private var voice: GuideVoice
+    @State private var screenSize = CGSize(width: 1561, height: 1100)
 
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
-
-    private static let brushColors: [Color] = [Color(red: 0.2, green: 0.55, blue: 0.95), Color(red: 1, green: 0.55, blue: 0.15)]
 
     init(router: AppRouter, camera: CameraStage, sound: SoundBoard? = nil, templateID: String?,
          clock: RoomClock, loader: GalleryRoomLoader) {
@@ -27,7 +30,10 @@ struct GetReadyView: View {
         self.templateID = templateID
         self.clock = clock
         self.loader = loader
-        _stage = State(initialValue: GetReadyStage(camera: camera, onCue: { _ in sound?.tap() }) {
+        let voice = GuideVoice()
+        _voice = State(initialValue: voice)
+        _stage = State(initialValue: GetReadyStage(camera: camera, onCue: { _ in sound?.tap() },
+                                                   speak: { voice.play(fileNames: [$0]) }, isSpeaking: { voice.isSpeaking }) {
             router.go(Flow.ready(templateID: templateID))
         })
     }
@@ -48,13 +54,21 @@ struct GetReadyView: View {
                         .frame(maxWidth: .infinity, alignment: .topTrailing)
                 }
             }
+            .onChange(of: proxy.size, initial: true) { _, size in screenSize = size }
         }
         .ignoresSafeArea()
         .onAppear {
             stage.begin()
             withAnimation(.easeInOut(duration: CalibrationFlow.openDuration)) { eyeOpen = true }
+            driver.onFrame = { dt in tick(dt: Float(dt)) }
+            driver.start()
         }
-        .onDisappear { stage.end() }
+        .onDisappear {
+            driver.stop()
+            driver.onFrame = nil
+            voice.stop()
+            stage.end()
+        }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { stage.retryCameraIfBlocked() }
         }
@@ -76,6 +90,31 @@ struct GetReadyView: View {
 
     // MARK: Camera
 
+    // Where the bucket stands on the camera picture: the same 28-point gap from the screen's right and bottom edges that the body figure keeps on the left.
+    private var bucketBase: SIMD2<Float> {
+        let size = screenSize
+        let fill = ImageFill.rect(imageAspect: stage.aspect, in: size)
+        let gap = 28 * size.width / 1561
+        let x = size.width - gap - CGFloat(CalibrationScene.bucketHalfWidth) * fill.height
+        let y = size.height - gap - CGFloat(CalibrationScene.bucketFootDrop) * fill.height
+        return SIMD2(Float((x - fill.minX) / fill.width), Float((y - fill.minY) / fill.height))
+    }
+
+    private func tick(dt: Float) {
+        let body = stage.bodyFrame
+        hat3D.update(dt: dt, aspect: Float(stage.aspect), step: stage.step, head: body?[.nose]?.location,
+                     shoulderWidth: body?.shoulders?.width ?? Float(SkeletonOutline.shoulderFraction))
+        scene3D.update(dt: dt, aspect: Float(stage.aspect), step: stage.step, critters: stage.critters, fill: stage.fill,
+                       bucketBase: bucketBase)
+    }
+
+    // The small upper-body figure in the bottom-left corner stays on screen and keeps showing what the iPad sees.
+    private func bodyGuide(scale: CGFloat, size: CGSize) -> some View {
+        let width = 150 * scale
+        return UpperBodyOverlay(seen: stage.seenParts, shoulderWidth: width,
+                                shoulderCenter: CGPoint(x: 28 * scale + 1.15 * width, y: size.height - 28 * scale - width))
+    }
+
     private func cameraScene(scale: CGFloat, size: CGSize) -> some View {
         let fill = ImageFill.rect(imageAspect: stage.aspect, in: size)
         let step = stage.step
@@ -83,25 +122,23 @@ struct GetReadyView: View {
             CameraPreview(previewLayer: stage.previewLayer, fillsView: true)
                 .frame(width: size.width, height: size.height)
             Color.black.opacity(0.25)
-            if step == .opening || step == .finding {
-                UpperBodyOverlay(seen: stage.seenParts,
-                                 shoulderWidth: SkeletonOutline.shoulderFraction * fill.width,
-                                 shoulderCenter: CGPoint(x: size.width / 2, y: size.height * 0.58))
-                    .transition(.opacity)
-            }
+            // The beret goes under the hand dots; the animals, bucket and paint go over them (see below).
+            CalibrationSceneView(scene: hat3D.scene, cameraNode: hat3D.cameraNode)
+                .frame(width: fill.width, height: fill.height)
+                .position(x: size.width / 2, y: size.height / 2)
             HandDots(frame: stage.handFrame, size: size, opacity: 0.9)
-            if step.showsGear {
-                hat(in: fill)
-                brushes(in: fill, scale: scale)
-            }
-            if let text = CalibrationNote.text(step: step, hint: stage.hint,
-                                               allPartsSeen: stage.seenParts.count == UpperBodyPart.allCases.count) {
+            if step.showsBodyGuide { bodyGuide(scale: scale, size: size).transition(.opacity) }
+            // The animals, bucket and paint come after the hand dots and the body figure, so nothing hides them.
+            CalibrationSceneView(scene: scene3D.scene, cameraNode: scene3D.cameraNode)
+                .frame(width: fill.width, height: fill.height)
+                .position(x: size.width / 2, y: size.height / 2)
+            if let text = stage.line?.text {
                 note(LocalizedStringKey(text), scale: scale, size: size)
             }
             if case .countdown(let number) = step { countdown(number, scale: scale, size: size) }
         }
         .frame(width: size.width, height: size.height)
-        .animation(.easeInOut(duration: 0.6), value: step.showsGear)
+        .animation(.easeInOut(duration: 0.4), value: step.showsBodyGuide)
         .mask(eyeMask(size: size))
         .allowsHitTesting(false)
     }
@@ -113,50 +150,7 @@ struct GetReadyView: View {
             .position(x: size.width / 2, y: size.height / 2)
     }
 
-    private func shoulderWidth(in fill: CGRect) -> CGFloat {
-        let width = stage.bodyFrame?.shoulders?.width ?? Float(SkeletonOutline.shoulderFraction)
-        return CGFloat(width) * fill.width
-    }
-
-    @ViewBuilder private func hat(in fill: CGRect) -> some View {
-        if let nose = stage.bodyFrame?[.nose]?.location {
-            let width = shoulderWidth(in: fill)
-            let head = ImageFill.point(nose, in: fill)
-            PainterHat(width: width * 0.9)
-                .position(x: head.x, y: head.y - width * 0.5)
-                .animation(.easeOut(duration: 0.1), value: head)
-                .transition(.scale(scale: 2.5).combined(with: .opacity))
-        }
-    }
-
-    private func brushes(in fill: CGRect, scale: CGFloat) -> some View {
-        let catchSize = CGFloat(CalibrationFlow.catchRadius) * fill.height * 2
-        return ZStack(alignment: .topLeading) {
-            ForEach(Array(stage.brushes.enumerated()), id: \.offset) { index, brush in
-                let home = ImageFill.point(brush.home, in: fill)
-                let spot = ImageFill.point(brush.position, in: fill)
-                if !brush.isHeld {
-                    Circle()
-                        .strokeBorder(.white.opacity(0.85), style: StrokeStyle(lineWidth: 6 * scale, dash: [18 * scale, 12 * scale]))
-                        .frame(width: catchSize, height: catchSize)
-                        .position(home)
-                    BrushArrows(radius: catchSize / 2)
-                        .position(home)
-                }
-                BrushBuddy(color: Self.brushColors[index % 2], height: 190 * scale,
-                           isHeld: brush.isHeld, isSqueezed: brush.isSqueezed)
-                    .position(x: spot.x, y: spot.y - (brush.isHeld ? 70 * scale : 0))
-                    .animation(.easeOut(duration: 0.12), value: spot)
-                if stage.step == .squeezing, brush.isHeld, !brush.isSqueezed {
-                    SqueezeHint(size: 110 * scale)
-                        .position(x: spot.x, y: spot.y - 240 * scale)
-                        .animation(.easeOut(duration: 0.12), value: spot)
-                }
-            }
-        }
-    }
-
-    // The paper note at the bottom with one short sentence for the child.
+    // The note at the top, level with the back and skip buttons, with one short sentence for the child; the bottom corners belong to the body figure and the bucket.
     private func note(_ text: LocalizedStringKey, scale: CGFloat, size: CGSize) -> some View {
         Text(text)
             .font(Theme.signFont(size: Theme.FontSize.title * scale))
@@ -166,9 +160,10 @@ struct GetReadyView: View {
             .minimumScaleFactor(0.5)
             .padding(.horizontal, 60 * scale)
             .padding(.vertical, 28 * scale)
-            .frame(maxWidth: 1106 * scale)
+            .frame(maxWidth: 900 * scale)
             .glassSurface(in: Capsule())
-        .position(x: size.width / 2, y: size.height - 95 * scale)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 24 * scale)
         .animation(nil, value: text)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)

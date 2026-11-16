@@ -8,14 +8,14 @@
 import AVFoundation
 import os
 
-// Plays the recorded guide clips from Resources/voice-command, one after the other, on the side of the hand they are about; the voice command slider on the settings board sets how loud.
+// Plays the recorded voice clips from Resources/voice-command (named without the .mp3), one after the other, on the side they are about; the canvas and the calibration page both use it, and the voice command slider on the settings board sets how loud.
 final class GuideVoice {
     private var players: [String: AVAudioPlayer] = [:]
     private var current: AVAudioPlayer?
     private var waiting: [AVAudioPlayer] = []
     private var volume: Float = 1
 
-    // True from the first clip of a cue until the last one has finished, so the guide never talks over itself.
+    // True from the first clip until the last one has finished, so the voice never talks over itself.
     var isSpeaking: Bool { (current?.isPlaying ?? false) || !waiting.isEmpty }
 
     func setVolume(_ level: Float) {
@@ -23,11 +23,11 @@ final class GuideVoice {
         current?.volume = volume
     }
 
-    // Starts the cue's clips one after the other; whatever was still playing is cut off.
-    func play(_ cue: GuideCue) {
+    // Starts the clips one after the other; whatever was still playing is cut off.
+    func play(fileNames: [String], pan: Float = 0) {
         stop()
-        pan = cue.pan
-        waiting = cue.clips.compactMap { player(for: $0.fileName) }
+        self.pan = pan
+        waiting = fileNames.compactMap { player(for: $0) }
         playNext()
     }
 

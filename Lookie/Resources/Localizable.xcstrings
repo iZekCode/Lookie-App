@@ -1156,40 +1156,6 @@
         }
       }
     },
-    "Berdirilah di depan kamera" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stand in front of the camera"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Berdirilah di depan kamera"
-          }
-        }
-      }
-    },
-    "Berdirilah di tengah" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stand in the middle"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Berdirilah di tengah"
-          }
-        }
-      }
-    },
     "Berikutnya" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1339,6 +1305,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Buka Pengaturan"
+          }
+        }
+      }
+    },
+    "Buka tanganmu!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open your hands!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka tanganmu!"
           }
         }
       }
@@ -1924,23 +1907,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Genggam dan buka tangan"
-          }
-        }
-      }
-    },
-    "Genggam kuasnya!" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Squeeze the brushes!"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Genggam kuasnya!"
           }
         }
       }
@@ -2574,6 +2540,23 @@
         }
       }
     },
+    "Ke tengah sedikit ya" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A little to the middle, please"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ke tengah sedikit ya"
+          }
+        }
+      }
+    },
     "Kebijakan Privasi" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2723,6 +2706,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kembali"
+          }
+        }
+      }
+    },
+    "Kepal tanganmu, isi embernya!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a fist and fill the bucket!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kepal tanganmu, isi embernya!"
           }
         }
       }
@@ -3509,23 +3509,6 @@
         }
       }
     },
-    "Maju sedikit" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Come a little closer"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maju sedikit"
-          }
-        }
-      }
-    },
     "Masuk dengan Apple dulu?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3913,23 +3896,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mulai menggambar"
-          }
-        }
-      }
-    },
-    "Mundur sedikit" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Step back a little"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mundur sedikit"
           }
         }
       }
@@ -4461,6 +4427,57 @@
         }
       }
     },
+    "Maju sedikit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come a little closer"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maju sedikit"
+          }
+        }
+      }
+    },
+    "Mundur sedikit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Step back a little"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mundur sedikit"
+          }
+        }
+      }
+    },
+    "Posisikan dirimu di depan kamera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get in front of the camera"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posisikan dirimu di depan kamera"
+          }
+        }
+      }
+    },
     "Rumah" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4954,19 +4971,19 @@
         }
       }
     },
-    "Tangkap kuasnya!" : {
+    "Tangkap hewannya!" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Catch the brushes!"
+            "value" : "Catch the animals!"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tangkap kuasnya!"
+            "value" : "Tangkap hewannya!"
           }
         }
       }

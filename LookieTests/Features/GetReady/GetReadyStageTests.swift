@@ -77,6 +77,33 @@ struct GetReadyStageTests {
         return frame
     }
 
+    @Test func speaksTheNoteOnceItHasStayedForAMoment() {
+        let rig = makeRig()
+        var said: [String] = []
+        rig.stage = GetReadyStage(camera: rig.camera, clock: { [unowned rig] in rig.now },
+                                  speak: { said.append($0) }, onAdvance: { [unowned rig] in rig.advances += 1 })
+        rig.stage.begin()
+        for t in [1.3, 1.5, 1.8, 2.5] {
+            rig.now = t
+            rig.source.sendBody(body(width: 0.05))
+        }
+        #expect(rig.stage.line?.text == "Maju sedikit")
+        #expect(said == ["maju-sedikit"])
+    }
+
+    @Test func staysQuietWhileTheVoiceIsStillTalking() {
+        let rig = makeRig()
+        var said: [String] = []
+        rig.stage = GetReadyStage(camera: rig.camera, clock: { [unowned rig] in rig.now },
+                                  speak: { said.append($0) }, isSpeaking: { true }, onAdvance: { [unowned rig] in rig.advances += 1 })
+        rig.stage.begin()
+        for t in [1.3, 1.8, 2.5, 4] {
+            rig.now = t
+            rig.source.sendBody(body(width: 0.05))
+        }
+        #expect(said.isEmpty)
+    }
+
     @Test func beginStartsWithTheEyeOpening() {
         let rig = makeRig()
         rig.stage.begin()
@@ -86,59 +113,92 @@ struct GetReadyStageTests {
         #expect(rig.stage.step == .finding)
     }
 
-    @Test func catchingBothBrushesCountsDownAndAdvancesOnce() {
+    private func spread(at palm: SIMD2<Float>) -> HandObservation {
+        var joints = [SIMD2<Float>?](repeating: nil, count: HandJoint.allCases.count)
+        joints[HandJoint.wrist.rawValue] = palm + SIMD2(0, 0.06)
+        joints[HandJoint.indexMCP.rawValue] = palm - SIMD2(0, 0.03)
+        joints[HandJoint.littleMCP.rawValue] = palm - SIMD2(0, 0.03)
+        joints[HandJoint.indexPIP.rawValue] = palm - SIMD2(0, 0.08)
+        joints[HandJoint.indexTip.rawValue] = palm - SIMD2(0, 0.15)
+        return HandObservation(joints: joints, confidence: 0.9)
+    }
+
+    // Walks the stage to the moment both animals are caught and the bucket is out; gives back where the animals are.
+    private func reachFilling(_ rig: Rig) -> [SIMD2<Float>] {
+        rig.stage.begin()
+        rig.source.sendHands(HandFrame(hands: raised.map { open(at: $0) }, imageAspect: 1.5))
+        for t in [1.3, 1.4, 2.3] {
+            rig.now = t
+            rig.source.sendBody(fullBody())
+        }
+        let spots = rig.stage.critters.map(\.position)
+        rig.now = 2.4
+        rig.source.sendHands(HandFrame(hands: spots.map { spread(at: $0) }, imageAspect: 1.5))
+        rig.source.sendBody(fullBody(wrists: spots))
+        return spots
+    }
+
+    @Test func catchingFillingAndReleasingCountsDownAndAdvancesOnce() {
         let rig = makeRig()
         var cues: [CalibrationCue] = []
         rig.stage = GetReadyStage(camera: rig.camera, clock: { [unowned rig] in rig.now },
                                   onCue: { cues.append($0) }, onAdvance: { [unowned rig] in rig.advances += 1 })
-        rig.stage.begin()
-        rig.source.sendHands(HandFrame(hands: raised.map { open(at: $0) }, imageAspect: 1.5))
-        for t in [1.3, 1.4, 2.3] {
-            rig.now = t
-            rig.source.sendBody(fullBody())
-        }
+        let spots = reachFilling(rig)
         #expect(rig.stage.seenParts == Set(UpperBodyPart.allCases))
-        #expect(rig.stage.step == .catching)
-        let homes = rig.stage.brushes.map(\.home)
-        rig.now = 2.4
-        rig.source.sendBody(fullBody(wrists: homes))
-        #expect(rig.stage.step == .squeezing)
-        rig.now = 20
-        rig.source.sendBody(fullBody(wrists: homes))
-        #expect(rig.stage.step == .squeezing)
-        rig.source.sendHands(HandFrame(hands: homes.map(fist), imageAspect: 1.5))
-        for t in [20.1, 20.2, 21.3, 22.3] {
+        #expect(rig.stage.critters.count == 2)
+        #expect(rig.stage.step == .filling)
+        rig.source.sendHands(HandFrame(hands: spots.map { fist(at: $0) }, imageAspect: 1.5))
+        var t = 2.4
+        while rig.stage.step == .filling && t < 20 {
+            t += 0.1
             rig.now = t
-            rig.source.sendBody(fullBody(wrists: homes))
+            rig.source.sendBody(fullBody(wrists: spots))
         }
-        #expect(rig.advances == 0)
-        rig.now = 23.3
-        rig.source.sendBody(fullBody(wrists: homes))
-        #expect(rig.advances == 1)
-        rig.now = 24
-        rig.source.sendBody(fullBody(wrists: homes))
-        #expect(rig.advances == 1)
-        #expect(cues.first == .found)
-        #expect(cues.contains(.caught))
-    }
-
-    @Test func aFistOnTheHandCameraSqueezesTheBrush() {
-        let rig = makeRig()
-        rig.stage.begin()
-        rig.source.sendHands(HandFrame(hands: raised.map { open(at: $0) }, imageAspect: 1.5))
-        for t in [1.3, 1.4, 2.3] {
+        #expect(rig.stage.step == .releasing)
+        #expect(rig.stage.fill.isFull)
+        rig.source.sendHands(HandFrame(hands: spots.map { spread(at: $0) }, imageAspect: 1.5))
+        for _ in 0..<2 {
+            t += 0.5
             rig.now = t
-            rig.source.sendBody(fullBody())
-        }
-        let homes = rig.stage.brushes.map(\.home)
-        rig.now = 2.4
-        rig.source.sendBody(fullBody(wrists: homes))
-        rig.source.sendHands(HandFrame(hands: homes.map(fist), imageAspect: 1.5))
-        for t in [2.5, 2.6] {
-            rig.now = t
-            rig.source.sendBody(fullBody(wrists: homes))
+            rig.source.sendBody(fullBody(wrists: spots))
         }
         #expect(rig.stage.step == .countdown(3))
+        #expect(rig.advances == 0)
+        rig.now = t + 3.2
+        rig.source.sendBody(fullBody(wrists: spots))
+        #expect(rig.advances == 1)
+        rig.now = t + 4.5
+        rig.source.sendBody(fullBody(wrists: spots))
+        #expect(rig.advances == 1)
+        #expect(cues.first == .found)
+        for cue in [CalibrationCue.caught, .poured, .filled, .released] { #expect(cues.contains(cue)) }
+    }
+
+    @Test func aFistOnTheHandCameraPoursPaintIntoTheBucket() {
+        let rig = makeRig()
+        let spots = reachFilling(rig)
+        rig.source.sendHands(HandFrame(hands: spots.map { fist(at: $0) }, imageAspect: 1.5))
+        for t in [2.5, 2.6, 2.7] {
+            rig.now = t
+            rig.source.sendBody(fullBody(wrists: spots))
+        }
+        #expect(rig.stage.fill.level > 0)
+    }
+
+    @Test func beginAgainGivesAFreshGame() {
+        let rig = makeRig()
+        let spots = reachFilling(rig)
+        rig.source.sendHands(HandFrame(hands: spots.map { fist(at: $0) }, imageAspect: 1.5))
+        for t in [2.5, 2.6, 2.7] {
+            rig.now = t
+            rig.source.sendBody(fullBody(wrists: spots))
+        }
+        #expect(rig.stage.fill.level > 0)
+        rig.stage.end()
+        rig.stage.begin()
+        #expect(rig.stage.step == .opening)
+        #expect(rig.stage.critters.isEmpty)
+        #expect(rig.stage.fill.level == 0)
     }
 
     @Test func withoutPalmsTheHandsStayRedAndTheStepWaits() {
