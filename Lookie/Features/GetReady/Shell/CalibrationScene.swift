@@ -26,6 +26,8 @@ final class CalibrationScene {
     private static let animalScale: Float = 0.3
     private static let bucketScale: Float = 0.27
     private static let beretWidth: Float = 2.1
+    // A negative tilt lifts the front edge of the beret, so its top faces a little upward.
+    private static let beretTilt: Float = -0.12
     private static let liquidBase: Float = 0.03
     private static let liquidTop: Float = 0.85
 
@@ -135,7 +137,7 @@ final class CalibrationScene {
         hatSpot = next
         hatNode.simdPosition = SIMD3(next.x, next.y, 0.5)
         hatNode.simdScale = SIMD3(repeating: 0.9 * width / Self.beretWidth)
-        hatNode.eulerAngles = SCNVector3(0.35, 0, 0)
+        hatNode.eulerAngles = SCNVector3(Self.beretTilt, 0, 0)
         hatNode.isHidden = false
     }
 
