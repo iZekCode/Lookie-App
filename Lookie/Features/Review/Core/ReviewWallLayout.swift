@@ -9,5 +9,5 @@ import Foundation
 
 // The one big frame the review page hangs on the wall; the painting's springy sheet lies over its paper.
 nonisolated enum ReviewWallLayout {
-    static let frame = WallFrame(id: "painting", center: [0, 1.45], scale: 2.2, shape: .landscape)
+    static let frame = WallFrame(id: "painting", center: [0, 1], scale: 3.7, shape: .landscape)
 }
