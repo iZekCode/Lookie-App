@@ -29,25 +29,39 @@ final class GetReadyStage {
     @ObservationIgnored private let camera: CameraStage
     @ObservationIgnored private let clock: () -> TimeInterval
     @ObservationIgnored private let onCue: (CalibrationCue) -> Void
+    @ObservationIgnored private let speak: (String) -> Void
+    @ObservationIgnored private let isSpeaking: () -> Bool
+    @ObservationIgnored private var speaker = CalibrationSpeaker()
     @ObservationIgnored private let onAdvance: () -> Void
 
     var mode: GetReadyMode { GetReadyMode(camera.status) }
     var hint: DistanceHint { DistanceHint(distance) }
     var previewLayer: CameraPreviewLayer { camera.previewLayer }
 
+    // What the note says now and which clip says it; nil while the eye opens and during the countdown.
+    var line: CalibrationLine? {
+        CalibrationNote.line(step: step, hint: hint, allPartsSeen: seenParts.count == UpperBodyPart.allCases.count,
+                             animalsHeld: critters.allSatisfy(\.isHeld))
+    }
+
     init(camera: CameraStage,
          clock: @escaping () -> TimeInterval = { ProcessInfo.processInfo.systemUptime },
          onCue: @escaping (CalibrationCue) -> Void = { _ in },
+         speak: @escaping (String) -> Void = { _ in },
+         isSpeaking: @escaping () -> Bool = { false },
          onAdvance: @escaping () -> Void) {
         self.camera = camera
         self.clock = clock
         self.onCue = onCue
+        self.speak = speak
+        self.isSpeaking = isSpeaking
         self.onAdvance = onAdvance
     }
 
     func begin() {
         gate = DistanceGate()
         var generator = SystemRandomNumberGenerator()
+        speaker = CalibrationSpeaker()
         flow = CalibrationFlow(kinds: CalibrationPick.kinds(using: &generator),
                                seed: UInt64.random(in: .min ... .max, using: &generator), startedAt: clock())
         palms = []
@@ -107,6 +121,7 @@ final class GetReadyStage {
         critters = flow.critters
         fill = flow.fill
         cues.forEach(onCue)
+        if let clip = speaker.update(clip: line?.clip, at: clock(), isSpeaking: isSpeaking()) { speak(clip) }
         if step == .done { skip() }
     }
 

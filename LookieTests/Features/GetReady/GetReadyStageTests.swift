@@ -77,6 +77,33 @@ struct GetReadyStageTests {
         return frame
     }
 
+    @Test func speaksTheNoteOnceItHasStayedForAMoment() {
+        let rig = makeRig()
+        var said: [String] = []
+        rig.stage = GetReadyStage(camera: rig.camera, clock: { [unowned rig] in rig.now },
+                                  speak: { said.append($0) }, onAdvance: { [unowned rig] in rig.advances += 1 })
+        rig.stage.begin()
+        for t in [1.3, 1.5, 1.8, 2.5] {
+            rig.now = t
+            rig.source.sendBody(body(width: 0.05))
+        }
+        #expect(rig.stage.line?.text == "Maju sedikit")
+        #expect(said == ["maju-sedikit"])
+    }
+
+    @Test func staysQuietWhileTheVoiceIsStillTalking() {
+        let rig = makeRig()
+        var said: [String] = []
+        rig.stage = GetReadyStage(camera: rig.camera, clock: { [unowned rig] in rig.now },
+                                  speak: { said.append($0) }, isSpeaking: { true }, onAdvance: { [unowned rig] in rig.advances += 1 })
+        rig.stage.begin()
+        for t in [1.3, 1.8, 2.5, 4] {
+            rig.now = t
+            rig.source.sendBody(body(width: 0.05))
+        }
+        #expect(said.isEmpty)
+    }
+
     @Test func beginStartsWithTheEyeOpening() {
         let rig = makeRig()
         rig.stage.begin()

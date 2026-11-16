@@ -17,6 +17,7 @@ struct GetReadyView: View {
     @State private var eyeOpen = false
     @State private var scene3D = CalibrationScene()
     @State private var driver = FrameDriver()
+    @State private var voice: GuideVoice
     @State private var screenSize = CGSize(width: 1561, height: 1100)
 
     @Environment(\.openURL) private var openURL
@@ -28,7 +29,10 @@ struct GetReadyView: View {
         self.templateID = templateID
         self.clock = clock
         self.loader = loader
-        _stage = State(initialValue: GetReadyStage(camera: camera, onCue: { _ in sound?.tap() }) {
+        let voice = GuideVoice()
+        _voice = State(initialValue: voice)
+        _stage = State(initialValue: GetReadyStage(camera: camera, onCue: { _ in sound?.tap() },
+                                                   speak: { voice.play(fileNames: [$0]) }, isSpeaking: { voice.isSpeaking }) {
             router.go(Flow.ready(templateID: templateID))
         })
     }
@@ -61,6 +65,7 @@ struct GetReadyView: View {
         .onDisappear {
             driver.stop()
             driver.onFrame = nil
+            voice.stop()
             stage.end()
         }
         .onChange(of: scenePhase) { _, phase in
@@ -121,9 +126,7 @@ struct GetReadyView: View {
             CalibrationSceneView(calibration: scene3D)
                 .frame(width: fill.width, height: fill.height)
                 .position(x: size.width / 2, y: size.height / 2)
-            if let text = CalibrationNote.text(step: step, hint: stage.hint,
-                                               allPartsSeen: stage.seenParts.count == UpperBodyPart.allCases.count,
-                                               animalsHeld: stage.critters.allSatisfy(\.isHeld)) {
+            if let text = stage.line?.text {
                 note(LocalizedStringKey(text), scale: scale, size: size)
             }
             if case .countdown(let number) = step { countdown(number, scale: scale, size: size) }
