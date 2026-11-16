@@ -40,12 +40,18 @@ final class CalibrationScene {
     static let bucketHalfWidth: Float = 0.63 * bucketScale
     static let bucketFootDrop: Float = 0.435 * 0.35 * bucketScale
     private static let beretWidth: Float = 2.1
+    // Sizes in shoulder widths: the beret is a little wider than the head and its band sits on the forehead; the invisible head is an ellipsoid a little under the band.
+    private static let beretFit: Float = 0.75
+    private static let hatAboveNose: Float = 0.26
+    private static let headBelowHat: Float = 0.2
+    private static let headRadii = SIMD3<Float>(0.32, 0.40, 0.30)
     // A negative tilt lifts the front edge of the beret, so its top faces a little upward.
     private static let beretTilt: Float = -0.12
     private static let liquidBase: Float = 0.03
     private static let liquidTop: Float = 0.85
 
     private let hatNode = SCNNode()
+    private let headNode = SCNNode()
     private let bucketNode = SCNNode()
     private let liquidNode = SCNNode()
     private let liquid = SCNCone(topRadius: 0.4, bottomRadius: 0.4, height: 0.01)
@@ -129,6 +135,19 @@ final class CalibrationScene {
         if let beret = CalibrationModels.shared.beret() { hatNode.addChildNode(beret) }
         hatNode.isHidden = true
         scene.rootNode.addChildNode(hatNode)
+
+        // An invisible head: it writes depth but no colour, so the back of the beret (and its inner curve) disappears behind it, as if the hat sat on a head.
+        let head = SCNSphere(radius: 1)
+        let hidden = SCNMaterial()
+        hidden.lightingModel = .constant
+        hidden.colorBufferWriteMask = []
+        hidden.writesToDepthBuffer = true
+        head.materials = [hidden]
+        headNode.name = "headOccluder"
+        headNode.geometry = head
+        headNode.renderingOrder = -10
+        headNode.isHidden = true
+        scene.rootNode.addChildNode(headNode)
     }
 
     private func buildBucket() {
@@ -160,18 +179,22 @@ final class CalibrationScene {
     private func placeHat(step: CalibrationStep, head: SIMD2<Float>?, shoulderWidth: Float, aspect: Float, dt: Float) {
         guard step.showsHat, let head else {
             hatNode.isHidden = true
+            headNode.isHidden = true
             hatSpot = nil
             return
         }
         let width = shoulderWidth * aspect
-        let target = CalibrationSpace.scenePoint(head, aspect: aspect) + SIMD2(0, 0.28 * width)
+        let target = CalibrationSpace.scenePoint(head, aspect: aspect) + SIMD2(0, Self.hatAboveNose * width)
         let spot = hatSpot ?? target
         let next = spot + (target - spot) * min(1, dt * 12)
         hatSpot = next
         hatNode.simdPosition = SIMD3(next.x, next.y, 0.5)
-        hatNode.simdScale = SIMD3(repeating: 0.9 * width / Self.beretWidth)
+        hatNode.simdScale = SIMD3(repeating: Self.beretFit * width / Self.beretWidth)
         hatNode.eulerAngles = SCNVector3(Self.beretTilt, 0, 0)
         hatNode.isHidden = false
+        headNode.simdPosition = SIMD3(next.x, next.y - Self.headBelowHat * width, 0.5)
+        headNode.simdScale = SIMD3(Self.headRadii.x, Self.headRadii.y, Self.headRadii.z) * width
+        headNode.isHidden = false
     }
 
     private func placeBucket(step: CalibrationStep, fill: PaintBucketFill, base uv: SIMD2<Float>, aspect: Float) {
