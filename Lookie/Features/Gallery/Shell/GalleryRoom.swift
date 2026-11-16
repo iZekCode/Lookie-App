@@ -51,10 +51,14 @@ final class GalleryRoom {
     private static let popupOrder = 1000
     private static let backdropGrowth: Float = 1.5
     private static let shadowShrink: Float = 0.85
+    // The soft shadow behind a frame before it is shrunk: its size, how far it hangs below the middle of the frame, and how far it sits off the wall.
+    private static let shadowSize = SIMD2<Float>(2.52, 1.872)
+    private static let shadowDrop: Float = 0.063
+    private static let shadowGap: Float = 0.0054
     private static let blankPaper = UIColor(red: 0.95, green: 0.93, blue: 0.88, alpha: 1)
     private static let log = Logger(subsystem: "LittleCrew.Lookie", category: "GalleryRoom")
 
-    // The three room files and the manifest, read away from the main thread; nil when one is missing or cannot be read.
+    // The three room files, the shadow picture and the manifest, read away from the main thread; nil when one is missing or cannot be read.
     static func load() async -> GalleryRoom? {
         guard let manifestURL = BakedRoomKit.url(for: "gallery_manifest.json", folder: folder),
               let data = try? Data(contentsOf: manifestURL),
@@ -72,21 +76,22 @@ final class GalleryRoom {
         async let module = BakedRoomKit.loadScene(moduleURL, log: log)
         async let frame = BakedRoomKit.loadScene(frameURL, log: log)
         guard let first = await first, let module = await module, let frame = await frame,
-              let template = frame.rootNode.childNode(withName: "Painting_Frame_Template", recursively: true),
+              let template = frame.rootNode.childNode(withName: "ArtFrame", recursively: true),
               let moduleRoot = module.rootNode.childNode(withName: "root", recursively: false) else {
             log.error("a gallery room file has no room in it")
             return nil
         }
-        return GalleryRoom(scene: first, moduleRoot: moduleRoot, frameTemplate: template, manifest: manifest)
+        let shadow = BakedRoomKit.url(for: "shadow_soft.png", folder: folder).flatMap { UIImage(contentsOfFile: $0.path) }
+        return GalleryRoom(scene: first, moduleRoot: moduleRoot, frameTemplate: template, shadow: shadow, manifest: manifest)
     }
 
-    private init(scene: SCNScene, moduleRoot: SCNNode, frameTemplate: SCNNode, manifest: GalleryRoomManifest) {
+    private init(scene: SCNScene, moduleRoot: SCNNode, frameTemplate: SCNNode, shadow: UIImage?, manifest: GalleryRoomManifest) {
         self.scene = scene
         self.manifest = manifest
         self.frameTemplate = frameTemplate
         furtherRoom = moduleRoot
         woodMaterial = Self.wood(of: frameTemplate)
-        Self.makeFlatTinted(woodMaterial)
+        woodMaterial.lightingModel = .lambert
         tinted = [woodMaterial]
         rig = RoomLightRig(in: scene.rootNode)
         for root in [scene.rootNode, moduleRoot] { root.enumerateHierarchy { node, _ in node.camera = nil } }
@@ -97,7 +102,7 @@ final class GalleryRoom {
         prepareBakedMaterials(in: moduleRoot)
         prepareBackdrops()
         prepareAquarium()
-        prepareFrame()
+        prepareFrame(shadow: shadow)
         buildCamera()
         scene.rootNode.addChildNode(rowNode)
     }
@@ -315,7 +320,7 @@ final class GalleryRoom {
         return (holder, material)
     }
 
-    // Puts a frame's wooden edge, shadow and blank paper into a holder, `scale` times the gallery frame, wide or tall (a tall frame's shadow still falls below it, not to its side); gives back the paper's material. With an `order` the frame is drawn over everything at a lower order, the floor included, so it can float off the bottom of the screen.
+    // Puts a frame, its shadow and blank paper into a holder, `scale` times the gallery frame, wide or tall (a tall frame's shadow still falls below it, not to its side); gives back the paper's material. With an `order` the frame is drawn over everything at a lower order, the floor included, so it can float off the bottom of the screen.
     private func fill(_ holder: SCNNode, scale: Float, portrait: Bool, order: Int? = nil) -> SCNMaterial {
         let template = frameTemplate.clone()
         template.simdEulerAngles = SIMD3(-.pi / 2, 0, 0)
@@ -329,12 +334,12 @@ final class GalleryRoom {
         } else {
             holder.addChildNode(template)
         }
-        template.enumerateHierarchy { node, _ in
-            if node.name == "Painting_Frame" { node.isHidden = true }
-        }
-        let wide = GalleryRoomLayout.paperSize * scale
         let wood = order == nil ? woodMaterial : floating(woodMaterial, tinted: true)
-        addEdge(to: holder, paper: portrait ? SIMD2(wide.y, wide.x) : wide, scale: scale, wood: wood)
+        template.enumerateHierarchy { node, _ in
+            guard node.name == "FrameMesh", let geometry = node.geometry?.copy() as? SCNGeometry else { return }
+            geometry.materials = [wood]
+            node.geometry = geometry
+        }
 
         let material = SCNMaterial()
         Self.makeFlatTinted(material)
@@ -342,7 +347,7 @@ final class GalleryRoom {
         material.multiply.contents = Self.color(tint)
         tinted.append(material)
         template.enumerateHierarchy { node, _ in
-            guard node.name == "Painting_Canvas", let geometry = node.geometry?.copy() as? SCNGeometry else { return }
+            guard node.name == "ArtworkMesh", let geometry = node.geometry?.copy() as? SCNGeometry else { return }
             geometry.materials = [material]
             node.geometry = geometry
         }
@@ -394,7 +399,7 @@ final class GalleryRoom {
         }
         guard let box else { return }
 
-        let edge = GalleryRoomLayout.designerEdge * GalleryRoomLayout.edgeShare * GalleryRoomLayout.frameScale * scale
+        let edge = GalleryRoomLayout.frameEdge * GalleryRoomLayout.frameScale * scale
         let wide = GalleryRoomLayout.paperSize * scale + SIMD2(repeating: 2 * edge)
         let tall = SIMD2(wide.y, wide.x)
         let marginLow = -wide / 2 - box.low
@@ -437,29 +442,10 @@ final class GalleryRoom {
         }
     }
 
-    // The designer's wooden edge is thicker than wanted, so the frame is drawn again as four thinner bars of the same wood around the paper.
-    private func addEdge(to holder: SCNNode, paper: SIMD2<Float>, scale: Float, wood: SCNMaterial) {
-        let edge = GalleryRoomLayout.designerEdge * GalleryRoomLayout.edgeShare * GalleryRoomLayout.frameScale * scale
-        let depth = GalleryRoomLayout.frameDepth * scale
-        let bars: [(size: SIMD2<Float>, at: SIMD2<Float>)] = [
-            (SIMD2(paper.x + 2 * edge, edge), SIMD2(0, (paper.y + edge) / 2)),
-            (SIMD2(paper.x + 2 * edge, edge), SIMD2(0, -(paper.y + edge) / 2)),
-            (SIMD2(edge, paper.y), SIMD2(-(paper.x + edge) / 2, 0)),
-            (SIMD2(edge, paper.y), SIMD2((paper.x + edge) / 2, 0)),
-        ]
-        for bar in bars {
-            let box = SCNBox(width: CGFloat(bar.size.x), height: CGFloat(bar.size.y), length: CGFloat(depth), chamferRadius: 0)
-            box.materials = [wood]
-            let node = SCNNode(geometry: box)
-            node.simdPosition = SIMD3(bar.at.x, bar.at.y, depth / 2)
-            holder.addChildNode(node)
-        }
-    }
-
     private static func wood(of template: SCNNode) -> SCNMaterial {
         var found: SCNMaterial?
         template.enumerateHierarchy { node, _ in
-            if node.name == "Painting_Frame", found == nil, let material = node.geometry?.materials.first { found = material }
+            if node.name == "FrameMesh", found == nil, let material = node.geometry?.materials.first { found = material }
         }
         return (found?.copy() as? SCNMaterial) ?? SCNMaterial()
     }
@@ -474,17 +460,23 @@ final class GalleryRoom {
         UIColor(red: c.x, green: c.y, blue: c.z, alpha: 1)
     }
 
-    // The frame template comes in with its shadow and wood made for a lit room; the shadow is a soft see-through picture that must not be lit, and it is shrunk so it hugs the frame.
-    private func prepareFrame() {
-        frameTemplate.enumerateHierarchy { node, _ in
-            guard node.name == "Painting_Shadow" else { return }
-            node.castsShadow = false
-            if node.geometry != nil { node.simdScale *= Self.shadowShrink }
-            node.geometry?.materials.forEach { material in
-                material.lightingModel = .constant
-                material.writesToDepthBuffer = false
-            }
-        }
+    // The designer's frame has no shadow, so a soft see-through picture is hung behind it: not lit, a little smaller than drawn so it hugs the frame, and lower than the frame so it falls below it.
+    private func prepareFrame(shadow: UIImage?) {
+        guard let shadow else { return }
+        let size = Self.shadowSize * Self.shadowShrink
+        let material = SCNMaterial()
+        material.diffuse.contents = shadow
+        material.lightingModel = .constant
+        material.writesToDepthBuffer = false
+        material.isDoubleSided = true
+        let plane = SCNPlane(width: CGFloat(size.x), height: CGFloat(size.y))
+        plane.materials = [material]
+        let node = SCNNode(geometry: plane)
+        node.name = "Painting_Shadow"
+        node.castsShadow = false
+        node.simdEulerAngles = SIMD3(.pi / 2, 0, 0)
+        node.simdPosition = SIMD3(0, -Self.shadowGap, -Self.shadowDrop * Self.shadowShrink)
+        frameTemplate.addChildNode(node)
     }
 
     // Loads the pictures of the paintings in the rooms next to the one in view and lets go of the rest, so many paintings stay light on memory.

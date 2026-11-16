@@ -23,14 +23,13 @@ nonisolated enum GalleryRoomLayout {
     static let cameraLocalX: Float = 3.6
     static let horizontalFOV: Double = 57.2
 
-    // The designer's 16:10 frame is 1.10 by 0.74 m with paper 0.96 by 0.60 m (a 0.07 m wooden edge) and 0.04 deep; it is made bigger to fill the wall like the old treehouse gallery, and its wooden edge is made thinner by `edgeShare`.
-    static let frameScale: Float = 1.8
-    static let designerEdge: Float = 0.07
-    static let edgeShare: Float = 0.25
-    static let paperSize = SIMD2<Float>(0.96, 0.60) * frameScale
-    static let frameSize = (SIMD2<Float>(0.96, 0.60) + SIMD2(repeating: 2 * designerEdge * edgeShare)) * frameScale
+    // The designer's 16:10 frame is 1.7264 by 1.1039 m with paper 1.66 by 1.0375 m (a 0.0332 m wooden edge) and 0.0647 deep, already the size it hangs at.
+    static let frameScale: Float = 1
+    static let frameEdge: Float = 0.0332
+    static let paperSize = SIMD2<Float>(1.66, 1.0375) * frameScale
+    static let frameSize = (SIMD2<Float>(1.66, 1.0375) + SIMD2(repeating: 2 * frameEdge)) * frameScale
     // How far the frame sticks out of the wall.
-    static let frameDepth: Float = 0.04 * frameScale
+    static let frameDepth: Float = 0.06474 * frameScale
 
     // On a squarer iPad the view is taller, and from the usual height its top edge would show above the wall as a black strip, so the camera comes down just enough to keep the top of the view on the wall.
     static func cameraHeight(aspect: Float) -> Float {
