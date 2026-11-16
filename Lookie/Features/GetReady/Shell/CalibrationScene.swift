@@ -9,22 +9,30 @@ import SceneKit
 import UIKit
 import simd
 
-// The 3D layer over the camera picture in calibration: the two animals, the beret on the child's head, the paint bucket with its liquid and the blobs of paint that fly into it. One scene unit is one picture height.
+// The 3D layer over the camera picture in calibration: the two animals, the beret on the child's head, the paint bucket with its liquid and the paint that streams into it, grown with the same paint texture as the canvas. One scene unit is one picture height.
 final class CalibrationScene {
     let scene = SCNScene()
     let cameraNode = SCNNode()
 
-    private struct Blob {
-        let node: SCNNode
+    // One drop of paint on its way from an animal to the bucket; its path is stamped as wet paint.
+    private struct Drop {
         var age: Float = .infinity
         var from = SIMD2<Float>.zero
+        var last: SIMD2<Float>?
     }
 
-    private static let blobLife: Float = 0.6
-    private static let blobsPerAnimal = 24
-    private static let blobsPerSecond: Float = 20
+    private static let dropLife: Float = 0.6
+    private static let dropsPerAnimal = 24
+    private static let dropsPerSecond: Float = 20
+    private static let dropRadius: Float = 0.035
+    private static let paintResolution = 768
+    private static let paintCleanAfter: Float = 1
     private static let animalScale: Float = 0.3
     private static let bucketScale: Float = 0.27
+    private static let bucketRimHeight: Float = 0.9 * 0.27 * 0.94
+    // How far the bucket reaches from its base on a side and below it, in picture heights; the page uses these to keep it off the screen edge.
+    static let bucketHalfWidth: Float = 0.17
+    static let bucketFootDrop: Float = 0.04
     private static let beretWidth: Float = 2.1
     // A negative tilt lifts the front edge of the beret, so its top faces a little upward.
     private static let beretTilt: Float = -0.12
@@ -37,8 +45,13 @@ final class CalibrationScene {
     private let liquid = SCNCone(topRadius: 0.4, bottomRadius: 0.4, height: 0.01)
     private let liquidMaterial = Toybox.balloon(.zero, wobble: 0.004, speed: 4)
     private var animals: [Critter] = []
-    private var blobs: [[Blob]] = []
+    private var drops: [[Drop]] = []
     private var spawnClock: [Float] = []
+    private var paintLayer: PaintLayer?
+    private var paintAspect: Float = 0
+    private var dropCount: Float = 0
+    private var idleTime: Float = 0
+    private var hasPaint = false
     private var hatSpot: SIMD2<Float>?
 
     init() {
@@ -78,18 +91,24 @@ final class CalibrationScene {
         buildBucket()
     }
 
-    // Moves everything one frame: `head` and `shoulderWidth` are in picture terms (0 to 1), the animals and the fill come from the calibration flow.
-    func update(dt: Float, aspect: Float, step: CalibrationStep, critters: [CalibrationCritter],
-                fill: PaintBucketFill, head: SIMD2<Float>?, shoulderWidth: Float) {
+    // Moves everything one frame: `head`, `shoulderWidth` and `bucketBase` are in picture terms (0 to 1, y down), the animals and the fill come from the calibration flow.
+    func update(dt: Float, aspect: Float, step: CalibrationStep, critters: [CalibrationCritter], fill: PaintBucketFill,
+                head: SIMD2<Float>?, shoulderWidth: Float, bucketBase: SIMD2<Float>) {
+        ensurePaintLayer(aspect: aspect)
         syncAnimals(with: critters, aspect: aspect)
         placeHat(step: step, head: head, shoulderWidth: shoulderWidth, aspect: aspect, dt: dt)
-        placeBucket(step: step, fill: fill, aspect: aspect)
+        placeBucket(step: step, fill: fill, base: bucketBase, aspect: aspect)
+        let mouth = bucketBase - SIMD2(0, Self.bucketRimHeight)
+        var anyPouring = false
         for (i, animal) in animals.enumerated() {
             let spot = CalibrationSpace.scenePoint(critters[i].position, aspect: aspect)
             let pouring = step == .filling && critters[i].isPouring
+            anyPouring = anyPouring || pouring
             animal.update(dt: dt, target: SIMD3(spot.x, spot.y, 0), visible: step.showsAnimals, painting: pouring, beatPulse: 0)
-            flowPaint(from: i, critter: critters[i], pouring: pouring, aspect: aspect, dt: dt)
+            flowPaint(from: i, critter: critters[i], pouring: pouring, mouth: mouth, aspect: aspect, dt: dt)
         }
+        cleanPaint(anyPouring: anyPouring, dt: dt)
+        paintLayer?.update(dt: dt)
     }
 
     // MARK: Parts
@@ -141,9 +160,9 @@ final class CalibrationScene {
         hatNode.isHidden = false
     }
 
-    private func placeBucket(step: CalibrationStep, fill: PaintBucketFill, aspect: Float) {
+    private func placeBucket(step: CalibrationStep, fill: PaintBucketFill, base uv: SIMD2<Float>, aspect: Float) {
         bucketNode.isHidden = !step.showsBucket
-        let base = CalibrationSpace.scenePoint(CalibrationLayout.bucketBase, aspect: aspect)
+        let base = CalibrationSpace.scenePoint(uv, aspect: aspect)
         bucketNode.simdPosition = SIMD3(base.x, base.y, 0.2)
         let height = fill.level * Self.liquidTop
         liquidNode.isHidden = fill.level <= 0.001
@@ -158,11 +177,21 @@ final class CalibrationScene {
         liquidMaterial.emission.intensity = 0.5
     }
 
+    // The paint layer is the canvas's own (same shader and grown paint texture), laid over the picture just behind the animals.
+    private func ensurePaintLayer(aspect: Float) {
+        guard abs(aspect - paintAspect) > 0.005 else { return }
+        paintLayer?.node.removeFromParentNode()
+        let layer = PaintLayer(center: .zero, size: SIMD2(aspect, 1), z: -0.1, pixelsAcross: Self.paintResolution)
+        scene.rootNode.addChildNode(layer.node)
+        paintLayer = layer.isAvailable ? layer : nil
+        paintAspect = aspect
+        hasPaint = false
+    }
+
     // One animal for each critter the flow has; a new pair replaces the old one.
     private func syncAnimals(with critters: [CalibrationCritter], aspect: Float) {
         guard animals.map(\.kind) != critters.map(\.kind) else { return }
         animals.forEach { $0.root.removeFromParentNode() }
-        blobs.flatMap { $0 }.forEach { $0.node.removeFromParentNode() }
         animals = critters.map { critter in
             let spot = CalibrationSpace.scenePoint(critter.position, aspect: aspect)
             let animal = critter.kind.make(at: SIMD3(spot.x, spot.y, 0))
@@ -170,46 +199,54 @@ final class CalibrationScene {
             scene.rootNode.addChildNode(animal.root)
             return animal
         }
-        blobs = critters.map { critter in
-            let material = Toybox.balloon(critter.kind.signatureColor, wobble: 0, speed: 1)
-            return (0..<Self.blobsPerAnimal).map { _ in
-                let node = SCNNode(geometry: SCNSphere(radius: 0.012))
-                node.geometry?.firstMaterial = material
-                node.isHidden = true
-                scene.rootNode.addChildNode(node)
-                return Blob(node: node)
-            }
-        }
+        drops = critters.map { _ in Array(repeating: Drop(), count: Self.dropsPerAnimal) }
         spawnClock = Array(repeating: 0, count: critters.count)
+        paintLayer?.clear()
+        hasPaint = false
     }
 
-    // Blobs of the animal's colour leave it at a steady rate while it pours and arc into the bucket.
-    private func flowPaint(from index: Int, critter: CalibrationCritter, pouring: Bool, aspect: Float, dt: Float) {
+    // Drops of the animal's paint leave it at a steady rate while it pours and arc into the bucket; each one lays wet paint along its path.
+    private func flowPaint(from index: Int, critter: CalibrationCritter, pouring: Bool, mouth: SIMD2<Float>, aspect: Float, dt: Float) {
         if pouring {
             spawnClock[index] += dt
-            while spawnClock[index] >= 1 / Self.blobsPerSecond {
-                spawnClock[index] -= 1 / Self.blobsPerSecond
-                if let free = blobs[index].firstIndex(where: { $0.age >= Self.blobLife }) {
-                    blobs[index][free].age = 0
-                    blobs[index][free].from = critter.position
+            while spawnClock[index] >= 1 / Self.dropsPerSecond {
+                spawnClock[index] -= 1 / Self.dropsPerSecond
+                if let free = drops[index].firstIndex(where: { $0.age >= Self.dropLife }) {
+                    drops[index][free].age = 0
+                    drops[index][free].from = critter.position
+                    drops[index][free].last = nil
                 }
             }
         } else {
             spawnClock[index] = 0
         }
-        for j in blobs[index].indices {
-            blobs[index][j].age += dt
-            let t = blobs[index][j].age / Self.blobLife
-            let node = blobs[index][j].node
-            guard t < 1 else {
-                node.isHidden = true
-                continue
-            }
-            let uv = PourArc.point(from: blobs[index][j].from, to: CalibrationLayout.bucketMouth, t: t, lift: 0.12)
+        guard let paintLayer else { return }
+        for j in drops[index].indices {
+            drops[index][j].age += dt
+            let t = drops[index][j].age / Self.dropLife
+            guard t < 1 else { continue }
+            let uv = PourArc.point(from: drops[index][j].from, to: mouth, t: t, lift: 0.12)
             let spot = CalibrationSpace.scenePoint(uv, aspect: aspect)
-            node.simdPosition = SIMD3(spot.x, spot.y, 0.3)
-            node.simdScale = SIMD3(repeating: 1 - 0.4 * t)
-            node.isHidden = false
+            let before = drops[index][j].last.map { CalibrationSpace.scenePoint($0, aspect: aspect) } ?? spot
+            dropCount += 1
+            paintLayer.stamp(from: before, to: spot, radius: Self.dropRadius * (1 - 0.3 * t), color: critter.kind.signatureColor,
+                             speed: 1, seed: Float(index) * 13.7 + dropCount * 2.3, style: .wash,
+                             strokeSeed: Float(index) * 13.7, ncaModel: critter.kind.colorIndex)
+            drops[index][j].last = uv
+            hasPaint = true
+        }
+    }
+
+    // Wet paint stays where it lands, so once nobody pours for a moment the layer is wiped and the picture is clean again.
+    private func cleanPaint(anyPouring: Bool, dt: Float) {
+        if anyPouring {
+            idleTime = 0
+        } else {
+            idleTime += dt
+            if hasPaint && idleTime > Self.paintCleanAfter {
+                paintLayer?.clear()
+                hasPaint = false
+            }
         }
     }
 }

@@ -17,6 +17,7 @@ struct GetReadyView: View {
     @State private var eyeOpen = false
     @State private var scene3D = CalibrationScene()
     @State private var driver = FrameDriver()
+    @State private var screenSize = CGSize(width: 1561, height: 1100)
 
     @Environment(\.openURL) private var openURL
     @Environment(\.scenePhase) private var scenePhase
@@ -48,6 +49,7 @@ struct GetReadyView: View {
                         .frame(maxWidth: .infinity, alignment: .topTrailing)
                 }
             }
+            .onChange(of: proxy.size, initial: true) { _, size in screenSize = size }
         }
         .ignoresSafeArea()
         .onAppear {
@@ -82,10 +84,21 @@ struct GetReadyView: View {
 
     // MARK: Camera
 
+    // Where the bucket stands on the camera picture: the same 28-point gap from the screen's right and bottom edges that the body figure keeps on the left.
+    private var bucketBase: SIMD2<Float> {
+        let size = screenSize
+        let fill = ImageFill.rect(imageAspect: stage.aspect, in: size)
+        let gap = 28 * size.width / 1561
+        let x = size.width - gap - CGFloat(CalibrationScene.bucketHalfWidth) * fill.height
+        let y = size.height - gap - CGFloat(CalibrationScene.bucketFootDrop) * fill.height
+        return SIMD2(Float((x - fill.minX) / fill.width), Float((y - fill.minY) / fill.height))
+    }
+
     private func tick(dt: Float) {
         let body = stage.bodyFrame
         scene3D.update(dt: dt, aspect: Float(stage.aspect), step: stage.step, critters: stage.critters, fill: stage.fill,
-                       head: body?[.nose]?.location, shoulderWidth: body?.shoulders?.width ?? Float(SkeletonOutline.shoulderFraction))
+                       head: body?[.nose]?.location, shoulderWidth: body?.shoulders?.width ?? Float(SkeletonOutline.shoulderFraction),
+                       bucketBase: bucketBase)
     }
 
     // The small upper-body figure in the bottom-left corner stays on screen and keeps showing what the iPad sees.

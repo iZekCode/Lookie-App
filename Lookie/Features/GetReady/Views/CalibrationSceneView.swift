@@ -51,7 +51,7 @@ private struct CalibrationScenePreview: View {
                     .onAppear {
                         for _ in 0..<120 {
                             calibration.update(dt: 1.0 / 60, aspect: 1.43, step: .filling, critters: [ladybug, butterfly],
-                                               fill: fill, head: SIMD2(0.5, 0.33), shoulderWidth: 0.17)
+                                               fill: fill, head: SIMD2(0.5, 0.33), shoulderWidth: 0.17, bucketBase: SIMD2(0.8, 0.9))
                         }
                     }
             }
