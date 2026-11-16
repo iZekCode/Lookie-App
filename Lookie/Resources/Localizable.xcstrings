@@ -1979,23 +1979,6 @@
         }
       }
     },
-    "Geser ke tengah" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Move to the middle"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Geser ke tengah"
-          }
-        }
-      }
-    },
     "Gurita" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2570,6 +2553,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kanan %@"
+          }
+        }
+      }
+    },
+    "Ke tengah sedikit ya" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A little to the middle, please"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ke tengah sedikit ya"
           }
         }
       }
@@ -4427,7 +4427,7 @@
         }
       }
     },
-    "Mendekat sedikit" : {
+    "Maju sedikit" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
@@ -4439,24 +4439,24 @@
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mendekat sedikit"
+            "value" : "Maju sedikit"
           }
         }
       }
     },
-    "Menjauh sedikit" : {
+    "Mundur sedikit" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Move back a little"
+            "value" : "Step back a little"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Menjauh sedikit"
+            "value" : "Mundur sedikit"
           }
         }
       }

@@ -26,9 +26,13 @@ struct DistanceHintTests {
         }
     }
 
+    @Test func offCenterAsksToMoveToTheMiddle() {
+        #expect(DistanceHint(.offCenter).text == "Ke tengah sedikit ya")
+    }
+
     @Test func tooCloseAsksToStepBackAndTooFarToComeCloser() {
-        #expect(DistanceHint(.tooClose).text == "Menjauh sedikit")
-        #expect(DistanceHint(.tooFar).text == "Mendekat sedikit")
+        #expect(DistanceHint(.tooClose).text == "Mundur sedikit")
+        #expect(DistanceHint(.tooFar).text == "Maju sedikit")
     }
 
     @Test func ringIsEmptyOutsideTheBand() {

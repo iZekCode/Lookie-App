@@ -19,11 +19,11 @@ nonisolated struct DistanceHint: Equatable, Sendable {
         case .noPerson:
             self.init(symbol: "person.fill.questionmark", text: "Posisikan dirimu di depan kamera", progress: 0, isInBand: false)
         case .tooFar:
-            self.init(symbol: "arrow.down.right.and.arrow.up.left", text: "Mendekat sedikit", progress: 0, isInBand: false)
+            self.init(symbol: "arrow.down.right.and.arrow.up.left", text: "Maju sedikit", progress: 0, isInBand: false)
         case .tooClose:
-            self.init(symbol: "arrow.up.left.and.arrow.down.right", text: "Menjauh sedikit", progress: 0, isInBand: false)
+            self.init(symbol: "arrow.up.left.and.arrow.down.right", text: "Mundur sedikit", progress: 0, isInBand: false)
         case .offCenter:
-            self.init(symbol: "arrow.left.and.right", text: "Geser ke tengah", progress: 0, isInBand: false)
+            self.init(symbol: "arrow.left.and.right", text: "Ke tengah sedikit ya", progress: 0, isInBand: false)
         case .holding(let progress):
             self.init(symbol: "checkmark.circle.fill", text: "Bagus sekali, tahan sebentar ya",
                       progress: min(max(progress, 0), 1), isInBand: true)
