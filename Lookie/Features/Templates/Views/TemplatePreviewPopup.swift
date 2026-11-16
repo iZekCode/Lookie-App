@@ -7,48 +7,49 @@
 
 import SwiftUI
 
-// A big look at one picture from the grid, with a round wood "close" button and a "Mulai melukis" sign; the page behind is blurred by the page that shows this. Sizes follow the Figma frame, 1561 points wide.
+// A big look at one picture from the grid: the wall goes dim and one frame comes close to the camera, with a glass "close" button and a glass "Mulai melukis" sign. Sizes follow the 1561-point wide screen.
 struct TemplatePreviewPopup: View {
+    let stage: WallStage
     let design: TemplateDesign
     let scale: CGFloat
     let onStart: () -> Void
     let onClose: () -> Void
 
-    private static let frameSize = CGSize(width: 1260, height: 820)
-    private static let borderColor = Color(red: 0.941, green: 0.824, blue: 0.667)
+    private static let depth: Float = 3.2
+    private static let frameScale: Float = 1.18
 
     var body: some View {
-        ZStack {
-            Color.black.opacity(0.25)
-                .contentShape(Rectangle())
-                .onTapGesture(perform: onClose)
-            picture
-            WoodSliceButton(scale: scale, symbol: "xmark", label: "Tutup", action: onClose)
-                .offset(x: 619 * scale, y: -390.5 * scale)
-            PaperButton(title: "Mulai melukis", scale: scale, wide: true, action: onStart)
-                .offset(x: 531 * scale, y: 469 * scale)
+        GeometryReader { proxy in
+            let size = proxy.size
+            let uv = stage.popupRect
+            let rect = CGRect(x: uv.minX * size.width, y: uv.minY * size.height, width: uv.width * size.width, height: uv.height * size.height)
+            ZStack(alignment: .topLeading) {
+                Color.clear
+                    .contentShape(Rectangle())
+                    .onTapGesture(perform: onClose)
+                GlassIconButton(symbol: "xmark", label: "Tutup", action: onClose)
+                    .position(x: rect.maxX, y: rect.minY)
+                GlassButton(title: "Mulai melukis", width: 420 * scale, action: onStart)
+                    .position(x: rect.midX, y: rect.maxY + 130 * scale)
+            }
+            .frame(width: size.width, height: size.height, alignment: .topLeading)
         }
-    }
-
-    private var picture: some View {
-        let border = 12 * scale
-        return TemplateSketchView(design: design)
-            .padding(36 * scale)
-            .frame(width: Self.frameSize.width * scale, height: Self.frameSize.height * scale)
-            .background(Color.white)
-            .overlay(Rectangle().strokeBorder(Self.borderColor, lineWidth: border))
-            .shadow(color: .black.opacity(0.25), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(LocalizedStringKey(design.title))
+        .accessibilityElement(children: .contain)
+        .onAppear {
+            stage.dim(0.55)
+            stage.showPopup(WallFrame(id: "popup", center: [0, stage.eyeHeight + 0.2], scale: Self.frameScale, shape: .landscape),
+                            depth: Self.depth)
+            stage.setPopupPaper(SketchTexture.image(for: design))
+        }
+        .onDisappear {
+            stage.showPopup(nil)
+            stage.dim(nil)
+        }
     }
 }
 
 #Preview(traits: .landscapeLeft) {
-    GeometryReader { proxy in
-        ZStack {
-            WallBackdrop(size: proxy.size, showsFloor: false).blur(radius: 5.4)
-            TemplatePreviewPopup(design: TemplateCatalog.all[0], scale: proxy.size.width / 1561, onStart: {}, onClose: {})
-        }
+    WallBackground(clock: RoomClock(), loader: AppServices.shared.galleryRoom) { stage in
+        TemplatePreviewPopup(stage: stage, design: TemplateCatalog.all[0], scale: 1, onStart: {}, onClose: {})
     }
-    .ignoresSafeArea()
 }

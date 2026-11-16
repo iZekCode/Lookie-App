@@ -7,20 +7,24 @@
 
 import SwiftUI
 
-// One painting like the review page: it hangs in its frame on a springy sheet to grab with a fist or a finger; the arrow always shows and goes back to where the child came from, and so does "Hapus", which asks on the wooden yes or no board before removing it.
+// One painting like the review page: it hangs in its frame on a springy sheet to grab with a fist or a finger; the arrow always shows and goes back to where the child came from, and so does "Hapus", which asks on the glass yes or no panel before removing it.
 struct PaintingView: View {
     let router: AppRouter
     let origin: ViewOrigin
     let camera: CameraStage
+    let clock: RoomClock
+    let loader: GalleryRoomLoader
 
     @State private var stage: PaintingStage
     @State private var audio: GrooveEngine
 
     init(router: AppRouter, repository: any GalleryRepository, layers: (any PaintingLayerStore)? = nil,
-         camera: CameraStage, id: Painting.ID, origin: ViewOrigin) {
+         camera: CameraStage, clock: RoomClock, loader: GalleryRoomLoader, id: Painting.ID, origin: ViewOrigin) {
         self.router = router
         self.origin = origin
         self.camera = camera
+        self.clock = clock
+        self.loader = loader
         let audio = GrooveEngine()
         _audio = State(initialValue: audio)
         _stage = State(initialValue: PaintingStage(id: id, repository: repository, layers: layers, audio: audio,
@@ -43,7 +47,7 @@ struct PaintingView: View {
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 }
                 if stage.page.isAsking {
-                    SignDialog(title: "Hapus lukisan ini?", confirm: {
+                    GlassDialog(title: "Hapus lukisan ini?", confirm: {
                         Task {
                             if await stage.confirmRemoval() { router.go(Flow.afterRemoval(origin)) }
                         }
@@ -63,7 +67,7 @@ struct PaintingView: View {
 
     @ViewBuilder private var content: some View {
         if let review = stage.review {
-            ReviewView(stage: review, relay: camera.hands, audio: audio, showsSave: false,
+            ReviewView(stage: review, relay: camera.hands, audio: audio, clock: clock, loader: loader, showsSave: false,
                        removeIsDisabled: stage.page.isBusy, askToRemove: stage.askToRemove)
         } else {
             ZStack {
@@ -90,7 +94,7 @@ struct PaintingView: View {
 }
 
 #Preview(traits: .landscapeLeft) {
-    PaintingView(router: AppRouter(), repository: PreviewPainting(), camera: AppServices.shared.camera, id: UUID(),
+    PaintingView(router: AppRouter(), repository: PreviewPainting(), camera: AppServices.shared.camera, clock: RoomClock(), loader: AppServices.shared.galleryRoom, id: UUID(),
                  origin: .gallery2D)
 }
 

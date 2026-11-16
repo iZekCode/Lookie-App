@@ -11,6 +11,8 @@ import SwiftUI
 struct GetReadyView: View {
     let router: AppRouter
     let templateID: String?
+    let clock: RoomClock
+    let loader: GalleryRoomLoader
     @State private var stage: GetReadyStage
     @State private var eyeOpen = false
 
@@ -19,9 +21,12 @@ struct GetReadyView: View {
 
     private static let brushColors: [Color] = [Color(red: 0.2, green: 0.55, blue: 0.95), Color(red: 1, green: 0.55, blue: 0.15)]
 
-    init(router: AppRouter, camera: CameraStage, sound: SoundBoard? = nil, templateID: String?) {
+    init(router: AppRouter, camera: CameraStage, sound: SoundBoard? = nil, templateID: String?,
+         clock: RoomClock, loader: GalleryRoomLoader) {
         self.router = router
         self.templateID = templateID
+        self.clock = clock
+        self.loader = loader
         _stage = State(initialValue: GetReadyStage(camera: camera, onCue: { _ in sound?.tap() }) {
             router.go(Flow.ready(templateID: templateID))
         })
@@ -33,13 +38,14 @@ struct GetReadyView: View {
             ZStack(alignment: .topLeading) {
                 Color.black
                 content(scale: scale, size: proxy.size)
-                WoodBackButton(scale: scale) { router.go(Flow.paint) }
+                GlassIconButton(symbol: "chevron.backward", label: "Kembali") { router.go(Flow.paint) }
                     .padding(.leading, 28 * scale)
                     .padding(.top, 24 * scale)
                 if stage.mode != .denied && stage.mode != .unavailable {
-                    PaperButton(title: "Lewati", scale: scale, action: stage.skip)
-                        .padding(.leading, 1247 * scale)
-                        .padding(.top, 39 * scale)
+                    GlassButton(title: "Lewati", width: 240 * scale, action: stage.skip)
+                        .padding(.trailing, 28 * scale)
+                        .padding(.top, 24 * scale)
+                        .frame(maxWidth: .infinity, alignment: .topTrailing)
                 }
             }
         }
@@ -57,9 +63,10 @@ struct GetReadyView: View {
     @ViewBuilder private func content(scale: CGFloat, size: CGSize) -> some View {
         let mode = stage.mode
         if mode == .denied || mode == .unavailable {
-            ZStack {
-                WallBackdrop(size: size, dim: 0.5)
+            WallBackground(clock: clock, loader: loader) { wall in
                 CameraNoticeView(mode: mode, scale: scale, openSettings: openSettings, carryOn: stage.skip)
+                    .frame(width: size.width, height: size.height)
+                    .onAppear { wall.show([]) }
             }
             .frame(width: size.width, height: size.height)
         } else {
@@ -151,16 +158,16 @@ struct GetReadyView: View {
 
     // The paper note at the bottom with one short sentence for the child.
     private func note(_ text: LocalizedStringKey, scale: CGFloat, size: CGSize) -> some View {
-        ZStack {
-            Image("noteSign").resizable().frame(width: 1106 * scale, height: 137 * scale)
-            Text(text)
-                .font(Theme.signFont(size: Theme.FontSize.title * scale))
-                .foregroundStyle(Theme.signInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-                .frame(width: 1020 * scale)
-        }
-        .frame(width: 1106 * scale, height: 137 * scale)
+        Text(text)
+            .font(Theme.signFont(size: Theme.FontSize.title * scale))
+            .foregroundStyle(.black)
+            .boldened(.black, by: 1.2 * scale)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .padding(.horizontal, 60 * scale)
+            .padding(.vertical, 28 * scale)
+            .frame(maxWidth: 1106 * scale)
+            .glassSurface(in: Capsule())
         .position(x: size.width / 2, y: size.height - 95 * scale)
         .animation(nil, value: text)
         .accessibilityElement(children: .ignore)
@@ -186,5 +193,6 @@ struct GetReadyView: View {
 
 #Preview(traits: .landscapeLeft) {
     GetReadyView(router: AppRouter(route: .instruction(templateID: nil)),
-                 camera: CameraStage(source: PoseTracker()), templateID: nil)
+                 camera: CameraStage(source: PoseTracker()), templateID: nil,
+                 clock: RoomClock(), loader: AppServices.shared.galleryRoom)
 }

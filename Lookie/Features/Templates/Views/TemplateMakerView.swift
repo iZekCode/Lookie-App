@@ -9,7 +9,7 @@ import SwiftUI
 import PhotosUI
 import UIKit
 
-// The "Buat Sendiri" step of the picker: pick a photo, take one, or say what to draw; the new picture comes back in the gallery frame, ready to paint. Sizes follow the 1561-point Figma frame.
+// The "Buat Sendiri" step of the picker: pick a photo, take one, or say what to draw; the new picture comes back in a frame on the wall, ready to paint. Sizes follow the 1561-point wide screen.
 struct TemplateMakerView: View {
     enum Stage: Equatable {
         case source
@@ -21,6 +21,7 @@ struct TemplateMakerView: View {
         case failed(String)
     }
 
+    let wall: WallStage
     let scale: CGFloat
     let generator: any TemplateGenerator
     let library: TemplateLibrary
@@ -33,8 +34,9 @@ struct TemplateMakerView: View {
     @State private var showsCamera = false
     @State private var job: Task<Void, Never>?
 
-    init(scale: CGFloat, generator: any TemplateGenerator, library: TemplateLibrary,
+    init(wall: WallStage, scale: CGFloat, generator: any TemplateGenerator, library: TemplateLibrary,
          onStart: @escaping (TemplateDesign) -> Void, stage: Stage = .source) {
+        self.wall = wall
         self.scale = scale
         self.generator = generator
         self.library = library
@@ -43,19 +45,20 @@ struct TemplateMakerView: View {
     }
 
     var body: some View {
-        ZStack {
-            switch stage {
-            case .source: sources
-            case .photo: photoStep
-            case .idea: ideaStep
-            case .working: working
-            case .done(let template): result(template)
-            case .limit: message("Hari ini sudah cukup. Besok lagi ya!", detail: nil)
-            case .failed(let reason): message("Belum berhasil. Coba lagi ya!", detail: reason)
+        GeometryReader { proxy in
+            ZStack(alignment: .topLeading) {
+                switch stage {
+                case .source: sources(proxy.size)
+                case .photo: photoStep(proxy.size)
+                case .idea: ideaStep(proxy.size)
+                case .working: working(proxy.size)
+                case .done(let template): result(template, proxy.size)
+                case .limit: message("Hari ini sudah cukup. Besok lagi ya!", detail: nil, proxy.size)
+                case .failed(let reason): message("Belum berhasil. Coba lagi ya!", detail: reason, proxy.size)
+                }
             }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .padding(.top, 170 * scale)
         .animation(.easeInOut(duration: 0.25), value: stage)
         .fullScreenCover(isPresented: $showsCamera) {
             TemplateMakerCamera { image in
@@ -71,99 +74,140 @@ struct TemplateMakerView: View {
                 pickerItem = nil
             }
         }
+        .onAppear(perform: hangFrames)
+        .onChange(of: stage) { _, _ in hangFrames() }
         .onDisappear { job?.cancel() }
+    }
+
+    // Hangs the frames this step needs and puts its picture on the paper.
+    private func hangFrames() {
+        switch stage {
+        case .source:
+            wall.show(TemplateMakerLayout.sources)
+        case .photo:
+            wall.show([TemplateMakerLayout.beside])
+            if let photo { wall.setPaper(id: "big", image: SketchTexture.photoCard(photo)) }
+        case .idea:
+            wall.show([])
+        case .working, .limit, .failed:
+            wall.show([TemplateMakerLayout.centered])
+        case .done(let template):
+            wall.show([TemplateMakerLayout.centered])
+            if let design = TemplateDesign(custom: template) { wall.setPaper(id: "big", image: SketchTexture.image(for: design)) }
+        }
+    }
+
+    // MARK: Where things are
+
+    private func pixels(_ id: String, _ size: CGSize) -> CGRect {
+        let uv = wall.rect(of: id)
+        return CGRect(x: uv.minX * size.width, y: uv.minY * size.height, width: uv.width * size.width, height: uv.height * size.height)
+    }
+
+    private func at(_ x: Float, _ y: Float, _ size: CGSize) -> CGPoint {
+        let uv = wall.point(x: x, y: y)
+        return CGPoint(x: uv.x * size.width, y: uv.y * size.height)
+    }
+
+    // Where the buttons under the big centred frame sit, a little below its bottom edge.
+    private func underFrame(_ x: Float, _ size: CGSize) -> CGPoint {
+        let frame = TemplateMakerLayout.centered
+        return at(x, frame.center.y - frame.size.y / 2 - 0.55, size)
+    }
+
+    private func black(_ text: LocalizedStringKey, size: CGFloat) -> some View {
+        Text(text)
+            .font(Theme.signFont(size: size))
+            .foregroundStyle(.black)
+            .boldened(.black, by: 1.2 * scale)
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .minimumScaleFactor(0.5)
     }
 
     // MARK: Choose where the picture comes from
 
-    private var sources: some View {
-        HStack(spacing: 60 * scale) {
+    private func sources(_ size: CGSize) -> some View {
+        ZStack(alignment: .topLeading) {
             PhotosPicker(selection: $pickerItem, matching: .images) {
-                slice(symbol: "photo.on.rectangle.angled", title: "Foto")
+                sourceLabel("photo", symbol: "photo.on.rectangle.angled", title: "Foto", size: size)
             }
             .buttonStyle(.tapSound)
             .accessibilityLabel("Foto")
-            Button { showsCamera = true } label: { slice(symbol: "camera.fill", title: "Kamera") }
+            .position(center("photo", size))
+            Button { showsCamera = true } label: { sourceLabel("camera", symbol: "camera.fill", title: "Kamera", size: size) }
                 .buttonStyle(.tapSound)
                 .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
                 .opacity(UIImagePickerController.isSourceTypeAvailable(.camera) ? 1 : 0.5)
                 .accessibilityLabel("Kamera")
-            Button { stage = .idea } label: { slice(symbol: "text.bubble.fill", title: "Cerita") }
+                .position(center("camera", size))
+            Button { stage = .idea } label: { sourceLabel("idea", symbol: "text.bubble.fill", title: "Cerita", size: size) }
                 .buttonStyle(.tapSound)
                 .accessibilityLabel("Cerita")
+                .position(center("idea", size))
         }
     }
 
-    private func slice(symbol: String, title: LocalizedStringKey) -> some View {
-        ZStack {
-            Image("woodSliceFree").resizable().frame(width: 400 * scale, height: 503 * scale)
-            VStack(spacing: 30 * scale) {
-                Image(systemName: symbol)
-                    .font(.system(size: 150 * scale, weight: .bold))
-                    .foregroundStyle(Theme.signInk)
-                Text(title)
-                    .font(Theme.signFont(size: Theme.FontSize.title * scale))
-                    .foregroundStyle(Theme.signInk)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-            }
-            .offset(y: -10 * scale)
+    private func center(_ id: String, _ size: CGSize) -> CGPoint {
+        let rect = pixels(id, size)
+        return CGPoint(x: rect.midX, y: rect.midY)
+    }
+
+    private func sourceLabel(_ id: String, symbol: String, title: LocalizedStringKey, size: CGSize) -> some View {
+        let rect = pixels(id, size)
+        return VStack(spacing: rect.width * 0.1) {
+            Image(systemName: symbol)
+                .font(.system(size: rect.width * 0.42, weight: .bold))
+                .foregroundStyle(.black)
+            black(title, size: Theme.FontSize.title * scale)
         }
+        .frame(width: rect.width, height: rect.height)
         .contentShape(Rectangle())
     }
 
     // MARK: Photo or idea
 
-    private var photoStep: some View {
-        HStack(alignment: .center, spacing: 60 * scale) {
-            FigureFrame(width: 720 * scale) {
-                if let photo {
-                    Image(decorative: photo, scale: 1).resizable().scaledToFit()
-                }
-            }
-            .compositingGroup()
-            .shadow(color: .black.opacity(0.25), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
-            VStack(alignment: .leading, spacing: 28 * scale) {
-                Text("Ini gambar apa?")
-                    .font(Theme.signFont(size: Theme.FontSize.title * scale))
-                    .foregroundStyle(.white)
-                paper(placeholder: "Boleh dikosongkan", width: 560, height: 200)
-                HStack(spacing: 24 * scale) {
-                    PaperButton(title: "Ganti", scale: scale) { photo = nil; stage = .source }
-                    PaperButton(title: "Buat", scale: scale) { make() }
-                }
+    private func photoStep(_ size: CGSize) -> some View {
+        VStack(alignment: .leading, spacing: 28 * scale) {
+            black("Ini gambar apa?", size: Theme.FontSize.title * scale)
+            GlassTextField(prompt: "Boleh dikosongkan", text: $words, scale: scale)
+            HStack(spacing: 24 * scale) {
+                GlassButton(title: "Ganti", width: 250 * scale) { photo = nil; stage = .source }
+                GlassButton(title: "Buat", width: 250 * scale) { make() }
             }
         }
+        .padding(40 * scale)
+        .frame(width: 640 * scale)
+        .glassPanel(cornerRadius: 48 * scale)
+        .position(x: size.width * 0.78, y: size.height * 0.46)
     }
 
-    private var ideaStep: some View {
-        VStack(spacing: 36 * scale) {
-            Text("Mau gambar apa?")
-                .font(Theme.signFont(size: Theme.FontSize.display * scale))
-                .foregroundStyle(.white)
-            paper(placeholder: "Kucing tidur, roket, rumah…", width: 1000, height: 220)
-            PaperButton(title: "Buat gambar", scale: scale, wide: true) { make() }
-                .disabled(words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-                .opacity(words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0.5 : 1)
+    private func ideaStep(_ size: CGSize) -> some View {
+        let empty = words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return VStack(spacing: 36 * scale) {
+            black("Mau gambar apa?", size: Theme.FontSize.display * scale)
+            GlassTextField(prompt: "Kucing tidur, roket, rumah…", text: $words, scale: scale)
+            GlassButton(title: "Buat gambar", width: 480 * scale) { make() }
+                .disabled(empty)
+                .opacity(empty ? 0.5 : 1)
         }
-    }
-
-    private func paper(placeholder: LocalizedStringKey, width: CGFloat, height: CGFloat) -> some View {
-        TextField("", text: $words, prompt: Text(placeholder).foregroundStyle(Theme.signInk.opacity(0.45)), axis: .vertical)
-            .font(Theme.signFont(size: Theme.FontSize.body * scale))
-            .foregroundStyle(Theme.signInk)
-            .lineLimit(3...5)
-            .padding(28 * scale)
-            .frame(width: width * scale, height: height * scale, alignment: .topLeading)
-            .background(Theme.sunlight, in: RoundedRectangle(cornerRadius: 18 * scale))
-            .overlay(RoundedRectangle(cornerRadius: 18 * scale).stroke(Theme.signInk.opacity(0.35), lineWidth: 4 * scale))
-            .shadow(color: .black.opacity(0.25), radius: 4 * scale, x: 5 * scale, y: 5 * scale)
+        .padding(48 * scale)
+        .frame(width: 1000 * scale)
+        .glassPanel(cornerRadius: 52 * scale)
+        .position(x: size.width / 2, y: size.height * 0.48)
     }
 
     // MARK: Waiting and the answer
 
-    private var working: some View {
-        FigureFrame(width: 1000 * scale) {
+    private func onPaper<Content: View>(_ size: CGSize, @ViewBuilder _ content: () -> Content) -> some View {
+        let rect = pixels("big", size)
+        return content()
+            .frame(width: rect.width * 0.9, height: rect.height * 0.9)
+            .position(x: rect.midX, y: rect.midY)
+    }
+
+    private func working(_ size: CGSize) -> some View {
+        onPaper(size) {
             VStack(spacing: 30 * scale) {
                 TimelineView(.animation) { context in
                     let t = context.date.timeIntervalSinceReferenceDate
@@ -173,59 +217,42 @@ struct TemplateMakerView: View {
                         .rotationEffect(.degrees(sin(t * 3) * 12))
                         .offset(x: cos(t * 2) * 40 * scale)
                 }
-                Text("Sedang menggambar…")
-                    .font(Theme.signFont(size: Theme.FontSize.title * scale))
-                    .foregroundStyle(Theme.signInk)
+                black("Sedang menggambar…", size: Theme.FontSize.title * scale)
             }
         }
-        .compositingGroup()
-        .shadow(color: .black.opacity(0.25), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
         .accessibilityElement(children: .combine)
     }
 
-    private func result(_ template: CustomTemplate) -> some View {
-        let design = TemplateDesign(custom: template)
-        return VStack(spacing: 25 * scale) {
-            FigureFrame(width: 1000 * scale) {
-                if let design { TemplateSketchView(design: design).padding(36 * scale) }
-            }
-            .compositingGroup()
-            .shadow(color: .black.opacity(0.25), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(template.title)
-            HStack(spacing: 24 * scale) {
-                PaperButton(title: "Ulang", scale: scale) { make() }
-                Spacer(minLength: 0)
-                PaperButton(title: "Mulai melukis", scale: scale, wide: true) { start(template) }
-            }
-            .frame(width: 1000 * scale)
+    private func result(_ template: CustomTemplate, _ size: CGSize) -> some View {
+        ZStack(alignment: .topLeading) {
+            Color.clear
+                .accessibilityElement()
+                .accessibilityLabel(template.title)
+            GlassButton(title: "Ulang", width: 360 * scale) { make() }
+                .position(underFrame(-1.3, size))
+            GlassButton(title: "Mulai melukis", width: 420 * scale) { start(template) }
+                .position(underFrame(1.3, size))
         }
     }
 
-    private func message(_ text: LocalizedStringKey, detail: String?) -> some View {
-        VStack(spacing: 25 * scale) {
-            FigureFrame(width: 1000 * scale) {
+    private func message(_ text: LocalizedStringKey, detail: String?, _ size: CGSize) -> some View {
+        ZStack(alignment: .topLeading) {
+            onPaper(size) {
                 VStack(spacing: 20 * scale) {
-                    Text(text)
-                        .font(Theme.signFont(size: Theme.FontSize.title * scale))
-                        .foregroundStyle(Theme.signInk)
+                    black(text, size: Theme.FontSize.title * scale)
                     #if DEBUG
                     if let detail {
-                        Text(detail).font(.caption).foregroundStyle(.secondary).padding(.horizontal, 40 * scale)
+                        Text(detail).font(.caption).foregroundStyle(.black.opacity(0.6)).padding(.horizontal, 40 * scale)
                     }
                     #endif
                 }
             }
-            .compositingGroup()
-            .shadow(color: .black.opacity(0.25), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
-            HStack(spacing: 24 * scale) {
-                PaperButton(title: "Ganti", scale: scale) { photo = nil; stage = .source }
-                Spacer(minLength: 0)
-                if detail != nil {
-                    PaperButton(title: "Coba lagi", scale: scale, wide: true) { make() }
-                }
+            GlassButton(title: "Ganti", width: 360 * scale) { photo = nil; stage = .source }
+                .position(underFrame(detail != nil ? -1.3 : 0, size))
+            if detail != nil {
+                GlassButton(title: "Coba lagi", width: 420 * scale) { make() }
+                    .position(underFrame(1.3, size))
             }
-            .frame(width: 1000 * scale)
         }
     }
 
@@ -277,12 +304,9 @@ struct TemplateMakerView: View {
 }
 
 #Preview(traits: .landscapeLeft) {
-    GeometryReader { proxy in
-        ZStack {
-            WallBackdrop(size: proxy.size, showsFloor: false, dim: 0.5)
-            TemplateMakerView(scale: proxy.size.width / 1561, generator: PreviewGenerator(),
-                              library: TemplateLibrary(repository: LocalTemplateStore()), onStart: { _ in })
-        }
+    WallBackground(clock: RoomClock(), loader: AppServices.shared.galleryRoom) { wall in
+        TemplateMakerView(wall: wall, scale: 1, generator: PreviewGenerator(),
+                          library: TemplateLibrary(repository: LocalTemplateStore()), onStart: { _ in })
     }
 }
 

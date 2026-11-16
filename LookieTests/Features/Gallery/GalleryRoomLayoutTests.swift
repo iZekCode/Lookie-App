@@ -114,4 +114,29 @@ struct GalleryRoomLayoutTests {
         #expect(GalleryRoomLayout.cameraHeight(aspect: 1.78) == GalleryRoomLayout.cameraHeight)
         #expect(GalleryRoomLayout.cameraHeight(aspect: 1.33) < GalleryRoomLayout.cameraHeight)
     }
+
+    @Test func aRectAtTheCameraIsCentredLeftToRight() {
+        let rect = GalleryRoomLayout.screenRect(center: [10, 2], size: [1, 1], cameraX: 10, aspect: 1.6)
+        #expect(abs(rect.midX - 0.5) < 0.0001)
+    }
+
+    @Test func aRectAtTheCameraHeightIsCentredTopToBottom() {
+        let rect = GalleryRoomLayout.screenRect(center: [10, GalleryRoomLayout.cameraHeight(aspect: 1.6)], size: [1, 1], cameraX: 10, aspect: 1.6)
+        #expect(abs(rect.midY - 0.5) < 0.0001)
+    }
+
+    @Test func screenFrameIsTheRectOfItsHangPoint() {
+        for place in 0..<9 {
+            let point = GalleryRoomLayout.hangPoint(place: place)
+            let expected = GalleryRoomLayout.screenRect(center: [point.x, point.y], size: GalleryRoomLayout.frameSize,
+                                                        cameraX: 3.6, aspect: 1.6)
+            #expect(GalleryRoomLayout.screenFrame(place: place, cameraX: 3.6, aspect: 1.6) == expected, "\(place)")
+        }
+    }
+
+    @Test func aNearerDepthMakesTheRectBigger() {
+        let far = GalleryRoomLayout.screenRect(center: [3.6, 2], size: [1, 1], cameraX: 3.6, aspect: 1.6)
+        let near = GalleryRoomLayout.screenRect(center: [3.6, 2], size: [1, 1], cameraX: 3.6, aspect: 1.6, depth: 3)
+        #expect(near.width > far.width)
+    }
 }

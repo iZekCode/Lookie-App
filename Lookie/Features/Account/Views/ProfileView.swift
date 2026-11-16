@@ -40,9 +40,9 @@ struct ProfileView: View {
                     .padding(.leading, 28 * scale)
                     .padding(.top, 24 * scale)
             }
-            .signDialog("Keluar dari akun?", isPresented: $confirmSignOut) { signOut(force: false) }
-            .signDialog("Belum tersimpan. Tetap keluar?", isPresented: $confirmForceSignOut) { signOut(force: true) }
-            .signDialog("Hapus akun dan semua lukisan?", isPresented: $confirmDelete) { deleteAccount() }
+            .glassDialog("Keluar dari akun?", isPresented: $confirmSignOut) { signOut(force: false) }
+            .glassDialog("Belum tersimpan. Tetap keluar?", isPresented: $confirmForceSignOut) { signOut(force: true) }
+            .glassDialog("Hapus akun dan semua lukisan?", isPresented: $confirmDelete) { deleteAccount() }
         }
         .ignoresSafeArea()
         .immersive()

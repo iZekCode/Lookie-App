@@ -7,9 +7,9 @@
 
 import SwiftUI
 
-// Second step of the picker: today's star picture big in the gallery's wooden frame with a "Mulai melukis" sign, and the other pictures in a grid below; tapping one of those asks the page to show a preview. Sizes follow the Figma frame, 1561 points wide.
+// Second step of the picker: today's star picture big on the wall with a "Mulai melukis" button, and the other pictures in a grid of frames below; drag up and down to scroll the frames, touch one to preview it. Sizes follow the 1561-point wide screen.
 struct TemplateChooseView: View {
-    let scale: CGFloat
+    let stage: WallStage
     let designs: [TemplateDesign]
     let quest: TemplateDesign
     let onStart: (TemplateDesign) -> Void
@@ -17,89 +17,171 @@ struct TemplateChooseView: View {
     // Opens "Buat Sendiri" from the "+" slot, the first cell of the grid.
     var onCreate: (() -> Void)?
 
+    @Environment(\.onButtonPress) private var onButtonPress
+    @State private var shown: Set<String> = []
+    @State private var dragging = false
+    @State private var lastY: CGFloat = 0
+
+    private var grid: [TemplateDesign] { designs.filter { $0.id != quest.id } }
+
+    private var layout: TemplateWallLayout {
+        TemplateWallLayout(designCount: grid.count, hasCreate: onCreate != nil)
+    }
+
     var body: some View {
-        ScrollView(showsIndicators: false) {
-            VStack(spacing: 0) {
-                Color.clear.frame(height: 165 * scale)
-                hero
-                Text("Coba Template Lainnya")
-                    .font(Theme.signFont(size: Theme.FontSize.title * scale))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 50 * scale, alignment: .leading)
-                    .padding(.top, 40 * scale)
-                    .padding(.bottom, 39 * scale)
-                    .padding(.leading, 108 * scale)
-                grid
+        GeometryReader { proxy in
+            let size = proxy.size
+            let scale = size.width / 1561
+            ZStack(alignment: .topLeading) {
+                scroller(size: size)
+                accessibility(size: size)
+                badge(size: size, scale: scale)
+                GlassButton(title: "Mulai melukis", width: PaperButton.wideSize.width * scale,
+                            height: PaperButton.wideSize.height * scale) { onStart(quest) }
+                    .position(startButton(size: size, scale: scale))
+                gridTitle(size: size, scale: scale)
             }
-            .padding(.bottom, 60 * scale)
+            .frame(width: size.width, height: size.height, alignment: .topLeading)
+            .clipped()
+        }
+        .onAppear {
+            stage.show(layout.cells.map(\.frame), scrollLimit: layout.scrollLimit(visibleHeight: stage.visibleHeight))
+            refreshPictures()
+        }
+        .onChange(of: stage.offset) { _, _ in refreshPictures() }
+    }
+
+    private func at(_ x: Float, _ y: Float, size: CGSize) -> CGPoint {
+        let uv = stage.point(x: x, y: y)
+        return CGPoint(x: uv.x * size.width, y: uv.y * size.height)
+    }
+
+    // The title above the grid starts where the grid does.
+    private func gridTitle(size: CGSize, scale: CGFloat) -> some View {
+        let left = at(layout.gridLabelLeftX, 0, size: size).x
+        return PageTitle(title: "Coba Template Lainnya", scale: scale)
+            .frame(width: size.width, alignment: .leading)
+            .padding(.leading, left)
+            .position(x: (size.width + left) / 2, y: at(0, layout.gridLabelY, size: size).y)
+    }
+
+    // The start button hangs from the right edge of the big picture.
+    private func startButton(size: CGSize, scale: CGFloat) -> CGPoint {
+        CGPoint(x: at(layout.heroButtonRightX, 0, size: size).x - PaperButton.wideSize.width * scale / 2,
+                y: at(0, layout.heroLabelY, size: size).y)
+    }
+
+    private func pixels(_ id: String, size: CGSize) -> CGRect {
+        let uv = stage.rect(of: id)
+        return CGRect(x: uv.minX * size.width, y: uv.minY * size.height, width: uv.width * size.width, height: uv.height * size.height)
+    }
+
+    private func badge(size: CGSize, scale: CGFloat) -> some View {
+        let hero = pixels("hero", size: size)
+        return Image("questBadge")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 120 * scale)
+            .position(x: hero.minX + 20 * scale, y: hero.minY + 15 * scale)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+    }
+
+    // MARK: Touch
+
+    // A finger anywhere on the wall scrolls it; a touch that hardly moves is a tap on the frame under it.
+    private func scroller(size: CGSize) -> some View {
+        Color.clear
+            .contentShape(Rectangle())
+            .gesture(DragGesture(minimumDistance: 0)
+                .onChanged { drag in
+                    if !dragging, abs(drag.translation.height) > 8 {
+                        dragging = true
+                        lastY = drag.translation.height
+                    }
+                    guard dragging else { return }
+                    stage.dragged(by: lastY - drag.translation.height)
+                    lastY = drag.translation.height
+                }
+                .onEnded { drag in
+                    if dragging {
+                        stage.released(velocity: -drag.velocity.height)
+                    } else if abs(drag.translation.width) < 8 {
+                        tap(CGPoint(x: drag.location.x / size.width, y: drag.location.y / size.height))
+                    }
+                    dragging = false
+                })
+    }
+
+    private func tap(_ point: CGPoint) {
+        guard let id = stage.id(at: point) else { return }
+        activate(id)
+    }
+
+    private func activate(_ id: String) {
+        switch id {
+        case "create":
+            onButtonPress()
+            onCreate?()
+        case _ where id.hasPrefix("design-"):
+            if let index = Int(id.dropFirst("design-".count)), grid.indices.contains(index) {
+                onButtonPress()
+                onPreview(grid[index])
+            }
+        default:
+            break
         }
     }
 
-    private var hero: some View {
-        VStack(spacing: 25 * scale) {
-            FigureFrame(width: 1000 * scale) {
-                TemplateSketchView(design: quest).padding(36 * scale)
+    // The frames are drawn by SceneKit, so VoiceOver gets invisible buttons on the ones in view.
+    private func accessibility(size: CGSize) -> some View {
+        ZStack(alignment: .topLeading) {
+            ForEach(layout.cells.filter { $0.kind != .hero }, id: \.frame.id) { cell in
+                let rect = pixels(cell.frame.id, size: size)
+                if rect.intersects(CGRect(origin: .zero, size: size)) {
+                    Color.clear
+                        .frame(width: rect.width, height: rect.height)
+                        .position(x: rect.midX, y: rect.midY)
+                        .accessibilityElement()
+                        .accessibilityLabel(label(of: cell))
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction { activate(cell.frame.id) }
+                }
             }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(LocalizedStringKey(quest.title))
-            .shadow(color: .black.opacity(0.25), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
-            .overlay(alignment: .topLeading) {
-                Image("questBadge")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 120 * scale)
-                    .offset(x: -40 * scale, y: -45 * scale)
-                    .accessibilityHidden(true)
-            }
-            HStack {
-                Spacer(minLength: 0)
-                PaperButton(title: "Mulai melukis", scale: scale, wide: true) { onStart(quest) }
-            }
-            .frame(width: 1000 * scale)
+        }
+        .allowsHitTesting(false)
+    }
+
+    private func label(of cell: TemplateWallLayout.Cell) -> LocalizedStringKey {
+        switch cell.kind {
+        case .design(let index): LocalizedStringKey(grid[index].title)
+        default: "Buat Sendiri"
         }
     }
 
-    private var grid: some View {
-        let columns = Array(repeating: GridItem(.fixed(434.667 * scale), spacing: 32 * scale), count: 3)
-        return LazyVGrid(columns: columns, alignment: .leading, spacing: 32 * scale) {
-            if let onCreate {
-                Button(action: onCreate) {
-                    FigureFrame(width: 434.667 * scale) {
-                        VStack(spacing: 8 * scale) {
-                            Image(systemName: "plus").font(.system(size: 90 * scale, weight: .bold))
-                            Text("Buat Sendiri").font(Theme.signFont(size: Theme.FontSize.body * scale))
-                        }
-                        .foregroundStyle(Theme.ink.opacity(0.6))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    }
-                    .shadow(color: .black.opacity(0.25), radius: 5.333 * scale, x: 6.667 * scale, y: 6.667 * scale)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.tapSound)
-                .accessibilityLabel("Buat Sendiri")
-            }
-            ForEach(designs.filter { $0.id != quest.id }) { design in
-                Button { onPreview(design) } label: {
-                    FigureFrame(width: 434.667 * scale) {
-                        TemplateSketchView(design: design).padding(16 * scale)
-                    }
-                    .shadow(color: .black.opacity(0.25), radius: 5.333 * scale, x: 6.667 * scale, y: 6.667 * scale)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(.tapSound)
-                .accessibilityLabel(LocalizedStringKey(design.title))
+    // MARK: Pictures
+
+    // Only the frames near the screen hold a picture; the others go back to blank paper, so a long list stays light.
+    private func refreshPictures() {
+        var now: Set<String> = []
+        for cell in layout.cells {
+            let rect = stage.rect(of: cell.frame.id)
+            guard rect.maxY > -0.8, rect.minY < 1.8 else { continue }
+            now.insert(cell.frame.id)
+            guard !shown.contains(cell.frame.id) else { continue }
+            switch cell.kind {
+            case .hero: stage.setPaper(id: cell.frame.id, image: SketchTexture.image(for: quest))
+            case .create: stage.setPaper(id: cell.frame.id, image: SketchTexture.createCard())
+            case .design(let index): stage.setPaper(id: cell.frame.id, image: SketchTexture.image(for: grid[index]))
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.leading, 108 * scale)
+        for id in shown.subtracting(now) { stage.setPaper(id: id, image: nil) }
+        shown = now
     }
 }
 
 #Preview(traits: .landscapeLeft) {
-    GeometryReader { proxy in
-        ZStack {
-            WallBackdrop(size: proxy.size, showsFloor: false)
-            TemplateChooseView(scale: proxy.size.width / 1561, designs: TemplateCatalog.all, quest: TemplateCatalog.all[0], onStart: { _ in }, onPreview: { _ in })
-        }
+    WallBackground(clock: RoomClock(), loader: AppServices.shared.galleryRoom) { stage in
+        TemplateChooseView(stage: stage, designs: TemplateCatalog.all, quest: TemplateCatalog.all[0], onStart: { _ in }, onPreview: { _ in }, onCreate: {})
     }
 }

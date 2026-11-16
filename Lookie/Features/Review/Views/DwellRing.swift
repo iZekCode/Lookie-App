@@ -15,7 +15,7 @@ struct DwellRing: ViewModifier {
     func body(content: Content) -> some View {
         content
             .overlay(alignment: alignment) {
-                if progress > 0 { HoldRing(progress: progress, tint: Theme.signInk).padding(.horizontal, 22) }
+                if progress > 0 { HoldRing(progress: progress, tint: .black).padding(.horizontal, 22) }
             }
             .scaleEffect(1 + 0.08 * progress)
     }
@@ -28,7 +28,7 @@ extension View {
 }
 
 #Preview {
-    PaperButton(title: "Simpan") {}
+    GlassButton(title: "Simpan", width: 240) {}
         .dwellRing(progress: 0.5)
         .padding()
         .background(.gray)

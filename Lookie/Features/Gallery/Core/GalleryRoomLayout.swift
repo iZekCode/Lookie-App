@@ -60,13 +60,18 @@ nonisolated enum GalleryRoomLayout {
     // The box a frame fills on the screen in view UV (0 to 1, y down) while the camera stands at `cameraX`, for a screen with this width over height.
     static func screenFrame(place: Int, cameraX: Float, aspect: Float) -> CGRect {
         let middle = hangPoint(place: place)
-        let depth = cameraDistance - frameDepth
+        return screenRect(center: [middle.x, middle.y], size: frameSize, cameraX: cameraX, aspect: aspect)
+    }
+
+    // The box any rectangle on the wall fills on the screen: its middle and size in metres, seen from `depth` metres away (a little in front of the wall by default).
+    static func screenRect(center: SIMD2<Float>, size: SIMD2<Float>, cameraX: Float, aspect: Float,
+                           depth: Float = cameraDistance - frameDepth) -> CGRect {
         let halfTan = Float(tan(horizontalFOV * .pi / 360))
         func u(_ x: Float) -> CGFloat { CGFloat(0.5 + (x - cameraX) / depth / halfTan / 2) }
         let height = cameraHeight(aspect: aspect)
         func v(_ y: Float) -> CGFloat { CGFloat(0.5 - (y - height) / depth / (halfTan / aspect) / 2) }
-        let left = u(middle.x - frameSize.x / 2), right = u(middle.x + frameSize.x / 2)
-        let top = v(middle.y + frameSize.y / 2), bottom = v(middle.y - frameSize.y / 2)
+        let left = u(center.x - size.x / 2), right = u(center.x + size.x / 2)
+        let top = v(center.y + size.y / 2), bottom = v(center.y - size.y / 2)
         return CGRect(x: left, y: top, width: right - left, height: bottom - top)
     }
 }
