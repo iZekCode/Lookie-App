@@ -72,4 +72,27 @@ struct GalleryRoomWallTests {
         room.showWall(frames())
         #expect(abs(room.cameraNode.position.x - GalleryRoomLayout.cameraX(room: 1)) < 0.0001)
     }
+
+    private func materials(of node: SCNNode) -> [SCNMaterial] {
+        var all: [SCNMaterial] = []
+        node.enumerateHierarchy { child, _ in if !child.isHidden { all += child.geometry?.materials ?? [] } }
+        return all
+    }
+
+    @Test func wallFramesDrawOverTheFloor() async throws {
+        let room = try #require(await GalleryRoom.load())
+        room.showWall(frames())
+        let all = materials(of: try #require(room.wallFrameNode("a")))
+        #expect(!all.isEmpty)
+        #expect(all.allSatisfy { !$0.readsFromDepthBuffer })
+    }
+
+    @Test func hungPaintingsStillUseTheDepthBuffer() async throws {
+        let room = try #require(await GalleryRoom.load())
+        room.showWall(frames())
+        room.hang([UUID()])
+        let all = materials(of: try #require(room.hungFrameNode(0)))
+        #expect(!all.isEmpty)
+        #expect(all.allSatisfy { $0.readsFromDepthBuffer })
+    }
 }

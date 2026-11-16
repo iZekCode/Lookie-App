@@ -21,13 +21,35 @@ struct TemplateModeLayoutTests {
         #expect(frames[0].center.x < 0 && frames[1].center.x > 0)
     }
 
-    @Test(arguments: [Float(1.333), 1.6, 1.78])
-    func bothFramesStayWholeOnScreenBelowTheTitle(aspect: Float) {
+    @Test(arguments: [Float(1.333), 1.43, 1.6, 1.78])
+    func bothFramesStayInsideTheSidesAndBelowTheTitle(aspect: Float) {
         for frame in TemplateModeLayout.frames {
             let rect = rect(frame, aspect: aspect)
-            #expect(rect.minX > 0.05 && rect.maxX < 0.95, "\(frame.id) \(aspect)")
-            #expect(rect.minY >= 0.15 && rect.maxY < 0.9, "\(frame.id) \(aspect)")
+            #expect(rect.minX > 0.03 && rect.maxX < 0.97, "\(frame.id) \(aspect)")
+            #expect(rect.minY >= 0.15, "\(frame.id) \(aspect)")
         }
+    }
+
+    @Test(arguments: [Float(1.333), 1.43])
+    func onAnIPadTheFramesEndInsideTheScreen(aspect: Float) {
+        for frame in TemplateModeLayout.frames {
+            #expect(rect(frame, aspect: aspect).maxY <= 1, "\(frame.id) \(aspect)")
+        }
+    }
+
+    @Test func theFramesAreAsTallAsTheOldWoodenSlices() {
+        let mpp = FigmaWall.metresPerPoint
+        let frames = TemplateModeLayout.frames
+        #expect(abs(frames[0].size.y - 744 * mpp) < 0.01)
+        #expect(abs(frames[1].size.y - 735 * mpp) < 0.01)
+    }
+
+    @Test func theFramesSitWhereTheOldSlicesDid() {
+        let frames = TemplateModeLayout.frames
+        #expect(abs(frames[0].center.x - FigmaWall.wallX(figma: 139 + 592 / 2)) < 0.001)
+        #expect(abs(frames[0].center.y - FigmaWall.wallY(figma: 269 + 744 / 2)) < 0.001)
+        #expect(abs(frames[1].center.x - FigmaWall.wallX(figma: 837 + 585 / 2)) < 0.001)
+        #expect(abs(frames[1].center.y - FigmaWall.wallY(figma: 270 + 735 / 2)) < 0.001)
     }
 
     @Test func theFramesDoNotTouch() {

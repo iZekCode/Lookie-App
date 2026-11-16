@@ -22,12 +22,10 @@ struct TemplateChooseView: View {
     @State private var dragging = false
     @State private var lastY: CGFloat = 0
 
-    private static let heroTop: Float = 1.55
-
     private var grid: [TemplateDesign] { designs.filter { $0.id != quest.id } }
 
     private var layout: TemplateWallLayout {
-        TemplateWallLayout(designCount: grid.count, hasCreate: onCreate != nil, topY: Self.heroTop)
+        TemplateWallLayout(designCount: grid.count, hasCreate: onCreate != nil)
     }
 
     var body: some View {
@@ -38,10 +36,10 @@ struct TemplateChooseView: View {
                 scroller(size: size)
                 accessibility(size: size)
                 badge(size: size, scale: scale)
-                GlassButton(title: "Mulai melukis", width: 420 * scale) { onStart(quest) }
-                    .position(at(0, layout.heroLabelY, size: size))
-                GlassTitle(title: "Coba Template Lainnya", scale: scale * 0.7)
-                    .position(at(0, layout.gridLabelY, size: size))
+                GlassButton(title: "Mulai melukis", width: PaperButton.wideSize.width * scale,
+                            height: PaperButton.wideSize.height * scale) { onStart(quest) }
+                    .position(startButton(size: size, scale: scale))
+                gridTitle(size: size, scale: scale)
             }
             .frame(width: size.width, height: size.height, alignment: .topLeading)
             .clipped()
@@ -56,6 +54,21 @@ struct TemplateChooseView: View {
     private func at(_ x: Float, _ y: Float, size: CGSize) -> CGPoint {
         let uv = stage.point(x: x, y: y)
         return CGPoint(x: uv.x * size.width, y: uv.y * size.height)
+    }
+
+    // The title above the grid starts where the grid does.
+    private func gridTitle(size: CGSize, scale: CGFloat) -> some View {
+        let left = at(layout.gridLabelLeftX, 0, size: size).x
+        return GlassTitle(title: "Coba Template Lainnya", scale: scale)
+            .frame(width: size.width, alignment: .leading)
+            .padding(.leading, left)
+            .position(x: (size.width + left) / 2, y: at(0, layout.gridLabelY, size: size).y)
+    }
+
+    // The start button hangs from the right edge of the big picture.
+    private func startButton(size: CGSize, scale: CGFloat) -> CGPoint {
+        CGPoint(x: at(layout.heroButtonRightX, 0, size: size).x - PaperButton.wideSize.width * scale / 2,
+                y: at(0, layout.heroLabelY, size: size).y)
     }
 
     private func pixels(_ id: String, size: CGSize) -> CGRect {

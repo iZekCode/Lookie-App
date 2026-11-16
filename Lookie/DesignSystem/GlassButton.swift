@@ -11,15 +11,18 @@ import SwiftUI
 struct GlassButton: View {
     let title: LocalizedStringKey
     let width: CGFloat
+    var height: CGFloat?
     let action: () -> Void
     @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
 
     private static let signRatio: CGFloat = 146.232 / 370.877
 
     var body: some View {
-        let fontScale = width / 370.877
-        let width = width * Theme.grown(growth)
-        let height = width * Self.signRatio
+        let base = height ?? self.width * Self.signRatio
+        let fontScale = base / 146.232
+        let grown = Theme.grown(growth)
+        let width = self.width * grown
+        let height = base * grown
         Button(action: action) {
             Text(title)
                 .font(Theme.signFont(size: 60 * fontScale))

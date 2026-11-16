@@ -10,10 +10,10 @@ import Testing
 @testable import Lookie
 
 struct TemplateWallLayoutTests {
-    private let top: Float = 2.6
+    private let mpp = FigmaWall.metresPerPoint
 
     private func layout(_ count: Int, create: Bool = true) -> TemplateWallLayout {
-        TemplateWallLayout(designCount: count, hasCreate: create, topY: top)
+        TemplateWallLayout(designCount: count, hasCreate: create)
     }
 
     private func rect(_ frame: WallFrame) -> CGRect {
@@ -83,7 +83,37 @@ struct TemplateWallLayoutTests {
         #expect(layout.gridLabelY > firstRowTop)
     }
 
-    @Test func theHeroSitsAtTheTopYItWasGiven() {
-        #expect(layout(3).cells[0].frame.center.y == top)
+    @Test func theHeroIsAThousandFigmaPointsWide() {
+        let hero = layout(3).cells[0].frame
+        #expect(abs(hero.size.x - 1000 * mpp) < 0.01)
+    }
+
+    @Test func theGridFramesAreAsWideAsTheOldPictures() {
+        for cell in layout(5).cells.dropFirst() {
+            #expect(abs(cell.frame.size.x - 434.667 * mpp) < 0.01, "\(cell.frame.id)")
+        }
+    }
+
+    @Test func theGridColumnsSitWhereTheOldPageHadThem() {
+        let xs = layout(5).cells.dropFirst().prefix(3).map(\.frame.center.x)
+        let firstMiddle: Float = 108 + 217.333
+        let figmaXs: [Float] = [firstMiddle, firstMiddle + 466.667, firstMiddle + 2 * 466.667]
+        let expected = figmaXs.map { FigmaWall.wallX(figma: $0) }
+        for (x, want) in zip(xs, expected) { #expect(abs(x - want) < 0.001) }
+    }
+
+    @Test func theHeroStartsAtTheOldTopSpace() {
+        let hero = layout(3).cells[0].frame
+        #expect(abs(hero.center.y + hero.size.y / 2 - FigmaWall.wallY(figma: 165)) < 0.001)
+    }
+
+    @Test func theStartButtonHangsFromTheRightEdgeOfTheHero() {
+        let layout = layout(3)
+        let hero = layout.cells[0].frame
+        #expect(abs(layout.heroButtonRightX - (hero.center.x + hero.size.x / 2)) < 0.001)
+    }
+
+    @Test func theGridLabelStartsWhereTheOldTitleDid() {
+        #expect(abs(layout(3).gridLabelLeftX - FigmaWall.wallX(figma: 108)) < 0.001)
     }
 }
