@@ -78,10 +78,11 @@ struct ContentView: View {
             GalleryGridView(router: router, repository: AppServices.shared.localStore).transition(.opacity)
         case .templates:
             TemplatePickerView(router: router, quests: AppServices.shared.quests, library: AppServices.shared.templates,
-                               generator: AppServices.shared.templateGenerator, auth: auth).transition(.opacity)
+                               generator: AppServices.shared.templateGenerator, auth: auth,
+                               clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom).transition(.opacity)
         case .instruction(let templateID):
             GetReadyView(router: router, camera: AppServices.shared.camera, sound: AppServices.shared.sound,
-                         templateID: templateID)
+                         templateID: templateID, clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom)
                 .transition(.opacity)
         case .canvas(let templateID):
             CanvasView(router: router, camera: AppServices.shared.camera, sound: AppServices.shared.sound, templateID: templateID,
@@ -92,10 +93,11 @@ struct ContentView: View {
             ReportView(router: router, gallery: AppServices.shared.localStore, stats: AppServices.shared.localStore)
                 .transition(.opacity)
         case .review(let draftID):
-            ReviewHost(router: router, draftID: draftID, sync: sync, relay: AppServices.shared.camera.hands).transition(.opacity)
+            ReviewHost(router: router, draftID: draftID, clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom, sync: sync, relay: AppServices.shared.camera.hands).transition(.opacity)
         case .viewPainting(let id, let origin):
             PaintingView(router: router, repository: AppServices.shared.localStore, layers: AppServices.shared.localStore,
-                         camera: AppServices.shared.camera, id: id, origin: origin)
+                         camera: AppServices.shared.camera, clock: AppServices.shared.roomClock,
+                         loader: AppServices.shared.galleryRoom, id: id, origin: origin)
                 .id(id)
                 .transition(.opacity)
         }

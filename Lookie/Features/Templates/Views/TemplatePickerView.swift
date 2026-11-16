@@ -17,53 +17,59 @@ struct TemplatePickerView: View {
     let library: TemplateLibrary
     let generator: any TemplateGenerator
     let auth: AuthStage
+    let clock: RoomClock
+    let loader: GalleryRoomLoader
 
     @State private var step: Step = .mode
     @State private var preview: TemplateDesign?
     @State private var askToSignIn = false
 
     init(router: AppRouter, quests: any QuestSource, library: TemplateLibrary, generator: any TemplateGenerator, auth: AuthStage,
-         now: Date = Date()) {
+         clock: RoomClock, loader: GalleryRoomLoader, now: Date = Date()) {
         self.router = router
         self.library = library
         self.generator = generator
         self.auth = auth
+        self.clock = clock
+        self.loader = loader
         let menu = TemplateMenu(date: now, source: quests)
         self.menu = menu
         quest = menu.quest ?? menu.designs[0]
     }
 
     var body: some View {
-        GeometryReader { proxy in
-            let scale = proxy.size.width / 1561
-            ZStack {
-                page(scale: scale, size: proxy.size)
-                    .blur(radius: preview == nil ? 0 : 5.4 * scale)
-                if let preview {
-                    TemplatePreviewPopup(design: preview, scale: scale, onStart: { pick(.template(id: preview.id)) }, onClose: { self.preview = nil })
-                        .transition(.opacity)
+        WallBackground(clock: clock, loader: loader) { stage in
+            GeometryReader { proxy in
+                let scale = proxy.size.width / 1561
+                ZStack {
+                    page(stage: stage, scale: scale, size: proxy.size)
+                        .opacity(preview == nil ? 1 : 0)
+                        .allowsHitTesting(preview == nil)
+                    if let preview {
+                        TemplatePreviewPopup(stage: stage, design: preview, scale: scale, onStart: { pick(.template(id: preview.id)) }, onClose: { self.preview = nil })
+                            .transition(.opacity)
+                    }
                 }
+                .animation(.easeInOut(duration: 0.2), value: preview)
             }
-            .animation(.easeInOut(duration: 0.2), value: preview)
-            .signDialog("Masuk dengan Apple dulu?", isPresented: $askToSignIn) { router.openProfile() }
         }
-        .ignoresSafeArea()
+        .glassDialog("Masuk dengan Apple dulu?", isPresented: $askToSignIn) { router.openProfile() }
     }
 
-    private func page(scale: CGFloat, size: CGSize) -> some View {
+    private func page(stage: WallStage, scale: CGFloat, size: CGSize) -> some View {
         ZStack(alignment: .topLeading) {
-            WallBackdrop(size: size, showsFloor: step == .mode, dim: 0.5)
             switch step {
             case .mode:
-                TemplateModeView(scale: scale, onFree: { pick(.freeCanvas) }, onTemplate: { step = .choose })
+                TemplateModeView(stage: stage, onFree: { pick(.freeCanvas) }, onTemplate: { step = .choose })
             case .choose:
-                TemplateChooseView(scale: scale, designs: library.made + menu.designs, quest: quest, onStart: { pick(.template(id: $0.id)) }, onPreview: { preview = $0 }, onCreate: create)
+                TemplateChooseView(stage: stage, designs: library.made + menu.designs, quest: quest, onStart: { pick(.template(id: $0.id)) }, onPreview: { preview = $0 }, onCreate: create)
             case .create:
-                TemplateMakerView(scale: scale, generator: generator, library: library, onStart: { pick(.template(id: $0.id)) })
+                TemplateMakerView(wall: stage, scale: scale, generator: generator, library: library, onStart: { pick(.template(id: $0.id)) })
             }
-            TitleSign(title: title, scale: scale)
+            GlassTitle(title: title, scale: scale)
+                .padding(.top, 24 * scale)
                 .frame(width: size.width, alignment: .top)
-            WoodBackButton(scale: scale, action: back)
+            GlassIconButton(symbol: "chevron.backward", label: "Kembali", action: back)
                 .padding(.leading, 28 * scale)
                 .padding(.top, 24 * scale)
         }
@@ -97,5 +103,6 @@ struct TemplatePickerView: View {
 
 #Preview(traits: .landscapeLeft) {
     TemplatePickerView(router: AppRouter(route: .templates), quests: DailyQuestSource(),
-                       library: TemplateLibrary(repository: LocalTemplateStore()), generator: AppServices.shared.templateGenerator, auth: .preview)
+                       library: TemplateLibrary(repository: LocalTemplateStore()), generator: AppServices.shared.templateGenerator, auth: .preview,
+                       clock: RoomClock(), loader: AppServices.shared.galleryRoom)
 }

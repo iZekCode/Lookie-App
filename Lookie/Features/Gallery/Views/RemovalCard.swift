@@ -7,12 +7,12 @@
 
 import SwiftUI
 
-// The question before a painting goes away, on the wooden yes or no board: "Batal" keeps it and "Ya" removes it.
+// The question before a painting goes away, on the glass yes or no question: "Batal" keeps it and "Ya" removes it.
 struct RemovalCard: View {
     let stage: GalleryStage
 
     var body: some View {
-        SignDialog(title: "Hapus lukisan ini?", confirm: {
+        GlassDialog(title: "Hapus lukisan ini?", confirm: {
             Task { await stage.confirmRemoval() }
         }, cancel: stage.cancelRemoval)
     }

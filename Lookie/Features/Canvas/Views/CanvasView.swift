@@ -73,8 +73,8 @@ struct CanvasView: View {
             guard phase == .active, camera.status.isBlocked else { return }
             camera.start()
         }
-        .signDialog("Ulangi kanvas?", isPresented: $confirmingRestart, onConfirm: playground.restartCanvas)
-        .signDialog("Keluar tanpa menyimpan?", isPresented: $confirmingQuit, onConfirm: router.home)
+        .glassDialog("Ulangi kanvas?", isPresented: $confirmingRestart, onConfirm: playground.restartCanvas)
+        .glassDialog("Keluar tanpa menyimpan?", isPresented: $confirmingQuit, onConfirm: router.home)
     }
 
     // The slices at the top left and the "Selesai" sign at the top right; they only show, and only take touches, while revealed.

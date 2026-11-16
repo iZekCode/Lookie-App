@@ -30,6 +30,13 @@ final class GalleryRoom {
     private let frameTemplate: SCNNode
     private let rowNode = SCNNode()
     private let woodMaterial: SCNMaterial
+    private let wallNode = SCNNode()
+    private let popupNode = SCNNode()
+    private let dimNode = SCNNode()
+    private var wallMaterials: [String: SCNMaterial] = [:]
+    private var wallPapers: [String: SIMD2<Float>] = [:]
+    private var wallOrder: [String] = []
+    private var popupMaterial: SCNMaterial?
     private var tinted: [SCNMaterial] = []
     private var tint = GalleryRoomManifest.frameTint(for: GalleryRoomManifest.embeddedTime)
     private var materialsByAtlas: [String: [SCNMaterial]] = [:]
@@ -99,6 +106,7 @@ final class GalleryRoom {
 
     // Hangs these paintings (newest first) in the frames, building as many rooms as they need; replaces what hung before.
     func hang(_ ids: [Painting.ID]) {
+        clearWall()
         rowNode.childNodes.forEach { $0.removeFromParentNode() }
         tinted = [woodMaterial]
         let roomCount = GallerySlides(paintingCount: ids.count).slideCount
@@ -168,6 +176,108 @@ final class GalleryRoom {
         SCNTransaction.commit()
     }
 
+    // MARK: Wall pages
+
+    // Turns the rooms into a still wall for a page: the empty room in view, the paintings taken down, and these frames hung on it (they can be moved up and down together).
+    func showWall(_ frames: [WallFrame]) {
+        rowNode.childNodes.forEach { $0.removeFromParentNode() }
+        slots = []
+        clearWall()
+        addFurtherRooms(count: 2)
+        let centerX = GalleryRoomLayout.cameraX(room: 1)
+        cameraNode.position.x = centerX
+        tinted = [woodMaterial]
+        wallNode.position = SCNVector3Zero
+        scene.rootNode.addChildNode(wallNode)
+        for frame in frames {
+            let holder = SCNNode()
+            holder.name = "wall-\(frame.id)"
+            holder.simdPosition = SIMD3(centerX + frame.center.x, frame.center.y, 0)
+            wallMaterials[frame.id] = fill(holder, scale: frame.scale, portrait: frame.shape == .portrait)
+            wallPapers[frame.id] = GalleryRoomLayout.paperSize * frame.scale
+            if frame.shape == .portrait { wallPapers[frame.id] = SIMD2(wallPapers[frame.id]!.y, wallPapers[frame.id]!.x) }
+            wallNode.addChildNode(holder)
+        }
+        wallOrder = frames.map(\.id)
+    }
+
+    // Moves every wall frame up by this many metres, for scrolling.
+    func moveWall(y: Float) {
+        wallNode.position.y = y
+    }
+
+    // Puts a picture on a wall frame's paper; nil leaves it blank.
+    func setPaper(id: String, image: UIImage?) {
+        wallMaterials[id]?.diffuse.contents = image ?? Self.blankPaper
+    }
+
+    // One frame brought close to the camera, above the wall and the dim; nil takes it away. `depth` is its distance from the camera in metres.
+    func showPopup(_ frame: WallFrame?, depth: Float) {
+        popupNode.childNodes.forEach { $0.removeFromParentNode() }
+        popupMaterial = nil
+        guard let frame else { return }
+        let holder = SCNNode()
+        holder.name = "popup-\(frame.id)"
+        holder.simdPosition = SIMD3(GalleryRoomLayout.cameraX(room: 1) + frame.center.x, frame.center.y,
+                                    GalleryRoomLayout.cameraDistance - depth - GalleryRoomLayout.frameDepth)
+        popupMaterial = fill(holder, scale: frame.scale, portrait: frame.shape == .portrait)
+        popupNode.addChildNode(holder)
+        if popupNode.parent == nil { scene.rootNode.addChildNode(popupNode) }
+    }
+
+    func setPopupPaper(_ image: UIImage?) {
+        popupMaterial?.diffuse.contents = image ?? Self.blankPaper
+    }
+
+    // A black veil in front of the wall and its frames, behind the popup frame.
+    func addDim(opacity: CGFloat) {
+        dimNode.removeFromParentNode()
+        let plane = SCNPlane(width: 60, height: 30)
+        let material = SCNMaterial()
+        material.lightingModel = .constant
+        material.diffuse.contents = UIColor.black
+        material.transparency = opacity
+        material.isDoubleSided = true
+        material.writesToDepthBuffer = false
+        plane.materials = [material]
+        dimNode.geometry = plane
+        dimNode.simdPosition = SIMD3(GalleryRoomLayout.cameraX(room: 1), GalleryRoomLayout.cameraHeight, 0.5)
+        scene.rootNode.addChildNode(dimNode)
+    }
+
+    func removeDim() {
+        dimNode.removeFromParentNode()
+    }
+
+    var wallFrameIDs: [String] { wallOrder }
+
+    var wallOffset: Float { wallNode.position.y }
+
+    var hungCount: Int { slots.count }
+
+    var hasPopup: Bool { !popupNode.childNodes.isEmpty }
+
+    func wallFrameNode(_ id: String) -> SCNNode? {
+        wallNode.childNode(withName: "wall-\(id)", recursively: false)
+    }
+
+    func paperSize(of id: String) -> SIMD2<Float> {
+        wallPapers[id] ?? .zero
+    }
+
+    private func clearWall() {
+        wallNode.childNodes.forEach { $0.removeFromParentNode() }
+        wallNode.removeFromParentNode()
+        popupNode.childNodes.forEach { $0.removeFromParentNode() }
+        popupNode.removeFromParentNode()
+        dimNode.removeFromParentNode()
+        wallMaterials = [:]
+        wallPapers = [:]
+        wallOrder = []
+        popupMaterial = nil
+        wallNode.position = SCNVector3Zero
+    }
+
     // MARK: Rooms
 
     // Rooms after the first are copies of the one empty room; only the last one gets the end wall, and a gallery with one room gets it at the right end of that one.
@@ -192,15 +302,28 @@ final class GalleryRoom {
         let holder = SCNNode()
         holder.name = "frame-\(place)"
         holder.simdPosition = GalleryRoomLayout.hangPoint(place: place)
+        let material = fill(holder, scale: 1, portrait: false)
+        return (holder, material)
+    }
 
+    // Puts a frame's wooden edge, shadow and blank paper into a holder, `scale` times the gallery frame, wide or tall; gives back the paper's material.
+    private func fill(_ holder: SCNNode, scale: Float, portrait: Bool) -> SCNMaterial {
         let template = frameTemplate.clone()
         template.simdEulerAngles = SIMD3(-.pi / 2, 0, 0)
-        template.simdScale = SIMD3(repeating: GalleryRoomLayout.frameScale)
-        holder.addChildNode(template)
+        template.simdScale = SIMD3(repeating: GalleryRoomLayout.frameScale * scale)
+        if portrait {
+            let body = SCNNode()
+            body.simdEulerAngles = SIMD3(0, 0, .pi / 2)
+            body.addChildNode(template)
+            holder.addChildNode(body)
+        } else {
+            holder.addChildNode(template)
+        }
         template.enumerateHierarchy { node, _ in
             if node.name == "Painting_Frame" { node.isHidden = true }
         }
-        addEdge(to: holder)
+        let wide = GalleryRoomLayout.paperSize * scale
+        addEdge(to: holder, paper: portrait ? SIMD2(wide.y, wide.x) : wide, scale: scale)
 
         let material = SCNMaterial()
         Self.makeFlatTinted(material)
@@ -212,7 +335,7 @@ final class GalleryRoom {
             geometry.materials = [material]
             node.geometry = geometry
         }
-        return (holder, material)
+        return material
     }
 
     // The snail and the ladybug are skinned with USD skeletons, which SceneKit plays wrong (they tumble and float out of the aquarium and off the table). Their parts stay as they were modelled and still follow their path, which is a plain animation on the rig node; only the small crawling motion is lost.
@@ -234,10 +357,9 @@ final class GalleryRoom {
     }
 
     // The designer's wooden edge is thicker than wanted, so the frame is drawn again as four thinner bars of the same wood around the paper.
-    private func addEdge(to holder: SCNNode) {
-        let paper = GalleryRoomLayout.paperSize
-        let edge = GalleryRoomLayout.designerEdge * GalleryRoomLayout.edgeShare * GalleryRoomLayout.frameScale
-        let depth = GalleryRoomLayout.frameDepth
+    private func addEdge(to holder: SCNNode, paper: SIMD2<Float>, scale: Float) {
+        let edge = GalleryRoomLayout.designerEdge * GalleryRoomLayout.edgeShare * GalleryRoomLayout.frameScale * scale
+        let depth = GalleryRoomLayout.frameDepth * scale
         let bars: [(size: SIMD2<Float>, at: SIMD2<Float>)] = [
             (SIMD2(paper.x + 2 * edge, edge), SIMD2(0, (paper.y + edge) / 2)),
             (SIMD2(paper.x + 2 * edge, edge), SIMD2(0, -(paper.y + edge) / 2)),

@@ -7,56 +7,48 @@
 
 import SwiftUI
 
-// First step of the picker: two slices of tree trunk, a free canvas or a picture to trace. Sizes follow the Figma frame, 1561 points wide.
+// First step of the picker: two tall frames on the wall, a free canvas or a picture to trace; touch a frame to pick it. Sizes follow the 1561-point wide screen.
 struct TemplateModeView: View {
-    let scale: CGFloat
+    let stage: WallStage
     let onFree: () -> Void
     let onTemplate: () -> Void
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            slice("woodSliceFree", title: "Bebas", origin: CGPoint(x: 139, y: 269), size: CGSize(width: 592, height: 744),
-                  textCenter: CGPoint(x: 421, y: 806), action: onFree) {
-                Image("iconPencil").resizable().frame(width: 330 * scale, height: 291.85 * scale)
-                    .offset(x: (256 - 139) * scale, y: (431 - 269) * scale)
+        GeometryReader { proxy in
+            ZStack(alignment: .topLeading) {
+                choice("free", title: "Bebas", art: "iconPencil", artRatio: 291.85 / 330, size: proxy.size, action: onFree)
+                choice("template", title: "Template", art: "iconStar", artRatio: 299.4 / 314.3, size: proxy.size, action: onTemplate)
             }
-            slice("woodSliceTemplate", title: "Template", origin: CGPoint(x: 837, y: 270), size: CGSize(width: 585, height: 735),
-                  textCenter: CGPoint(x: 1131, y: 811), action: onTemplate) {
-                Image("iconStar").resizable().frame(width: 314.3 * scale, height: 299.4 * scale)
-                    .offset(x: (973.8 - 837) * scale, y: (398 - 270) * scale)
-            }
+            .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .onAppear { stage.show(TemplateModeLayout.frames) }
     }
 
-    private func slice<Art: View>(_ image: String, title: LocalizedStringKey, origin: CGPoint, size: CGSize, textCenter: CGPoint,
-                                  action: @escaping () -> Void, @ViewBuilder art: () -> Art) -> some View {
-        Button(action: action) {
-            ZStack(alignment: .topLeading) {
-                Image(image).resizable().frame(width: size.width * scale, height: size.height * scale)
-                art()
+    private func choice(_ id: String, title: LocalizedStringKey, art: String, artRatio: CGFloat, size: CGSize, action: @escaping () -> Void) -> some View {
+        let uv = stage.rect(of: id)
+        let rect = CGRect(x: uv.minX * size.width, y: uv.minY * size.height, width: uv.width * size.width, height: uv.height * size.height)
+        let fontScale = size.width / 1561
+        return Button(action: action) {
+            VStack(spacing: rect.width * 0.08) {
+                Image(art).resizable().scaledToFit().frame(width: rect.width * 0.62, height: rect.width * 0.62 * artRatio)
                 Text(title)
-                    .font(Theme.signFont(size: Theme.FontSize.title * scale))
-                    .foregroundStyle(Theme.signInk)
+                    .font(Theme.signFont(size: Theme.FontSize.title * fontScale))
+                    .foregroundStyle(.black)
+                    .boldened(.black, by: 1.2 * fontScale)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .frame(width: 320 * scale, height: 112 * scale)
-                    .offset(x: (textCenter.x - 160 - origin.x) * scale, y: (textCenter.y - 56 - origin.y) * scale)
+                    .minimumScaleFactor(0.5)
             }
-            .frame(width: size.width * scale, height: size.height * scale, alignment: .topLeading)
+            .frame(width: rect.width, height: rect.height)
             .contentShape(Rectangle())
         }
         .buttonStyle(.tapSound)
         .accessibilityLabel(title)
-        .offset(x: origin.x * scale, y: origin.y * scale)
+        .position(x: rect.midX, y: rect.midY)
     }
 }
 
 #Preview(traits: .landscapeLeft) {
-    GeometryReader { proxy in
-        ZStack {
-            WallBackdrop(size: proxy.size)
-            TemplateModeView(scale: proxy.size.width / 1561, onFree: {}, onTemplate: {})
-        }
+    WallBackground(clock: RoomClock(), loader: AppServices.shared.galleryRoom) { stage in
+        TemplateModeView(stage: stage, onFree: {}, onTemplate: {})
     }
 }

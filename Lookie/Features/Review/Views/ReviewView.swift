@@ -8,11 +8,13 @@
 import SceneKit
 import SwiftUI
 
-// The review page from Figma: the painting hangs in a light wooden frame on a blurred gallery wall under the "Hasil Karyamu!" sign, its paint on a springy sheet to grab and let go inside the frame. The back arrow (paint more), "Hapus" and "Simpan" always show. The one-painting page in the gallery leaves "Simpan" out.
+// The review page: the painting hangs in the gallery's wooden frame on the baked gallery wall under a glass "Hasil Karyamu!" title, its paint on a springy sheet to grab and let go inside the frame. The back arrow (paint more), "Hapus" and "Simpan" always show. The one-painting page in the gallery leaves "Simpan" out.
 struct ReviewView: View {
     let stage: ReviewStage
     let relay: HandFrameRelay
     let audio: GrooveEngine
+    let clock: RoomClock
+    let loader: GalleryRoomLoader
     var showsSave = true
     var removeIsDisabled = false
     let askToRemove: () -> Void
@@ -23,57 +25,53 @@ struct ReviewView: View {
     private static let figmaWidth: CGFloat = 1561
 
     var body: some View {
-        GeometryReader { proxy in
-            let scale = proxy.size.width / Self.figmaWidth
-            let picture = pictureRect(scale: scale)
-            ZStack(alignment: .topLeading) {
-                Image("reviewBackground")
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: proxy.size.width, height: proxy.size.height)
-                    .blur(radius: 5.4 * scale, opaque: true)
-                    .clipped()
+        WallBackground(clock: clock, loader: loader) { wall in
+            GeometryReader { proxy in
+                let scale = proxy.size.width / Self.figmaWidth
+                let uv = wall.paperRect(of: ReviewWallLayout.frame.id)
+                let picture = CGRect(x: uv.minX * proxy.size.width, y: uv.minY * proxy.size.height,
+                                     width: uv.width * proxy.size.width, height: uv.height * proxy.size.height)
+                ZStack(alignment: .topLeading) {
+                    sheet(in: picture, size: proxy.size)
 
-                frame(around: picture)
-                sheet(in: picture, size: proxy.size)
-
-                TitleSign(title: "Hasil Karyamu!", scale: scale)
-                    .frame(maxWidth: .infinity)
-                    .offset(y: 3 * scale)
-                    .allowsHitTesting(false)
-
-                controls(scale: scale)
-                    .opacity(stage.flow.canChoose || stage.flow.isBusy ? 1 : 0.4)
-
-                if stage.flow.step == .failed {
-                    Text("Belum berhasil. Coba lagi ya!")
-                        .scaledFont(size: 24, weight: .heavy, design: .rounded)
-                        .foregroundStyle(Theme.ink)
-                        .padding(.horizontal, 22)
-                        .padding(.vertical, 10)
-                        .background(.white.opacity(0.9), in: Capsule())
-                        .padding(.bottom, 28 * scale)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    GlassTitle(title: "Hasil Karyamu!", scale: scale)
+                        .padding(.top, 24 * scale)
+                        .frame(maxWidth: .infinity)
                         .allowsHitTesting(false)
-                }
 
-                ForEach(stage.cursors) { cursor in
-                    HandCursor(fist: cursor.fist)
-                        .position(x: CGFloat(cursor.position.x) * proxy.size.width,
-                                  y: CGFloat(cursor.position.y) * proxy.size.height)
-                        .allowsHitTesting(false)
+                    controls(scale: scale)
+                        .opacity(stage.flow.canChoose || stage.flow.isBusy ? 1 : 0.4)
+
+                    if stage.flow.step == .failed {
+                        Text("Belum berhasil. Coba lagi ya!")
+                            .scaledFont(size: 24, weight: .heavy, design: .rounded)
+                            .foregroundStyle(.black)
+                            .padding(.horizontal, 22)
+                            .padding(.vertical, 10)
+                            .glassSurface(in: Capsule(), reacts: false)
+                            .padding(.bottom, 28 * scale)
+                            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                            .allowsHitTesting(false)
+                    }
+
+                    ForEach(stage.cursors) { cursor in
+                        HandCursor(fist: cursor.fist)
+                            .position(x: CGFloat(cursor.position.x) * proxy.size.width,
+                                      y: CGFloat(cursor.position.y) * proxy.size.height)
+                            .allowsHitTesting(false)
+                    }
                 }
+                .coordinateSpace(.named(Self.space))
+                .onAppear {
+                    wall.show([ReviewWallLayout.frame])
+                    layout(picture: picture, size: proxy.size)
+                    updateTargets(size: proxy.size)
+                }
+                .onChange(of: picture) { _, picture in layout(picture: picture, size: proxy.size) }
+                .onChange(of: proxy.size) { _, size in updateTargets(size: size) }
+                .onChange(of: frames) { _, _ in updateTargets(size: proxy.size) }
             }
-            .coordinateSpace(.named(Self.space))
-            .onAppear {
-                layout(picture: picture, size: proxy.size)
-                updateTargets(size: proxy.size)
-            }
-            .onChange(of: picture) { _, picture in layout(picture: picture, size: proxy.size) }
-            .onChange(of: proxy.size) { _, size in updateTargets(size: size) }
-            .onChange(of: frames) { _, _ in updateTargets(size: proxy.size) }
         }
-        .ignoresSafeArea()
         .onAppear {
             audio.start()
             audio.setTune(.silly)
@@ -88,30 +86,6 @@ struct ReviewView: View {
         }
     }
 
-    // Where the painting sits inside the frame: the frame is 1172 Figma points wide, a little below the middle, whether the buttons show or not.
-    private func pictureRect(scale: CGFloat) -> CGRect {
-        let width = 1172 * scale
-        let height = width * FigureFrameShape.aspect
-        let center = CGPoint(x: (Self.figmaWidth / 2 + 0.5) * scale, y: 569 * scale)
-        let frame = CGRect(x: center.x - width / 2, y: center.y - height / 2, width: width, height: height)
-        let area = FigureFrameShape.pictureArea
-        return CGRect(x: frame.minX + width * area.minX, y: frame.minY + height * area.minY,
-                      width: width * area.width, height: height * area.height)
-    }
-
-    // The light wooden frame drawn around the picture area.
-    private func frame(around picture: CGRect) -> some View {
-        let area = FigureFrameShape.pictureArea
-        let width = picture.width / area.width
-        let height = picture.height / area.height
-        return Image("galleryFrame")
-            .resizable()
-            .frame(width: width, height: height)
-            .shadow(color: .black.opacity(0.25), radius: 5.333, x: 6.667, y: 6.667)
-            .offset(x: picture.minX - width * area.minX, y: picture.minY - height * area.minY)
-            .allowsHitTesting(false)
-    }
-
     // The 3D canvas and its springy paint, cut at the inner edge of the frame; a drag pulls the sheet.
     private func sheet(in picture: CGRect, size: CGSize) -> some View {
         SceneView(scene: stage.scene, pointOfView: stage.cameraNode, options: [.rendersContinuously],
@@ -124,21 +98,21 @@ struct ReviewView: View {
             .offset(x: picture.minX, y: picture.minY)
     }
 
-    // The wooden arrow top left (paint more), and "Hapus" and "Simpan" top right; the buttons draw themselves at their Figma sizes.
+    // The glass arrow top left (paint more), and "Hapus" and "Simpan" top right.
     private func controls(scale: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
             tracked(.again) {
-                WoodBackButton(scale: scale) { stage.choose(.again) }
+                GlassIconButton(symbol: "chevron.backward", label: "Kembali") { stage.choose(.again) }
             }
             .padding(.leading, 28 * scale)
             .padding(.top, 28 * scale)
 
-            HStack(spacing: 11.6 * scale) {
-                PaperButton(title: "Hapus", scale: scale, action: askToRemove)
-                .disabled(removeIsDisabled)
+            HStack(spacing: 16 * scale) {
+                GlassButton(title: "Hapus", width: 210 * scale, action: askToRemove)
+                    .disabled(removeIsDisabled)
                 if showsSave {
                     tracked(.save) {
-                        PaperButton(title: stage.flow.isBusy ? "Menyimpan…" : "Simpan", scale: scale) { stage.choose(.save) }
+                        GlassButton(title: stage.flow.isBusy ? "Menyimpan…" : "Simpan", width: 240 * scale) { stage.choose(.save) }
                     }
                 }
             }
@@ -185,5 +159,6 @@ struct ReviewView: View {
 #Preview(traits: .landscapeLeft) {
     let store = LocalGalleryStore(folder: FileManager.default.temporaryDirectory.appending(path: "review-preview"))
     let stage = ReviewStage(draft: .sample(), saver: ReviewSaver(gallery: store, stats: store, layers: store))
-    ReviewView(stage: stage, relay: HandFrameRelay(), audio: GrooveEngine(), askToRemove: {})
+    ReviewView(stage: stage, relay: HandFrameRelay(), audio: GrooveEngine(), clock: RoomClock(),
+               loader: AppServices.shared.galleryRoom, askToRemove: {})
 }

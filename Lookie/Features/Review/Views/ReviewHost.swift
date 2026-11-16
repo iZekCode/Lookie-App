@@ -7,10 +7,12 @@
 
 import SwiftUI
 
-// Finds the unsaved painting for the review page and sends the child on when they choose; "Hapus" asks on the wooden yes or no board before throwing it away. With no painting it offers home.
+// Finds the unsaved painting for the review page and sends the child on when they choose; "Hapus" asks on the glass yes or no panel before throwing it away. With no painting it offers home.
 struct ReviewHost: View {
     let router: AppRouter
     let draftID: UUID
+    let clock: RoomClock
+    let loader: GalleryRoomLoader
     var sync: SyncEngine?
 
     @State private var relay: HandFrameRelay
@@ -18,10 +20,12 @@ struct ReviewHost: View {
     @State private var stage: ReviewStage?
     @State private var confirmingDiscard = false
 
-    init(router: AppRouter, draftID: UUID, sync: SyncEngine? = nil, relay: HandFrameRelay = HandFrameRelay(),
+    init(router: AppRouter, draftID: UUID, clock: RoomClock, loader: GalleryRoomLoader, sync: SyncEngine? = nil, relay: HandFrameRelay = HandFrameRelay(),
          audio: GrooveEngine = GrooveEngine()) {
         self.router = router
         self.draftID = draftID
+        self.clock = clock
+        self.loader = loader
         self.sync = sync
         _relay = State(initialValue: relay)
         _audio = State(initialValue: audio)
@@ -30,12 +34,12 @@ struct ReviewHost: View {
     var body: some View {
         Group {
             if let stage {
-                ReviewView(stage: stage, relay: relay, audio: audio) { confirmingDiscard = true }
-                    .signDialog("Hapus lukisan ini?", isPresented: $confirmingDiscard) { stage.choose(.discard) }
+                ReviewView(stage: stage, relay: relay, audio: audio, clock: clock, loader: loader) { confirmingDiscard = true }
+                    .glassDialog("Hapus lukisan ini?", isPresented: $confirmingDiscard) { stage.choose(.discard) }
             } else {
                 ZStack {
                     PageBackground()
-                    BigButton(title: "Beranda", symbol: "house.fill", tint: Theme.paint, action: router.home)
+                    GlassButton(title: "Beranda", width: 371, action: router.home)
                 }
             }
         }

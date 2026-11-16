@@ -18,33 +18,34 @@ struct CameraNoticeView: View {
         VStack(spacing: 28 * scale) {
             Image(systemName: mode.symbol)
                 .scaledFont(size: 96 * scale, weight: .bold)
-                .foregroundStyle(.white.opacity(0.8))
+                .foregroundStyle(.black)
             Text(LocalizedStringKey(mode.title))
                 .font(Theme.signFont(size: Theme.FontSize.title * scale))
-                .foregroundStyle(.white)
+                .foregroundStyle(.black)
+                .boldened(.black, by: 1.2 * scale)
             if !mode.message.isEmpty {
                 Text(LocalizedStringKey(mode.message))
                     .font(Theme.signFont(size: Theme.FontSize.body * scale))
                     .multilineTextAlignment(.center)
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(.black)
                     .frame(maxWidth: 900 * scale)
             }
             HStack(spacing: 32 * scale) {
                 if mode.offersSettings {
-                    PaperButton(title: "Pengaturan", scale: scale, action: openSettings)
+                    GlassButton(title: "Pengaturan", width: 400 * scale, action: openSettings)
                 }
-                PaperButton(title: "Menggambar", scale: scale, action: carryOn)
+                GlassButton(title: "Menggambar", width: 400 * scale, action: carryOn)
             }
         }
+        .padding(48 * scale)
+        .glassPanel(cornerRadius: 52 * scale)
         .padding(28 * scale)
     }
 }
 
 #Preview {
-    GeometryReader { proxy in
-        ZStack {
-            WallBackdrop(size: proxy.size, dim: 0.5)
-            CameraNoticeView(mode: .denied, openSettings: {}, carryOn: {})
-        }
+    ZStack {
+        Color.cyan.opacity(0.4)
+        CameraNoticeView(mode: .denied, openSettings: {}, carryOn: {})
     }
 }
