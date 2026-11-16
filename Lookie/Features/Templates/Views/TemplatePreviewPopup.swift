@@ -29,7 +29,7 @@ struct TemplatePreviewPopup: View {
                     .onTapGesture(perform: onClose)
                 GlassIconButton(symbol: "xmark", label: "Tutup", action: onClose)
                     .position(x: rect.maxX, y: rect.minY)
-                GlassButton(title: "Mulai melukis", width: 420 * scale, action: onStart)
+                GlassButton(title: "Mulai melukis", width: 280 * scale, action: onStart)
                     .position(x: rect.midX, y: rect.maxY + 130 * scale)
             }
             .frame(width: size.width, height: size.height, alignment: .topLeading)

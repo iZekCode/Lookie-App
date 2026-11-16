@@ -55,7 +55,7 @@ struct GallerySlidesView: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let signWidth = proxy.size.width * 371 / 1561
+            let signWidth = proxy.size.width * 280 / 1561
             ZStack {
                 Color.black
                 if let room {

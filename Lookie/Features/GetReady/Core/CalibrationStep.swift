@@ -7,20 +7,34 @@
 
 import Foundation
 
-// The parts of calibration in order: the eye opens, stand in place, catch the brushes, squeeze them, count down.
+// The parts of calibration in order: the eye opens, sit or stand in place, catch two animals, fill the bucket with fists, open the hands, count down.
 nonisolated enum CalibrationStep: Equatable, Sendable {
     case opening
     case finding
     case catching
-    case squeezing
+    case filling
+    case releasing
     case countdown(Int)
     case done
 
-    // The hat and the brushes only show once the iPad has found the child.
-    var showsGear: Bool {
+    // The beret goes on as soon as the iPad starts looking for the child.
+    var showsHat: Bool { self != .opening }
+
+    var showsAnimals: Bool {
         switch self {
-        case .catching, .squeezing, .countdown, .done: true
-        case .opening, .finding: false
+        case .catching, .filling, .releasing: true
+        case .opening, .finding, .countdown, .done: false
+        }
+    }
+
+    // The small body figure helps the child find their place, so it goes away as soon as the animals come.
+    var showsBodyGuide: Bool { self == .opening || self == .finding }
+
+    // The bucket stays on screen through the countdown.
+    var showsBucket: Bool {
+        switch self {
+        case .filling, .releasing, .countdown: true
+        case .opening, .finding, .catching, .done: false
         }
     }
 }

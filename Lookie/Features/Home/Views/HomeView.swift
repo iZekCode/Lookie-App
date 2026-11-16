@@ -16,7 +16,7 @@ struct HomeView: View {
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
             GeometryReader { proxy in
-                let signWidth = proxy.size.width * 371 / 1561
+                let signWidth = proxy.size.width * 360 / 1561
                 ZStack {
                     HomeRoomView(loader: roomLoader, forcedTime: clock.forced)
                         .frame(width: proxy.size.width, height: proxy.size.height)

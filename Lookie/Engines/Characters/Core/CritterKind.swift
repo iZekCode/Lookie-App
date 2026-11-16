@@ -14,12 +14,15 @@ nonisolated enum CritterKind: Int, CaseIterable, Equatable, Sendable {
 
     static let gardenCast: [CritterKind] = [.ladybug, .butterfly, .bee, .snail]
 
-    var signatureColor: SIMD3<Float> {
+    // Which of the paint colours (and which grown paint texture) this animal paints with.
+    var colorIndex: Int {
         switch self {
-        case .ladybug: return Paint.colors[0]
-        case .butterfly: return Paint.colors[1]
-        case .bee: return Paint.colors[3]
-        case .snail: return Paint.colors[4]
+        case .ladybug: return 0
+        case .butterfly: return 1
+        case .bee: return 3
+        case .snail: return 4
         }
     }
+
+    var signatureColor: SIMD3<Float> { Paint.colors[colorIndex] }
 }

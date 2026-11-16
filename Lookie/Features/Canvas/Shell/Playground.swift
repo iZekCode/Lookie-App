@@ -301,7 +301,7 @@ final class Playground {
         }
         let cue = voiceGuide?.update(dt: dt, hands: inputs, speaking: guideVoice.isSpeaking)
         if let guide = voiceGuide { outline?.showProgress(covered: guide.covered, finished: guide.isFinished) }
-        if let cue { guideVoice.play(cue) }
+        if let cue { guideVoice.play(fileNames: cue.clips.map(\.fileName), pan: cue.pan) }
     }
 
     // MARK: Painting

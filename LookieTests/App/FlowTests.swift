@@ -61,7 +61,7 @@ struct FlowTests {
 
     @Test func aPaintingOpensFromEachPageAndGoesBackToThatPage() {
         let id = UUID()
-        let origins: [ViewOrigin] = [.gallery3D(index: 3), .gallery2D, .report]
+        let origins: [ViewOrigin] = [.gallery3D(index: 3), .report]
         for origin in origins {
             let router = AppRouter()
             router.go(origin.route)
@@ -74,18 +74,16 @@ struct FlowTests {
 
     @Test func backFromThePaintingReturnsToTheHallOnTheSamePicture() {
         #expect(Flow.closed(.gallery3D(index: 3)) == .gallery3D(start: 3, justHung: false))
-        #expect(Flow.closed(.gallery2D) == .gallery2D)
         #expect(Flow.closed(.report) == .report)
     }
 
     @Test func removingAPaintingReturnsToWhereTheChildCameFrom() {
         #expect(Flow.afterRemoval(.gallery3D(index: 2)) == .gallery3D(start: 2, justHung: false))
-        #expect(Flow.afterRemoval(.gallery2D) == .gallery2D)
         #expect(Flow.afterRemoval(.report) == .report)
     }
 
     @Test func thePaintingPageUsesTheCameraForHands() {
-        for origin in [ViewOrigin.gallery3D(index: 0), .gallery2D, .report] {
+        for origin in [ViewOrigin.gallery3D(index: 0), .report] {
             #expect(Flow.open(UUID(), from: origin).usesCamera)
         }
     }
@@ -99,9 +97,8 @@ struct FlowTests {
         #expect(!Route.home.usesCamera)
         #expect(!Route.templates.usesCamera)
         #expect(Route.gallery3D(start: 0, justHung: true).usesCamera)
-        #expect(!Route.gallery2D.usesCamera)
         #expect(!Route.report.usesCamera)
-        #expect(Route.viewPainting(id: UUID(), origin: .gallery2D).usesCamera)
+        #expect(Route.viewPainting(id: UUID(), origin: .report).usesCamera)
         #expect(!Route.performanceGate.usesCamera)
     }
 

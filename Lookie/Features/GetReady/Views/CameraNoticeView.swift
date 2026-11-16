@@ -32,9 +32,9 @@ struct CameraNoticeView: View {
             }
             HStack(spacing: 32 * scale) {
                 if mode.offersSettings {
-                    GlassButton(title: "Pengaturan", width: 400 * scale, action: openSettings)
+                    GlassButton(title: "Pengaturan", width: 280 * scale, action: openSettings)
                 }
-                GlassButton(title: "Menggambar", width: 400 * scale, action: carryOn)
+                GlassButton(title: "Menggambar", width: 280 * scale, action: carryOn)
             }
         }
         .padding(48 * scale)

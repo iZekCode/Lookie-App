@@ -78,6 +78,7 @@ final class AppServices {
         launch.add { [homeRoom] in _ = await homeRoom.ready() }
         launch.add { [galleryRoom] in _ = await galleryRoom.ready() }
         launch.add { CastModels.shared.preload() }
+        launch.add { CalibrationModels.shared.preload() }
         Task { await bootstrap() }
     }
 
