@@ -107,7 +107,10 @@ final class Playground {
     }
 
     // The page lays the fabric and the camera picture under the 3D view; the fabric board steps aside while they do.
-    func setBoardVisible(_ visible: Bool) { easel.setBoardVisible(visible) }
+    func setBoardVisible(_ visible: Bool) {
+        easel.setBoardVisible(visible)
+        paintLayer.setOverCamera(!visible)
+    }
 
     private func apply(_ settings: CanvasSettings, was old: CanvasSettings) {
         if settings.musicVolume != old.musicVolume {

@@ -111,6 +111,16 @@ final class PaintLayer {
         didSet { material?.emission.intensity = emission }
     }
     private(set) var isAvailable = false
+    private var overCamera = false
+
+    // Over the camera picture the paint drops its white film, glow and gloss, so it sits in the picture instead of on a sticker.
+    func setOverCamera(_ over: Bool) {
+        guard over != overCamera else { return }
+        overCamera = over
+        emission = over ? 0.12 : Self.emission
+        material?.clearCoat.contents = NSNumber(value: over ? 0.08 : 0.3)
+        settleTime = max(settleTime, 0.1)
+    }
 
     // How many strokes can still be taken back; changes at once, the GPU catches up on the next frame.
     var undoCount: Int { undoSteps.count }
@@ -436,7 +446,7 @@ final class PaintLayer {
             size: SIMD4(Float(width), Float(height), Float(stamps.count), needsClear ? 1 : 0),
             tune: SIMD4(Self.dryRate, Self.leveling, Self.damping, Self.gravity),
             shade: SIMD4(Self.normalStrength, Self.cavity, Self.reliefHeight, Self.bodyHeight),
-            canvas: SIMD4(weaveThreadPitch / worldPerTexel, Self.weaveDepth, Self.grainHeight, 0),
+            canvas: SIMD4(weaveThreadPitch / worldPerTexel, Self.weaveDepth, Self.grainHeight, overCamera ? 1 : 0),
             nca: SIMD4(Self.ncaStride, Self.ncaDT, Self.ncaFireRate, Float(frameNumber)),
             ncaShade: SIMD4(Self.ncaHeight, Self.ncaColor, Self.ncaLifePerSecond, Self.ncaJitter),
             ncaPatch: SIMD4(Self.ncaPatchSize, Self.ncaPatchEdge.x, Self.ncaPatchEdge.y, Self.ncaPatchBias),

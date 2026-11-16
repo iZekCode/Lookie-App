@@ -115,6 +115,7 @@ final class EaselScene {
     func setBoardVisible(_ visible: Bool) {
         canvasBoard?.isHidden = !visible
         scene.background.contents = visible ? Self.roomColor : UIColor.clear
+        cameraNode.camera?.bloomIntensity = visible ? 0.12 : 0
     }
 
     func photoBooth(paint: SCNNode) -> CanvasPhotoBooth? {
