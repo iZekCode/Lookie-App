@@ -17,6 +17,7 @@ final class Playground {
     var hasDrawing = false
     private(set) var canUndo = false
     var comesBack = false
+    private(set) var breakIsDue = false
     var settings = CanvasSettings() {
         didSet { apply(settings, was: oldValue) }
     }
@@ -54,6 +55,8 @@ final class Playground {
     @ObservationIgnored private var energy: Float = 0
     @ObservationIgnored private var recorder = SessionRecorder(mirrored: PoseTracker.mirrored)
     @ObservationIgnored let startedAt = Date()
+    @ObservationIgnored private var breakClock = BreakClock()
+    @ObservationIgnored var draftID = UUID()
 
     // The hands the camera saw last, kept only while the see-through camera picture is on, so its dots can be drawn.
     private(set) var handFrame: HandFrame?
@@ -139,6 +142,12 @@ final class Playground {
     }
 
     // Wipes the paint but keeps the dotted outline.
+    // The break is over: painting time counts from zero again.
+    func endBreak() {
+        breakClock.reset()
+        breakIsDue = false
+    }
+
     func restartCanvas() {
         strokeBook.clear()
         undoMemory.removeAll()
@@ -201,7 +210,7 @@ final class Playground {
         }
         audio.play(.fanfare)
         for buddy in buddies { buddy.critter.react(.happy, for: 1.2) }
-        return ReviewDraft(photos: photos, stats: sessionStats(), templateID: templateID, startedAt: startedAt, endedAt: now)
+        return ReviewDraft(id: draftID, photos: photos, stats: sessionStats(), templateID: templateID, startedAt: startedAt, endedAt: now)
     }
 
     // MARK: Camera
@@ -256,7 +265,10 @@ final class Playground {
                                                      canvas: CanvasLayout.canvasUV(buddy.toolPosition)))
             }
         }
-        if !isAway { recorder.record(hands: recorded, dt: Double(dt)) }
+        if !isAway {
+            recorder.record(hands: recorded, dt: Double(dt))
+            if breakClock.advance(by: Double(dt)) { breakIsDue = true }
+        }
         speakGuidance(hands: hands, dt: dt)
         updatePerches(dt: dt, beatPulse: beatPulse)
 

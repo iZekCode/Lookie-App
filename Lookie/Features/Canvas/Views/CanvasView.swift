@@ -18,6 +18,7 @@ struct CanvasView: View {
     @State private var confirmingQuit = false
     @State private var keepsCamera = false
     @State private var reveal = ButtonReveal()
+    @State private var onBreak = false
 
     init(router: AppRouter, camera: CameraStage, sound: SoundBoard? = nil, templateID: String?,
          lookup: (String) -> TemplateDesign? = TemplateCatalog.design(id:)) {
@@ -46,6 +47,10 @@ struct CanvasView: View {
                 }
                 hud(scale: scale)
                     .blur(radius: showingSettings ? 5 : 0)
+                if onBreak {
+                    BreakView(hasArtwork: playground.hasDrawing, seeArtwork: saveImage, carryOn: endBreak)
+                        .transition(.opacity)
+                }
                 if showingSettings {
                     settingsBoard(scale: scale)
                         .transition(.opacity)
@@ -68,7 +73,12 @@ struct CanvasView: View {
             camera.stopListeningToBody(owner: playground)
             if !keepsCamera { camera.stop() }
         }
-        .onChange(of: showingSettings) { _, showing in playground.isAway = showing }
+        .animation(.easeInOut(duration: 0.6), value: onBreak)
+        .onChange(of: showingSettings) { _, showing in playground.isAway = showing || onBreak }
+        .onChange(of: playground.breakIsDue) { _, due in
+            guard due else { return }
+            startBreak()
+        }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active, camera.status.isBlocked else { return }
             camera.start()
@@ -168,11 +178,32 @@ struct CanvasView: View {
         }
     }
 
+    // Saves the painting by itself first, then fades in the break panel so nothing is lost.
+    private func startBreak() {
+        reveal.hide()
+        showingSettings = false
+        onBreak = true
+        playground.isAway = true
+        guard playground.hasDrawing, let draft = playground.finishPainting() else { return }
+        let store = AppServices.shared.localStore
+        let sync = AppServices.shared.sync
+        let saver = ReviewSaver(gallery: store, stats: store, layers: store, afterSave: { await sync.run() })
+        Task { try? await saver.save(draft) }
+    }
+
+    private func endBreak() {
+        playground.endBreak()
+        onBreak = false
+        playground.isAway = showingSettings
+    }
+
     // Photographs the painting and takes it to the review page; the camera stays on for the hands there.
     private func saveImage() {
         guard let draft = playground.finishPainting() else { return }
         ReviewDraftShelf.shared.put(draft)
         PlaygroundShelf.shared.put(playground)
+        playground.draftID = UUID()
+        playground.endBreak()
         keepsCamera = true
         router.go(Flow.saved(draftID: draft.id))
     }
