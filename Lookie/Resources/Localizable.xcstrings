@@ -5781,6 +5781,40 @@
           }
         }
       }
+    },
+    "Lukis apa saja\ndi kanvas kosong." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paint anything\non a blank canvas."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lukis apa saja\ndi kanvas kosong."
+          }
+        }
+      }
+    },
+    "Pilih gambar lalu\nikuti garisnya." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pick a picture,\nthen follow its lines."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pilih gambar lalu\nikuti garisnya."
+          }
+        }
+      }
     }
   },
   "version" : "1.1"
