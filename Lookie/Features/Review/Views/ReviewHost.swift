@@ -39,7 +39,7 @@ struct ReviewHost: View {
             } else {
                 ZStack {
                     PageBackground()
-                    GlassButton(title: "Beranda", width: 371, action: router.home)
+                    GlassButton(title: "Beranda", width: 280, action: router.home)
                 }
             }
         }

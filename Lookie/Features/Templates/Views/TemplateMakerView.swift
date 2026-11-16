@@ -172,8 +172,8 @@ struct TemplateMakerView: View {
             black("Ini gambar apa?", size: Theme.FontSize.title * scale)
             GlassTextField(prompt: "Boleh dikosongkan", text: $words, scale: scale)
             HStack(spacing: 24 * scale) {
-                GlassButton(title: "Ganti", width: 250 * scale) { photo = nil; stage = .source }
-                GlassButton(title: "Buat", width: 250 * scale) { make() }
+                GlassButton(title: "Ganti", width: 280 * scale) { photo = nil; stage = .source }
+                GlassButton(title: "Buat", width: 280 * scale) { make() }
             }
         }
         .padding(40 * scale)
@@ -187,7 +187,7 @@ struct TemplateMakerView: View {
         return VStack(spacing: 36 * scale) {
             black("Mau gambar apa?", size: Theme.FontSize.display * scale)
             GlassTextField(prompt: "Kucing tidur, roket, rumah…", text: $words, scale: scale)
-            GlassButton(title: "Buat gambar", width: 480 * scale) { make() }
+            GlassButton(title: "Buat gambar", width: 280 * scale) { make() }
                 .disabled(empty)
                 .opacity(empty ? 0.5 : 1)
         }
@@ -228,9 +228,9 @@ struct TemplateMakerView: View {
             Color.clear
                 .accessibilityElement()
                 .accessibilityLabel(template.title)
-            GlassButton(title: "Ulang", width: 360 * scale) { make() }
+            GlassButton(title: "Ulang", width: 280 * scale) { make() }
                 .position(underFrame(-1.3, size))
-            GlassButton(title: "Mulai melukis", width: 420 * scale) { start(template) }
+            GlassButton(title: "Mulai melukis", width: 280 * scale) { start(template) }
                 .position(underFrame(1.3, size))
         }
     }
@@ -247,10 +247,10 @@ struct TemplateMakerView: View {
                     #endif
                 }
             }
-            GlassButton(title: "Ganti", width: 360 * scale) { photo = nil; stage = .source }
+            GlassButton(title: "Ganti", width: 280 * scale) { photo = nil; stage = .source }
                 .position(underFrame(detail != nil ? -1.3 : 0, size))
             if detail != nil {
-                GlassButton(title: "Coba lagi", width: 420 * scale) { make() }
+                GlassButton(title: "Coba lagi", width: 280 * scale) { make() }
                     .position(underFrame(1.3, size))
             }
         }

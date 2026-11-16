@@ -108,7 +108,7 @@ struct ReviewView: View {
             .padding(.top, 28 * scale)
 
             HStack(spacing: 16 * scale) {
-                GlassButton(title: "Hapus", width: 210 * scale, action: askToRemove)
+                GlassButton(title: "Hapus", width: 240 * scale, action: askToRemove)
                     .disabled(removeIsDisabled)
                 if showsSave {
                     tracked(.save) {

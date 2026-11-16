@@ -36,8 +36,8 @@ struct TemplateChooseView: View {
                 scroller(size: size)
                 accessibility(size: size)
                 badge(size: size, scale: scale)
-                GlassButton(title: "Mulai melukis", width: PaperButton.wideSize.width * scale,
-                            height: PaperButton.wideSize.height * scale) { onStart(quest) }
+                GlassButton(title: "Mulai melukis", width: 280 * scale,
+                            height: Self.startHeight * scale) { onStart(quest) }
                     .position(startButton(size: size, scale: scale))
                 gridTitle(size: size, scale: scale)
             }
@@ -66,9 +66,11 @@ struct TemplateChooseView: View {
     }
 
     // The start button hangs from the right edge of the big picture.
+    private static let startHeight: CGFloat = 110
+
     private func startButton(size: CGSize, scale: CGFloat) -> CGPoint {
-        CGPoint(x: at(layout.heroButtonRightX, 0, size: size).x - PaperButton.wideSize.width * scale / 2,
-                y: at(0, layout.heroLabelY, size: size).y)
+        CGPoint(x: at(layout.heroButtonRightX, 0, size: size).x - 280 * scale / 2,
+                y: at(0, layout.heroLabelY, size: size).y + (Self.startHeight - PaperButton.wideSize.height) * scale / 2)
     }
 
     private func pixels(_ id: String, size: CGSize) -> CGRect {
