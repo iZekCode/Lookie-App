@@ -9,6 +9,8 @@
 nonisolated struct CanvasSettings: Equatable, Sendable {
     static let sensitivityRange: ClosedRange<Float> = 1...3
     static let volumeRange: ClosedRange<Float> = 0...1
+    static let defaultMusicVolume: Float = 0.5
+    static let defaultEffectsVolume: Float = 1
 
     // The brush size: how big the character is and how wide its paint line is.
     var characterSize: Float = 1 {
@@ -18,12 +20,12 @@ nonisolated struct CanvasSettings: Equatable, Sendable {
     var sensitivity: Float = 1 {
         didSet { sensitivity = min(max(sensitivity, Self.sensitivityRange.lowerBound), Self.sensitivityRange.upperBound) }
     }
-    // The songs behind the pages; 0 is silent.
-    var musicVolume: Float = 1 {
+    // The songs behind the pages; 0 is silent. It starts at half.
+    var musicVolume: Float = CanvasSettings.defaultMusicVolume {
         didSet { musicVolume = min(max(musicVolume, Self.volumeRange.lowerBound), Self.volumeRange.upperBound) }
     }
     // The brush, the taps and the other sound effects; 0 is silent.
-    var effectsVolume: Float = 1 {
+    var effectsVolume: Float = CanvasSettings.defaultEffectsVolume {
         didSet { effectsVolume = min(max(effectsVolume, Self.volumeRange.lowerBound), Self.volumeRange.upperBound) }
     }
     // The spoken guide on a template (the voice command); it has its own slider, apart from the music and the effects, and 0 is silent. The dotted picture itself always stays.

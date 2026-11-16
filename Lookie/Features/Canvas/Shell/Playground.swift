@@ -37,6 +37,7 @@ final class Playground {
     @ObservationIgnored let audio = GrooveEngine()
     @ObservationIgnored private let sound: SoundBoard?
     @ObservationIgnored private var brushSteps: [BrushStep] = []
+    @ObservationIgnored private var brushVoice = BrushVoiceDirector()
     @ObservationIgnored let pointer = PointerInput()
     @ObservationIgnored private let input = HandInput()
     @ObservationIgnored private let frameDriver = FrameDriver()
@@ -93,9 +94,10 @@ final class Playground {
         frameDriver.stop()
         guideVoice.stop()
         audio.stop()
-        sound?.silenceBrush()
-        sound?.setMusicVolume(1)
-        sound?.setEffectsVolume(1)
+        brushVoice.silence()
+        sound?.silenceCritters()
+        sound?.setMusicVolume(CanvasSettings.defaultMusicVolume)
+        sound?.setEffectsVolume(CanvasSettings.defaultEffectsVolume)
     }
 
     // Fills any window shape with canvas and lines the four sleeping characters up along its bottom edge.
@@ -259,7 +261,9 @@ final class Playground {
         effects.update(dt: dt)
         energy = FrameTiming.energy(energy, movement: movement, dt: dt)
         audio.update(energy: energy, now: now)
-        sound?.updateBrush(steps: isAway ? [] : brushSteps, dt: dt)
+        let plan = brushVoice.update(steps: isAway ? [] : brushSteps, dt: dt)
+        for event in plan.effects { audio.play(event) }
+        sound?.updateCritters(plan.voices, dt: dt)
         brushSteps.removeAll(keepingCapacity: true)
 
         let drawingExists = !strokeBook.isEmpty
@@ -304,7 +308,7 @@ final class Playground {
         lay(dabs, color: buddy.color, ncaModel: buddy.colorIndex,
             seed: Float(slot) * 13.7 + Float(strokeBook.count) * 2.3, brush: buddy.critter.kind)
         strokeBook.stamped(slot: slot, at: p)
-        brushSteps.append(BrushStep(slot: slot, from: from, to: p, pan: pan(forX: p.x)))
+        brushSteps.append(BrushStep(slot: slot, from: from, to: p, pan: pan(forX: p.x), tool: buddy.tool))
         switch strokeBook.paint(slot: slot, at: p, now: now, color: buddy.color, brush: buddy.critter.kind,
                                 spacing: CanvasLayout.strokeRadius * 0.6) {
         case .started:

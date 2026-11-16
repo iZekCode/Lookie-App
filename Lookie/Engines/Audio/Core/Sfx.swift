@@ -14,18 +14,11 @@ nonisolated enum Sfx: UInt8, Sendable, CaseIterable {
     case fizzle    // transform with nothing to inflate
     case gurgle    // a character rubbing in a paint pot (a = progress 0…1, b = pan)
     case pick      // a character soaks up a new color (a = color index, b = pan)
-    case splash    // a palm slaps the wet painting (a = strength 0…1, b = pan)
-    case sproing   // a fist catches the paint like a rubber band (b = pan)
-    case wobble    // the paint lets go and jiggles home like jelly (b = pan)
-    case whistleUp // slide whistle swoops up (two fists pull apart)
-    case whistleDown // slide whistle swoops down (two fists let go)
-    case quack     // a rubber duck (b = pan)
-    case splat     // a hard slap of wet paint (a = strength 0…1, b = pan)
     case honk      // clown horn: "ha-HONK"
-    case bonk      // a wooden cartoon "bonk" (b = pan)
-    case chicken   // a rubber chicken squawk (b = pan)
-    case slurp     // a wet smear (a = speed 0…1, b = pan)
-    case poof      // a soft spore puff (b = pan)
-    case ooze      // a gloopy rising bubble while a brush is held still (a = hold 0…1, b = pan)
-    case pour      // thick paint pouring out of a held brush: a wet rush with bubbles (a = hold 0…1, b = pan)
+    case critter   // a brush animal's little chat (a = animal 0…3, b = pan, c = 1 happy twinkle mid-stroke, 2 goodbye as the brush lifts); the hello and the pulled "wiii" are recorded clips, see CritterClip
+    case spurt     // paint squirts out of the brush as a stroke starts (a = speed 0…1, b = pan)
+    case flow      // a soft stream of paint while the brush moves, played every ~0.1 s (a = speed 0…1, b = pan)
+    case drop      // a small bubble or drip of paint (a = pitch 0…1, b = pan, c = 1 for the drop as the brush lifts, 2 for the big bloop when a hold starts)
+    case gluk      // a round "gluk" of ink while the brush is held (a = how long it was held 0…1, b = pan, c = 0…1 picks the pitch)
+    case inkFlow   // ink or water running out of a held brush, played every ~0.1 s (a = how long it was held 0…1, b = pan)
 }

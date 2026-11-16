@@ -41,7 +41,7 @@ final class GrooveEngine {
             dsp.setTune(tune)
             let source = AVAudioSourceNode(format: format, renderBlock: dsp.makeRenderBlock())
             reverb.loadFactoryPreset(.mediumRoom)
-            reverb.wetDryMix = 14
+            reverb.wetDryMix = 20
             engine.attach(source)
             engine.attach(reverb)
             engine.connect(source, to: reverb, format: format)
@@ -64,6 +64,10 @@ final class GrooveEngine {
 
     func play(_ kind: Sfx, a: Float = 0, pan: Float = 0) {
         dsp?.play(SfxEvent(kind: kind, a: a, b: pan))
+    }
+
+    func play(_ event: SfxEvent) {
+        dsp?.play(event)
     }
 
     // The settings board's effects slider, 0 (silent) to 1 (the normal loudness); the synth tune itself is muted, so this is the synth sound effects.

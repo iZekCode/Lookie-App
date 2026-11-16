@@ -13,21 +13,21 @@ struct BrushMotionTests {
     private let dt: Float = 1.0 / 60
 
     private func glide(_ motion: inout BrushMotion, speed: Float, frames: Int, from start: SIMD2<Float> = .zero,
-                       direction: SIMD2<Float> = SIMD2(1, 0)) -> BrushScrubParams {
+                       direction: SIMD2<Float> = SIMD2(1, 0)) -> BrushReading {
         var position = start
-        var params = BrushScrubParams()
+        var reading = BrushReading()
         for _ in 0..<frames {
             let next = position + direction * speed * dt
-            params = motion.update(step: (position, next), dt: dt)
+            reading = motion.update(step: (position, next), dt: dt)
             position = next
         }
-        return params
+        return reading
     }
 
     @Test func aBrushNotPaintingIsSilent() {
         var motion = BrushMotion()
-        let params = motion.update(step: nil, dt: dt)
-        #expect(params.level == 0)
+        let reading = motion.update(step: nil, dt: dt)
+        #expect(reading.level == 0)
         #expect(!motion.isDown)
     }
 
@@ -38,82 +38,38 @@ struct BrushMotionTests {
         #expect(glide(&moving, speed: 2, frames: 30).level > 0.3)
     }
 
-    @Test func fasterStrokesAreLouderHigherBrighterAndScrubFurther() {
+    @Test func fasterStrokesAreLouder() {
         var slow = BrushMotion()
         var fast = BrushMotion()
-        let a = glide(&slow, speed: 0.5, frames: 40)
-        let b = glide(&fast, speed: 4, frames: 40)
-        #expect(b.level > a.level)
-        #expect(b.pitch > a.pitch)
-        #expect(b.brightness > a.brightness)
-        #expect(b.scrub > a.scrub)
+        #expect(glide(&fast, speed: 4, frames: 40).level > glide(&slow, speed: 0.5, frames: 40).level)
     }
 
-    @Test func scrubbingFollowsTheSpeedWithinLimits() {
+    @Test func aNewStrokeBeginsOnce() {
         var motion = BrushMotion()
-        let params = glide(&motion, speed: 2, frames: 60)
-        #expect(abs(params.scrub - 1) < 0.1)
-        var crawl = BrushMotion()
-        #expect(glide(&crawl, speed: 0.1, frames: 60).scrub >= 0.15)
-        var rush = BrushMotion()
-        #expect(glide(&rush, speed: 30, frames: 60).scrub <= 2.5)
-    }
-
-    @Test func aNewStrokeBitesInOnce() {
-        var motion = BrushMotion()
-        var accents = 0
+        var begins = 0
         var position = SIMD2<Float>.zero
         for _ in 0..<30 {
             let next = position + SIMD2(2 * dt, 0)
-            if motion.update(step: (position, next), dt: dt).accent { accents += 1 }
+            if motion.update(step: (position, next), dt: dt).began { begins += 1 }
             position = next
         }
-        #expect(accents == 1)
+        #expect(begins == 1)
     }
 
-    @Test func turningTheHandAroundBitesInAgain() {
+    @Test func liftingTheBrushEndsTheStrokeOnceAndTheNextStrokeStartsFresh() {
         var motion = BrushMotion()
         _ = glide(&motion, speed: 2, frames: 30)
-        var accents = 0
-        var position = SIMD2<Float>(1, 0)
-        for _ in 0..<30 {
-            let next = position - SIMD2(2 * dt, 0)
-            if motion.update(step: (position, next), dt: dt).accent { accents += 1 }
-            position = next
+        var endings = 0
+        var reading = BrushReading()
+        for _ in 0..<10 {
+            reading = motion.update(step: nil, dt: dt)
+            if reading.ended { endings += 1 }
         }
-        #expect(accents == 1)
-    }
-
-    @Test func aStraightStrokeNeverBitesAgain() {
-        var motion = BrushMotion()
-        var accents = 0
-        var position = SIMD2<Float>.zero
-        for _ in 0..<120 {
-            let next = position + SIMD2(3 * dt, 0)
-            if motion.update(step: (position, next), dt: dt).accent { accents += 1 }
-            position = next
-        }
-        #expect(accents == 1)
-    }
-
-    @Test func liftingTheBrushGoesSilentAndTheNextStrokeStartsFresh() {
-        var motion = BrushMotion()
-        _ = glide(&motion, speed: 2, frames: 30)
-        var params = BrushScrubParams()
-        for _ in 0..<10 { params = motion.update(step: nil, dt: dt) }
-        #expect(params.level == 0)
+        #expect(endings == 1)
+        #expect(reading.level == 0)
         #expect(!motion.isDown)
         #expect(motion.strokeLength > 0)
         _ = motion.update(step: (.zero, SIMD2(0.03, 0)), dt: dt)
         #expect(motion.strokeLength < 0.1)
-    }
-
-    @Test func aLongStrokeGetsDrierAndBrighter() {
-        var short = BrushMotion()
-        var long = BrushMotion()
-        let a = glide(&short, speed: 2, frames: 10)
-        let b = glide(&long, speed: 2, frames: 200)
-        #expect(short.dryness < long.dryness)
-        #expect(a.brightness < b.brightness)
     }
 }
