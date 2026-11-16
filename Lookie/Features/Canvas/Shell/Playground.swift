@@ -15,7 +15,9 @@ import simd
 @Observable
 final class Playground {
     var hasDrawing = false
+    private(set) var canUndo = false
     var comesBack = false
+    private(set) var breakIsDue = false
     var settings = CanvasSettings() {
         didSet { apply(settings, was: oldValue) }
     }
@@ -36,6 +38,7 @@ final class Playground {
     @ObservationIgnored let audio = GrooveEngine()
     @ObservationIgnored private let sound: SoundBoard?
     @ObservationIgnored private var brushSteps: [BrushStep] = []
+    @ObservationIgnored private var brushVoice = BrushVoiceDirector()
     @ObservationIgnored let pointer = PointerInput()
     @ObservationIgnored private let input = HandInput()
     @ObservationIgnored private let frameDriver = FrameDriver()
@@ -44,6 +47,7 @@ final class Playground {
     @ObservationIgnored private(set) var perches: [CharacterPerch] = []
     @ObservationIgnored private var lastGurgle: [Int: Double] = [:]
     @ObservationIgnored private var strokeBook = StrokeBook()
+    @ObservationIgnored private var undoMemory: [(book: StrokeBook, guide: VoiceGuide?)] = []
     @ObservationIgnored private var outline: TemplateOutline?
     @ObservationIgnored private var voiceGuide: VoiceGuide?
     @ObservationIgnored private let guideVoice = GuideVoice()
@@ -51,6 +55,8 @@ final class Playground {
     @ObservationIgnored private var energy: Float = 0
     @ObservationIgnored private var recorder = SessionRecorder(mirrored: PoseTracker.mirrored)
     @ObservationIgnored let startedAt = Date()
+    @ObservationIgnored private var breakClock = BreakClock()
+    @ObservationIgnored var draftID = UUID()
 
     // The hands the camera saw last, kept only while the see-through camera picture is on, so its dots can be drawn.
     private(set) var handFrame: HandFrame?
@@ -91,9 +97,10 @@ final class Playground {
         frameDriver.stop()
         guideVoice.stop()
         audio.stop()
-        sound?.silenceBrush()
-        sound?.setMusicVolume(1)
-        sound?.setEffectsVolume(1)
+        brushVoice.silence()
+        sound?.silenceCritters()
+        sound?.setMusicVolume(CanvasSettings.defaultMusicVolume)
+        sound?.setEffectsVolume(CanvasSettings.defaultEffectsVolume)
     }
 
     // Fills any window shape with canvas and lines the four sleeping characters up along its bottom edge.
@@ -103,7 +110,10 @@ final class Playground {
     }
 
     // The page lays the fabric and the camera picture under the 3D view; the fabric board steps aside while they do.
-    func setBoardVisible(_ visible: Bool) { easel.setBoardVisible(visible) }
+    func setBoardVisible(_ visible: Bool) {
+        easel.setBoardVisible(visible)
+        paintLayer.setOverCamera(!visible)
+    }
 
     private func apply(_ settings: CanvasSettings, was old: CanvasSettings) {
         if settings.musicVolume != old.musicVolume {
@@ -119,9 +129,29 @@ final class Playground {
         if settings.cameraMode != .overlay { handFrame = nil }
     }
 
+    // Takes back the last stroke (or the two hands' strokes laid together) and puts the canvas and the dotted guide as they were.
+    func undoStroke() {
+        for slot in strokeBook.activeSlots { finishStroke(slot: slot) }
+        guard paintLayer.undo(), let before = undoMemory.popLast() else { return }
+        strokeBook = before.book
+        voiceGuide = before.guide
+        if let guide = voiceGuide { outline?.showProgress(covered: guide.covered, finished: false) }
+        audio.play(.pop)
+        hasDrawing = !strokeBook.isEmpty
+        canUndo = paintLayer.undoCount > 0
+    }
+
     // Wipes the paint but keeps the dotted outline.
+    // The break is over: painting time counts from zero again.
+    func endBreak() {
+        breakClock.reset()
+        breakIsDue = false
+    }
+
     func restartCanvas() {
         strokeBook.clear()
+        undoMemory.removeAll()
+        canUndo = false
         paintLayer.clear()
         voiceGuide = outline.flatMap { VoiceGuide(lines: $0.lines) }
         if let guide = voiceGuide { outline?.showProgress(covered: guide.covered, finished: false) }
@@ -180,7 +210,7 @@ final class Playground {
         }
         audio.play(.fanfare)
         for buddy in buddies { buddy.critter.react(.happy, for: 1.2) }
-        return ReviewDraft(photos: photos, stats: sessionStats(), templateID: templateID, startedAt: startedAt, endedAt: now)
+        return ReviewDraft(id: draftID, photos: photos, stats: sessionStats(), templateID: templateID, startedAt: startedAt, endedAt: now)
     }
 
     // MARK: Camera
@@ -235,7 +265,10 @@ final class Playground {
                                                      canvas: CanvasLayout.canvasUV(buddy.toolPosition)))
             }
         }
-        if !isAway { recorder.record(hands: recorded, dt: Double(dt)) }
+        if !isAway {
+            recorder.record(hands: recorded, dt: Double(dt))
+            if breakClock.advance(by: Double(dt)) { breakIsDue = true }
+        }
         speakGuidance(hands: hands, dt: dt)
         updatePerches(dt: dt, beatPulse: beatPulse)
 
@@ -243,7 +276,9 @@ final class Playground {
         effects.update(dt: dt)
         energy = FrameTiming.energy(energy, movement: movement, dt: dt)
         audio.update(energy: energy, now: now)
-        sound?.updateBrush(steps: isAway ? [] : brushSteps, dt: dt)
+        let plan = brushVoice.update(steps: isAway ? [] : brushSteps, dt: dt)
+        for event in plan.effects { audio.play(event) }
+        sound?.updateCritters(plan.voices, dt: dt)
         brushSteps.removeAll(keepingCapacity: true)
 
         let drawingExists = !strokeBook.isEmpty
@@ -280,6 +315,7 @@ final class Playground {
             return
         }
 
+        if strokeBook.activeSlots.isEmpty { rememberForUndo() }
         let from = strokeBook.stampStart(slot: slot, at: p)
         let radius = CanvasLayout.strokeRadius * settings.characterSize
         let dabs = buddy.tool.dabs(from: from, to: p, radius: radius, speed: buddy.critter.speed)
@@ -287,7 +323,7 @@ final class Playground {
         lay(dabs, color: buddy.color, ncaModel: buddy.colorIndex,
             seed: Float(slot) * 13.7 + Float(strokeBook.count) * 2.3, brush: buddy.critter.kind)
         strokeBook.stamped(slot: slot, at: p)
-        brushSteps.append(BrushStep(slot: slot, from: from, to: p, pan: pan(forX: p.x)))
+        brushSteps.append(BrushStep(slot: slot, from: from, to: p, pan: pan(forX: p.x), tool: buddy.tool))
         switch strokeBook.paint(slot: slot, at: p, now: now, color: buddy.color, brush: buddy.critter.kind,
                                 spacing: CanvasLayout.strokeRadius * 0.6) {
         case .started:
@@ -295,6 +331,12 @@ final class Playground {
         case .blip, nil:
             break
         }
+    }
+
+    private func rememberForUndo() {
+        guard paintLayer.saveUndoPoint() else { return }
+        undoMemory.append((strokeBook, voiceGuide))
+        canUndo = true
     }
 
     private func isOverShelf(_ p: SIMD2<Float>) -> Bool {

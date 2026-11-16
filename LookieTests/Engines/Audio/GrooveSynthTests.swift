@@ -84,7 +84,7 @@ struct GrooveSynthTests {
 
     @Test func tooManyEffectsAtOnceStayBounded() {
         let synth = GrooveSynth(sampleRate: Self.rate)
-        for _ in 0..<200 { synth.play(SfxEvent(kind: .splat, a: 1, b: 0)) }
+        for _ in 0..<200 { synth.play(SfxEvent(kind: .pop, a: 1, b: 0)) }
         let p = peak(of: synth.renderOffline(frames: Int(Self.rate)))
         #expect(p < 1.0)
     }

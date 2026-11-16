@@ -88,7 +88,9 @@ kernel void paintStep(texture2d<float, access::sample> paintIn [[texture(0)]],
         float nw = flowIn.sample(lin, from + o).z;
         if (nb[k].a > 0.02) runny = max(runny, nw);
     }
-    bool blooming = runny > 1.2;
+    // The canvas soaks paint up unevenly, so a bloom creeps out in soft fingers instead of a clean ring.
+    float soak = noise(pos * 0.035) * 0.65 + noise(pos * 0.12) * 0.35;
+    bool blooming = runny > 1.2 && soak > -0.3;
     float level = clamp(P.tune.y * max(wet, blooming ? runny : 0.0) * dt, 0.0, 0.25);
     if (level > 1e-4 && (p.a > 0.02 || blooming)) {
         float sumA = p.a;
@@ -103,14 +105,15 @@ kernel void paintStep(texture2d<float, access::sample> paintIn [[texture(0)]],
         // Colours never mix here (only the blender mixes them): paint keeps its own colour, and only bare canvas that the
         // wash blooms onto takes its neighbours'.
         color = p.a > 0.02 ? p.rgb : (thickness > 1e-4 ? premul / thickness : p.rgb);
-        if (blooming) wet = max(wet, runny * 0.9);   // the bloom carries on, a little weaker each texel
+        if (blooming) wet = max(wet, runny * mix(0.86, 0.95, saturate(soak + 0.5)));   // the bloom carries on, a little weaker each texel
     }
 
     // Flow slows down (viscous paint) and stops, thick wet blobs sag downward, and everything dries.
     float2 velocity = f.xy * exp(-P.tune.z * dt);
     velocity.y += P.tune.w * max(thickness - 0.6, 0.0) * wet * dt;
     if (length(velocity) < 2.0) velocity = float2(0);
-    wet *= exp(-P.tune.x * dt);
+    // Runny paint stays runny a little longer, so it has time to bleed out past the brush's edge.
+    wet *= exp(-P.tune.x * dt * (wet > 1.2 ? 0.45 : 1.0));
     if (wet < 0.02) { wet = 0; velocity = float2(0); }
 
     const float2 world = float2(P.frame.x + pos.x * P.frame.z, P.frame.y - pos.y * P.frame.z);
@@ -124,7 +127,7 @@ kernel void paintStep(texture2d<float, access::sample> paintIn [[texture(0)]],
         float t = len2 > 1e-10 ? clamp(dot(world - a, seg) / len2, 0.0, 1.0) : 0.0;
         float2 offset = world - (a + seg * t);
         float dist = length(offset);
-        if (dist > radius * 1.4) continue;
+        if (dist > radius * 1.5) continue;
         // A flat nib is an ellipse (full width along its edge, thin across it) swept along the segment:
         // measure in nib space, where the ellipse is a circle, so the sweep has clean edges.
         float aspect = max(st.shape.y, 1.0);
@@ -135,7 +138,7 @@ kernel void paintStep(texture2d<float, access::sample> paintIn [[texture(0)]],
             float2 sn = float2(dot(seg, nib), dot(seg, across) * aspect);
             float tn = dot(sn, sn) > 1e-10 ? clamp(dot(pn, sn) / dot(sn, sn), 0.0, 1.0) : 0.0;
             dist = length(pn - sn * tn);
-            if (dist > radius * 1.4) continue;
+            if (dist > radius * 1.5) continue;
         }
 
         if (st.color.w > 0.5) {
@@ -151,7 +154,9 @@ kernel void paintStep(texture2d<float, access::sample> paintIn [[texture(0)]],
         float seed = st.brush.w;
         float2 seedOffset = float2(seed * 3.1, seed * 7.3);
         float ragged = noise(world * 9.0 + seedOffset) * 0.7 + noise(world * 23.0 + seedOffset) * 0.3;
-        float x = dist / (radius * (1.0 + 0.22 * ragged));
+        // The stroke swells and thins along its length, like a real brush loading and running out, instead of an even tube.
+        float swell = noise(world * 2.2 + seedOffset * 0.37) * 0.7 + noise(world * 4.7 + seedOffset) * 0.3;
+        float x = dist / (radius * (1.0 + 0.22 * ragged + 0.18 * swell));
         if (x >= 1.15) continue;
 
         const float bristles = st.shape.z, watery = st.shape.w, knife = st.extra.x;
@@ -261,6 +266,7 @@ constant int kNCAW2 = kNCAB1 + kNCAHidden;
 constant float kPaintLift = 0.9;         // < 1 lifts the mid tones of the displayed paint
 constant float kNCASaturation = 1.1;    // how much more colourful the displayed texture is than the trained one
 constant float kNCAGain = 1.1;          // and how much brighter
+constant float kCameraMinOpacity = 0.45; // over the camera, the palest paint still keeps this much body (no holes in the texture)
 // Per paint colour (the model order), a multiplier on the displayed texture so its average matches the pigment: the red model's
 // texture is paler than the red pigment, so its green and blue are lowered (less white, more red). 1 leaves a colour alone.
 constant float3 kNCATint[6] = { float3(1.0, 0.76, 0.76), float3(1.0), float3(1.0), float3(1.0), float3(1.0), float3(1.0) };
@@ -511,12 +517,36 @@ kernel void paintShade(texture2d<float, access::read> paint [[texture(0)]],
     ncaColor = saturate(mix(float3(dot(ncaColor, float3(0.299, 0.587, 0.114))), ncaColor, kNCASaturation) * kNCAGain);
     ncaColor *= kNCATint[clamp(int(ncaLife.read(gid).z + 0.5), 0, 5)];
     // A mild lift of the mid tones (whites stay white): wet paint reads bright and a dried coat would look dull next to it.
-    float3 shown = pow(saturate(mix(p.rgb, ncaColor, grown * P.ncaShade.y) * cavity), kPaintLift);
+    // Texels with no paint hold white, and the texture filter would mix that white into the stroke's edge (a white halo over
+    // the camera picture): borrow the colour of the paint just beside the edge instead.
+    float3 base = p.rgb;
+    if (p.a < 0.08) {
+        float sumA = 0.0;
+        float3 sumC = float3(0);
+        for (int j = -2; j <= 2; j++) {
+            for (int i = -2; i <= 2; i++) {
+                float4 q = paint.read(uint2(clamp(int2(gid) + int2(i, j) * 2, int2(0), size - 1)));
+                sumA += q.a;
+                sumC += q.rgb * q.a;
+            }
+        }
+        if (sumA > 0.01) base = mix(sumC / sumA, p.rgb, saturate(p.a / 0.08));
+    }
+    float3 shown = pow(saturate(mix(base, ncaColor, grown * P.ncaShade.y) * cavity), kPaintLift);
+    // Over the camera picture there is no white canvas: the white mixed into pale paint turns into see-through instead,
+    // so a thin wash shows the picture below it rather than a white film. On the fabric it would look the same either way.
+    float opacity = coverage;
+    if (P.canvas.w > 0.5) {
+        float see = max(1.0 - min(min(shown.r, shown.g), shown.b), kCameraMinOpacity);
+        shown = saturate((shown - (1.0 - see)) / see);
+        opacity *= see;
+    }
     float3 linearColor = pow(shown, 2.2);
-    albedo.write(float4(linearColor, coverage), gid);
+    albedo.write(float4(linearColor, opacity), gid);
     // The paint's own glow (see PaintLayer.emission) only on a proper coat: a thin wash edge glowing would show as a white outline.
     glow.write(float4(linearColor * smoothstep(0.04, 0.12, p.a), 1), gid);
     normalMap.write(float4(n * 0.5 + 0.5, 1), gid);
     // Bare canvas is fully matte; paint is glossy while wet and keeps a soft sheen when dry (a flat dry coat looks dull).
-    roughness.write(float4(float3(mix(1.0, mix(0.04, 0.02, wet), sqrt(coverage))), 1), gid);
+    // The thin outer edge stays matte too, or it catches the light as a white rim.
+    roughness.write(float4(float3(mix(1.0, mix(0.04, 0.02, wet), sqrt(coverage) * smoothstep(0.03, 0.2, p.a))), 1), gid);
 }

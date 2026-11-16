@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The painting page: the canvas fills the window; a tap on it shows wooden slices at the top left (leave, settings, start over, camera picture and, on a template, the spoken guide) and the "Selesai" sign at the top right, which hide again on the next tap or after 5 seconds.
+// The painting page: the canvas fills the window; a tap on it shows wooden slices at the top left (leave, settings, camera picture, undo and, on a template, the spoken guide) and the "Selesai" sign at the top right, which hide again on the next tap or after 5 seconds.
 struct CanvasView: View {
     let router: AppRouter
     let camera: CameraStage
@@ -18,6 +18,7 @@ struct CanvasView: View {
     @State private var confirmingQuit = false
     @State private var keepsCamera = false
     @State private var reveal = ButtonReveal()
+    @State private var onBreak = false
 
     init(router: AppRouter, camera: CameraStage, sound: SoundBoard? = nil, templateID: String?,
          lookup: (String) -> TemplateDesign? = TemplateCatalog.design(id:)) {
@@ -46,6 +47,10 @@ struct CanvasView: View {
                 }
                 hud(scale: scale)
                     .blur(radius: showingSettings ? 5 : 0)
+                if onBreak {
+                    BreakView(hasArtwork: playground.hasDrawing, seeArtwork: saveImage, carryOn: endBreak)
+                        .transition(.opacity)
+                }
                 if showingSettings {
                     settingsBoard(scale: scale)
                         .transition(.opacity)
@@ -68,7 +73,12 @@ struct CanvasView: View {
             camera.stopListeningToBody(owner: playground)
             if !keepsCamera { camera.stop() }
         }
-        .onChange(of: showingSettings) { _, showing in playground.isAway = showing }
+        .animation(.easeInOut(duration: 0.6), value: onBreak)
+        .onChange(of: showingSettings) { _, showing in playground.isAway = showing || onBreak }
+        .onChange(of: playground.breakIsDue) { _, due in
+            guard due else { return }
+            startBreak()
+        }
         .onChange(of: scenePhase) { _, phase in
             guard phase == .active, camera.status.isBlocked else { return }
             camera.start()
@@ -82,23 +92,25 @@ struct CanvasView: View {
         let shown = reveal.hidesAt != nil
         return ZStack(alignment: .topLeading) {
             HStack(spacing: 16 * scale) {
-                WoodSliceButton(scale: scale, symbol: "chevron.left", label: "Keluar") {
+                GlassIconButton(symbol: "chevron.left", label: "Keluar", size: 86 * scale) {
                     reveal.hide()
                     quit()
                 }
-                WoodSliceButton(scale: scale) {
+                GlassIconButton(symbol: "gearshape.fill", label: "Pengaturan", size: 86 * scale) {
                     reveal.hide()
                     showingSettings = true
                 }
-                WoodSliceButton(scale: scale, symbol: "arrow.counterclockwise", label: "Ulangi") {
-                    reveal.hide()
-                    confirmingRestart = true
-                }
                 cameraButton(scale: scale)
+                GlassIconButton(symbol: "arrow.uturn.backward", label: "Urungkan", size: 86 * scale) {
+                    playground.undoStroke()
+                    reveal.keepUp(at: Date())
+                }
+                .opacity(playground.canUndo ? 1 : 0.4)
+                .disabled(!playground.canUndo)
             }
             .padding(.leading, 28 * scale)
             .padding(.top, 28 * scale)
-            PaperButton(title: "Selesai", scale: scale, action: saveImage)
+            GlassButton(title: "Selesai", width: 250 * scale, action: saveImage)
                 .frame(maxWidth: .infinity, alignment: .topTrailing)
                 .padding(.trailing, 28 * scale)
                 .padding(.top, 28 * scale)
@@ -111,7 +123,7 @@ struct CanvasView: View {
     // Flips between the plain fabric and the see-through camera picture over it; the sign shows which one is on.
     private func cameraButton(scale: CGFloat) -> some View {
         let on = playground.settings.cameraMode == .overlay
-        return WoodSliceButton(scale: scale, symbol: on ? "video.fill" : "video.slash.fill", label: "Kamera") {
+        return GlassIconButton(symbol: on ? "video.fill" : "video.slash.fill", label: "Kamera", size: 86 * scale) {
             playground.settings.cameraMode = playground.settings.cameraMode.toggled
             reveal.keepUp(at: Date())
         }
@@ -146,6 +158,10 @@ struct CanvasView: View {
             settings: $playground.settings,
             scale: scale,
             hasVoice: playground.templateID != nil,
+            restart: {
+                showingSettings = false
+                confirmingRestart = true
+            },
             resume: { showingSettings = false })
     }
 
@@ -162,11 +178,32 @@ struct CanvasView: View {
         }
     }
 
+    // Saves the painting by itself first, then fades in the break panel so nothing is lost.
+    private func startBreak() {
+        reveal.hide()
+        showingSettings = false
+        onBreak = true
+        playground.isAway = true
+        guard playground.hasDrawing, let draft = playground.finishPainting() else { return }
+        let store = AppServices.shared.localStore
+        let sync = AppServices.shared.sync
+        let saver = ReviewSaver(gallery: store, stats: store, layers: store, afterSave: { await sync.run() })
+        Task { try? await saver.save(draft) }
+    }
+
+    private func endBreak() {
+        playground.endBreak()
+        onBreak = false
+        playground.isAway = showingSettings
+    }
+
     // Photographs the painting and takes it to the review page; the camera stays on for the hands there.
     private func saveImage() {
         guard let draft = playground.finishPainting() else { return }
         ReviewDraftShelf.shared.put(draft)
         PlaygroundShelf.shared.put(playground)
+        playground.draftID = UUID()
+        playground.endBreak()
         keepsCamera = true
         router.go(Flow.saved(draftID: draft.id))
     }

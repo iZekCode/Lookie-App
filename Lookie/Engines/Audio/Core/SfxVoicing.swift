@@ -44,43 +44,6 @@ nonisolated enum SfxVoicing {
             bank.start(.sine, 900, peak: 0.12, decay: 0.15, at: 0, pan: pan, glideFrom: 250, glideTime: 0.06)
             bank.start(.fm, Pitch.hz(base), peak: 0.15, decay: 0.7, at: Int(0.07 * sampleRate), pan: pan, fm: (3.5, 2.2, 0.15))
             bank.start(.fm, Pitch.hz(base + 7), peak: 0.12, decay: 0.8, at: Int(0.15 * sampleRate), pan: pan, fm: (3.5, 2.2, 0.15))
-        case .splash:
-            let s = 0.5 + 0.5 * min(max(e.a, 0), 1)
-            bank.start(.noise, 0, peak: 0.22 * s, decay: 0.18, at: 0, pan: pan, filter: .bandPass(1400, q: 0.9, sr: sampleRate))
-            bank.start(.sine, 520, peak: 0.12 * s, decay: 0.14, at: 0, pan: pan, glideFrom: 1100, glideTime: 0.05)
-            bank.start(.noise, 0, peak: 0.08 * s, decay: 0.25, at: Int(0.05 * sampleRate), pan: -pan * 0.5,
-                       filter: .bandPass(3200, q: 1.4, sr: sampleRate))
-        case .sproing:
-            bank.start(.sine, 180, peak: 0.28, decay: 0.5, at: 0, pan: pan, glideFrom: 900, glideTime: 0.05,
-                       vibrato: (0.18, 14))
-            bank.start(.fm, 360, peak: 0.08, decay: 0.4, at: 0, pan: pan, fm: (1.5, 2.5, 0.2))
-        case .wobble:
-            bank.start(.sine, 220, peak: 0.26, decay: 0.7, at: 0, pan: pan, glideFrom: 520, glideTime: 0.25,
-                       vibrato: (0.25, 11))
-            bank.start(.triangle, 110, peak: 0.1, decay: 0.6, at: 0, pan: pan, glideFrom: 260, glideTime: 0.25,
-                       vibrato: (0.2, 11))
-        case .whistleUp:
-            bank.start(.sine, Pitch.hz(96), peak: 0.13, decay: 0.5, at: 0, attack: 0.03, glideFrom: Pitch.hz(60),
-                       glideTime: 0.18, vibrato: (0.012, 7))
-            bank.start(.noise, 0, peak: 0.03, decay: 0.4, at: 0, attack: 0.05, filter: .bandPass(2500, q: 1.5, sr: sampleRate))
-        case .whistleDown:
-            bank.start(.sine, Pitch.hz(60), peak: 0.13, decay: 0.5, at: 0, attack: 0.01, glideFrom: Pitch.hz(94),
-                       glideTime: 0.2, vibrato: (0.012, 7))
-            bank.start(.noise, 0, peak: 0.03, decay: 0.3, at: 0, filter: .bandPass(2000, q: 1.5, sr: sampleRate))
-        case .quack:
-            let bases: [Float] = [330, 290]
-            for (k, base) in bases.enumerated() {
-                bank.start(.square, base, peak: 0.2, decay: 0.12, at: Int(Float(k) * 0.15 * sampleRate), pan: pan,
-                           attack: 0.004, glideFrom: base * 1.6, glideTime: 0.05, vibrato: (0.04, 40), cutoff: 1400)
-                bank.start(.noise, 0, peak: 0.05, decay: 0.1, at: Int(Float(k) * 0.15 * sampleRate), pan: pan,
-                           filter: .bandPass(1200, q: 1.5, sr: sampleRate))
-            }
-        case .splat:
-            let s = 0.5 + 0.5 * min(max(e.a, 0), 1)
-            bank.start(.noise, 0, peak: 0.3 * s, decay: 0.09, at: 0, pan: pan, filter: .bandPass(500, q: 1.5, sr: sampleRate))
-            bank.start(.sine, 140, peak: 0.25 * s, decay: 0.1, at: 0, pan: pan, glideFrom: 400, glideTime: 0.03)
-            bank.start(.noise, 0, peak: 0.1 * s, decay: 0.06, at: Int(0.03 * sampleRate), pan: -pan * 0.5,
-                       filter: .bandPass(2200, q: 1.2, sr: sampleRate))
         case .honk:
             let bases: [Float] = [262, 330]
             for (k, base) in bases.enumerated() {
@@ -93,50 +56,111 @@ nonisolated enum SfxVoicing {
         case .fizzle:
             bank.start(.sine, 220, peak: 0.12, decay: 0.4, at: 0, glideFrom: 500, glideTime: 0.2)
             bank.start(.noise, 0, peak: 0.1, decay: 0.3, at: 0, filter: .bandPass(700, q: 0.8, sr: sampleRate))
-        case .bonk:
-            bank.start(.sine, 110, peak: 0.35, decay: 0.18, at: 0, pan: pan, attack: 0.001, glideFrom: 320, glideTime: 0.04)
-            bank.start(.sine, 900, peak: 0.12, decay: 0.05, at: 0, pan: pan, attack: 0.001)
-            bank.start(.noise, 0, peak: 0.2, decay: 0.015, at: 0, pan: pan, filter: .bandPass(1800, q: 4, sr: sampleRate))
-        case .chicken:
-            for (k, base) in [Float(600), 560].enumerated() {
-                let at = Int(Float(k) * 0.17 * sampleRate)
-                bank.start(.square, base, peak: 0.13, decay: 0.3, at: at, pan: pan, attack: 0.01, glideFrom: base * 0.65,
-                           glideTime: 0.03, vibrato: (0.08, 30), cutoff: 1800)
-                bank.start(.square, base * 1.03, peak: 0.1, decay: 0.3, at: at, pan: pan, attack: 0.01,
-                           glideFrom: base * 0.65, glideTime: 0.03, vibrato: (0.08, 33), cutoff: 1800)
-            }
-            bank.start(.noise, 0, peak: 0.05, decay: 0.3, at: 0, pan: pan, filter: .bandPass(1500, q: 1.2, sr: sampleRate))
-        case .slurp:
-            let f = 260 - 80 * min(max(e.a, 0), 1)
-            bank.start(.sine, f * 0.6, peak: 0.16, decay: 0.2, at: 0, pan: pan, attack: 0.01, glideFrom: f * 1.6, glideTime: 0.12,
-                       vibrato: (0.12, 22))
-            bank.start(.noise, 0, peak: 0.12, decay: 0.18, at: 0, pan: pan, attack: 0.01,
-                       filter: .bandPass(900, q: 1.4, sr: sampleRate))
-        case .ooze:
-            let top = 220 + 260 * min(max(e.a, 0), 1)
-            bank.start(.sine, top, peak: 0.2, decay: 0.3, at: 0, pan: pan, attack: 0.01, glideFrom: top * 0.45, glideTime: 0.14,
-                       vibrato: (0.1, 16))
-            bank.start(.fm, top * 2, peak: 0.06, decay: 0.12, at: Int(0.05 * sampleRate), pan: pan, fm: (2.5, 1.5, 0.05))
-            bank.start(.noise, 0, peak: 0.05, decay: 0.1, at: 0, pan: pan, filter: .bandPass(700, q: 1.5, sr: sampleRate))
-        case .pour:
-            // Played every ~0.1 s while held: overlapping washes of filtered noise make one running stream,
-            // and a random glug or droplet now and then makes it sound like real liquid.
+        case .critter:
+            critter(e, into: bank)
+        case .spurt:
+            // A splash: a soft swoosh of water, then a little handful of bubbles that pop out at random.
             let s = min(max(e.a, 0), 1)
-            let wob = bank.noise()
-            bank.start(.noise, 0, peak: 0.08 + 0.07 * s, decay: 0.3, at: 0, pan: pan, attack: 0.05,
-                       filter: .bandPass(480 + 220 * s + 160 * wob, q: 1.2, sr: sampleRate))
-            bank.start(.noise, 0, peak: 0.035, decay: 0.16, at: 0, pan: pan, attack: 0.03,
-                       filter: .bandPass(1800 + 500 * wob, q: 2.5, sr: sampleRate))
-            if bank.noise() > 0.1 {
-                let f = 240 + 200 * (bank.noise() + 1) * 0.5 + 140 * s
-                bank.start(.sine, f, peak: 0.11, decay: 0.09, at: Int((bank.noise() + 1) * 0.04 * sampleRate), pan: pan,
-                           attack: 0.004, glideFrom: f * 0.5, glideTime: 0.05)
+            bank.start(.noise, 0, peak: 0.06 + 0.03 * s, decay: 0.2, at: 0, pan: pan, attack: 0.025,
+                       filter: .bandPass(500 + 250 * s, q: 0.5, sr: sampleRate))
+            bank.start(.noise, 0, peak: 0.025, decay: 0.12, at: Int(0.02 * sampleRate), pan: pan, attack: 0.01,
+                       filter: .bandPass(1800 + 600 * s, q: 0.9, sr: sampleRate))
+            for k in 0..<4 {
+                bubble(bank, 420 + 1100 * unit(bank), peak: 0.05, decay: 0.06, at: Int(Float(k) * 0.03 * sampleRate) + Int(unit(bank) * 0.02 * sampleRate), pan: pan + 0.15 * bank.noise())
             }
-        case .poof:
-            bank.start(.noise, 0, peak: 0.22, decay: 0.22, at: 0, pan: pan, attack: 0.01,
-                       filter: .bandPass(1200, q: 0.6, sr: sampleRate))
-            bank.start(.sine, 220, peak: 0.12, decay: 0.12, at: 0, pan: pan, glideFrom: 420, glideTime: 0.05)
-            bank.start(.fm, Pitch.hz(88), peak: 0.05, decay: 0.3, at: Int(0.04 * sampleRate), pan: pan, fm: (3.5, 1.2, 0.1))
+        case .flow:
+            // Water running: a low wash that never sounds the same twice, and a few tiny bubbles.
+            let s = min(max(e.a, 0), 1)
+            bank.start(.noise, 0, peak: 0.014 + 0.018 * s, decay: 0.3, at: 0, pan: pan, attack: 0.09,
+                       filter: .bandPass(380 + 300 * s + 140 * bank.noise(), q: 0.5, sr: sampleRate))
+            bank.start(.noise, 0, peak: 0.006 + 0.01 * s, decay: 0.2, at: Int(unit(bank) * 0.04 * sampleRate), pan: pan - 0.2 * bank.noise(), attack: 0.06,
+                       filter: .bandPass(1100 + 800 * unit(bank), q: 0.8, sr: sampleRate))
+            for _ in 0..<(1 + Int(2 * s)) where unit(bank) > 0.25 {
+                bubble(bank, 600 + 1500 * unit(bank), peak: 0.012 + 0.02 * s, decay: 0.045, at: Int(unit(bank) * 0.1 * sampleRate), pan: pan + 0.3 * bank.noise())
+            }
+        case .drop:
+            let i = min(max(Int(e.a * Float(Pitch.blipScale.count)), 0), Pitch.blipScale.count - 1)
+            let f = Pitch.hz(Pitch.blipScale[i] - 12)
+            if e.c >= 1.5 {
+                // The first big blob of ink coming out: one round bubble and a trail of small ones.
+                bubble(bank, 230, peak: 0.16, decay: 0.28, at: 0, pan: pan, rise: 2.2, speed: 0.14)
+                for k in 0..<4 {
+                    bubble(bank, 500 + 900 * unit(bank), peak: 0.05, decay: 0.06, at: Int((0.08 + Float(k) * 0.05) * sampleRate), pan: pan + 0.2 * bank.noise())
+                }
+            } else if e.c >= 0.5 {
+                bubble(bank, f * 0.9, peak: 0.07, decay: 0.12, at: 0, pan: pan, rise: 0.8)
+            } else {
+                // A water drop: a quick bubble and a softer echo of it.
+                bubble(bank, f, peak: 0.06, decay: 0.11, at: 0, pan: pan)
+                bubble(bank, f * 1.34, peak: 0.022, decay: 0.09, at: Int(0.055 * sampleRate), pan: pan)
+            }
+        case .inkFlow:
+            // Ink or water running while the brush is held: a soft wash with lots of little bubbles.
+            let s = min(max(e.a, 0), 1)
+            bank.start(.noise, 0, peak: 0.028 + 0.028 * s, decay: 0.3, at: 0, pan: pan, attack: 0.07,
+                       filter: .bandPass(520 + 260 * s + 120 * bank.noise(), q: 0.55, sr: sampleRate))
+            bank.start(.noise, 0, peak: 0.01 + 0.01 * s, decay: 0.2, at: Int(unit(bank) * 0.04 * sampleRate), pan: pan - 0.2 * bank.noise(), attack: 0.05,
+                       filter: .bandPass(1300 + 700 * unit(bank), q: 0.8, sr: sampleRate))
+            for _ in 0..<3 where unit(bank) > 0.2 {
+                bubble(bank, 350 + 1100 * unit(bank) + 150 * s, peak: 0.04, decay: 0.07, at: Int(unit(bank) * 0.1 * sampleRate), pan: pan + 0.3 * bank.noise())
+            }
+        case .gluk:
+            // "glu-k": a round blob of ink that dips and pops back up, with a few bubbles breaking after it.
+            let s = min(max(e.a, 0), 1)
+            let top = 300 + 260 * unit(bank) - 60 * s
+            bank.start(.sine, top * 0.5, peak: 0.15, decay: 0.11, at: 0, pan: pan, attack: 0.008, glideFrom: top, glideTime: 0.055)
+            bubble(bank, top * 0.9, peak: 0.12, decay: 0.14, at: Int(0.07 * sampleRate), pan: pan, rise: 2, speed: 0.06)
+            bank.start(.noise, 0, peak: 0.03, decay: 0.12, at: Int(0.05 * sampleRate), pan: pan, attack: 0.02,
+                       filter: .bandPass(700, q: 0.7, sr: sampleRate))
+            for k in 0..<2 where unit(bank) > 0.3 {
+                bubble(bank, 700 + 900 * unit(bank), peak: 0.035, decay: 0.05, at: Int((0.16 + Float(k) * 0.04) * sampleRate), pan: pan + 0.2 * bank.noise())
+            }
+        }
+    }
+
+    // A random number from 0 to 1 out of the bank's repeatable noise.
+    private static func unit(_ bank: VoiceBank) -> Float { (bank.noise() + 1) / 2 }
+
+    // One water bubble: a short sine whose pitch slides up as it pops, the way a real bubble does (`rise` is how far up, `speed` how fast).
+    private static func bubble(_ bank: VoiceBank, _ frequency: Float, peak: Float, decay: Float, at delay: Int, pan: Float,
+                               rise: Float = 1.7, speed: Float = 0.025) {
+        bank.start(.sine, frequency, peak: peak, decay: decay, at: delay, pan: min(max(pan, -1), 1), attack: 0.002,
+                   glideFrom: frequency / rise, glideTime: speed)
+    }
+
+    // The little chat of each brush animal, soft and dreamy: ladybug "bip-bip", butterfly a bell twinkle, bee a short "bzz" and snail a "blup". Moment 1 is a happy chat in the middle of a stroke, 2 a goodbye as the brush lifts.
+    private static func critter(_ e: SfxEvent, into bank: VoiceBank) {
+        let sampleRate = bank.sampleRate
+        let pan = e.b
+        let bye = e.c >= 1.5
+        let shift = Float(min(max(Int((bank.noise() + 1) * 1.5), 0), 2)) * 2
+        switch min(max(Int(e.a.rounded()), 0), 3) {
+        case 0:
+            for (k, n) in (bye ? [Float(79)] : [88, 91]).enumerated() {
+                let f = Pitch.hz(n + shift)
+                let at = Int(Float(k) * 0.09 * sampleRate)
+                bank.start(.sine, f, peak: 0.12, decay: 0.16, at: at, pan: pan, attack: 0.006,
+                           glideFrom: bye ? f * 1.25 : f * 0.78, glideTime: 0.03)
+                bank.start(.fm, f * 2, peak: 0.02, decay: 0.12, at: at, pan: pan, fm: (2, 1, 0.04))
+            }
+        case 1:
+            for (k, n) in (bye ? [Float(96), 91, 88] : [88, 91, 96]).enumerated() {
+                let f = Pitch.hz(n + shift)
+                let at = Int(Float(k) * 0.07 * sampleRate)
+                bank.start(.fm, f, peak: 0.045, decay: 0.7, at: at, pan: pan, attack: 0.01, fm: (3, 0.8, 0.2))
+                bank.start(.sine, f * 1.004, peak: 0.02, decay: 0.7, at: at, pan: pan, attack: 0.01)
+            }
+        case 2:
+            bank.start(.triangle, 190, peak: 0.07, decay: 0.15, at: 0, pan: pan, attack: 0.03, glideFrom: bye ? 260 : 140, glideTime: 0.1,
+                       vibrato: (0.035, 38), cutoff: 520)
+            bank.start(.sine, Pitch.hz((bye ? 67 : 72) + shift), peak: 0.09, decay: 0.14, at: Int(0.1 * sampleRate), pan: pan,
+                       attack: 0.005, glideFrom: Pitch.hz(66 + shift), glideTime: 0.03)
+        default:
+            let base = Pitch.hz(55 + shift)
+            bank.start(.sine, bye ? base * 0.8 : base * 1.4, peak: 0.14, decay: 0.3, at: 0, pan: pan, attack: 0.04,
+                       glideFrom: bye ? base * 1.5 : base * 0.8, glideTime: 0.1, vibrato: (0.05, 6))
+            bank.start(.sine, Pitch.hz(74 + shift), peak: 0.06, decay: 0.1, at: Int(0.12 * sampleRate), pan: pan,
+                       attack: 0.005, glideFrom: Pitch.hz(62 + shift), glideTime: 0.04)
         }
     }
 }
