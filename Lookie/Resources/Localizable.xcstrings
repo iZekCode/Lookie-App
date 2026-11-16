@@ -1911,23 +1911,6 @@
         }
       }
     },
-    "Genggam untuk mengisi cat!" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Make fists to fill the bucket!"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Genggam untuk mengisi cat!"
-          }
-        }
-      }
-    },
     "Gerakan %@ masih terkumpul di satu area. Ajak anak melukis di bagian kanvas yang lain." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2723,6 +2706,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Kembali"
+          }
+        }
+      }
+    },
+    "Kepal tanganmu, isi embernya!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Make a fist and fill the bucket!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kepal tanganmu, isi embernya!"
           }
         }
       }

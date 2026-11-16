@@ -22,7 +22,7 @@ struct CalibrationNoteTests {
         for hint in hints {
             for seen in [true, false] {
                 #expect(CalibrationNote.text(step: .catching, hint: hint, allPartsSeen: seen) == "Tangkap hewannya!")
-                #expect(CalibrationNote.text(step: .filling, hint: hint, allPartsSeen: seen) == "Genggam untuk mengisi cat!")
+                #expect(CalibrationNote.text(step: .filling, hint: hint, allPartsSeen: seen) == "Kepal tanganmu, isi embernya!")
                 #expect(CalibrationNote.text(step: .releasing, hint: hint, allPartsSeen: seen) == "Buka tanganmu!")
             }
         }
@@ -35,13 +35,13 @@ struct CalibrationNoteTests {
 
     @Test func eachGameStepHasItsOwnWords() {
         #expect(CalibrationNote.text(step: .catching, hint: good, allPartsSeen: true) == "Tangkap hewannya!")
-        #expect(CalibrationNote.text(step: .filling, hint: good, allPartsSeen: true) == "Genggam untuk mengisi cat!")
+        #expect(CalibrationNote.text(step: .filling, hint: good, allPartsSeen: true) == "Kepal tanganmu, isi embernya!")
         #expect(CalibrationNote.text(step: .releasing, hint: good, allPartsSeen: true) == "Buka tanganmu!")
     }
 
     @Test func fillingAsksToCatchAgainWhileAnAnimalIsNotHeld() {
         #expect(CalibrationNote.text(step: .filling, hint: good, allPartsSeen: true, animalsHeld: false) == "Tangkap hewannya!")
-        #expect(CalibrationNote.text(step: .filling, hint: good, allPartsSeen: true, animalsHeld: true) == "Genggam untuk mengisi cat!")
+        #expect(CalibrationNote.text(step: .filling, hint: good, allPartsSeen: true, animalsHeld: true) == "Kepal tanganmu, isi embernya!")
     }
 
     @Test func quietWhileOpeningAndCountingDown() {

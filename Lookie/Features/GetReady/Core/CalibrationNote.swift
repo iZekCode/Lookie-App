@@ -11,7 +11,7 @@ import Foundation
 nonisolated enum CalibrationNote {
     static let raiseHands = "Angkat kedua tanganmu"
     static let catchAnimals = "Tangkap hewannya!"
-    static let fillBucket = "Genggam untuk mengisi cat!"
+    static let fillBucket = "Kepal tanganmu, isi embernya!"
     static let openHands = "Buka tanganmu!"
 
     // `animalsHeld` is false while a hand has let an animal go, so the note asks to catch it again.
