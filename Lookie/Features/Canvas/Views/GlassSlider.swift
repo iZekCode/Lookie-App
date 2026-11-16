@@ -1,14 +1,14 @@
 //
-//  WoodSlider.swift
+//  GlassSlider.swift
 //  Lookie
 //
-//  Created by Filbert Naldo Wijaya on 09/11/26.
+//  Created by Rizki Laeli on 17/11/26.
 //
 
 import SwiftUI
 
-// A slider for the settings board: a white track that fills orange up to a round blue knob, big enough for a small finger.
-struct WoodSlider: View {
+// A slider for the settings board: a soft grey track that fills slate blue up to a round white knob, big enough for a small finger.
+struct GlassSlider: View {
     @Binding var value: Float
     let range: ClosedRange<Float>
     var scale: CGFloat = 1
@@ -16,15 +16,16 @@ struct WoodSlider: View {
 
     var body: some View {
         GeometryReader { proxy in
-            let knob = 34 * scale
+            let knob = 50 * scale
             let travel = max(proxy.size.width - knob, 1)
             let fraction = CGFloat((value - range.lowerBound) / (range.upperBound - range.lowerBound))
             ZStack(alignment: .leading) {
-                Capsule().fill(.white).frame(height: 16 * scale)
-                Capsule().fill(Color(red: 1, green: 0.42, blue: 0)).frame(width: knob / 2 + fraction * travel, height: 16 * scale)
+                Capsule().fill(Color(red: 0.78, green: 0.81, blue: 0.85)).frame(height: 22 * scale)
+                Capsule().fill(Color(red: 0.47, green: 0.55, blue: 0.69)).frame(width: knob / 2 + fraction * travel, height: 22 * scale)
                 Circle()
-                    .fill(Color(red: 0.02, green: 0.25, blue: 0.5))
-                    .overlay(Circle().stroke(.white, lineWidth: 2 * scale))
+                    .fill(.white)
+                    .overlay(Circle().stroke(Color.black.opacity(0.08), lineWidth: 1))
+                    .shadow(color: .black.opacity(0.25), radius: 4 * scale, x: 0, y: 2 * scale)
                     .frame(width: knob, height: knob)
                     .offset(x: fraction * travel)
             }
@@ -35,7 +36,7 @@ struct WoodSlider: View {
                 value = range.lowerBound + Float(position) * (range.upperBound - range.lowerBound)
             })
         }
-        .frame(height: max(42 * scale, Theme.minTap))
+        .frame(height: max(60 * scale, Theme.minTap))
         .accessibilityElement()
         .accessibilityLabel(label)
         .accessibilityValue("\(Int(((value - range.lowerBound) / (range.upperBound - range.lowerBound) * 100).rounded())) persen")
@@ -52,8 +53,8 @@ struct WoodSlider: View {
 
 #Preview {
     @Previewable @State var value: Float = 0.3
-    WoodSlider(value: $value, range: 0...1)
+    GlassSlider(value: $value, range: 0...1)
         .frame(width: 400)
         .padding()
-        .background(.brown)
+        .background(.white)
 }
