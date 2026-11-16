@@ -24,8 +24,9 @@ final class CalibrationScene {
     private static let dropLife: Float = 0.6
     private static let dropsPerAnimal = 24
     private static let dropsPerSecond: Float = 20
-    private static let dropRadius: Float = 0.035
-    private static let paintResolution = 768
+    private static let dropRadius: Float = 0.0213
+    // The same 2048 texels across as the canvas, and a drop as wide, in picture heights, as a canvas stroke is in canvas heights, so the paint grows the same texture.
+    private static let paintResolution = PaintLayer.defaultResolution
     private static let paintCleanAfter: Float = 1
     private static let animalScale: Float = 0.3
     private static let bucketScale: Float = 0.27
@@ -94,7 +95,7 @@ final class CalibrationScene {
     // Moves everything one frame: `head`, `shoulderWidth` and `bucketBase` are in picture terms (0 to 1, y down), the animals and the fill come from the calibration flow.
     func update(dt: Float, aspect: Float, step: CalibrationStep, critters: [CalibrationCritter], fill: PaintBucketFill,
                 head: SIMD2<Float>?, shoulderWidth: Float, bucketBase: SIMD2<Float>) {
-        ensurePaintLayer(aspect: aspect)
+        updatePaintLayer(step: step, aspect: aspect)
         syncAnimals(with: critters, aspect: aspect)
         placeHat(step: step, head: head, shoulderWidth: shoulderWidth, aspect: aspect, dt: dt)
         placeBucket(step: step, fill: fill, base: bucketBase, aspect: aspect)
@@ -124,7 +125,7 @@ final class CalibrationScene {
             bucket.enumerateHierarchy { node, _ in
                 for material in node.geometry?.materials ?? [] where material.name?.contains("Glass") == true {
                     material.lightingModel = .constant
-                    material.diffuse.contents = UIColor(white: 1, alpha: 0.16)
+                    material.diffuse.contents = UIColor(white: 0.92, alpha: 0.5)
                     material.transparency = 1
                     material.transparencyMode = .aOne
                     material.writesToDepthBuffer = false
@@ -135,6 +136,8 @@ final class CalibrationScene {
         liquid.firstMaterial = liquidMaterial
         liquid.radialSegmentCount = 48
         liquidNode.geometry = liquid
+        // Drawn after the milky glass so the paint inside keeps its own colour.
+        liquidNode.renderingOrder = 10
         liquidNode.isHidden = true
         bucketNode.addChildNode(liquidNode)
         bucketNode.simdScale = SIMD3(repeating: Self.bucketScale)
@@ -177,8 +180,18 @@ final class CalibrationScene {
         liquidMaterial.emission.intensity = 0.5
     }
 
-    // The paint layer is the canvas's own (same shader and grown paint texture), laid over the picture just behind the animals.
-    private func ensurePaintLayer(aspect: Float) {
+    // The paint layer is the canvas's own (same shader and grown paint texture), laid over the picture just behind the animals. It holds hundreds of megabytes of textures, so it only exists while the bucket is being filled.
+    private func updatePaintLayer(step: CalibrationStep, aspect: Float) {
+        let needed = step == .filling || step == .releasing
+        guard needed else {
+            if paintLayer != nil {
+                paintLayer?.node.removeFromParentNode()
+                paintLayer = nil
+                hasPaint = false
+            }
+            paintAspect = 0
+            return
+        }
         guard abs(aspect - paintAspect) > 0.005 else { return }
         paintLayer?.node.removeFromParentNode()
         let layer = PaintLayer(center: .zero, size: SIMD2(aspect, 1), z: -0.1, pixelsAcross: Self.paintResolution)
