@@ -13,8 +13,8 @@ struct CalibrationNoteTests {
     private let close = DistanceHint(.tooClose)
 
     @Test func distanceComesFirstWhileFinding() {
-        #expect(CalibrationNote.text(step: .finding, hint: close, allPartsSeen: false) == "Mundur sedikit")
-        #expect(CalibrationNote.text(step: .finding, hint: close, allPartsSeen: true) == "Mundur sedikit")
+        #expect(CalibrationNote.text(step: .finding, hint: close, allPartsSeen: false) == "Menjauh sedikit")
+        #expect(CalibrationNote.text(step: .finding, hint: close, allPartsSeen: true) == "Menjauh sedikit")
     }
 
     @Test func gameStepsNeverShowTheFindingTexts() {
@@ -37,6 +37,11 @@ struct CalibrationNoteTests {
         #expect(CalibrationNote.text(step: .catching, hint: good, allPartsSeen: true) == "Tangkap hewannya!")
         #expect(CalibrationNote.text(step: .filling, hint: good, allPartsSeen: true) == "Genggam untuk mengisi cat!")
         #expect(CalibrationNote.text(step: .releasing, hint: good, allPartsSeen: true) == "Buka tanganmu!")
+    }
+
+    @Test func fillingAsksToCatchAgainWhileAnAnimalIsNotHeld() {
+        #expect(CalibrationNote.text(step: .filling, hint: good, allPartsSeen: true, animalsHeld: false) == "Tangkap hewannya!")
+        #expect(CalibrationNote.text(step: .filling, hint: good, allPartsSeen: true, animalsHeld: true) == "Genggam untuk mengisi cat!")
     }
 
     @Test func quietWhileOpeningAndCountingDown() {

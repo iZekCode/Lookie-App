@@ -7,14 +7,15 @@
 
 import Foundation
 
-// The one short sentence on the note at the top of the screen: while the iPad looks for the child it is about standing in place, and once the animals appear it is only about the game.
+// The one short sentence on the note at the top of the screen: while the iPad looks for the child it is about where they are (sitting or standing), and once the animals appear it is only about the game.
 nonisolated enum CalibrationNote {
     static let raiseHands = "Angkat kedua tanganmu"
     static let catchAnimals = "Tangkap hewannya!"
     static let fillBucket = "Genggam untuk mengisi cat!"
     static let openHands = "Buka tanganmu!"
 
-    static func text(step: CalibrationStep, hint: DistanceHint, allPartsSeen: Bool) -> String? {
+    // `animalsHeld` is false while a hand has let an animal go, so the note asks to catch it again.
+    static func text(step: CalibrationStep, hint: DistanceHint, allPartsSeen: Bool, animalsHeld: Bool = true) -> String? {
         switch step {
         case .finding:
             if hint.isInBand && !allPartsSeen { return raiseHands }
@@ -22,7 +23,7 @@ nonisolated enum CalibrationNote {
         case .catching:
             return catchAnimals
         case .filling:
-            return fillBucket
+            return animalsHeld ? fillBucket : catchAnimals
         case .releasing:
             return openHands
         case .opening, .countdown, .done:

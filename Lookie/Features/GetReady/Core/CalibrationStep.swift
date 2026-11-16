@@ -7,7 +7,7 @@
 
 import Foundation
 
-// The parts of calibration in order: the eye opens, stand in place, catch two animals, fill the bucket with fists, open the hands, count down.
+// The parts of calibration in order: the eye opens, sit or stand in place, catch two animals, fill the bucket with fists, open the hands, count down.
 nonisolated enum CalibrationStep: Equatable, Sendable {
     case opening
     case finding
@@ -27,7 +27,7 @@ nonisolated enum CalibrationStep: Equatable, Sendable {
         }
     }
 
-    // The small body figure helps the child stand in place, so it goes away as soon as the animals come.
+    // The small body figure helps the child find their place, so it goes away as soon as the animals come.
     var showsBodyGuide: Bool { self == .opening || self == .finding }
 
     // The bucket stays on screen through the countdown.

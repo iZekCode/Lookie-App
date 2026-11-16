@@ -122,7 +122,8 @@ struct GetReadyView: View {
                 .frame(width: fill.width, height: fill.height)
                 .position(x: size.width / 2, y: size.height / 2)
             if let text = CalibrationNote.text(step: step, hint: stage.hint,
-                                               allPartsSeen: stage.seenParts.count == UpperBodyPart.allCases.count) {
+                                               allPartsSeen: stage.seenParts.count == UpperBodyPart.allCases.count,
+                                               animalsHeld: stage.critters.allSatisfy(\.isHeld)) {
                 note(LocalizedStringKey(text), scale: scale, size: size)
             }
             if case .countdown(let number) = step { countdown(number, scale: scale, size: size) }

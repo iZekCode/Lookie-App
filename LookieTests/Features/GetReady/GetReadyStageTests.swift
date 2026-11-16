@@ -56,7 +56,7 @@ struct GetReadyStageTests {
         rig.stage.begin()
         rig.source.sendBody(body(width: 0.05, aspect: 1.78))
         #expect(rig.stage.distance == .tooFar)
-        #expect(rig.stage.hint.text == "Maju sedikit")
+        #expect(rig.stage.hint.text == "Mendekat sedikit")
         #expect(abs(rig.stage.aspect - 1.78) < 0.001)
         rig.source.sendBody(body(width: 0.4))
         #expect(rig.stage.distance == .tooClose)

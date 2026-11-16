@@ -19,9 +19,16 @@ struct DistanceHintTests {
         }
     }
 
+    @Test func noTextAssumesTheChildIsStanding() {
+        let states: [DistanceGate.State] = [.noPerson, .tooClose, .tooFar, .offCenter, .holding(progress: 0.5), .ready]
+        for state in states {
+            #expect(!DistanceHint(state).text.lowercased().contains("berdiri"))
+        }
+    }
+
     @Test func tooCloseAsksToStepBackAndTooFarToComeCloser() {
-        #expect(DistanceHint(.tooClose).text == "Mundur sedikit")
-        #expect(DistanceHint(.tooFar).text == "Maju sedikit")
+        #expect(DistanceHint(.tooClose).text == "Menjauh sedikit")
+        #expect(DistanceHint(.tooFar).text == "Mendekat sedikit")
     }
 
     @Test func ringIsEmptyOutsideTheBand() {

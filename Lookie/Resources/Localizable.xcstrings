@@ -1156,40 +1156,6 @@
         }
       }
     },
-    "Berdirilah di depan kamera" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stand in front of the camera"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Berdirilah di depan kamera"
-          }
-        }
-      }
-    },
-    "Berdirilah di tengah" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Stand in the middle"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Berdirilah di tengah"
-          }
-        }
-      }
-    },
     "Berikutnya" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2009,6 +1975,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gerakannya pun menyebar luas ke seluruh kanvas."
+          }
+        }
+      }
+    },
+    "Geser ke tengah" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move to the middle"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Geser ke tengah"
           }
         }
       }
@@ -3526,23 +3509,6 @@
         }
       }
     },
-    "Maju sedikit" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Come a little closer"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maju sedikit"
-          }
-        }
-      }
-    },
     "Masuk dengan Apple dulu?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3930,23 +3896,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mulai menggambar"
-          }
-        }
-      }
-    },
-    "Mundur sedikit" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Step back a little"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mundur sedikit"
           }
         }
       }
@@ -4474,6 +4423,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Lookie"
+          }
+        }
+      }
+    },
+    "Mendekat sedikit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Come a little closer"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mendekat sedikit"
+          }
+        }
+      }
+    },
+    "Menjauh sedikit" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Move back a little"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menjauh sedikit"
+          }
+        }
+      }
+    },
+    "Posisikan dirimu di depan kamera" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get in front of the camera"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posisikan dirimu di depan kamera"
           }
         }
       }
