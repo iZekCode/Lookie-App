@@ -33,11 +33,12 @@ final class CalibrationScene {
     private static let animalScale: Float = 0.3
     // The animals sit in front of the hat (0.5), the bucket (0.2) and the paint (-0.1), so none of them hides an animal.
     private static let animalDepth: Float = 1.5
-    private static let bucketScale: Float = 0.27
-    private static let bucketRimHeight: Float = 0.9 * 0.27 * 0.94
+    // About as tall as the body figure in the opposite corner (a bit under a third of the picture, handle included).
+    private static let bucketScale: Float = 0.195
+    private static let bucketRimHeight: Float = 0.9 * bucketScale * 0.94
     // How far the bucket reaches from its base on a side and below it, in picture heights; the page uses these to keep it off the screen edge.
-    static let bucketHalfWidth: Float = 0.17
-    static let bucketFootDrop: Float = 0.04
+    static let bucketHalfWidth: Float = 0.63 * bucketScale
+    static let bucketFootDrop: Float = 0.435 * 0.35 * bucketScale
     private static let beretWidth: Float = 2.1
     // A negative tilt lifts the front edge of the beret, so its top faces a little upward.
     private static let beretTilt: Float = -0.12
