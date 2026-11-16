@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The painting page: the canvas fills the window; a tap on it shows wooden slices at the top left (leave, settings, start over, camera picture and, on a template, the spoken guide) and the "Selesai" sign at the top right, which hide again on the next tap or after 5 seconds.
+// The painting page: the canvas fills the window; a tap on it shows wooden slices at the top left (leave, settings, camera picture, undo and, on a template, the spoken guide) and the "Selesai" sign at the top right, which hide again on the next tap or after 5 seconds.
 struct CanvasView: View {
     let router: AppRouter
     let camera: CameraStage
@@ -90,11 +90,13 @@ struct CanvasView: View {
                     reveal.hide()
                     showingSettings = true
                 }
-                WoodSliceButton(scale: scale, symbol: "arrow.counterclockwise", label: "Ulangi") {
-                    reveal.hide()
-                    confirmingRestart = true
-                }
                 cameraButton(scale: scale)
+                WoodSliceButton(scale: scale, symbol: "arrow.uturn.backward", label: "Urungkan") {
+                    playground.undoStroke()
+                    reveal.keepUp(at: Date())
+                }
+                .opacity(playground.canUndo ? 1 : 0.4)
+                .disabled(!playground.canUndo)
             }
             .padding(.leading, 28 * scale)
             .padding(.top, 28 * scale)
@@ -146,6 +148,10 @@ struct CanvasView: View {
             settings: $playground.settings,
             scale: scale,
             hasVoice: playground.templateID != nil,
+            restart: {
+                showingSettings = false
+                confirmingRestart = true
+            },
             resume: { showingSettings = false })
     }
 

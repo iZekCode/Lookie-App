@@ -15,6 +15,7 @@ import simd
 @Observable
 final class Playground {
     var hasDrawing = false
+    private(set) var canUndo = false
     var comesBack = false
     var settings = CanvasSettings() {
         didSet { apply(settings, was: oldValue) }
@@ -44,6 +45,7 @@ final class Playground {
     @ObservationIgnored private(set) var perches: [CharacterPerch] = []
     @ObservationIgnored private var lastGurgle: [Int: Double] = [:]
     @ObservationIgnored private var strokeBook = StrokeBook()
+    @ObservationIgnored private var undoMemory: [(book: StrokeBook, guide: VoiceGuide?)] = []
     @ObservationIgnored private var outline: TemplateOutline?
     @ObservationIgnored private var voiceGuide: VoiceGuide?
     @ObservationIgnored private let guideVoice = GuideVoice()
@@ -119,9 +121,23 @@ final class Playground {
         if settings.cameraMode != .overlay { handFrame = nil }
     }
 
+    // Takes back the last stroke (or the two hands' strokes laid together) and puts the canvas and the dotted guide as they were.
+    func undoStroke() {
+        for slot in strokeBook.activeSlots { finishStroke(slot: slot) }
+        guard paintLayer.undo(), let before = undoMemory.popLast() else { return }
+        strokeBook = before.book
+        voiceGuide = before.guide
+        if let guide = voiceGuide { outline?.showProgress(covered: guide.covered, finished: false) }
+        audio.play(.pop)
+        hasDrawing = !strokeBook.isEmpty
+        canUndo = paintLayer.undoCount > 0
+    }
+
     // Wipes the paint but keeps the dotted outline.
     func restartCanvas() {
         strokeBook.clear()
+        undoMemory.removeAll()
+        canUndo = false
         paintLayer.clear()
         voiceGuide = outline.flatMap { VoiceGuide(lines: $0.lines) }
         if let guide = voiceGuide { outline?.showProgress(covered: guide.covered, finished: false) }
@@ -280,6 +296,7 @@ final class Playground {
             return
         }
 
+        if strokeBook.activeSlots.isEmpty { rememberForUndo() }
         let from = strokeBook.stampStart(slot: slot, at: p)
         let radius = CanvasLayout.strokeRadius * settings.characterSize
         let dabs = buddy.tool.dabs(from: from, to: p, radius: radius, speed: buddy.critter.speed)
@@ -295,6 +312,12 @@ final class Playground {
         case .blip, nil:
             break
         }
+    }
+
+    private func rememberForUndo() {
+        guard paintLayer.saveUndoPoint() else { return }
+        undoMemory.append((strokeBook, voiceGuide))
+        canUndo = true
     }
 
     private func isOverShelf(_ p: SIMD2<Float>) -> Bool {

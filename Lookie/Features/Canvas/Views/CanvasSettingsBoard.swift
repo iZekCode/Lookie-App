@@ -7,16 +7,18 @@
 
 import SwiftUI
 
-// The settings board over the canvas (a tap on the dark area around the board carries on painting): music volume, sound effects volume, voice command volume (only on a template, since a free canvas has no spoken guide), brush size and how far the hand reaches, then a wooden sign to carry on. Leaving, starting over and the camera picture sit on the canvas itself. Sizes follow the Figma frame, 1561 points wide.
+// The settings board over the canvas (a tap on the dark area around the board carries on painting): music volume, sound effects volume, voice command volume (only on a template, since a free canvas has no spoken guide), brush size and how far the hand reaches, then two wooden signs: start over (left) and carry on (right). Leaving, undo and the camera picture sit on the canvas itself. Sizes follow the Figma frame, 1561 points wide.
 struct CanvasSettingsBoard: View {
     @Binding var settings: CanvasSettings
     let scale: CGFloat
     var hasVoice = true
+    let restart: () -> Void
     let resume: () -> Void
 
     private static let rowTop: CGFloat = 290
     private static let rowStep: CGFloat = 138
     private static let rowHeight: CGFloat = 120
+    private static let signWidth: CGFloat = 340
 
     var body: some View {
         ZStack(alignment: .topLeading) {
@@ -53,9 +55,12 @@ struct CanvasSettingsBoard: View {
                 WoodSlider(value: $settings.sensitivity, range: CanvasSettings.sensitivityRange, scale: scale, label: "Sensitivitas")
             }
 
-            SignButton(title: "Lanjutkan", width: 266.8 * scale, action: resume)
+            SignButton(title: "Mulai Ulang", width: Self.signWidth * scale, action: restart)
                 .signShadow(scale)
-                .offset(x: 647.6 * scale, y: (832 + taller + lift) * scale)
+                .offset(x: 426 * scale, y: (832 + taller + lift) * scale)
+            SignButton(title: "Lanjutkan", width: Self.signWidth * scale, action: resume)
+                .signShadow(scale)
+                .offset(x: 796 * scale, y: (832 + taller + lift) * scale)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
@@ -139,7 +144,7 @@ private extension View {
     GeometryReader { proxy in
         ZStack {
             Color.gray
-            CanvasSettingsBoard(settings: $settings, scale: proxy.size.width / 1561, resume: {})
+            CanvasSettingsBoard(settings: $settings, scale: proxy.size.width / 1561, restart: {}, resume: {})
         }
     }
 }

@@ -3917,6 +3917,23 @@
         }
       }
     },
+    "Mulai Ulang" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start Over"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulai Ulang"
+          }
+        }
+      }
+    },
     "Mundur sedikit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5409,6 +5426,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Untuk orang tua dan wali"
+          }
+        }
+      }
+    },
+    "Urungkan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Undo"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Urungkan"
           }
         }
       }
