@@ -140,7 +140,7 @@ struct GetReadyView: View {
             .position(x: size.width / 2, y: size.height / 2)
     }
 
-    // The note at the top with one short sentence for the child; the bottom corners belong to the body figure and the bucket.
+    // The note at the top, level with the back and skip buttons, with one short sentence for the child; the bottom corners belong to the body figure and the bucket.
     private func note(_ text: LocalizedStringKey, scale: CGFloat, size: CGSize) -> some View {
         Text(text)
             .font(Theme.signFont(size: Theme.FontSize.title * scale))
@@ -152,7 +152,8 @@ struct GetReadyView: View {
             .padding(.vertical, 28 * scale)
             .frame(maxWidth: 900 * scale)
             .glassSurface(in: Capsule())
-        .position(x: size.width / 2, y: 70 * scale)
+        .frame(maxWidth: .infinity)
+        .padding(.top, 24 * scale)
         .animation(nil, value: text)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)
