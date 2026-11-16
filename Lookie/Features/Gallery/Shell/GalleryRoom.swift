@@ -324,7 +324,7 @@ final class GalleryRoom {
     private func fill(_ holder: SCNNode, scale: Float, portrait: Bool, order: Int? = nil) -> SCNMaterial {
         let template = frameTemplate.clone()
         template.simdEulerAngles = SIMD3(-.pi / 2, 0, 0)
-        template.simdScale = SIMD3(repeating: GalleryRoomLayout.frameScale * scale)
+        template.simdScale = Self.frameScaling(scale)
         if portrait {
             let body = SCNNode()
             body.simdEulerAngles = SIMD3(0, 0, .pi / 2)
@@ -372,7 +372,7 @@ final class GalleryRoom {
         let wrap = SCNNode()
         let flat = frameTemplate.clone()
         flat.simdEulerAngles = SIMD3(-.pi / 2, 0, 0)
-        flat.simdScale = SIMD3(repeating: GalleryRoomLayout.frameScale * scale)
+        flat.simdScale = Self.frameScaling(scale)
         wrap.addChildNode(flat)
         holder.addChildNode(wrap)
 
@@ -440,6 +440,12 @@ final class GalleryRoom {
             if name.hasPrefix("Aquarium_Water") { node.opacity = 0.4 }
             if name.hasPrefix("Bubble") { node.opacity = 0.7 }
         }
+    }
+
+    // A bigger frame grows wider and taller but stays as deep as the designer made it; grown in every direction, a big frame is so deep that its sloped edge shows as dark and light bands.
+    private static func frameScaling(_ scale: Float) -> SIMD3<Float> {
+        let side = GalleryRoomLayout.frameScale * scale
+        return SIMD3(side, GalleryRoomLayout.frameScale, side)
     }
 
     private static func wood(of template: SCNNode) -> SCNMaterial {
