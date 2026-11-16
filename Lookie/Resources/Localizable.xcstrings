@@ -1343,6 +1343,23 @@
         }
       }
     },
+    "Buka tanganmu!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open your hands!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buka tanganmu!"
+          }
+        }
+      }
+    },
     "Bulan berikutnya" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1928,19 +1945,19 @@
         }
       }
     },
-    "Genggam kuasnya!" : {
+    "Genggam untuk mengisi cat!" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Squeeze the brushes!"
+            "value" : "Make fists to fill the bucket!"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Genggam kuasnya!"
+            "value" : "Genggam untuk mengisi cat!"
           }
         }
       }
@@ -4954,19 +4971,19 @@
         }
       }
     },
-    "Tangkap kuasnya!" : {
+    "Tangkap hewannya!" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Catch the brushes!"
+            "value" : "Catch the animals!"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tangkap kuasnya!"
+            "value" : "Tangkap hewannya!"
           }
         }
       }
