@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "name": "galleryPage",
   "units": "metre",
   "up_axis": "Y",
@@ -8,7 +8,7 @@
   "module": {
     "width_m": 7.2,
     "depth_m": 6.0,
-    "wall_height_m": 4.0,
+    "wall_height_m": 6.0,
     "pitch_m": 7.2
   },
   "models": {
@@ -35,32 +35,24 @@
         "Backdrop_Sunset",
         "Backdrop_Night"
       ],
-      "camera_node": "App_Camera"
+      "camera_node": "App_Camera",
+      "nodes": {
+        "slots": "Baked/Room_01_Root/Slot_R1_00..01"
+      }
     },
     "Room_02": {
       "file": "models/Room_02.usdz",
       "x_offset_m": 7.2,
-      "role": "Gallery module. REUSABLE and repeated forever (endless slide).",
+      "role": "Gallery module with four frame slots. REUSABLE and repeated forever (endless slide).",
       "repeat_every_m": 7.2,
       "atlases": {
-        "Room02": 4096,
-        "EndCap": 1024
+        "Room02": 4096
       },
       "nodes": {
-        "anchors": "Baked/Room_02_Root/Paint_Anchor_Back_00..05",
-        "end_cap": "Baked/EndCap",
+        "slots": "Baked/Room_02_Root/Slot_R2_00..03",
         "camera": "App_Camera"
       },
-      "end_cap_rule": "EndCap closes the corridor. Show it ONLY on the last module; hide it on every other module.",
-      "authored": "module-local (x 0..7.2). Place module k (k=1,2,..) at X offset 7.2*k.",
-      "anchors_local_x_m": [
-        0.6,
-        1.8,
-        3.0,
-        4.2,
-        5.4,
-        6.6
-      ]
+      "authored": "module-local (x 0..7.2). Place module k (k=1,2,..) at X offset 7.2*k. No end wall."
     },
     "painting_frame": {
       "file": "models/painting_frame.usdz",
@@ -91,13 +83,54 @@
     }
   },
   "gallery_slots": {
-    "per_module": 6,
-    "first_anchor_x_m": 7.8,
-    "spacing_m": 1.2,
-    "anchor_y_m": 1.6,
-    "anchor_z_m": 0.0,
-    "formula": "painting index n (0-based) -> world position (7.8 + 1.2*n, 1.6, 0); module k = floor(n/6)+1 is Room_02.usdz placed at X offset 7.2*k",
-    "modules_needed": "floor(n/6)+1  (always one empty slot ahead)"
+    "source": "handoff_slots_and_cameras.json (17 Nov 2026)",
+    "per_room": {
+      "Room_01": 2,
+      "Room_02": 4
+    },
+    "fill_order": "Fill slots in name order; show a frame only when the child has a drawing for it.",
+    "frame_scale": 1.271,
+    "artwork_m": [
+      2.1099,
+      1.3187
+    ],
+    "slots": [
+      {
+        "name": "Slot_R1_00",
+        "x_m": 3.899,
+        "y_m": 3.098
+      },
+      {
+        "name": "Slot_R1_01",
+        "x_m": 5.085,
+        "y_m": 1.322
+      },
+      {
+        "name": "Slot_R2_00",
+        "x_m": 2.4689,
+        "y_m": 2.9393
+      },
+      {
+        "name": "Slot_R2_01",
+        "x_m": 1.8866,
+        "y_m": 1.1971
+      },
+      {
+        "name": "Slot_R2_02",
+        "x_m": 5.4051,
+        "y_m": 2.7412
+      },
+      {
+        "name": "Slot_R2_03",
+        "x_m": 4.7348,
+        "y_m": 0.961
+      }
+    ],
+    "frames": {
+      "artwork": "Frame_*_Artwork/ArtworkMesh, unlit; the picture comes out mirrored left to right, so the app turns it back",
+      "shadow": "Frame_*_Shadow/FrameShadow_Mesh, no picture in the file; the app puts shadow_soft.png on it",
+      "hidden_when_empty": true
+    }
   },
   "cameras": {
     "lens_mm": 40,

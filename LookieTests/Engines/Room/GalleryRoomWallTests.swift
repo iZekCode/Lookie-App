@@ -118,4 +118,74 @@ struct GalleryRoomWallTests {
         #expect(abs(middle.x) < 0.001, "\(shape)")
         #expect(middle.y < -0.01, "\(shape)")
     }
+
+    // MARK: Frames from the room files
+
+    private func visibleFrames(in room: GalleryRoom) -> [String] {
+        var names: [String] = []
+        room.scene.rootNode.enumerateHierarchy { node, _ in
+            guard let name = node.name, name.hasPrefix("Frame_R"), !name.hasSuffix("_Artwork"), !name.hasSuffix("_Frame"),
+                  !name.hasSuffix("_Shadow") else { return }
+            var shown = true
+            var up: SCNNode? = node
+            while let current = up { shown = shown && !current.isHidden; up = current.parent }
+            if shown { names.append(name) }
+        }
+        return names.sorted()
+    }
+
+    @Test func theRoomFilesCarryTheDesignersFramesAndNoneShowUntilTheGalleryHangs() async throws {
+        let room = try #require(await GalleryRoom.load())
+        #expect(visibleFrames(in: room).isEmpty)
+    }
+
+    @Test func anEmptyGalleryHangsEmptyFramesInTheFirstRoom() async throws {
+        let room = try #require(await GalleryRoom.load())
+        room.hang([])
+        #expect(visibleFrames(in: room) == ["Frame_R1_00", "Frame_R1_01"])
+        #expect(room.hungCount == 0)
+    }
+
+    @Test func framesWithoutAPaintingHangEmptyInTheRoomsThatExist() async throws {
+        let room = try #require(await GalleryRoom.load())
+        room.hang([UUID()])
+        #expect(visibleFrames(in: room) == ["Frame_R1_00", "Frame_R1_01"])
+        room.hang([UUID(), UUID(), UUID()])
+        #expect(visibleFrames(in: room) == ["Frame_R1_00", "Frame_R1_01", "Frame_R2_00", "Frame_R2_01", "Frame_R2_02", "Frame_R2_03"])
+        #expect(room.hungCount == 3)
+    }
+
+    @Test func aFullGalleryFillsEverySlotInNameOrder() async throws {
+        let room = try #require(await GalleryRoom.load())
+        room.hang((0..<10).map { _ in UUID() })
+        #expect(room.hungCount == 10)
+        #expect(visibleFrames(in: room).count == 10)
+        #expect(room.hungFrameNode(0)?.name == "Frame_R1_00")
+        #expect(room.hungFrameNode(1)?.name == "Frame_R1_01")
+        #expect(room.hungFrameNode(2)?.name == "Frame_R2_00")
+        #expect(room.hungFrameNode(5)?.name == "Frame_R2_03")
+    }
+
+    @Test func eachFrameIsCentredWhereTheLayoutSaysItHangs() async throws {
+        let room = try #require(await GalleryRoom.load())
+        room.hang((0..<6).map { _ in UUID() })
+        for place in 0..<6 {
+            let node = try #require(room.hungFrameNode(place))
+            var wood: SCNNode?
+            node.enumerateHierarchy { child, _ in if child.name?.hasPrefix("FrameMesh") == true { wood = child } }
+            let mesh = try #require(wood)
+            let (low, high) = mesh.boundingBox
+            let spot = mesh.convertPosition(SCNVector3((low.x + high.x) / 2, (low.y + high.y) / 2, (low.z + high.z) / 2), to: nil)
+            let expected = GalleryRoomLayout.hangPoint(place: place)
+            #expect(abs(spot.x - expected.x) < 0.001, "\(place)")
+            #expect(abs(spot.y - expected.y) < 0.001, "\(place)")
+        }
+    }
+
+    @Test func wallPagesShowNoFramesOfTheGallery() async throws {
+        let room = try #require(await GalleryRoom.load())
+        room.hang((0..<6).map { _ in UUID() })
+        room.showWall(frames())
+        #expect(visibleFrames(in: room).isEmpty)
+    }
 }

@@ -9,7 +9,7 @@ import os
 import SceneKit
 import UIKit
 
-// The gallery as one row of baked 3D rooms, the same world as the home room: the first room has the window and the animals, every room after it is the same empty room side by side. Paintings hang in the designer's frames and the camera slides from room to room. The light is baked into pictures, so the rooms only swap those pictures and the sky for the time of day.
+// The gallery as one row of baked 3D rooms, the same world as the home room: the first room has the window and the animals (and two frames), every room after it is the same room with four frames, side by side. The frames are part of the designer's room files, one for each named slot (Slot_R1_00, Slot_R2_00 and so on); a frame shows only when a painting hangs in it, and the camera slides from room to room. The light is baked into pictures, so the rooms only swap those pictures and the sky for the time of day.
 @MainActor
 final class GalleryRoom {
     let scene: SCNScene
@@ -19,8 +19,15 @@ final class GalleryRoom {
         let id: Painting.ID
         let node: SCNNode
         let material: SCNMaterial
+        let baseScale: SCNVector3
         var loaded = false
         var generation = 0
+    }
+
+    // A frame from a room file: the whole frame (wood, paper and shadow) and the material of its paper.
+    private struct BakedFrame {
+        let node: SCNNode
+        let paper: SCNMaterial
     }
 
     private let manifest: GalleryRoomManifest
@@ -28,8 +35,9 @@ final class GalleryRoom {
     private let rig: RoomLightRig
     private let furtherRoom: SCNNode
     private let frameTemplate: SCNNode
-    private let rowNode = SCNNode()
     private let woodMaterial: SCNMaterial
+    private let slotShadow: SCNMaterial?
+    private let wallShadow: SCNMaterial?
     private let wallNode = SCNNode()
     private let popupNode = SCNNode()
     private let dimNode = SCNNode()
@@ -41,6 +49,7 @@ final class GalleryRoom {
     private var tint = GalleryRoomManifest.frameTint(for: GalleryRoomManifest.embeddedTime)
     private var materialsByAtlas: [String: [SCNMaterial]] = [:]
     private var slots: [Slot] = []
+    private var bakedFrames: [Int: [BakedFrame]] = [:]
     private var lightmapsOf: TimeOfDay? = GalleryRoomManifest.embeddedTime
     private var shown: TimeOfDay?
     private var room = 0
@@ -51,6 +60,17 @@ final class GalleryRoom {
     private static let popupOrder = 1000
     private static let backdropGrowth: Float = 1.5
     private static let shadowShrink: Float = 0.78
+    // The designer's walls still have sample frames baked in at every slot, which show wherever a frame is hidden; set this to false once the walls are baked without them, so only frames with a painting show.
+    private static let showsEmptyFrames = true
+    // The designer's frames and paintings are not lit and not tinted by the time of day (their handoff says the artwork stays bright from morning to night): the wood is the designer's Frame_Wood_001 colour, the paper shows the painting as it is.
+    private static let slotWood: SCNMaterial = {
+        let material = SCNMaterial()
+        material.lightingModel = .constant
+        material.diffuse.contents = UIColor(red: 0.58, green: 0.38, blue: 0.19, alpha: 1)
+        return material
+    }()
+    // The designer's frame hangs its paper the other way round, so a picture comes out left to right unless it is turned back.
+    private static let mirror = SCNMatrix4Mult(SCNMatrix4MakeScale(-1, 1, 1), SCNMatrix4MakeTranslation(1, 0, 0))
     // The soft shadow behind a frame before it is shrunk: its size, how far it hangs below the middle of the frame, and how far it sits off the wall.
     private static let shadowSize = SIMD2<Float>(2.52, 1.872)
     private static let shadowDrop: Float = 0.063
@@ -82,14 +102,17 @@ final class GalleryRoom {
             return nil
         }
         let shadow = BakedRoomKit.url(for: "shadow_soft.png", folder: folder).flatMap { UIImage(contentsOfFile: $0.path) }
-        return GalleryRoom(scene: first, moduleRoot: moduleRoot, frameTemplate: template, shadow: shadow, manifest: manifest)
+        let frameShadow = BakedRoomKit.url(for: "frame_shadow.png", folder: folder).flatMap { UIImage(contentsOfFile: $0.path) }
+        return GalleryRoom(scene: first, moduleRoot: moduleRoot, frameTemplate: template, shadow: shadow, frameShadow: frameShadow, manifest: manifest)
     }
 
-    private init(scene: SCNScene, moduleRoot: SCNNode, frameTemplate: SCNNode, shadow: UIImage?, manifest: GalleryRoomManifest) {
+    private init(scene: SCNScene, moduleRoot: SCNNode, frameTemplate: SCNNode, shadow: UIImage?, frameShadow: UIImage?, manifest: GalleryRoomManifest) {
         self.scene = scene
         self.manifest = manifest
         self.frameTemplate = frameTemplate
         furtherRoom = moduleRoot
+        slotShadow = frameShadow.map(Self.shadowMaterial)
+        wallShadow = shadow.map(Self.shadowMaterial)
         woodMaterial = Self.wood(of: frameTemplate)
         woodMaterial.lightingModel = .lambert
         tinted = [woodMaterial]
@@ -102,9 +125,9 @@ final class GalleryRoom {
         prepareBakedMaterials(in: moduleRoot)
         prepareBackdrops()
         prepareAquarium()
-        prepareFrame(shadow: shadow)
+        prepareFrame()
+        bakedFrames[0] = prepareBakedFrames(in: scene.rootNode)
         buildCamera()
-        scene.rootNode.addChildNode(rowNode)
     }
 
     // The page that shows the rooms gives them its source of painting pictures each time it opens.
@@ -112,18 +135,20 @@ final class GalleryRoom {
         self.thumbnails = thumbnails
     }
 
-    // Hangs these paintings (newest first) in the frames, building as many rooms as they need; replaces what hung before.
+    // Hangs these paintings (newest first) in the frames, building as many rooms as they need; replaces what hung before. A frame without a painting stays hidden.
     func hang(_ ids: [Painting.ID]) {
         clearWall()
-        rowNode.childNodes.forEach { $0.removeFromParentNode() }
         tinted = [woodMaterial]
         let roomCount = GallerySlides(paintingCount: ids.count).slideCount
         addFurtherRooms(count: roomCount)
+        hideBakedFrames()
         slots = ids.enumerated().map { place, id in
-            let (node, material) = makeFrame(place: place)
-            rowNode.addChildNode(node)
-            return Slot(id: id, node: node, material: material)
+            let frame = bakedFrame(place: place)
+            frame.node.isHidden = false
+            frame.paper.diffuse.contents = Self.blankPaper
+            return Slot(id: id, node: frame.node, material: frame.paper, baseScale: frame.node.scale)
         }
+        if Self.showsEmptyFrames { showEmptyFrames(rooms: roomCount) }
         loadPictures()
     }
 
@@ -147,14 +172,15 @@ final class GalleryRoom {
     func cheer(place: Int) {
         guard slots.indices.contains(place) else { return }
         let node = slots[place].node
+        let base = slots[place].baseScale
         SCNTransaction.begin()
         SCNTransaction.animationDuration = 0
-        node.scale = SCNVector3(1.18, 1.18, 1.18)
+        node.scale = SCNVector3(base.x * 1.18, base.y * 1.18, base.z * 1.18)
         SCNTransaction.commit()
         SCNTransaction.begin()
         SCNTransaction.animationDuration = 0.5
         SCNTransaction.animationTimingFunction = CAMediaTimingFunction(controlPoints: 0.2, 1.6, 0.4, 1)
-        node.scale = SCNVector3(1, 1, 1)
+        node.scale = base
         SCNTransaction.commit()
     }
 
@@ -162,7 +188,7 @@ final class GalleryRoom {
     func show(_ time: TimeOfDay, animated: Bool) async {
         guard time != shown else { return }
         let look = manifest.look(for: time)
-        if time != lightmapsOf {
+        if time != lightmapsOf, Self.hasLightmaps(look) {
             guard let pictures = await BakedRoomKit.pictures(look.lightmaps, folder: Self.folder, log: Self.log) else { return }
             guard !Task.isCancelled else { return }
             for (atlas, image) in pictures {
@@ -188,10 +214,10 @@ final class GalleryRoom {
 
     // Turns the rooms into a still wall for a page: the empty room in view, the paintings taken down, and these frames hung on it (they can be moved up and down together).
     func showWall(_ frames: [WallFrame]) {
-        rowNode.childNodes.forEach { $0.removeFromParentNode() }
         slots = []
         clearWall()
         addFurtherRooms(count: 2)
+        hideBakedFrames()
         let centerX = GalleryRoomLayout.cameraX(room: 1)
         cameraNode.position.x = centerX
         tinted = [woodMaterial]
@@ -294,17 +320,17 @@ final class GalleryRoom {
 
     // MARK: Rooms
 
-    // Rooms after the first are copies of the one empty room; only the last one gets the end wall, and a gallery with one room gets it at the right end of that one.
+    // Rooms after the first are copies of the one room module, each with its own frames (hidden until a painting hangs in them).
     private func addFurtherRooms(count: Int) {
         for old in scene.rootNode.childNodes where old.name == "further-room" { old.removeFromParentNode() }
-        let lastIsFirst = count == 1
-        for index in (lastIsFirst ? [0] : Array(1..<count)) {
+        bakedFrames = bakedFrames.filter { $0.key == 0 }
+        guard count > 1 else { return }
+        for index in 1..<count {
             let holder = SCNNode()
             holder.name = "further-room"
             holder.position.x = GalleryRoomLayout.roomX(index)
             let copy = furtherRoom.clone()
-            copy.childNode(withName: "Baked_Room02", recursively: true)?.isHidden = lastIsFirst
-            copy.childNode(withName: "EndCap", recursively: true)?.isHidden = index != count - 1
+            bakedFrames[index] = prepareBakedFrames(in: copy)
             holder.addChildNode(copy)
             scene.rootNode.addChildNode(holder)
         }
@@ -312,12 +338,72 @@ final class GalleryRoom {
 
     // MARK: Frames
 
-    private func makeFrame(place: Int) -> (SCNNode, SCNMaterial) {
-        let holder = SCNNode()
-        holder.name = "frame-\(place)"
-        holder.simdPosition = GalleryRoomLayout.hangPoint(place: place)
-        let material = fill(holder, scale: GalleryRoomLayout.galleryScale, portrait: false)
-        return (holder, material)
+    // The frames the designer put in a room file, in the order of their slots' names: each gets its own paper (not lit, turned the right way round), the app's wood and the soft shadow, and stays hidden until a painting hangs in it.
+    private func prepareBakedFrames(in root: SCNNode) -> [BakedFrame] {
+        let slotNodes = root.childNodes { node, _ in node.name?.hasPrefix("Slot_") == true }
+        return slotNodes.sorted { ($0.name ?? "") < ($1.name ?? "") }.compactMap { slot in
+            guard let frame = slot.childNodes.first(where: { $0.name?.hasPrefix("Frame_") == true }) else { return nil }
+            frame.isHidden = true
+            let paper = SCNMaterial()
+            Self.makeFlatTinted(paper)
+            paper.isDoubleSided = true
+            paper.diffuse.contents = Self.blankPaper
+            paper.diffuse.contentsTransform = Self.mirror
+            // In Room_01 the designer's frame and paper sit a little off the slot, and the baked wall was made with them there, so they stay; the shadow moves with them.
+            let offset = frame.childNode(withName: "\(frame.name ?? "")_Frame", recursively: false)?.simdPosition ?? .zero
+            frame.enumerateHierarchy { node, _ in
+                guard let name = node.name else { return }
+                if name.hasPrefix("FrameShadow") {
+                    guard let slotShadow else {
+                        node.isHidden = true
+                        return
+                    }
+                    setMaterial(slotShadow, on: node)
+                    node.parent?.simdPosition += offset
+                } else if name.hasPrefix("FrameMesh") {
+                    setMaterial(Self.slotWood, on: node)
+                } else if name.hasPrefix("ArtworkMesh") {
+                    setMaterial(paper, on: node)
+                }
+            }
+            return BakedFrame(node: frame, paper: paper)
+        }
+    }
+
+    // The room's copies share their meshes, so a frame gets its own mesh before it gets its own material.
+    private func setMaterial(_ material: SCNMaterial, on node: SCNNode) {
+        guard let geometry = node.geometry?.copy() as? SCNGeometry else { return }
+        geometry.materials = [material]
+        node.geometry = geometry
+    }
+
+    // Frames in the rooms that have no painting yet hang empty (blank paper), which also covers the sample frames still baked into the designer's walls.
+    private func showEmptyFrames(rooms: Int) {
+        for room in 0..<rooms {
+            for frame in bakedFrames[room] ?? [] where frame.node.isHidden {
+                frame.node.isHidden = false
+                frame.paper.diffuse.contents = Self.blankPaper
+            }
+        }
+    }
+
+    private func hideBakedFrames() {
+        for frames in bakedFrames.values { frames.forEach { $0.node.isHidden = true } }
+    }
+
+    // The frame a place in the painting row hangs in.
+    private func bakedFrame(place: Int) -> BakedFrame {
+        let (room, slot) = GalleryRoomLayout.roomSlot(place: place)
+        if let frames = bakedFrames[room], frames.indices.contains(slot) { return frames[slot] }
+        Self.log.error("room \(room) has no frame for slot \(slot)")
+        return BakedFrame(node: SCNNode(), paper: SCNMaterial())
+    }
+
+    // Whether every baked picture of a look is in the app, so a time of day whose pictures were not delivered keeps the ones that show.
+    private static func hasLightmaps(_ look: RoomLook) -> Bool {
+        let missing = look.lightmaps.values.filter { BakedRoomKit.url(for: $0, folder: folder) == nil }
+        if !missing.isEmpty { log.error("no baked pictures for \(missing.joined(separator: ", ")); keeping the ones that show") }
+        return missing.isEmpty
     }
 
     // Puts a frame, its shadow and blank paper into a holder, `scale` times the gallery frame, wide or tall (a tall frame's shadow still falls below it, not to its side); gives back the paper's material. With an `order` the frame is drawn over everything at a lower order, the floor included, so it can float off the bottom of the screen.
@@ -471,15 +557,21 @@ final class GalleryRoom {
         UIColor(red: c.x, green: c.y, blue: c.z, alpha: 1)
     }
 
-    // The designer's frame has no shadow, so a soft see-through picture is hung behind it: not lit, a little smaller than drawn so it hugs the frame, and lower than the frame so it falls below it.
-    private func prepareFrame(shadow: UIImage?) {
-        guard let shadow else { return }
-        let size = Self.shadowSize * Self.shadowShrink
+    // The soft see-through picture of a frame's shadow: not lit. (The room files carry the shadow's shape but not its picture.)
+    private static func shadowMaterial(_ shadow: UIImage) -> SCNMaterial {
         let material = SCNMaterial()
         material.diffuse.contents = shadow
         material.lightingModel = .constant
         material.writesToDepthBuffer = false
         material.isDoubleSided = true
+        return material
+    }
+
+    // The wall pages' frame has no shadow, so the soft picture is hung behind it: a little smaller than drawn so it hugs the frame, and lower than the frame so it falls below it.
+    private func prepareFrame() {
+        guard let wallShadow else { return }
+        let size = Self.shadowSize * Self.shadowShrink
+        let material = wallShadow
         let plane = SCNPlane(width: CGFloat(size.x), height: CGFloat(size.y))
         plane.materials = [material]
         let node = SCNNode(geometry: plane)
