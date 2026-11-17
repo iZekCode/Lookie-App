@@ -27,7 +27,7 @@ struct TemplateMakerView: View {
     let library: TemplateLibrary
     let onStart: (TemplateDesign) -> Void
 
-    @State private var stage: Stage
+    @Binding var stage: Stage
     @State private var photo: CGImage?
     @State private var words = ""
     @State private var pickerItem: PhotosPickerItem?
@@ -37,13 +37,13 @@ struct TemplateMakerView: View {
     @State private var job: Task<Void, Never>?
 
     init(wall: WallStage, scale: CGFloat, generator: any TemplateGenerator, library: TemplateLibrary,
-         onStart: @escaping (TemplateDesign) -> Void, stage: Stage = .source) {
+         onStart: @escaping (TemplateDesign) -> Void, stage: Binding<Stage>) {
         self.wall = wall
         self.scale = scale
         self.generator = generator
         self.library = library
         self.onStart = onStart
-        _stage = State(initialValue: stage)
+        _stage = stage
     }
 
     var body: some View {
@@ -78,7 +78,13 @@ struct TemplateMakerView: View {
             }
         }
         .onAppear(perform: hangFrames)
-        .onChange(of: stage) { _, _ in hangFrames() }
+        .onChange(of: stage) { _, now in
+            if now == .source {
+                photo = nil
+                job?.cancel()
+            }
+            hangFrames()
+        }
         .onDisappear { job?.cancel() }
     }
 
@@ -154,33 +160,16 @@ struct TemplateMakerView: View {
     // MARK: Photo or idea
 
     private func photoStep(_ size: CGSize) -> some View {
-        VStack(alignment: .leading, spacing: 28 * scale) {
-            black("Ini gambar apa?", size: Theme.FontSize.title * scale)
-            GlassTextField(prompt: "Boleh dikosongkan", text: $words, scale: scale)
-            HStack(spacing: 24 * scale) {
-                GlassButton(title: "Ganti", width: 280 * scale) { photo = nil; stage = .source }
-                GlassButton(title: "Buat", width: 280 * scale) { make() }
-            }
-        }
-        .padding(40 * scale)
-        .frame(width: 640 * scale)
-        .glassPanel(cornerRadius: 48 * scale)
-        .position(x: size.width * 0.78, y: size.height * 0.46)
+        MakerPromptPanel(title: "Ini gambar apa?", prompt: "Boleh dikosongkan", text: $words, scale: scale * 1561 / 1338,
+                         buttonTitle: "Buat", action: { make() })
+            .position(x: size.width * 984 / 1338, y: size.height / 2)
     }
 
     private func ideaStep(_ size: CGSize) -> some View {
         let empty = words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        return VStack(spacing: 36 * scale) {
-            black("Mau gambar apa?", size: Theme.FontSize.display * scale)
-            GlassTextField(prompt: "Kucing tidur, roket, rumah…", text: $words, scale: scale)
-            GlassButton(title: "Buat gambar", width: 280 * scale) { make() }
-                .disabled(empty)
-                .opacity(empty ? 0.5 : 1)
-        }
-        .padding(48 * scale)
-        .frame(width: 1000 * scale)
-        .glassPanel(cornerRadius: 52 * scale)
-        .position(x: size.width / 2, y: size.height * 0.48)
+        return MakerPromptPanel(title: "Mau gambar apa?", prompt: "Kucing tidur, roket, rumah…", text: $words, scale: scale * 1561 / 1338,
+                                buttonTitle: "Buat gambar", action: { make() }, width: 960, isEnabled: !empty)
+            .position(x: size.width / 2, y: size.height / 2)
     }
 
     // MARK: Waiting and the answer
@@ -292,7 +281,7 @@ struct TemplateMakerView: View {
 #Preview(traits: .landscapeLeft) {
     WallBackground(clock: RoomClock(), loader: AppServices.shared.galleryRoom) { wall in
         TemplateMakerView(wall: wall, scale: 1, generator: PreviewGenerator(),
-                          library: TemplateLibrary(repository: LocalTemplateStore()), onStart: { _ in })
+                          library: TemplateLibrary(repository: LocalTemplateStore()), onStart: { _ in }, stage: .constant(.source))
     }
 }
 
