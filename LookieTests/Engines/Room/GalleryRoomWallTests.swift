@@ -134,25 +134,37 @@ struct GalleryRoomWallTests {
         return names.sorted()
     }
 
-    @Test func theRoomFilesCarryTheDesignersFramesAndNoneShowUntilTheGalleryHangs() async throws {
+    @Test func theRoomFilesCarryTheDesignersFramesAndNoneShowWithoutPaintings() async throws {
         let room = try #require(await GalleryRoom.load())
+        #expect(visibleFrames(in: room).isEmpty)
+        room.hang([])
         #expect(visibleFrames(in: room).isEmpty)
     }
 
-    @Test func anEmptyGalleryHangsEmptyFramesInTheFirstRoom() async throws {
-        let room = try #require(await GalleryRoom.load())
-        room.hang([])
-        #expect(visibleFrames(in: room) == ["Frame_R1_00", "Frame_R1_01"])
-        #expect(room.hungCount == 0)
-    }
-
-    @Test func framesWithoutAPaintingHangEmptyInTheRoomsThatExist() async throws {
+    @Test func onlyFramesWithAPaintingShow() async throws {
         let room = try #require(await GalleryRoom.load())
         room.hang([UUID()])
-        #expect(visibleFrames(in: room) == ["Frame_R1_00", "Frame_R1_01"])
-        room.hang([UUID(), UUID(), UUID()])
-        #expect(visibleFrames(in: room) == ["Frame_R1_00", "Frame_R1_01", "Frame_R2_00", "Frame_R2_01", "Frame_R2_02", "Frame_R2_03"])
-        #expect(room.hungCount == 3)
+        #expect(visibleFrames(in: room) == ["Frame_R1_00"])
+        room.hang([UUID(), UUID(), UUID(), UUID()])
+        #expect(visibleFrames(in: room) == ["Frame_R1_00", "Frame_R1_01", "Frame_R2_00", "Frame_R2_01"])
+    }
+
+    @Test func eachSlotsShadowComesOneMillimetreFurtherOutThanTheOneBefore() async throws {
+        let room = try #require(await GalleryRoom.load())
+        room.hang((0..<6).map { _ in UUID() })
+        var depths: [Float] = []
+        for place in 0..<6 {
+            let node = try #require(room.hungFrameNode(place))
+            var shadow: SCNNode?
+            node.enumerateHierarchy { child, _ in if child.name?.hasPrefix("FrameShadow") == true { shadow = child } }
+            let spot = try #require(shadow).convertPosition(SCNVector3Zero, to: nil)
+            depths.append(spot.z)
+        }
+        // Room_01 has two slots and Room_02 four; the wall is at z 0 and the camera at positive z.
+        #expect(abs(depths[1] - depths[0] - 0.001) < 0.0002)
+        #expect(abs(depths[3] - depths[2] - 0.001) < 0.0002)
+        #expect(abs(depths[4] - depths[3] - 0.001) < 0.0002)
+        #expect(abs(depths[5] - depths[4] - 0.001) < 0.0002)
     }
 
     @Test func aFullGalleryFillsEverySlotInNameOrder() async throws {

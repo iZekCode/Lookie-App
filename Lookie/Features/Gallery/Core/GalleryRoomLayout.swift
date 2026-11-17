@@ -12,7 +12,7 @@ import simd
 nonisolated enum GalleryRoomLayout {
     static let pitch: Float = 7.2
 
-    // Where a frame hangs in the first room (the window and aquarium are on its left, so it has two) and in every room after it (four): the middle of the frame, x from the left of the room and y from the floor, in the order the designer's slots are named (Slot_R1_00, Slot_R1_01, Slot_R2_00 to Slot_R2_03 in handoff_slots_and_cameras.json). The frames themselves are inside the room files; these numbers only tell the touch and the camera hands where they are. In Room_01 the designer's frames sit 0.122 m right of and 0.240 and 0.184 m below their slots (the baked wall was made that way), so those two are the slots plus that; Room_02's sit on their slots.
+    // Where a frame hangs in the first room (the window and aquarium are on its left, so it has two) and in every room after it (four): the middle of the frame, x from the left of the room and y from the floor, in the order the designer's slots are named (Slot_R1_00, Slot_R1_01, Slot_R2_00 to Slot_R2_03 in handoff_slots_and_cameras.json). The frames themselves are inside the room files; these numbers only tell the touch and the camera hands where they are.
     static let firstAnchors: [SIMD2<Float>] = [[4.0214, 2.8581], [5.2074, 1.1384]]
     static let laterAnchors: [SIMD2<Float>] = [[2.4689, 2.9393], [1.8866, 1.1971], [5.4051, 2.7412], [4.7348, 0.961]]
 
