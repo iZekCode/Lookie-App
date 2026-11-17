@@ -200,4 +200,15 @@ struct GalleryRoomWallTests {
         room.showWall(frames())
         #expect(visibleFrames(in: room).isEmpty)
     }
+
+    @Test func theBeeFliesInFrontOfTheWallAndHigherThanTheFile() async throws {
+        let room = try #require(await GalleryRoom.load())
+        let lift = try #require(room.scene.rootNode.childNode(withName: "bee-lift", recursively: true))
+        let bee = try #require(lift.childNode(withName: "Bee_Armature", recursively: false))
+        // The file puts the bee's origin at x 1.13, 0.17 into the wall and 1.208 up; the scene's directions are x right, y up, z toward the viewer.
+        let spot = bee.convertPosition(SCNVector3Zero, to: nil)
+        #expect(abs(spot.x - 1.13) < 0.01)
+        #expect(abs(spot.y - (1.2084 + 0.6)) < 0.01)
+        #expect(abs(spot.z - (-(0.17 - 0.25))) < 0.01)
+    }
 }

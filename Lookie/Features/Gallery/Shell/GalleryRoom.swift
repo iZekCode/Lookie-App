@@ -61,6 +61,7 @@ final class GalleryRoom {
     private static let backdropGrowth: Float = 1.5
     private static let shadowShrink: Float = 0.78
     private static let shadowDepthStep: Float = 0.001
+    private static let beeLift = SIMD3<Float>(0, -0.25, 0.6)
     private static let slotShadowOpacity: CGFloat = 0.30
     // The designer's frames and paintings are not lit and not tinted by the time of day (their handoff says the artwork stays bright from morning to night): the wood is the designer's Frame_Wood_001 colour, the paper shows the painting as it is.
     private static let slotWood: SCNMaterial = {
@@ -125,6 +126,7 @@ final class GalleryRoom {
         prepareBakedMaterials(in: moduleRoot)
         prepareBackdrops()
         prepareAquarium()
+        liftBee()
         prepareFrame()
         bakedFrames[0] = prepareBakedFrames(in: scene.rootNode)
         buildCamera()
@@ -509,6 +511,17 @@ final class GalleryRoom {
             for key in node.animationKeys where key.hasPrefix("/root/") { node.removeAnimation(forKey: key) }
             if node.skinner != nil { node.skinner = nil }
         }
+    }
+
+    // The bee's path goes in and out of the wall in some frames, and it flies lower than the window. Its whole path is moved forward and up, into the air in front of the window (the offset is in the room file's own directions: x right, y into the wall, z up).
+    private func liftBee() {
+        guard let parent = scene.rootNode.childNode(withName: "Room_01_Root_Dyn", recursively: true),
+              let bee = parent.childNode(withName: "Bee_Armature", recursively: false) else { return }
+        let holder = SCNNode()
+        holder.name = "bee-lift"
+        holder.simdPosition = Self.beeLift
+        parent.addChildNode(holder)
+        holder.addChildNode(bee)
     }
 
     // The room file has the aquarium glass and water as solid (the see-through part of the material is lost in the export), so the glass is hidden and the water and bubbles are made see-through here.
