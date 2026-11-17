@@ -1511,6 +1511,23 @@
         }
       }
     },
+    "Buatanmu" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Made by You"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buatanmu"
+          }
+        }
+      }
+    },
     "Coba Template Lainnya" : {
       "extractionState" : "manual",
       "localizations" : {
