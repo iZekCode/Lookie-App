@@ -27,8 +27,7 @@ struct PaintingView: View {
         self.loader = loader
         let audio = GrooveEngine()
         _audio = State(initialValue: audio)
-        _stage = State(initialValue: PaintingStage(id: id, repository: repository, layers: layers, audio: audio,
-                                                     sound: AppServices.shared.sound))
+        _stage = State(initialValue: PaintingStage(id: id, repository: repository, layers: layers, audio: audio))
     }
 
     var body: some View {

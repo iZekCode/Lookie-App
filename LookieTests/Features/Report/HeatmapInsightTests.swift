@@ -86,12 +86,25 @@ struct HeatmapInsightTests {
         let more = HeatmapInsight(cells: cells, dominance: [.left: 0.3, .right: 0.7])
         #expect(more?.hands[.right]?.use == .more)
         #expect(more?.hands[.left]?.use == .less)
-        let equal = HeatmapInsight(cells: cells, dominance: [.left: 0.4, .right: 0.6])
+        let equal = HeatmapInsight(cells: cells, dominance: [.left: 0.46, .right: 0.54])
         #expect(equal?.hands[.right]?.use == .equal)
         #expect(equal?.hands[.left]?.use == .equal)
         let leaning = HeatmapInsight(cells: cells, dominance: [.left: 0.35, .right: 0.65])
         #expect(leaning?.hands[.right]?.use == .more)
         #expect(leaning?.hands[.left]?.use == .less)
+    }
+
+    @Test func fiftyFivePercentIsWhereUseBecomesMore() {
+        let cells: [Side: [Double]] = [.left: everywhere, .right: everywhere]
+        let almost = HeatmapInsight(cells: cells, dominance: [.left: 0.46, .right: 0.54])
+        #expect(almost?.hands[.right]?.use == .equal)
+        #expect(almost?.hands[.left]?.use == .equal)
+        let edge = HeatmapInsight(cells: cells, dominance: [.left: 0.45, .right: 0.55])
+        #expect(edge?.hands[.right]?.use == .more)
+        #expect(edge?.hands[.left]?.use == .less)
+        let mirrored = HeatmapInsight(cells: cells, dominance: [.left: 0.55, .right: 0.45])
+        #expect(mirrored?.hands[.left]?.use == .more)
+        #expect(mirrored?.hands[.right]?.use == .less)
     }
 
     @Test func useIsWorkedOutFromTheCellsWithoutDominance() {

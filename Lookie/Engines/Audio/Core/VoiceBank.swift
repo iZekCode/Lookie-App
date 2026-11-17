@@ -17,6 +17,7 @@ nonisolated final class VoiceBank: @unchecked Sendable {
     private let voices = UnsafeMutablePointer<SynthVoice>.allocate(capacity: VoiceBank.voiceCount)
     private var nextVoice = 0
     private var noiseSource = NoiseSource()
+    private var held = HeldTone()
 
     init(sampleRate: Float) {
         self.sampleRate = sampleRate
@@ -37,6 +38,14 @@ nonisolated final class VoiceBank: @unchecked Sendable {
         for i in 0..<Self.voiceCount where voices[i].active { count += 1 }
         return count
     }
+
+    // Keeps the one long smooth tone going at this pitch and loudness; ask again every frame to keep it.
+    func hold(pitch: Float, level: Float, brightness: Float, pan: Float) {
+        held.hold(pitch: pitch, level: level, brightness: brightness, pan: pan)
+    }
+
+    // Lets the long tone fade out.
+    func releaseHeld() { held.release() }
 
     // The next hiss value between -1 and 1.
     func noise() -> Float { noiseSource.next() }
@@ -102,6 +111,7 @@ nonisolated final class VoiceBank: @unchecked Sendable {
 
     // Adds `frameCount` samples of every sounding voice to the two channels (they must be cleared first).
     func mix(frameCount: Int, left: UnsafeMutablePointer<Float>, right: UnsafeMutablePointer<Float>) {
+        held.mix(frameCount: frameCount, sampleRate: sampleRate, left: left, right: right)
         let inverseRate = 1 / sampleRate
         for i in 0..<Self.voiceCount where voices[i].active {
             var v = voices[i]

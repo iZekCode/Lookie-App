@@ -49,8 +49,9 @@ final class PaintLayer {
     private static let weaveDepth: Float = 0.012
     private static let grainHeight: Float = 0.02
     private static let maxStamps = 256
-    // From the first speed (world units a second) a stroke starts going dry and broken; by the second it is a thin, dry scrape.
-    private static let drySpeed: ClosedRange<Float> = 1.2...3.5
+    // From the first speed (world units a second) a stroke starts going dry and broken; by the second it is at its driest, which still leaves a clear line.
+    private static let drySpeed: ClosedRange<Float> = 2.5...7
+    private static let maxDryness: Float = 0
 
     // MARK: Shadow under thick paint (the key light shines from above the canvas, see EaselScene.keyPosition)
 
@@ -201,7 +202,7 @@ final class PaintLayer {
         let len = simd_length(moved ?? b - a)
         let moving = smoothStep(0.002, 0.02, len)
         let amount = style.amount ?? 0.03 + (0.3 - 0.03) * moving
-        let dry = smoothStep(Self.drySpeed.lowerBound, Self.drySpeed.upperBound, speed) * style.bristles
+        let dry = smoothStep(Self.drySpeed.lowerBound, Self.drySpeed.upperBound, speed) * Self.maxDryness * style.bristles
         let drag = texelVelocity(moved ?? b - a)
         stamps.append(PaintStamp(segment: SIMD4(a.x, a.y, b.x, b.y),
                                  color: SIMD4(paint.x, paint.y, paint.z, 0),

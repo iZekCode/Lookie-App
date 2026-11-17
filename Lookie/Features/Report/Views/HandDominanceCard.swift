@@ -12,107 +12,102 @@ struct HandDominanceCard: View {
     @Environment(\.reportScale) private var scale
     let dominance: [Side: Double]
     @State private var explaining = false
+    @State private var shown: Side?
 
     private var left: Double { dominance[.left] ?? 0 }
     private var right: Double { dominance[.right] ?? 0 }
     private var percent: DominancePercent { DominancePercent(dominance: dominance) }
-    private var insight: DominanceInsight? { DominanceInsight(dominance: dominance) }
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 20 * scale, style: .continuous)
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8 * scale) {
-                ReportHeading(title: "Tangan dominan")
-                    .foregroundStyle(.white)
-                Button { explaining = true } label: {
-                    Image(decorative: "reportInfo").renderingMode(.template).resizable().scaledToFit()
-                        .frame(width: 24 * scale, height: 24 * scale)
-                        .foregroundStyle(.white)
+        ReportCard(padding: 28) {
+            VStack(alignment: .leading, spacing: 20 * scale) {
+                HStack(spacing: 12 * scale) {
+                    Image(systemName: "hand.raised")
+                        .scaledFont(size: 34 * scale, weight: .regular)
+                        .accessibilityHidden(true)
+                    Text("Tangan dominan")
+                        .scaledFont(size: 34 * scale, weight: .semibold)
+                        .accessibilityAddTraits(.isHeader)
+                    Button { explaining = true } label: {
+                        Image(systemName: "info.circle").scaledFont(size: 26 * scale, weight: .regular)
+                            .foregroundStyle(ReportColors.gray)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Apa itu tangan dominan")
+                    .popover(isPresented: $explaining) {
+                        Text("Tangan yang lebih sering dipakai")
+                            .scaledFont(size: 22 * scale)
+                            .padding(20 * scale)
+                            .frame(width: 420 * scale)
+                    }
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Apa itu tangan dominan")
-                .popover(isPresented: $explaining) {
-                    Text("Tangan yang lebih sering dipakai")
-                        .font(ReportFont.make(22 * scale))
-                        .padding(20 * scale)
-                        .frame(width: 420 * scale)
+                .foregroundStyle(ReportColors.ink)
+                if dominance.isEmpty {
+                    Text("Belum ada data")
+                        .scaledFont(size: 32 * scale, weight: .medium)
+                        .foregroundStyle(ReportColors.gray)
+                        .frame(maxWidth: .infinity, minHeight: 100 * scale)
+                } else {
+                    numbers
                 }
             }
-            Spacer(minLength: 16 * scale)
-            if dominance.isEmpty {
-                Text("Belum ada data")
-                    .font(ReportFont.make(34 * scale))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity, minHeight: 100 * scale)
-            } else {
-                numbers
-                if let insight {
-                    ReportInsightNote(text: ReportInsightText.dominance(insight), onDark: true)
-                        .padding(.top, 24 * scale)
-                }
-            }
-        }
-        .padding(24 * scale)
-        .frame(maxWidth: .infinity, minHeight: 310 * scale, maxHeight: .infinity, alignment: .topLeading)
-        .background {
-            ZStack {
-                shape.fill(ReportPalette.green)
-                    .shadow(color: .black.opacity(0.25), radius: 4 * scale, x: 3 * scale, y: 4 * scale)
-                glow
-                    .clipShape(shape)
-                    .allowsHitTesting(false)
-            }
-        }
-    }
-
-    // The Figma glow grows with the card, so a wide card gets the same look as the narrow one (917 wide in the design), kept at its bottom right corner.
-    private var glow: some View {
-        GeometryReader { proxy in
-            let grow = max(1, proxy.size.width / (917 * scale))
-            Image(decorative: "reportDominanceGlow").resizable().scaledToFill()
-                .frame(width: 1141.546 * grow * scale, height: 656.487 * grow * scale)
-                .offset(x: 224.546 * grow * scale, y: 238.25 * grow * scale)
-                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottomTrailing)
         }
     }
 
     private var numbers: some View {
-        let labelSize: CGFloat = 34
-        return VStack(spacing: 24 * scale) {
+        VStack(spacing: 14 * scale) {
             HStack(alignment: .bottom) {
-                value(percent.left, label: "Kiri", size: labelSize, alignment: .leading)
+                value(percent.left, label: "Kiri", color: ReportColors.blueText, alignment: .leading)
                 Spacer()
-                value(percent.right, label: "Kanan", size: labelSize, alignment: .trailing)
+                value(percent.right, label: "Kanan", color: ReportColors.orangeText, alignment: .trailing)
             }
             GeometryReader { proxy in
-                ZStack(alignment: .leading) {
-                    Capsule().fill(.white)
-                    Capsule().fill(ReportPalette.lime).frame(width: proxy.size.width * left)
-                    VStack(spacing: 4 * scale) {
-                        Text("50%").font(ReportFont.make(22 * scale)).foregroundStyle(.white)
-                        Rectangle().fill(.clear).frame(width: 1, height: 52 * scale)
-                            .overlay(alignment: .top) {
-                                Rectangle().stroke(.white, style: StrokeStyle(lineWidth: 1, dash: [3, 3])).frame(width: 1)
-                            }
-                    }
-                    .position(x: proxy.size.width / 2, y: proxy.size.height / 2 - 20 * scale)
+                let room = max(0, proxy.size.width - 10 * scale)
+                HStack(spacing: 10 * scale) {
+                    segment(.left, share: left, room: room)
+                    segment(.right, share: right, room: room)
                 }
             }
-            .frame(height: 21 * scale)
+            .frame(height: 16 * scale)
             .accessibilityHidden(true)
         }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text("Kiri \(percent.left)%, kanan \(percent.right)%"))
+        .zIndex(1)
     }
 
-    private func value(_ percent: Int, label: LocalizedStringKey, size: CGFloat, alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 8 * scale) {
-            Text("\(percent)%")
-                .font(ReportFont.make(72 * scale))
-                .foregroundStyle(.white)
+    // One part of the bar: the pointer or a tap on it shows the box with the hand's name and share, under the bar.
+    private func segment(_ side: Side, share: Double, room: CGFloat) -> some View {
+        Capsule().fill(side == .left ? ReportColors.blue : ReportColors.orange)
+            .frame(width: max(share > 0 ? 8 * scale : 0, room * share))
+            .opacity(shown == nil || shown == side ? 1 : 0.45)
+            .overlay(alignment: side == .left ? .bottomLeading : .bottomTrailing) {
+                if shown == side {
+                    Color.clear.frame(width: 0, height: 0)
+                        .overlay(alignment: side == .left ? .topLeading : .topTrailing) {
+                            DominanceTip(side: side, percent: side == .left ? percent.left : percent.right)
+                                .fixedSize()
+                        }
+                        .offset(y: 14 * scale)
+                }
+            }
+            .contentShape(Rectangle().inset(by: -14 * scale))
+            .onHover { inside in
+                if inside { shown = side } else if shown == side { shown = nil }
+            }
+            .onTapGesture { shown = shown == side ? nil : side }
+    }
+
+    private func value(_ percent: Int, label: LocalizedStringKey, color: Color, alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 6 * scale) {
+                Text("\(percent)").scaledFont(size: 84 * scale, weight: .medium)
+                Text("%").scaledFont(size: 46 * scale, weight: .medium)
+            }
+            .foregroundStyle(color)
             Text(label)
-                .font(ReportFont.make(size * scale))
-                .foregroundStyle(.white)
+                .scaledFont(size: 32 * scale, weight: .regular)
+                .foregroundStyle(ReportColors.ink)
         }
     }
 }

@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// A month calendar to pick days: the days with paintings get a dot, and the chosen days are painted green.
+// A month calendar to pick days: the days with paintings get a dot, and the chosen days are blue, with the first and the last day in a stronger blue.
 struct RangeCalendar: View {
     @Environment(\.reportScale) private var scale
     let calendar: Calendar
@@ -15,6 +15,7 @@ struct RangeCalendar: View {
     let highlighted: ReportRange?
     let onPick: (Date) -> Void
     @State private var month: Date
+    @ScaledMetric(relativeTo: .body) private var growth = 1.0
 
     init(calendar: Calendar, month: Date, marked: @escaping (Date) -> Set<Date>, highlighted: ReportRange?,
          onPick: @escaping (Date) -> Void) {
@@ -25,6 +26,11 @@ struct RangeCalendar: View {
         _month = State(initialValue: month)
     }
 
+    // The width of the calendar, which grows with Larger Text; what sits above it in the popover is kept to the same width.
+    static func width(scale: CGFloat, growth: CGFloat) -> CGFloat {
+        520 * scale * Theme.grown(growth)
+    }
+
     var body: some View {
         let grid = MonthGrid(month: month, calendar: calendar)
         let dots = marked(month)
@@ -33,8 +39,10 @@ struct RangeCalendar: View {
             HStack(spacing: 0) {
                 ForEach(grid.weekdays, id: \.self) { name in
                     Text(name)
-                        .font(ReportFont.make(18 * scale))
-                        .foregroundStyle(ReportPalette.gray)
+                        .scaledFont(size: 18 * scale, weight: .regular)
+                        .foregroundStyle(ReportColors.gray)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                         .frame(maxWidth: .infinity)
                         .accessibilityHidden(true)
                 }
@@ -46,7 +54,7 @@ struct RangeCalendar: View {
             }
         }
         .padding(20 * scale)
-        .frame(width: 520 * scale)
+        .frame(width: Self.width(scale: scale, growth: growth))
     }
 
     private var header: some View {
@@ -55,8 +63,8 @@ struct RangeCalendar: View {
             Spacer()
             Text(month, format: Date.FormatStyle(locale: .current, calendar: calendar, timeZone: calendar.timeZone)
                 .month(.wide).year())
-                .font(ReportFont.make(26 * scale))
-                .foregroundStyle(.black)
+                .scaledFont(size: 26 * scale, weight: .semibold)
+                .foregroundStyle(ReportColors.ink)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             arrow("chevron.right", by: 1, label: "Bulan berikutnya")
@@ -69,7 +77,7 @@ struct RangeCalendar: View {
         } label: {
             Image(systemName: symbol)
                 .scaledFont(size: 22 * scale, weight: .bold)
-                .foregroundStyle(ReportPalette.green)
+                .foregroundStyle(ReportColors.blueText)
                 .frame(width: 56 * scale, height: 56 * scale)
         }
         .buttonStyle(.tapSound)
@@ -84,14 +92,16 @@ struct RangeCalendar: View {
         } label: {
             VStack(spacing: 2 * scale) {
                 Text("\(calendar.component(.day, from: day))")
-                    .font(ReportFont.make(22 * scale))
-                    .foregroundStyle(edge ? .white : .black)
+                    .scaledFont(size: 22 * scale, weight: edge ? .semibold : .regular)
+                    .foregroundStyle(edge ? .white : ReportColors.ink)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
                 Circle()
-                    .fill(hasPainting ? (edge ? .white : ReportPalette.green) : .clear)
+                    .fill(hasPainting ? (edge ? .white : ReportColors.orange) : .clear)
                     .frame(width: 7 * scale, height: 7 * scale)
             }
             .frame(maxWidth: .infinity, minHeight: 56 * scale)
-            .background(edge ? ReportPalette.green : (inside ? ReportPalette.chosen : .clear),
+            .background(edge ? ReportColors.blue : (inside ? ReportColors.blueSoft : .clear),
                         in: RoundedRectangle(cornerRadius: 14 * scale, style: .continuous))
             .contentShape(Rectangle())
         }

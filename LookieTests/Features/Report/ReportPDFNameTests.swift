@@ -24,8 +24,8 @@ struct ReportPDFNameTests {
         #expect(ReportPDFName.painting(at: at(12), calendar: calendar) == "Lookie-Laporan-Lukisan-2026-11-12-0905.pdf")
     }
 
-    @Test func dailyNameHasTheDay() {
-        #expect(ReportPDFName.daily(at(3), calendar: calendar) == "Lookie-Laporan-Harian-2026-11-03.pdf")
+    @Test func severalPaintingsNameHasTheCountAndTheDay() {
+        #expect(ReportPDFName.paintings(count: 3, on: at(3), calendar: calendar) == "Lookie-Laporan-3-Lukisan-2026-11-03.pdf")
     }
 
     @Test func overallNameHasBothEnds() {
@@ -40,6 +40,6 @@ struct ReportPDFNameTests {
 
     @Test func namesUseTheReportsTimeZoneNotTheDevices() {
         let lateEvening = calendar.date(from: DateComponents(year: 2026, month: 11, day: 12, hour: 23, minute: 30))!
-        #expect(ReportPDFName.daily(lateEvening, calendar: calendar).hasSuffix("2026-11-12.pdf"))
+        #expect(ReportPDFName.paintings(count: 2, on: lateEvening, calendar: calendar).hasSuffix("2026-11-12.pdf"))
     }
 }

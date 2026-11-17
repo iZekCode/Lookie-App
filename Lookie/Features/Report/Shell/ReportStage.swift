@@ -68,6 +68,13 @@ final class ReportStage {
         dayPaintings.reversed().map { (painting: $0, stats: sessions[$0.id]) }
     }
 
+    // The day's paintings with the ids given, oldest first, each with its stats when it has any; what the PDF of several paintings is made from.
+    func pdfItems(for ids: Set<Painting.ID>) -> [(painting: Painting, session: PaintingSession?)] {
+        dayEntries.filter { ids.contains($0.painting.id) }.map { entry in
+            (painting: entry.painting, session: entry.stats.map { PaintingSession(painting: entry.painting, stats: $0) })
+        }
+    }
+
     func markedDays(in month: Date) -> Set<Date> { paintings.daysWithPaintings(in: month, calendar: calendar) }
 
     func load() async {
@@ -147,9 +154,9 @@ final class ReportStage {
     }
 
     // A painting big enough to print; nil if the file is gone. Not kept, since it is only needed once.
-    func printImage(for id: Painting.ID) async -> CGImage? {
+    func printImage(for id: Painting.ID, maxPixels: Int = 2000) async -> CGImage? {
         guard let data = try? await gallery.imageData(for: id) else { return nil }
-        return await Task.detached(priority: .userInitiated) { Self.decode(data, maxPixels: 2000) }.value
+        return await Task.detached(priority: .userInitiated) { Self.decode(data, maxPixels: maxPixels) }.value
     }
 
     nonisolated private static func decode(_ data: Data, maxPixels: Int) -> CGImage? {

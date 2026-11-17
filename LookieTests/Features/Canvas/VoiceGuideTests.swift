@@ -124,7 +124,7 @@ struct VoiceGuideTests {
         let almost = try #require(cues.firstIndex { $0.clip == .almostDone })
         let finished = try #require(cues.firstIndex { $0.clip == .finished })
         #expect(almost < finished)
-        #expect(cues[finished].clips == [.finished, .finishedCheer])
+        #expect(cues[finished].clips == [.finished])
         #expect(cues.last == cues[finished])
         #expect(guide.isFinished)
         #expect(guide.progress >= 0.95)

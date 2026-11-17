@@ -94,7 +94,7 @@ nonisolated struct VoiceGuide: Sendable {
         guard !speaking, !announcedFinished else { return nil }
         if progress >= GuidePacing.finishedAt {
             announcedFinished = true
-            return say([.finished, .finishedCheer], lead: lead)
+            return say([.finished], lead: lead)
         }
         guard elapsed >= GuidePacing.startDelay else { return nil }
         guard goalSaid else {

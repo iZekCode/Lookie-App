@@ -20,15 +20,15 @@ enum ReportInsightText {
         case .leaning(.right):
             String(localized: "Anak lebih sering melukis dengan tangan kanan, tapi tangan kirinya juga ikut bergerak. Ini wajar.")
         case .strong(.left):
-            String(localized: "Anak hampir selalu melukis dengan tangan kiri. Coba ajak ia melukis dengan tangan kanan juga, supaya kedua tangannya sama-sama terlatih.")
+            String(localized: "Anak hampir selalu melukis dengan tangan kiri. Ini wajar karena kebanyakan anak punya tangan dominan. Sesekali ajak ia mencoba tangan kanan juga.")
         case .strong(.right):
-            String(localized: "Anak hampir selalu melukis dengan tangan kanan. Coba ajak ia melukis dengan tangan kiri juga, supaya kedua tangannya sama-sama terlatih.")
+            String(localized: "Anak hampir selalu melukis dengan tangan kanan. Ini wajar karena kebanyakan anak punya tangan dominan. Sesekali ajak ia mencoba tangan kiri juga.")
         }
     }
 
     // MARK: Heatmap
 
-    // A short story about the whole painting, the same whatever Semua, Kiri or Kanan is chosen: how the hands were used and where, then the one thing worth a note. It starts with "Bagus!" only when the hands were used evenly (40 to 60 percent each) and neither stayed in one area.
+    // A short story about the whole painting, the same whatever Semua, Kiri or Kanan is chosen: how the hands were used and where, then the one thing worth a note. It starts with "Bagus!" only when the hands were used evenly (45 to 55 percent each) and neither stayed in one area.
     static func heatmap(_ insight: HeatmapInsight) -> String {
         guard let right = insight.hands[.right], let left = insight.hands[.left] else { return "" }
         let rightName = String(localized: "Tangan kanan").lowercased()
@@ -94,20 +94,27 @@ enum ReportInsightText {
 
     // MARK: Arm lift
 
-    // The one finding that matters most: a low lift first, then one arm clearly higher, then how high the arms went.
+    // The one finding that matters most: a limited lift first, then one arm clearly higher, then how high the arms went.
     static func rom(_ insight: RomInsight) -> String {
-        if insight.level == .low {
-            return String(localized: "Lengan anak belum banyak terangkat ke samping. Ajak anak melukis lebih tinggi, misalnya matahari atau awan.")
-        }
-        switch insight.higher {
-        case .left?: return String(localized: "Lengan kiri terangkat lebih tinggi daripada lengan kanan. Ajak anak melukis di bagian atas dengan lengan kanan juga.")
-        case .right?: return String(localized: "Lengan kanan terangkat lebih tinggi daripada lengan kiri. Ajak anak melukis di bagian atas dengan lengan kiri juga.")
-        case nil:
-            return insight.level == .high
-                ? String(localized: "Lengan anak terangkat tinggi sekali ke samping. Jangkauan lengannya sangat baik.")
-                : String(localized: "Lengan anak terangkat dengan baik ke samping.")
+        switch (insight.level, insight.higher) {
+        case (.limited, _):
+            String(localized: "Lengan anak belum banyak terangkat ke samping. Coba pilih template dengan gambar yang tinggi supaya anak mau menjangkau lebih tinggi.")
+        case (_, .left?):
+            String(localized: "Lengan kiri terangkat lebih tinggi daripada lengan kanan. Ajak anak melukis di bagian atas dengan lengan kanan juga.")
+        case (_, .right?):
+            String(localized: "Lengan kanan terangkat lebih tinggi daripada lengan kiri. Ajak anak melukis di bagian atas dengan lengan kiri juga.")
+        case (.fair, nil):
+            String(localized: "Lengan anak sudah terangkat cukup baik. Coba pilih template dengan gambar yang tinggi supaya anak menjangkau lebih tinggi lagi.")
+        case (.functional, nil):
+            String(localized: "Lengan anak terangkat setinggi yang dibutuhkan untuk kegiatan sehari-hari.")
+        case (.high, nil):
+            String(localized: "Lengan anak terangkat tinggi sekali ke samping. Jangkauan lengannya sangat baik.")
         }
     }
+
+    static let romNotMeasured = String(localized: "Sudut lengan belum terukur. Pastikan bahu dan lengan anak terlihat kamera, misalnya dengan duduk agak jauh dari iPad.")
+
+    static let romTrendTooShort = String(localized: "Data belum cukup untuk melihat perkembangan tinggi angkatan lengan. Coba lagi setelah beberapa hari melukis.")
 
     static func romTrend(_ insight: RomTrendInsight, side: Side) -> String {
         let degrees = insight.degrees

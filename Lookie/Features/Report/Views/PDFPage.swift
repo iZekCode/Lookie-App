@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// One A4 sheet of a PDF report: plain white paper with the Lookie letterhead on top and a small footer.
+// One A4 sheet of a PDF report: plain white paper with the Lookie logo and name on top and a small footer.
 struct PDFPage<Content: View>: View {
     // A4 in points (595.28 by 841.89).
     static var width: CGFloat { 595.28 }
@@ -39,32 +39,32 @@ struct PDFPage<Content: View>: View {
 
     private var letterhead: some View {
         HStack(alignment: .center, spacing: 10) {
-            Image(systemName: "paintbrush.pointed.fill")
-                .font(.system(size: 24))
-                .foregroundStyle(ReportPalette.green)
+            Image(decorative: "reportLogo")
+                .resizable().scaledToFit()
+                .frame(width: 36, height: 36)
             VStack(alignment: .leading, spacing: 0) {
                 Text("Lookie")
-                    .font(ReportFont.make(30))
-                    .foregroundStyle(ReportPalette.green)
+                    .font(.system(size: 26, weight: .bold))
+                    .foregroundStyle(ReportColors.ink)
                 Text("Laporan aktivitas menggambar anak")
                     .font(.system(size: 9))
-                    .foregroundStyle(ReportPalette.gray)
+                    .foregroundStyle(ReportColors.gray)
             }
             Spacer()
             Text("Dibuat pada \(PDFFormat.date(now, calendar: calendar))")
                 .font(.system(size: 9))
-                .foregroundStyle(ReportPalette.gray)
+                .foregroundStyle(ReportColors.gray)
         }
         .padding(.bottom, 8)
-        .overlay(alignment: .bottom) { Rectangle().fill(ReportPalette.green).frame(height: 1.5) }
+        .overlay(alignment: .bottom) { Rectangle().fill(ReportColors.blue).frame(height: 1.5) }
     }
 
     private var footer: some View {
         Text("*Pengukuran berdasarkan perkiraan kamera, bukan pengukuran klinis")
             .font(.system(size: 8))
-            .foregroundStyle(ReportPalette.gray)
+            .foregroundStyle(ReportColors.gray)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 6)
-            .overlay(alignment: .top) { Rectangle().fill(ReportPalette.border).frame(height: 0.5) }
+            .overlay(alignment: .top) { Rectangle().fill(ReportColors.line).frame(height: 0.5) }
     }
 }

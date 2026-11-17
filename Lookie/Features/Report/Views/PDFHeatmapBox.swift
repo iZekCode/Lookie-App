@@ -18,12 +18,12 @@ struct PDFHeatmapBox: View {
                     .aspectRatio(CGFloat(SessionStats.heatmapColumns) / CGFloat(SessionStats.heatmapRows), contentMode: .fit)
                     .overlay { Image(decorative: image, scale: 1).resizable().interpolation(.high).blur(radius: 5) }
                     .overlay { grid }
-                    .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(ReportPalette.border, lineWidth: 1))
+                    .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(ReportColors.line, lineWidth: 1))
             } else {
                 Text("Belum ada data")
-                    .font(ReportFont.make(14))
-                    .foregroundStyle(ReportPalette.gray)
+                    .font(.system(size: 12))
+                    .foregroundStyle(ReportColors.gray)
             }
         }
     }
@@ -39,7 +39,7 @@ struct PDFHeatmapBox: View {
                     path.addLine(to: CGPoint(x: proxy.size.width, y: y))
                 }
             }
-            .stroke(ReportPalette.gray.opacity(0.45), style: StrokeStyle(lineWidth: 0.6, dash: [3, 3]))
+            .stroke(ReportColors.gray.opacity(0.45), style: StrokeStyle(lineWidth: 0.6, dash: [3, 3]))
         }
         .accessibilityHidden(true)
     }

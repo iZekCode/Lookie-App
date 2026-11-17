@@ -84,6 +84,19 @@ struct OverallReportTests {
         #expect(r.romSeries[0].right == 70)
     }
 
+    @Test func bestRomIsTheHighestLiftOfEachHandOverTheRange() {
+        let a = painting(3), b = painting(4), c = painting(5)
+        let r = report([a, b, c], [a.id: stats(rom: [.left: 80, .right: 70]), b.id: stats(rom: [.left: 120]), c.id: stats(rom: [.right: 90])])
+        #expect(OverallReport.bestRom(of: r.romSeries) == [.left: 120, .right: 90])
+    }
+
+    @Test func bestRomLeavesOutAHandThatWasNeverMeasured() {
+        let a = painting(3)
+        let r = report([a], [a.id: stats(rom: [.left: 100])])
+        #expect(OverallReport.bestRom(of: r.romSeries) == [.left: 100])
+        #expect(OverallReport.bestRom(of: []).isEmpty)
+    }
+
     @Test func romSeriesForOneDayHasOnePointPerPainting() {
         let late = painting(3, hour: 15), early = painting(3, hour: 9)
         let day = ReportRange(start: at(3), end: at(3), calendar: calendar)

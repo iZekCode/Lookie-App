@@ -8,93 +8,179 @@
 import Charts
 import SwiftUI
 
-// The highest arm lift over time as one line, for the right hand or the left hand.
+// The highest arm lift over time as two lines, one for the left hand and one for the right hand.
 struct RomChartCard: View {
     @Environment(\.reportScale) private var scale
     let points: [OverallReport.RomPoint]
     let oneDay: Bool
-    @State private var side: Side = .right
+    @State private var touched: Date?
+    @State private var showLeft = true
+    @State private var showRight = true
 
     private struct Entry: Identifiable {
         let at: Date
+        let side: Side
         let run: Int
         let degrees: Double
 
-        var id: String { "\(run)-\(at.timeIntervalSince1970)" }
+        var id: String { "\(side)-\(run)-\(at.timeIntervalSince1970)" }
     }
 
     private var entries: [Entry] {
-        OverallReport.romRuns(points, side: side).enumerated().flatMap { index, run in
-            run.compactMap { point in
-                (side == .left ? point.left : point.right).map { Entry(at: point.at, run: index, degrees: $0) }
+        allEntries.filter { $0.side == .left ? showLeft : showRight }
+    }
+
+    private var allEntries: [Entry] {
+        Side.allCases.flatMap { side in
+            OverallReport.romRuns(points, side: side).enumerated().flatMap { index, run in
+                run.compactMap { point in
+                    (side == .left ? point.left : point.right).map { Entry(at: point.at, side: side, run: index, degrees: $0) }
+                }
             }
         }
     }
 
+    // The highest lift of the whole range first, then how each arm changed (the left arm's note, then the right's), or a line saying there are too few days.
     private var note: String? {
-        RomTrendInsight(points: points, side: side).map { ReportInsightText.romTrend($0, side: side) }
+        guard let best = RomInsight(degrees: OverallReport.bestRom(of: points)) else { return nil }
+        let trends = Side.allCases.compactMap { side in
+            RomTrendInsight(points: points, side: side).map { ReportInsightText.romTrend($0, side: side) }
+        }
+        let progress = trends.isEmpty ? ReportInsightText.romTrendTooShort : trends.joined(separator: " ")
+        return ReportInsightText.rom(best) + "\n" + progress
     }
 
-    private var lineColor: Color { side == .left ? ReportPalette.leftHand : ReportPalette.rightHand }
+    // The painted day closest to where the finger is, so the line and the box always sit on real data.
+    private var chosenDay: Date? {
+        guard let touched else { return nil }
+        return entries.map(\.at).min { abs($0.timeIntervalSince(touched)) < abs($1.timeIntervalSince(touched)) }
+    }
+
+    private func color(_ side: Side) -> Color { side == .left ? ReportColors.blue : ReportColors.orange }
 
     var body: some View {
-        ReportCard(padding: 32) {
-            VStack(alignment: .leading, spacing: 24 * scale) {
-                HStack(spacing: 16 * scale) {
-                    Image(decorative: "reportChart").resizable().scaledToFit().frame(width: 32 * scale, height: 32 * scale)
-                    ReportHeading(title: "Perkembangan ROM")
-                        .foregroundStyle(ReportPalette.green)
-                    Spacer()
-                    RomSideToggle(side: $side)
+        ReportCard(padding: 28) {
+            VStack(alignment: .leading, spacing: 22 * scale) {
+                HStack(spacing: 12 * scale) {
+                    Image(systemName: "chart.xyaxis.line")
+                        .scaledFont(size: 32 * scale, weight: .regular)
+                        .accessibilityHidden(true)
+                    Text("Grafik ROM")
+                        .scaledFont(size: 34 * scale, weight: .semibold)
+                        .accessibilityAddTraits(.isHeader)
                 }
-                if entries.isEmpty {
+                .foregroundStyle(ReportColors.ink)
+                if let note { ReportInsightNote(text: note) }
+                if allEntries.isEmpty {
                     Text("Belum ada data ROM di rentang ini")
-                        .font(ReportFont.make(22 * scale))
-                        .foregroundStyle(ReportPalette.gray)
+                        .scaledFont(size: 24 * scale, weight: .regular)
+                        .foregroundStyle(ReportColors.gray)
                         .frame(maxWidth: .infinity, minHeight: 320 * scale)
                 } else {
                     chart
+                    HStack(spacing: 28 * scale) {
+                        Spacer()
+                        legend("Kiri", .left, isOn: $showLeft, other: showRight)
+                        legend("Kanan", .right, isOn: $showRight, other: showLeft)
+                    }
                 }
-                if let note { ReportInsightNote(text: note) }
                 Text("*Pengukuran berdasarkan perkiraan kamera, bukan pengukuran klinis")
-                    .font(ReportFont.make(16 * scale))
-                    .foregroundStyle(ReportPalette.gray)
+                    .scaledFont(size: 16 * scale, weight: .regular)
+                    .foregroundStyle(ReportColors.gray)
             }
         }
+    }
+
+    // A tick box for one arm's line; the last one left ticked cannot be switched off, so the chart never goes blank by accident.
+    private func legend(_ title: LocalizedStringKey, _ side: Side, isOn: Binding<Bool>, other: Bool) -> some View {
+        Button {
+            guard !isOn.wrappedValue || other else { return }
+            touched = nil
+            withAnimation(.easeInOut(duration: 0.2)) { isOn.wrappedValue.toggle() }
+        } label: {
+            HStack(spacing: 10 * scale) {
+                Image(systemName: isOn.wrappedValue ? "checkmark.square.fill" : "square")
+                    .scaledFont(size: 28 * scale, weight: .regular)
+                    .foregroundStyle(color(side))
+                    .accessibilityHidden(true)
+                Text(title).scaledFont(size: 28 * scale, weight: .medium).foregroundStyle(ReportColors.ink)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.tapSound)
+        .accessibilityAddTraits(isOn.wrappedValue ? .isSelected : [])
     }
 
     // One tick under every painted day, or six evenly spaced ones when there are many.
     private var xTicks: [Date] {
-        let days = Array(Set(entries.map(\.at))).sorted()
+        let days = Array(Set(allEntries.map(\.at))).sorted()
         return days.count <= 7 ? days : []
     }
 
     // The chart runs a little past the last day, so that its label fits under it.
     private var xDomain: ClosedRange<Date> {
-        let dates = entries.map(\.at)
+        let dates = allEntries.map(\.at)
         guard let first = dates.min(), let last = dates.max() else { return Date()...Date() }
         guard first == last else { return first...last.addingTimeInterval(last.timeIntervalSince(first) * 0.05) }
         return first.addingTimeInterval(-43_200)...last.addingTimeInterval(43_200)
     }
 
-    private var gridColor: Color { ReportPalette.gray.opacity(0.45) }
+    private var gridColor: Color { ReportColors.line }
 
     private var chart: some View {
-        let ticks = RomAxis.ticks(for: entries.map(\.degrees))
+        let ticks = RomAxis.ticks(for: (entries.isEmpty ? allEntries : entries).map(\.degrees))
         return Chart(entries) { entry in
-            LineMark(x: .value("Waktu", entry.at), y: .value("Derajat", entry.degrees), series: .value("Garis", entry.run))
-                .foregroundStyle(lineColor)
-                .lineStyle(StrokeStyle(lineWidth: 1.5 * scale))
+            LineMark(x: .value("Waktu", entry.at), y: .value("Derajat", entry.degrees), series: .value("Garis", "\(entry.side)-\(entry.run)"))
+                .foregroundStyle(color(entry.side))
+                .lineStyle(StrokeStyle(lineWidth: 2 * scale))
+                .accessibilityHidden(true)
             PointMark(x: .value("Waktu", entry.at), y: .value("Derajat", entry.degrees))
-                .foregroundStyle(lineColor)
-                .symbolSize(100 * scale * scale)
+                .foregroundStyle(color(entry.side))
+                .symbolSize(entry.at == chosenDay ? 180 * scale * scale : 90 * scale * scale)
+                .accessibilityLabel(entry.at.formatted(oneDay ? .dateTime.hour().minute() : .dateTime.day().month(.wide).year()))
+                .accessibilityValue("\(entry.side == .left ? String(localized: "Kiri") : String(localized: "Kanan")) \(Int(entry.degrees.rounded()))°")
+            if let day = chosenDay, entry.id == entries.first(where: { $0.at == day })?.id {
+                RuleMark(x: .value("Waktu", day))
+                    .foregroundStyle(ReportColors.gray.opacity(0.5))
+                    .lineStyle(StrokeStyle(lineWidth: 1.5 * scale, dash: [4 * scale, 4 * scale]))
+                    .annotation(position: .top, spacing: 6 * scale, overflowResolution: .init(x: .fit(to: .chart), y: .disabled)) {
+                        info(for: day)
+                    }
+            }
         }
+        .chartXSelection(value: $touched)
+        .chartLegend(.hidden)
         .chartYScale(domain: (ticks.first ?? 0)...(ticks.last ?? 1))
         .chartXScale(domain: xDomain)
-        .chartPlotStyle { plot in plot.overlay(Rectangle().stroke(gridColor, lineWidth: 1)) }
         .chartYAxis { yAxis(ticks) }
         .chartXAxis { xAxis }
         .frame(height: 380 * scale)
+    }
+
+    // The little box over the chosen day: the date, then the highest lift of each arm that day.
+    private func info(for day: Date) -> some View {
+        VStack(alignment: .leading, spacing: 6 * scale) {
+            Text(day, format: oneDay ? .dateTime.hour().minute() : .dateTime.day().month(.abbreviated).year())
+                .scaledFont(size: 22 * scale, weight: .semibold)
+                .foregroundStyle(ReportColors.ink)
+            ForEach(Side.allCases, id: \.self) { side in
+                if let degrees = entries.first(where: { $0.side == side && $0.at == day })?.degrees {
+                    HStack(spacing: 8 * scale) {
+                        Circle().fill(color(side)).frame(width: 14 * scale, height: 14 * scale)
+                        Text(side == .left ? "Kiri" : "Kanan")
+                            .scaledFont(size: 22 * scale, weight: .regular)
+                        Text("\(Int(degrees.rounded()))°")
+                            .scaledFont(size: 22 * scale, weight: .semibold)
+                    }
+                    .foregroundStyle(side == .left ? ReportColors.blueText : ReportColors.orangeText)
+                }
+            }
+        }
+        .padding(12 * scale)
+        .background(.white, in: RoundedRectangle(cornerRadius: 12 * scale, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12 * scale, style: .continuous).stroke(ReportColors.line, lineWidth: 1))
+        .shadow(color: .black.opacity(0.08), radius: 4 * scale, y: 2 * scale)
+        .accessibilityElement(children: .combine)
     }
 
     @AxisContentBuilder private func yAxis(_ ticks: [Double]) -> some AxisContent {
@@ -102,7 +188,7 @@ struct RomChartCard: View {
             AxisGridLine().foregroundStyle(gridColor)
             AxisValueLabel {
                 if let degrees = value.as(Double.self) {
-                    Text("\(Int(degrees))°").font(ReportFont.make(22 * scale)).foregroundStyle(ReportPalette.green)
+                    Text("\(Int(degrees))°").scaledFont(size: 22 * scale, weight: .regular).foregroundStyle(ReportColors.gray)
                 }
             }
         }
@@ -117,11 +203,10 @@ struct RomChartCard: View {
     }
 
     @AxisMarkBuilder private func xMark(_ value: AxisValue) -> some AxisMark {
-        AxisGridLine().foregroundStyle(gridColor)
         AxisValueLabel(anchor: .top, collisionResolution: .disabled) {
             if let date = value.as(Date.self) {
                 Text(date, format: oneDay ? .dateTime.hour().minute() : .dateTime.day().month(.abbreviated))
-                    .font(ReportFont.make(22 * scale)).foregroundStyle(ReportPalette.green)
+                    .scaledFont(size: 22 * scale, weight: .regular).foregroundStyle(ReportColors.gray)
             }
         }
     }
