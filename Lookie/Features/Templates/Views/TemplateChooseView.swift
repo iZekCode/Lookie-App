@@ -7,9 +7,11 @@
 
 import SwiftUI
 
-// Second step of the picker: today's star picture big on the wall with a "Mulai melukis" button, and the other pictures in a grid of frames below; drag up and down to scroll the frames, touch one to preview it. Sizes follow the 1561-point wide screen.
+// Second step of the picker: today's star picture big on the wall with a "Mulai melukis" button, and below it two grids of frames, the ones the child made (with "Buat Sendiri") and the built-in ones; drag up and down to scroll the frames, touch one to preview it; touching the big picture starts painting, like the button. Sizes follow the 1561-point wide screen.
 struct TemplateChooseView: View {
     let stage: WallStage
+    // The pictures the child made with "Buat Sendiri", then the built-in ones.
+    let made: [TemplateDesign]
     let designs: [TemplateDesign]
     let quest: TemplateDesign
     let onStart: (TemplateDesign) -> Void
@@ -25,7 +27,7 @@ struct TemplateChooseView: View {
     private var grid: [TemplateDesign] { designs.filter { $0.id != quest.id } }
 
     private var layout: TemplateWallLayout {
-        TemplateWallLayout(designCount: grid.count, hasCreate: onCreate != nil)
+        TemplateWallLayout(madeCount: made.count, designCount: grid.count, hasCreate: onCreate != nil)
     }
 
     var body: some View {
@@ -40,7 +42,10 @@ struct TemplateChooseView: View {
                             height: Self.startHeight * scale) { onStart(quest) }
                     .accessibilityHint(Text("Tantangan hari ini: \(quest.title)"))
                     .position(startButton(size: size, scale: scale))
-                gridTitle(size: size, scale: scale)
+                if let madeLabelY = layout.madeLabelY {
+                    sectionTitle("Buatanmu", wallY: madeLabelY, size: size, scale: scale)
+                }
+                sectionTitle("Coba Template Lainnya", wallY: layout.gridLabelY, size: size, scale: scale)
             }
             .frame(width: size.width, height: size.height, alignment: .topLeading)
             .clipped()
@@ -57,13 +62,13 @@ struct TemplateChooseView: View {
         return CGPoint(x: uv.x * size.width, y: uv.y * size.height)
     }
 
-    // The title above the grid starts where the grid does.
-    private func gridTitle(size: CGSize, scale: CGFloat) -> some View {
+    // A title above a grid starts where the grid does.
+    private func sectionTitle(_ title: LocalizedStringKey, wallY: Float, size: CGSize, scale: CGFloat) -> some View {
         let left = at(layout.gridLabelLeftX, 0, size: size).x
-        return PageTitle(title: "Coba Template Lainnya", scale: scale)
+        return PageTitle(title: title, scale: scale)
             .frame(width: size.width, alignment: .leading)
             .padding(.leading, left)
-            .position(x: (size.width + left) / 2, y: at(0, layout.gridLabelY, size: size).y)
+            .position(x: (size.width + left) / 2, y: at(0, wallY, size: size).y)
     }
 
     // The start button hangs from the right edge of the big picture.
@@ -123,9 +128,17 @@ struct TemplateChooseView: View {
 
     private func activate(_ id: String) {
         switch id {
+        case "hero":
+            onButtonPress()
+            onStart(quest)
         case "create":
             onButtonPress()
             onCreate?()
+        case _ where id.hasPrefix("made-"):
+            if let index = Int(id.dropFirst("made-".count)), made.indices.contains(index) {
+                onButtonPress()
+                onPreview(made[index])
+            }
         case _ where id.hasPrefix("design-"):
             if let index = Int(id.dropFirst("design-".count)), grid.indices.contains(index) {
                 onButtonPress()
@@ -168,6 +181,7 @@ struct TemplateChooseView: View {
 
     private func label(of cell: TemplateWallLayout.Cell) -> LocalizedStringKey {
         switch cell.kind {
+        case .made(let index): LocalizedStringKey(made[index].title)
         case .design(let index): LocalizedStringKey(grid[index].title)
         default: "Buat Sendiri"
         }
@@ -186,6 +200,7 @@ struct TemplateChooseView: View {
             switch cell.kind {
             case .hero: stage.setPaper(id: cell.frame.id, image: SketchTexture.image(for: quest))
             case .create: stage.setPaper(id: cell.frame.id, image: SketchTexture.createCard())
+            case .made(let index): stage.setPaper(id: cell.frame.id, image: SketchTexture.image(for: made[index]))
             case .design(let index): stage.setPaper(id: cell.frame.id, image: SketchTexture.image(for: grid[index]))
             }
         }
@@ -196,6 +211,6 @@ struct TemplateChooseView: View {
 
 #Preview(traits: .landscapeLeft) {
     WallBackground(clock: RoomClock(), loader: AppServices.shared.galleryRoom) { stage in
-        TemplateChooseView(stage: stage, designs: TemplateCatalog.all, quest: TemplateCatalog.all[0], onStart: { _ in }, onPreview: { _ in }, onCreate: {})
+        TemplateChooseView(stage: stage, made: [], designs: TemplateCatalog.all, quest: TemplateCatalog.all[0], onStart: { _ in }, onPreview: { _ in }, onCreate: {})
     }
 }

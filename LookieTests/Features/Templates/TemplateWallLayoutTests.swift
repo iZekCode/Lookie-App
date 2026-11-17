@@ -12,9 +12,11 @@ import Testing
 struct TemplateWallLayoutTests {
     private let mpp = FigmaWall.metresPerPoint
 
-    private func layout(_ count: Int, create: Bool = true) -> TemplateWallLayout {
-        TemplateWallLayout(designCount: count, hasCreate: create)
+    private func layout(_ count: Int, made: Int = 0, create: Bool = true) -> TemplateWallLayout {
+        TemplateWallLayout(madeCount: made, designCount: count, hasCreate: create)
     }
+
+    private func top(_ frame: WallFrame) -> Float { frame.center.y + frame.size.y / 2 }
 
     private func rect(_ frame: WallFrame) -> CGRect {
         CGRect(x: Double(frame.center.x - frame.size.x / 2), y: Double(frame.center.y - frame.size.y / 2),
@@ -74,13 +76,40 @@ struct TemplateWallLayoutTests {
         #expect(layout(count).scrollLimit(visibleHeight: 100) == 0)
     }
 
-    @Test func theHeroIsAboveTheGridLabelAboveTheGrid() {
-        let layout = layout(10)
+    @Test func theHeroIsAboveTheMadeTitleAboveTheMadeGridAboveTheBuiltInTitleAboveTheBuiltInGrid() throws {
+        let layout = layout(10, made: 4)
         let hero = layout.cells[0].frame
-        let firstRowTop = layout.cells.dropFirst().map { $0.frame.center.y + $0.frame.size.y / 2 }.max() ?? 0
+        let made = layout.cells.filter { if case .create = $0.kind { true } else if case .made = $0.kind { true } else { false } }
+        let builtIn = layout.cells.filter { if case .design = $0.kind { true } else { false } }
+        let madeLabelY = try #require(layout.madeLabelY)
         #expect(hero.center.y - hero.size.y / 2 > layout.heroLabelY)
-        #expect(layout.heroLabelY > layout.gridLabelY)
-        #expect(layout.gridLabelY > firstRowTop)
+        #expect(layout.heroLabelY > madeLabelY)
+        #expect(madeLabelY > (made.map { top($0.frame) }.max() ?? 0))
+        #expect((made.map { $0.frame.center.y - $0.frame.size.y / 2 }.min() ?? 0) > layout.gridLabelY)
+        #expect(layout.gridLabelY > (builtIn.map { top($0.frame) }.max() ?? 0))
+    }
+
+    @Test func madeTemplatesHangAfterCreateInTheirOwnSection() {
+        let cells = layout(3, made: 2).cells
+        #expect(cells.map(\.frame.id) == ["hero", "create", "made-0", "made-1", "design-0", "design-1", "design-2"])
+    }
+
+    @Test func theMadeSectionShowsOnlyCreateWhenNothingIsMade() throws {
+        let layout = layout(3)
+        #expect(layout.madeLabelY != nil)
+        #expect(layout.cells.filter { $0.kind == .create }.count == 1)
+    }
+
+    @Test func noMadeSectionWithoutCreateOrMadeTemplates() {
+        #expect(layout(3, create: false).madeLabelY == nil)
+        #expect(layout(3, made: 1, create: false).madeLabelY != nil)
+    }
+
+    @Test func theBuiltInGridStartsOnItsOwnRowBelowTheMadeOnes() {
+        let cells = layout(3, made: 3).cells
+        let lastMade = cells.first { $0.frame.id == "made-2" }!.frame
+        let firstBuiltIn = cells.first { $0.frame.id == "design-0" }!.frame
+        #expect(top(firstBuiltIn) < lastMade.center.y - lastMade.size.y / 2)
     }
 
     @Test func theHeroIsAThousandFigmaPointsWide() {
@@ -95,7 +124,7 @@ struct TemplateWallLayoutTests {
     }
 
     @Test func theGridColumnsSitWhereTheOldPageHadThem() {
-        let xs = layout(5).cells.dropFirst().prefix(3).map(\.frame.center.x)
+        let xs = layout(5, create: false).cells.dropFirst().prefix(3).map(\.frame.center.x)
         let firstMiddle: Float = 108 + 217.333
         let figmaXs: [Float] = [firstMiddle, firstMiddle + 466.667, firstMiddle + 2 * 466.667]
         let expected = figmaXs.map { FigmaWall.wallX(figma: $0) }

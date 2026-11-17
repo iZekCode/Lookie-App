@@ -51,7 +51,7 @@ struct TemplatePickerView: View {
                             .transition(.opacity)
                     }
                 }
-                .animation(.easeInOut(duration: 0.2), value: preview)
+                .animation(.easeOut(duration: 0.12), value: preview)
             }
         }
         .glassDialog("Masuk dengan Apple dulu?", isPresented: $askToSignIn) { router.openProfile() }
@@ -63,7 +63,7 @@ struct TemplatePickerView: View {
             case .mode:
                 TemplateModeView(stage: stage, onFree: { pick(.freeCanvas) }, onTemplate: { step = .choose })
             case .choose:
-                TemplateChooseView(stage: stage, designs: library.made + menu.designs, quest: quest, onStart: { pick(.template(id: $0.id)) }, onPreview: { preview = $0 }, onCreate: create)
+                TemplateChooseView(stage: stage, made: library.made, designs: menu.designs, quest: quest, onStart: { pick(.template(id: $0.id)) }, onPreview: { preview = $0 }, onCreate: create)
             case .create:
                 TemplateMakerView(wall: stage, scale: scale, generator: generator, library: library, onStart: { pick(.template(id: $0.id)) }, stage: $makerStage)
             }
