@@ -324,14 +324,19 @@ final class GalleryRoom {
     private func fill(_ holder: SCNNode, scale: Float, portrait: Bool, order: Int? = nil) -> SCNMaterial {
         let template = frameTemplate.clone()
         template.simdEulerAngles = SIMD3(-.pi / 2, 0, 0)
-        template.simdScale = Self.frameScaling(scale)
+        let depthShare = order == nil ? 1 : GalleryRoomLayout.wallDepthShare(scale: scale)
+        template.simdScale = Self.frameScaling(scale, depthShare: depthShare)
+        // The front edge stays where the page's layout expects it, so only the part behind it gets shallower.
+        let pushOut = GalleryRoomLayout.frameDepth * (1 - depthShare)
         if portrait {
             let body = SCNNode()
             body.simdEulerAngles = SIMD3(0, 0, .pi / 2)
+            body.simdPosition = SIMD3(0, 0, pushOut)
             body.addChildNode(template)
             holder.addChildNode(body)
             addTallShadow(to: holder, hiding: template, scale: scale)
         } else {
+            template.simdPosition = SIMD3(0, 0, pushOut)
             holder.addChildNode(template)
         }
         let wood = order == nil ? woodMaterial : floating(woodMaterial, tinted: true)
@@ -442,10 +447,10 @@ final class GalleryRoom {
         }
     }
 
-    // A bigger frame grows wider and taller but stays as deep as the designer made it; grown in every direction, a big frame is so deep that its sloped edge shows as dark and light bands.
-    private static func frameScaling(_ scale: Float) -> SIMD3<Float> {
+    // A bigger frame grows wider and taller but stays as deep as the designer made it (a wall frame smaller than the review one gets shallower, by `depthShare`); grown in every direction, a big frame is so deep that its sloped edge shows as dark and light bands.
+    private static func frameScaling(_ scale: Float, depthShare: Float = 1) -> SIMD3<Float> {
         let side = GalleryRoomLayout.frameScale * scale
-        return SIMD3(side, GalleryRoomLayout.frameScale, side)
+        return SIMD3(side, GalleryRoomLayout.frameScale * depthShare, side)
     }
 
     private static func wood(of template: SCNNode) -> SCNMaterial {

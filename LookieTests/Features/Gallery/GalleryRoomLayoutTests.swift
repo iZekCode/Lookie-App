@@ -139,4 +139,11 @@ struct GalleryRoomLayoutTests {
         let near = GalleryRoomLayout.screenRect(center: [3.6, 2], size: [1, 1], cameraX: 3.6, aspect: 1.6, depth: 3)
         #expect(near.width > far.width)
     }
+
+    @Test func aSmallWallFrameIsShallowerInTheSameRatioAsItsSize() {
+        #expect(GalleryRoomLayout.wallDepthShare(scale: GalleryRoomLayout.referenceWallScale) == 1)
+        #expect(GalleryRoomLayout.wallDepthShare(scale: GalleryRoomLayout.referenceWallScale / 2) == 0.5)
+        #expect(GalleryRoomLayout.wallDepthShare(scale: GalleryRoomLayout.referenceWallScale * 2) == 1)
+        #expect(GalleryRoomLayout.wallDepthShare(scale: 0) == 0)
+    }
 }
