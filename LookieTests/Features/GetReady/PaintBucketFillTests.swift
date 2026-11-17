@@ -16,16 +16,16 @@ struct PaintBucketFillTests {
         #expect(!fill.isFull)
     }
 
-    @Test func oneFistFillsInEightSeconds() {
+    @Test func oneFistFillsInThreeSeconds() {
         var fill = PaintBucketFill()
-        for _ in 0..<480 { fill.pour(.ladybug, dt: 1.0 / 60) }
+        for _ in 0..<180 { fill.pour(.ladybug, dt: 1.0 / 60) }
         #expect(abs(fill.level - 1) < 0.001)
         #expect(fill.isFull)
     }
 
-    @Test func twoFistsFillInFour() {
+    @Test func twoFistsFillInOneAndAHalf() {
         var fill = PaintBucketFill()
-        for _ in 0..<240 {
+        for _ in 0..<90 {
             fill.pour(.ladybug, dt: 1.0 / 60)
             fill.pour(.butterfly, dt: 1.0 / 60)
         }
@@ -38,40 +38,23 @@ struct PaintBucketFillTests {
         fill.pour(.bee, dt: 20)
         fill.pour(.bee, dt: 5)
         #expect(fill.level == 1)
-        #expect(fill.poured[.bee] == 1)
+        #expect(fill.kind == .bee)
     }
 
-    @Test func onePaintStaysItsOwnColour() {
+    @Test func theBucketHoldsTheColourOfTheAnimalThatPoured() {
         var fill = PaintBucketFill()
-        fill.pour(.butterfly, dt: 2)
+        fill.pour(.butterfly, dt: 1)
+        #expect(fill.kind == .butterfly)
         #expect(simd_length(fill.pigment - Paint.pigment(CritterKind.butterfly.colorIndex)) < 0.0001)
     }
 
-    @Test func blueAndYellowMakeGreen() {
+    @Test func coloursDoNotMixTheLastAnimalToPourWins() {
         var fill = PaintBucketFill()
-        fill.pour(.butterfly, dt: 2)
-        fill.pour(.bee, dt: 2)
-        let c = fill.color
-        #expect(c.y > c.x && c.y > c.z)
-    }
-
-    @Test func redAndBlueMakePurple() {
-        var fill = PaintBucketFill()
-        fill.pour(.ladybug, dt: 2)
-        fill.pour(.butterfly, dt: 2)
-        let c = fill.color
-        #expect(c.x > c.y && c.z > c.y)
-    }
-
-    @Test func morePouredPaintPullsTheMixTowardIt() {
-        var mostlyRed = PaintBucketFill()
-        mostlyRed.pour(.ladybug, dt: 3)
-        mostlyRed.pour(.butterfly, dt: 1)
-        var mostlyBlue = PaintBucketFill()
-        mostlyBlue.pour(.ladybug, dt: 1)
-        mostlyBlue.pour(.butterfly, dt: 3)
-        #expect(mostlyRed.color.x > mostlyBlue.color.x)
-        #expect(mostlyRed.color.z < mostlyBlue.color.z)
+        fill.pour(.ladybug, dt: 0.5)
+        fill.pour(.butterfly, dt: 0.5)
+        #expect(fill.kind == .butterfly)
+        #expect(simd_length(fill.pigment - Paint.pigment(CritterKind.butterfly.colorIndex)) < 0.0001)
+        #expect(abs(fill.level - 1.0 / 3) < 0.001)
     }
 
     @Test func emptyBucketHasNoColour() {

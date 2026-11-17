@@ -8,38 +8,30 @@
 import Foundation
 import simd
 
-// How full the paint bucket is and which colours went in: each fist pours its animal's colour, and the paint never drains.
+// How full one paint bucket is and which animal's colour it holds: a fist pours its animal's colour, the paint never drains, and the colours do not mix (the bucket takes the colour of the animal that poured last).
 nonisolated struct PaintBucketFill: Equatable, Sendable {
-    // One animal pouring alone needs this many seconds to fill the bucket.
-    static let secondsForOneFist: Float = 8
+    // One animal pouring alone needs this many seconds to fill its bucket.
+    static let secondsForOneFist: Float = 3
 
     private(set) var level: Float = 0
-    private(set) var poured: [CritterKind: Float] = [:]
+    private(set) var kind: CritterKind?
 
     var isFull: Bool { level >= 0.9999 }
 
-    // The paint in the bucket as one pigment: the animals' paints stirred together the way paints mix, each weighted by how much
-    // it poured (a weighted geometric mean, so each paint takes away light like a real pigment: blue and yellow make green,
-    // red and blue make purple, not grey).
+    // The paint in the bucket as one pigment (zero while the bucket is empty).
     var pigment: SIMD3<Float> {
-        let total = poured.values.reduce(0, +)
-        guard total > 0 else { return .zero }
-        let logs = poured.reduce(SIMD3<Float>.zero) { sum, entry in
-            let paint = simd_max(Paint.pigment(entry.key.colorIndex), SIMD3(repeating: 0.02))
-            return sum + SIMD3(log(paint.x), log(paint.y), log(paint.z)) * (entry.value / total)
-        }
-        return SIMD3(exp(logs.x), exp(logs.y), exp(logs.z))
+        kind.map { Paint.pigment($0.colorIndex) } ?? .zero
     }
 
     // The bucket's paint colour as it shows, laid as oil paint.
     var color: SIMD3<Float> {
-        poured.isEmpty ? .zero : Paint.asOil(pigment)
+        kind == nil ? .zero : Paint.asOil(pigment)
     }
 
     mutating func pour(_ kind: CritterKind, dt: Float) {
         let amount = min(dt / Self.secondsForOneFist, 1 - level)
         guard amount > 0 else { return }
         level += amount
-        poured[kind, default: 0] += amount
+        self.kind = kind
     }
 }

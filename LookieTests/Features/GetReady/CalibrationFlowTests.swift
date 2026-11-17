@@ -36,14 +36,14 @@ struct CalibrationFlowTests {
         return flow
     }
 
-    // Both animals caught at 2.4, so the bucket is out.
+    // Both animals caught at 2.4, so the buckets are out.
     private func caught() -> (flow: CalibrationFlow, time: TimeInterval) {
         var flow = found()
         flow.update(reading(hands: positions(flow).map { hand($0) }), at: 2.4)
         return (flow, 2.4)
     }
 
-    // Both fists on until the bucket is full.
+    // Both fists on until both buckets are full.
     private func filled() -> (flow: CalibrationFlow, time: TimeInterval) {
         var (flow, time) = caught()
         while flow.step == .filling && time < 20 {
@@ -53,7 +53,7 @@ struct CalibrationFlowTests {
         return (flow, time)
     }
 
-    // Open hands for half a second after the bucket is full, so the countdown has just begun.
+    // Open hands for half a second after both buckets are full, so the countdown has just begun.
     private func released() -> (flow: CalibrationFlow, time: TimeInterval) {
         var (flow, time) = filled()
         time += 0.1
@@ -159,33 +159,57 @@ struct CalibrationFlowTests {
         #expect(flow.critters[0].isHeld)
     }
 
-    @Test func bothCaughtOpensTheBucket() {
+    @Test func bothCaughtOpensTheBuckets() {
         var flow = found()
         let cues = flow.update(reading(hands: positions(flow).map { hand($0) }), at: 2.4)
         #expect(cues == [.caught, .caught])
         #expect(flow.step == .filling)
-        #expect(flow.fill.level == 0)
+        #expect(flow.fills.allSatisfy { $0.level == 0 })
     }
 
-    @Test func onlyAHeldFistPours() {
+    @Test func onlyAHeldFistPoursIntoItsOwnBucket() {
         var (flow, time) = caught()
         var cues: [CalibrationCue] = []
         for _ in 0..<3 {
             time += 0.1
             cues += flow.update(holding(flow, false, false), at: time)
         }
-        #expect(flow.fill.level == 0)
+        #expect(flow.fills.allSatisfy { $0.level == 0 })
         for _ in 0..<4 {
             time += 0.1
             cues += flow.update(holding(flow, true, false), at: time)
         }
         #expect(cues.filter { $0 == .poured }.count == 1)
-        #expect(flow.fill.level > 0.02 && flow.fill.level < 0.06)
-        #expect(flow.fill.poured[.ladybug, default: 0] > 0)
-        #expect(flow.fill.poured[.butterfly, default: 0] == 0)
+        #expect(flow.fills[0].level > 0.03 && flow.fills[0].level < 0.2)
+        #expect(flow.fills[0].kind == .ladybug)
+        #expect(flow.fills[1].level == 0)
     }
 
-    @Test func twoFistsFillTheBucketInAboutFourSeconds() {
+    @Test func eachAnimalPoursIntoTheBucketOnTheSideItWasCaught() {
+        let (flow, _) = caught()
+        #expect(flow.critters.map(\.bucket) == [0, 1])
+    }
+
+    @Test func aSecondAnimalCaughtOnTheSameSideTakesTheOtherBucket() {
+        #expect(CalibrationFlow.bucket(forCatchAt: 0.3, taken: []) == 0)
+        #expect(CalibrationFlow.bucket(forCatchAt: 0.7, taken: []) == 1)
+        #expect(CalibrationFlow.bucket(forCatchAt: 0.3, taken: [0]) == 1)
+        #expect(CalibrationFlow.bucket(forCatchAt: 0.7, taken: [1]) == 0)
+        #expect(CalibrationFlow.bucket(forCatchAt: 0.3, taken: [1]) == 0)
+    }
+
+    @Test func aDroppedAnimalLosesItsBucketAndPicksOneAgain() {
+        var flow = found()
+        flow.update(reading(hands: [hand(flow.critters[1].position)]), at: 2.4)
+        #expect(flow.critters[1].bucket == 1)
+        flow.update(reading(), at: 3.1)
+        #expect(flow.critters[1].bucket == nil)
+        flow.update(reading(hands: [hand(flow.critters[1].position)]), at: 3.2)
+        #expect(flow.critters[1].isHeld)
+        #expect(flow.critters[1].bucket != nil)
+    }
+
+    @Test func twoFistsFillTheTwoBucketsTogetherInAboutThreeSeconds() {
         var (flow, time) = caught()
         var cues: [CalibrationCue] = []
         while flow.step == .filling && time < 20 {
@@ -194,8 +218,19 @@ struct CalibrationFlowTests {
         }
         #expect(flow.step == .releasing)
         #expect(cues.filter { $0 == .filled }.count == 1)
-        #expect(flow.fill.isFull)
-        #expect(time - 2.4 > 3.9 && time - 2.4 < 4.6)
+        #expect(flow.fills.allSatisfy { $0.isFull })
+        #expect(time - 2.4 > 2.9 && time - 2.4 < 3.5)
+    }
+
+    @Test func oneFullBucketWaitsForTheOther() {
+        var (flow, time) = caught()
+        while !flow.fills[0].isFull && time < 20 {
+            time += 0.1
+            flow.update(holding(flow, true, false), at: time)
+        }
+        #expect(flow.fills[0].isFull)
+        #expect(flow.fills[1].level == 0)
+        #expect(flow.step == .filling)
     }
 
     @Test func anOpenHandPausesAndALostHandDoesNotDrain() {
@@ -204,18 +239,18 @@ struct CalibrationFlowTests {
             time += 0.1
             flow.update(holding(flow, true, true), at: time)
         }
-        let level = flow.fill.level
-        #expect(level > 0.2)
+        let level = flow.fills[0].level
+        #expect(level > 0.1)
         for _ in 0..<10 {
             time += 0.1
             flow.update(holding(flow, false, false), at: time)
         }
-        #expect(flow.fill.level == level)
+        #expect(flow.fills[0].level == level)
         for _ in 0..<10 {
             time += 0.1
             flow.update(reading(), at: time)
         }
-        #expect(flow.fill.level == level)
+        #expect(flow.fills[0].level == level)
         #expect(flow.step == .filling)
     }
 

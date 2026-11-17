@@ -123,7 +123,7 @@ struct GetReadyStageTests {
         return HandObservation(joints: joints, confidence: 0.9)
     }
 
-    // Walks the stage to the moment both animals are caught and the bucket is out; gives back where the animals are.
+    // Walks the stage to the moment both animals are caught and the buckets are out; gives back where the animals are.
     private func reachFilling(_ rig: Rig) -> [SIMD2<Float>] {
         rig.stage.begin()
         rig.source.sendHands(HandFrame(hands: raised.map { open(at: $0) }, imageAspect: 1.5))
@@ -155,7 +155,7 @@ struct GetReadyStageTests {
             rig.source.sendBody(fullBody(wrists: spots))
         }
         #expect(rig.stage.step == .releasing)
-        #expect(rig.stage.fill.isFull)
+        #expect(rig.stage.fills.allSatisfy { $0.isFull })
         rig.source.sendHands(HandFrame(hands: spots.map { spread(at: $0) }, imageAspect: 1.5))
         for _ in 0..<2 {
             t += 0.5
@@ -182,7 +182,7 @@ struct GetReadyStageTests {
             rig.now = t
             rig.source.sendBody(fullBody(wrists: spots))
         }
-        #expect(rig.stage.fill.level > 0)
+        #expect(rig.stage.fills.contains { $0.level > 0 })
     }
 
     @Test func beginAgainGivesAFreshGame() {
@@ -193,12 +193,12 @@ struct GetReadyStageTests {
             rig.now = t
             rig.source.sendBody(fullBody(wrists: spots))
         }
-        #expect(rig.stage.fill.level > 0)
+        #expect(rig.stage.fills.contains { $0.level > 0 })
         rig.stage.end()
         rig.stage.begin()
         #expect(rig.stage.step == .opening)
         #expect(rig.stage.critters.isEmpty)
-        #expect(rig.stage.fill.level == 0)
+        #expect(rig.stage.fills.allSatisfy { $0.level == 0 })
     }
 
     @Test func withoutPalmsTheHandsStayRedAndTheStepWaits() {

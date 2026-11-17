@@ -66,9 +66,14 @@ struct CritterWanderTests {
         #expect(a == b)
     }
 
-    @Test func bothCornersAreNotFlyable() {
-        #expect(!CalibrationLayout.isFlyable(SIMD2(0.2, 0.7)))
-        #expect(!CalibrationLayout.isFlyable(SIMD2(0.85, 0.7)))
+    @Test func theBottomMiddleForTheBucketsIsNotFlyable() {
+        #expect(!CalibrationLayout.isFlyable(SIMD2(0.35, 0.7)))
+        #expect(!CalibrationLayout.isFlyable(SIMD2(0.65, 0.7)))
+    }
+
+    @Test func theBottomSidesAreFlyableAgain() {
+        #expect(CalibrationLayout.isFlyable(SIMD2(0.15, 0.7)))
+        #expect(CalibrationLayout.isFlyable(SIMD2(0.85, 0.7)))
     }
 
     @Test func theMiddleIsFlyableAndTheEdgesAreNot() {

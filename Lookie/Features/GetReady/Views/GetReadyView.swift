@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// Calibration before painting, with almost no words: the iPad's eye opens, an upper-body figure turns from red to green as the iPad sees each part, white dots show the hands it sees, one short note says what to do, two animals fly to be caught, and fists fill a paint bucket. "Lewati" is there for grown-ups. Sizes follow the 1561-point Figma frame.
+// Calibration before painting, with almost no words: the iPad's eye opens, an upper-body figure turns from red to green as the iPad sees each part, white dots show the hands it sees, one short note says what to do, two animals fly to be caught, and each fist fills its own paint bucket. "Lewati" is there for grown-ups. Sizes follow the 1561-point Figma frame.
 struct GetReadyView: View {
     let router: AppRouter
     let templateID: String?
@@ -86,29 +86,31 @@ struct GetReadyView: View {
 
     // MARK: Camera
 
-    // Where the bucket stands on the camera picture: the same 28-point gap from the screen's right and bottom edges that the body figure keeps on the left.
-    private var bucketBase: SIMD2<Float> {
+    // Where the two buckets stand on the camera picture, with the same free space left of them, between them and right of them: the same 28-point gap from the screen's bottom edge that the body figure keeps.
+    private var bucketBases: [SIMD2<Float>] {
         let size = screenSize
         let fill = ImageFill.rect(imageAspect: stage.aspect, in: size)
         let gap = 28 * size.width / 1561
-        let x = size.width - gap - CGFloat(CalibrationScene.bucketHalfWidth) * fill.height
-        let y = size.height - gap - CGFloat(CalibrationScene.bucketFootDrop) * fill.height
-        return SIMD2(Float((x - fill.minX) / fill.width), Float((y - fill.minY) / fill.height))
+        let y = size.height - gap - CGFloat(CalibrationBucket.footDrop) * fill.height
+        let v = Float((y - fill.minY) / fill.height)
+        return CalibrationLayout.bucketCenters(halfWidth: CalibrationBucket.halfWidth, viewWidth: Float(size.width / fill.height),
+                                               aspect: Float(stage.aspect))
+            .map { SIMD2($0, v) }
     }
 
     private func tick(dt: Float) {
         let body = stage.bodyFrame
         hat3D.update(dt: dt, aspect: Float(stage.aspect), step: stage.step, head: body?[.nose]?.location,
                      shoulderWidth: body?.shoulders?.width ?? Float(SkeletonOutline.shoulderFraction))
-        scene3D.update(dt: dt, aspect: Float(stage.aspect), step: stage.step, critters: stage.critters, fill: stage.fill,
-                       bucketBase: bucketBase)
+        scene3D.update(dt: dt, aspect: Float(stage.aspect), step: stage.step, critters: stage.critters, fills: stage.fills,
+                       bucketBases: bucketBases)
     }
 
-    // The small upper-body figure in the bottom-left corner stays on screen and keeps showing what the iPad sees.
+    // The small upper-body figure at the bottom middle stays on screen and keeps showing what the iPad sees.
     private func bodyGuide(scale: CGFloat, size: CGSize) -> some View {
-        let width = 150 * scale
+        let width = 140 * scale
         return UpperBodyOverlay(seen: stage.seenParts, shoulderWidth: width,
-                                shoulderCenter: CGPoint(x: 28 * scale + 1.15 * width, y: size.height - 28 * scale - width))
+                                shoulderCenter: CGPoint(x: size.width / 2, y: size.height - 28 * scale - 1.54 * width))
     }
 
     private func cameraScene(scale: CGFloat, size: CGSize) -> some View {
@@ -145,7 +147,7 @@ struct GetReadyView: View {
             .position(x: size.width / 2, y: size.height / 2)
     }
 
-    // The top bar: back arrow, the note with one short sentence for the child (it takes what room is left between the buttons), and "Lewati"; the bottom corners belong to the body figure and the bucket.
+    // The top bar: back arrow, the note with one short sentence for the child (it takes what room is left between the buttons), and "Lewati"; the bottom middle belongs to the body figure and then to the two buckets.
     private func topBar(scale: CGFloat) -> some View {
         HStack(alignment: .top, spacing: 16 * scale) {
             GlassIconButton(symbol: "chevron.backward", label: "Kembali") { router.go(Flow.paint) }
