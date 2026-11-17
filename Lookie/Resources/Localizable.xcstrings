@@ -1150,6 +1150,23 @@
         }
       }
     },
+    "Belum berhasil. Coba lagi nanti ya!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "It didn't work. Try again in a little while!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum berhasil. Coba lagi nanti ya!"
+          }
+        }
+      }
+    },
     "Belum berhasil. Coba lagi ya!" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1986,23 +2003,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gambar tidak ditemukan"
-          }
-        }
-      }
-    },
-    "Ganti" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Change"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ganti"
           }
         }
       }

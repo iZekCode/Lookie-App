@@ -18,7 +18,7 @@ struct TemplateMakerView: View {
         case working
         case done(CustomTemplate)
         case limit
-        case failed(String)
+        case failed
     }
 
     let wall: WallStage
@@ -55,8 +55,8 @@ struct TemplateMakerView: View {
                 case .idea: ideaStep(proxy.size)
                 case .working: working(proxy.size)
                 case .done(let template): result(template, proxy.size)
-                case .limit: message("Hari ini sudah cukup. Besok lagi ya!", detail: nil, proxy.size)
-                case .failed(let reason): message("Belum berhasil. Coba lagi ya!", detail: reason, proxy.size)
+                case .limit: message("Hari ini sudah cukup. Besok lagi ya!", canRetry: false, proxy.size)
+                case .failed: message("Belum berhasil. Coba lagi nanti ya!", canRetry: true, proxy.size)
                 }
             }
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
@@ -216,23 +216,14 @@ struct TemplateMakerView: View {
         }
     }
 
-    private func message(_ text: LocalizedStringKey, detail: String?, _ size: CGSize) -> some View {
+    private func message(_ text: LocalizedStringKey, canRetry: Bool, _ size: CGSize) -> some View {
         ZStack(alignment: .topLeading) {
             onPaper(size) {
-                VStack(spacing: 20 * scale) {
-                    black(text, size: Theme.FontSize.title * scale)
-                    #if DEBUG
-                    if let detail {
-                        Text(detail).font(.caption).foregroundStyle(.black.opacity(0.6)).padding(.horizontal, 40 * scale)
-                    }
-                    #endif
-                }
+                black(text, size: Theme.FontSize.title * scale)
             }
-            GlassButton(title: "Ganti", width: 280 * scale) { photo = nil; stage = .source }
-                .position(underFrame(detail != nil ? -1.3 : 0, size))
-            if detail != nil {
+            if canRetry {
                 GlassButton(title: "Coba lagi", width: 280 * scale) { make() }
-                    .position(underFrame(1.3, size))
+                    .position(underFrame(0, size))
             }
         }
     }
@@ -256,12 +247,12 @@ struct TemplateMakerView: View {
                 if let template = TemplatePathCleaner.template(from: generated, createdAt: Date()) {
                     stage = .done(template)
                 } else {
-                    stage = .failed("Nothing drawable in the reply")
+                    stage = .failed
                 }
             } catch TemplateGeneratorError.limitReached {
                 if !Task.isCancelled { stage = .limit }
             } catch {
-                if !Task.isCancelled { stage = .failed("\(error)") }
+                if !Task.isCancelled { stage = .failed }
             }
         }
     }

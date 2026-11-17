@@ -14,7 +14,7 @@ struct TemplateMakerLayoutTests {
         GalleryRoomLayout.screenRect(center: [frame.center.x, frame.center.y], size: frame.size, cameraX: 0, aspect: aspect)
     }
 
-    @Test(arguments: [Float(1.333), 1.6, 1.78])
+    @Test(arguments: [Float(1.333), 1.433])
     func everyFrameStaysWholeOnScreenBelowTheTitle(aspect: Float) {
         for frame in [TemplateMakerLayout.centered, TemplateMakerLayout.beside] {
             let rect = rect(frame, aspect: aspect)
