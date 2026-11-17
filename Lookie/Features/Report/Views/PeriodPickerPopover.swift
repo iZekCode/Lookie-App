@@ -48,6 +48,7 @@ struct PeriodPickerPopover: View {
                 .overlay(Capsule().stroke(ReportPalette.green, lineWidth: 1))
         }
         .buttonStyle(.tapSound)
+        .accessibilityAddTraits(chosen ? .isSelected : [])
     }
 
     private func pick(_ day: Date) {

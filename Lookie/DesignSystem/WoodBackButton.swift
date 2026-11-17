@@ -18,7 +18,7 @@ struct WoodBackButton: View {
     var body: some View {
         let scale = scale * Self.shrink * Theme.grown(growth)
         Button(action: action) {
-            Image("woodBack")
+            Image(decorative: "woodBack")
                 .resizable()
                 .frame(width: 180 * scale, height: 90 * scale)
                 .shadow(color: .black.opacity(0.25), radius: 2 * scale, x: 5 * scale, y: 5 * scale)

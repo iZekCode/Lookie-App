@@ -42,7 +42,7 @@ struct ReportView: View {
     // The Figma tree and hills, stretched over the whole screen up to every edge, behind the safe areas too.
     private var background: some View {
         GeometryReader { proxy in
-            Image("reportBackground")
+            Image(decorative: "reportBackground")
                 .resizable()
                 .scaledToFill()
                 .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottomTrailing)
@@ -56,7 +56,7 @@ struct ReportView: View {
     private func header(scale: CGFloat) -> some View {
         HStack {
             Button(action: router.home) {
-                Image("reportHome")
+                Image(decorative: "reportHome")
                     .resizable().scaledToFit()
                     .frame(width: 50 * scale, height: 50 * scale)
                     .frame(width: 94 * scale, height: 94 * scale)

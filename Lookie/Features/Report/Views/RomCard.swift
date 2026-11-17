@@ -22,7 +22,7 @@ struct RomCard: View {
                     ReportHeading(title: "ROM tertinggi")
                         .foregroundStyle(.black)
                     Button { explaining = true } label: {
-                        Image("reportInfo").resizable().scaledToFit().frame(width: 24 * scale, height: 24 * scale)
+                        Image(decorative: "reportInfo").resizable().scaledToFit().frame(width: 24 * scale, height: 24 * scale)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Apa itu ROM")
@@ -35,7 +35,7 @@ struct RomCard: View {
                     Spacer()
                 }
                 Spacer(minLength: 0)
-                Image("reportRomFigure").resizable().scaledToFit().frame(width: 427 * scale, height: 184 * scale)
+                Image(decorative: "reportRomFigure").resizable().scaledToFit().frame(width: 427 * scale, height: 184 * scale)
                 Spacer(minLength: 0)
                 HStack(spacing: 32 * scale) {
                     tile(.left)
@@ -57,7 +57,7 @@ struct RomCard: View {
         ZStack(alignment: .topLeading) {
             RoundedRectangle(cornerRadius: 20 * scale, style: .continuous)
                 .fill(LinearGradient(colors: [ReportPalette.tileTop, ReportPalette.tileBottom], startPoint: .top, endPoint: .bottom))
-            Image("reportGauge").resizable().scaledToFit().frame(width: 106 * scale, height: 98 * scale)
+            Image(decorative: "reportGauge").resizable().scaledToFit().frame(width: 106 * scale, height: 98 * scale)
                 .offset(x: 100 * scale, y: 85 * scale)
             Text(side == .left ? "Kiri" : "Kanan")
                 .font(ReportFont.make(34 * scale))
@@ -70,5 +70,8 @@ struct RomCard: View {
         }
         .frame(maxWidth: .infinity)
         .frame(height: 217 * scale)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(side == .left ? "Kiri" : "Kanan")
+        .accessibilityValue(degrees[side].map { "\(Int($0.rounded())) derajat" } ?? "Belum ada data")
     }
 }

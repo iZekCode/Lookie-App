@@ -33,7 +33,7 @@ struct HeatmapCard: View {
                     ReportHeading(title: "Heatmap")
                         .foregroundStyle(.black)
                     Button { explaining = true } label: {
-                        Image("reportInfo").resizable().scaledToFit().frame(width: 24 * scale, height: 24 * scale)
+                        Image(decorative: "reportInfo").resizable().scaledToFit().frame(width: 24 * scale, height: 24 * scale)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Apa itu heatmap")

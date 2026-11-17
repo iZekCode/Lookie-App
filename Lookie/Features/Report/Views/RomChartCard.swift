@@ -41,7 +41,7 @@ struct RomChartCard: View {
         ReportCard(padding: 32) {
             VStack(alignment: .leading, spacing: 24 * scale) {
                 HStack(spacing: 16 * scale) {
-                    Image("reportChart").resizable().scaledToFit().frame(width: 32 * scale, height: 32 * scale)
+                    Image(decorative: "reportChart").resizable().scaledToFit().frame(width: 32 * scale, height: 32 * scale)
                     ReportHeading(title: "Perkembangan ROM")
                         .foregroundStyle(ReportPalette.green)
                     Spacer()

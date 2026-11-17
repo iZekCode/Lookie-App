@@ -30,7 +30,7 @@ struct TemplateModeView: View {
         let fontScale = size.width / 1561
         return Button(action: action) {
             VStack(spacing: rect.width * 0.08) {
-                Image(art).resizable().scaledToFit().frame(width: rect.width * 0.62, height: rect.width * 0.62 * artRatio)
+                Image(decorative: art).resizable().scaledToFit().frame(width: rect.width * 0.62, height: rect.width * 0.62 * artRatio)
                 Text(title)
                     .font(Theme.signFont(size: Theme.FontSize.title * fontScale))
                     .foregroundStyle(.black)

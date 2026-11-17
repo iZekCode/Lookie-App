@@ -97,6 +97,7 @@ struct DailyReportView: View {
         ReportCard {
             VStack(spacing: 8 * scale) {
                 Text("🎨").scaledFont(size: 56 * scale)
+                    .accessibilityHidden(true)
                 Text("Belum ada lukisan di hari ini")
                     .font(ReportFont.make(28 * scale))
                     .foregroundStyle(.black)

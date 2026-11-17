@@ -18,7 +18,7 @@ struct DwellButton: View {
     var body: some View {
         BigButton(title: title, symbol: symbol, tint: tint, action: action)
             .overlay(alignment: .trailing) {
-                if progress > 0 { HoldRing(progress: progress).padding(.trailing, 22) }
+                if progress > 0 { HoldRing(progress: progress).padding(.trailing, 22).accessibilityHidden(true) }
             }
             .scaleEffect(1 + 0.05 * progress)
     }

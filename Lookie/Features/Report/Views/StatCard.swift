@@ -32,11 +32,11 @@ struct StatCard: View {
         ReportCard(padding: 20) {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 9 * scale) {
-                    Image(icon).resizable().scaledToFit().frame(width: 32 * scale, height: 32 * scale)
+                    Image(decorative: icon).resizable().scaledToFit().frame(width: 32 * scale, height: 32 * scale)
                     Text(title)
                         .font(ReportFont.make(34 * scale))
                         .foregroundStyle(.black)
-                        .lineLimit(1)
+                        .wrapsAtLargeText()
                         .minimumScaleFactor(0.7)
                 }
                 Spacer(minLength: 0)
@@ -56,25 +56,41 @@ struct StatCard: View {
                     Text(caption)
                         .font(ReportFont.make(22 * scale))
                         .foregroundStyle(ReportPalette.gray)
-                        .lineLimit(1)
+                        .wrapsAtLargeText()
                         .minimumScaleFactor(0.7)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(height: 310 * scale)
+        .frame(minHeight: 310 * scale)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .accessibilityValue(spokenValue)
+    }
+
+    private var spokenValue: String {
+        var words = [value.map(\.text).joined(separator: " ")]
+        if let note {
+            switch trend {
+            case .up: words.append("naik \(note)")
+            case .down: words.append("turun \(note)")
+            case .none: words.append(note)
+            }
+        }
+        words.append(caption)
+        return words.joined(separator: ", ")
     }
 
     private func badge(_ text: String) -> some View {
         HStack(spacing: 8 * scale) {
             if trend != .none {
-                Image("reportArrowUpRight").resizable().scaledToFit().frame(width: 24 * scale, height: 24 * scale)
+                Image(decorative: "reportArrowUpRight").resizable().scaledToFit().frame(width: 24 * scale, height: 24 * scale)
                     .rotationEffect(.degrees(trend == .down ? 90 : 0))
             }
             Text(text)
                 .font(ReportFont.make(24 * scale))
                 .foregroundStyle(ReportPalette.green)
-                .lineLimit(1)
+                .wrapsAtLargeText()
         }
         .padding(.horizontal, 8 * scale).padding(.vertical, 4 * scale)
         .background(ReportPalette.lime, in: Capsule())

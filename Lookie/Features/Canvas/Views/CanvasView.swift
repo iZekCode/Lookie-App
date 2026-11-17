@@ -38,6 +38,10 @@ struct CanvasView: View {
                 }
                 CanvasSceneView(playground: playground)
                     .ignoresSafeArea()
+                    .accessibilityElement()
+                    .accessibilityLabel("Kanvas lukis")
+                    .accessibilityHint("Gerakkan tangan di depan kamera untuk melukis, atau geser jari di layar.")
+                    .accessibilityAddTraits(.allowsDirectInteraction)
                     .pointerInput(playground.pointer)
                     .simultaneousGesture(TapGesture().onEnded { reveal.tap(at: Date()) })
                     .blur(radius: showingSettings ? 5 : 0)
@@ -141,7 +145,7 @@ struct CanvasView: View {
     // The fabric with the see-through camera picture over it, both filling the window; the 3D view with the paint sits on top of them.
     private func backdropLayers(size: CGSize) -> some View {
         ZStack {
-            Image("canvasFabric")
+            Image(decorative: "canvasFabric")
                 .resizable()
                 .scaledToFill()
             CameraPreview(previewLayer: camera.previewLayer, fillsView: true)

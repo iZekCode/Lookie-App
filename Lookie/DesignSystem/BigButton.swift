@@ -21,6 +21,7 @@ struct BigButton: View {
             HStack(spacing: 14) {
                 Image(systemName: symbol)
                     .scaledFont(size: 30, weight: .bold)
+                    .accessibilityHidden(true)
                 Text(title)
                     .scaledFont(size: 30, weight: .heavy, design: .rounded)
             }

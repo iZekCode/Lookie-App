@@ -30,7 +30,7 @@ struct ConsentView: View {
 
     private func content(scale: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
-            Image("boardWood")
+            Image(decorative: "boardWood")
                 .resizable()
                 .frame(width: 1056.8 * scale, height: 699.4 * scale)
                 .shadow(color: .black.opacity(0.35), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
@@ -47,10 +47,13 @@ struct ConsentView: View {
             }
             .frame(width: 1056.8 * scale)
             .offset(x: 252 * scale, y: 290 * scale)
+            .accessibilityElement(children: .combine)
+            .accessibilityAddTraits(.isHeader)
 
             SignButton(title: "Mulai", width: 520 * scale, bold: true) {
                 consent.accept()
             }
+            .accessibilityHint("Berarti kamu setuju dengan kebijakan privasi dan syarat penggunaan")
             .shadow(color: .black.opacity(0.3), radius: 3 * scale, x: 5 * scale, y: 5 * scale)
             .offset(x: 520.5 * scale, y: 620 * scale)
 

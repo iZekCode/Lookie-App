@@ -32,7 +32,7 @@ struct TornSignButton: View {
         let scale = fontScale * Theme.grown(growth)
         return Button(action: action) {
             ZStack {
-                Image("tornSign")
+                Image(decorative: "tornSign")
                     .resizable()
                     .frame(width: Self.size.width * scale, height: Self.size.height * scale)
                     .shadow(color: .black.opacity(0.25), radius: 2 * scale, x: 5 * scale, y: 5 * scale)
@@ -49,6 +49,7 @@ struct TornSignButton: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.tapSound)
+        .accessibilityLabel(title)
     }
 }
 

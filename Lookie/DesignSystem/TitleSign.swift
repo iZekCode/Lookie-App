@@ -19,9 +19,9 @@ struct TitleSign: View {
         let fontScale = scale
         let scale = fontScale * Theme.grown(growth)
         return ZStack(alignment: .topLeading) {
-            Image("signRopeLeft").resizable().frame(width: 33 * scale, height: 58 * scale).offset(x: 34.4 * scale)
-            Image("signRopeRight").resizable().frame(width: 33 * scale, height: 59 * scale).offset(x: 424.9 * scale)
-            Image("signBody").resizable().frame(width: 500 * scale, height: 101.6 * scale)
+            Image(decorative: "signRopeLeft").resizable().frame(width: 33 * scale, height: 58 * scale).offset(x: 34.4 * scale)
+            Image(decorative: "signRopeRight").resizable().frame(width: 33 * scale, height: 59 * scale).offset(x: 424.9 * scale)
+            Image(decorative: "signBody").resizable().frame(width: 500 * scale, height: 101.6 * scale)
                 .shadow(color: .black.opacity(0.25), radius: 2 * scale, x: 5 * scale, y: 5 * scale)
                 .offset(y: 31.6 * scale)
             Text(title)
