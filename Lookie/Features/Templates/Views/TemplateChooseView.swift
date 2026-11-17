@@ -36,6 +36,7 @@ struct TemplateChooseView: View {
             let scale = size.width / 1561
             ZStack(alignment: .topLeading) {
                 scroller(size: size)
+                TrackpadScrollView(onScroll: { stage.dragged(by: $0) }, onEnd: { stage.released(velocity: $0) })
                 accessibility(size: size)
                 badge(size: size, scale: scale)
                 GlassButton(title: "Mulai melukis", width: 280 * scale,
@@ -97,7 +98,7 @@ struct TemplateChooseView: View {
 
     // MARK: Touch
 
-    // A finger anywhere on the wall scrolls it; a touch that hardly moves is a tap on the frame under it.
+    // A finger anywhere on the wall scrolls it (so do two fingers on a trackpad, see TrackpadScrollView); a touch that hardly moves is a tap on the frame under it.
     private func scroller(size: CGSize) -> some View {
         Color.clear
             .contentShape(Rectangle())
