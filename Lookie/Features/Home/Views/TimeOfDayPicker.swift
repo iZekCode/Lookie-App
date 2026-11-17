@@ -7,8 +7,7 @@
 
 import SwiftUI
 
-#if DEBUG
-// Debug only: one small button on Home, like the performance one; a tap opens a menu to force morning, day, sunset or night in the room, or go back to the real time.
+// A glass button on Home like the profile one; a tap opens a menu to pick morning, day, sunset or night in the room, or go back to the real time.
 struct TimeOfDayPicker: View {
     @Binding var selection: TimeOfDay?
 
@@ -23,16 +22,18 @@ struct TimeOfDayPicker: View {
             }
         } label: {
             Image(systemName: icon)
-                .scaledFont(size: 28, weight: .semibold)
-                .foregroundStyle(Theme.ink.opacity(0.35))
+                .scaledFont(size: 40, weight: .semibold)
+                .foregroundStyle(.black)
                 .frame(width: Theme.minTap, height: Theme.minTap)
+                .glassSurface(in: Circle())
         }
+        .buttonStyle(.tapSound)
         .accessibilityLabel("Waktu ruangan")
     }
 
     private var icon: String {
         switch selection {
-        case nil: "clock"
+        case nil: "circle.lefthalf.filled"
         case .morning: "sunrise.fill"
         case .day: "sun.max.fill"
         case .sunset: "sunset.fill"
@@ -40,4 +41,3 @@ struct TimeOfDayPicker: View {
         }
     }
 }
-#endif

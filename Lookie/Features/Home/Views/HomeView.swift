@@ -46,15 +46,13 @@ struct HomeView: View {
                     .accessibilityHint("Membuka profil dan akun")
                     .padding(48)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+
+                    TimeOfDayPicker(selection: $clock.forced)
+                        .padding(48)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
             }
             .ignoresSafeArea()
-
-            #if DEBUG
-            TimeOfDayPicker(selection: $clock.forced)
-                .padding(20)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            #endif
         }
     }
 }
