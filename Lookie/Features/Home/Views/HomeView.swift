@@ -17,6 +17,8 @@ struct HomeView: View {
         ZStack(alignment: .bottomTrailing) {
             GeometryReader { proxy in
                 let signWidth = proxy.size.width * 360 / 1561
+                // The two round buttons keep the same distance from the corner as the gallery's home button.
+                let edge = proxy.size.width * 28 / 1561
                 ZStack {
                     HomeRoomView(loader: roomLoader, forcedTime: clock.forced)
                         .frame(width: proxy.size.width, height: proxy.size.height)
@@ -44,11 +46,11 @@ struct HomeView: View {
                     .buttonStyle(.tapSound)
                     .accessibilityLabel("Profil")
                     .accessibilityHint("Membuka profil dan akun")
-                    .padding(48)
+                    .padding(edge)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
 
                     TimeOfDayPicker(selection: $clock.forced)
-                        .padding(48)
+                        .padding(edge)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
             }
