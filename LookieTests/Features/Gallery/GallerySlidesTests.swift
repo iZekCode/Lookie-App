@@ -15,13 +15,13 @@ struct GallerySlidesTests {
         #expect(slides.paintings(on: 0).isEmpty)
     }
 
-    @Test func theFirstSlideHoldsFourAndLaterSlidesHoldFive() {
-        #expect(GallerySlides(paintingCount: 4).slideCount == 1)
-        #expect(GallerySlides(paintingCount: 5).slideCount == 2)
-        #expect(GallerySlides(paintingCount: 9).slideCount == 2)
+    @Test func theFirstSlideHoldsTwoAndLaterSlidesHoldFour() {
+        #expect(GallerySlides(paintingCount: 2).slideCount == 1)
+        #expect(GallerySlides(paintingCount: 3).slideCount == 2)
+        #expect(GallerySlides(paintingCount: 6).slideCount == 2)
+        #expect(GallerySlides(paintingCount: 7).slideCount == 3)
         #expect(GallerySlides(paintingCount: 10).slideCount == 3)
-        #expect(GallerySlides(paintingCount: 14).slideCount == 3)
-        #expect(GallerySlides(paintingCount: 15).slideCount == 4)
+        #expect(GallerySlides(paintingCount: 11).slideCount == 4)
     }
 
     @Test func everyPaintingHangsOnExactlyOneSlide() {
@@ -50,7 +50,7 @@ struct GallerySlidesTests {
     }
 
     @Test func aPlaceOutsideTheRowLandsOnTheNearestSlide() {
-        let slides = GallerySlides(paintingCount: 7)
+        let slides = GallerySlides(paintingCount: 4)
         #expect(slides.slide(containing: -3) == 0)
         #expect(slides.slide(containing: 99) == 1)
     }
@@ -62,7 +62,7 @@ struct GallerySlidesTests {
     }
 
     @Test func steppingStopsAtBothEnds() {
-        let slides = GallerySlides(paintingCount: 12)
+        let slides = GallerySlides(paintingCount: 10)
         #expect(slides.stepped(from: 0, by: -1) == 0)
         #expect(slides.stepped(from: 0, by: 1) == 1)
         #expect(slides.stepped(from: 2, by: 1) == 2)

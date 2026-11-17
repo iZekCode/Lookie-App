@@ -36,6 +36,8 @@ struct WallBackground<Content: View>: View {
 
     private func makeStage(size: CGSize) {
         guard stage == nil, let room else { return }
+        // The room is shared with the gallery and the other pages, so it starts from the empty first room; a page that hangs frames does so after this.
+        room.showFirstRoom()
         let made = WallStage(room: room)
         made.setViewSize(size)
         stage = made

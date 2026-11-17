@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The gallery as a row of baked 3D rooms, one per slide: swipe or use the glass buttons and the camera slides to the next room; touch a frame to open it. Camera hands work too: swipe an open palm to slide, rest it on a button, or hold a fist over a frame. The room follows the clock like the home room.
+// The gallery as a row of baked 3D rooms, one per slide: swipe or use the glass arrows at the sides and the camera slides to the next room; touch a frame to open it. Camera hands work too: swipe an open palm to slide, rest it on a button, or hold a fist over a frame. The room follows the clock like the home room.
 struct GallerySlidesView: View {
     let router: AppRouter
     let camera: CameraStage
@@ -23,8 +23,9 @@ struct GallerySlidesView: View {
     @State private var cheering: Bool
     @State private var failed = false
     @State private var viewSize = CGSize.zero
-    @State private var leftFrame = CGRect.zero
-    @State private var rightFrame = CGRect.zero
+    @State private var homeFrame = CGRect.zero
+    @State private var previousFrame = CGRect.zero
+    @State private var nextFrame = CGRect.zero
     @State private var settled = true
     @State private var settling: Task<Void, Never>?
 
@@ -51,8 +52,6 @@ struct GallerySlidesView: View {
 
     private var hasNext: Bool { current < slides.slideCount - 1 }
 
-    private var leftID: String { hasPrevious ? Self.previousID : Self.homeID }
-
     var body: some View {
         GeometryReader { proxy in
             let signWidth = proxy.size.width * 280 / 1561
@@ -64,7 +63,7 @@ struct GallerySlidesView: View {
                     pager
                     paintingElements
                     if stage.paintings.isEmpty { emptySign(width: signWidth, in: proxy.size) }
-                    buttons(width: signWidth, in: proxy.size)
+                    buttons(in: proxy.size)
                     handOverlay
                 } else if failed {
                     GlassButton(title: "Home", width: signWidth, action: router.home)
@@ -151,29 +150,38 @@ struct GallerySlidesView: View {
 
     // MARK: Buttons and hands
 
-    private func buttons(width: CGFloat, in size: CGSize) -> some View {
+    // Three round glass buttons: home at the top left, the arrows in the middle of the left and right edges (an arrow shows only when there is a room that way).
+    private func buttons(in size: CGSize) -> some View {
+        let side = max(Theme.minTap, size.width * 90 / 1561)
         let margin = size.width * 28 / 1561
-        let middleY = size.height - margin - width * (146.232 / 370.877) / 2
         return ZStack(alignment: .topLeading) {
-            GlassButton(title: hasPrevious ? "Sebelumnya" : "Home", width: width) {
-                hasPrevious ? go(-1) : router.home()
-            }
-            .overlay { ring(for: leftID) }
-            .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: {
-                leftFrame = $0
-                updateTargets()
-            }
-            .position(x: margin + width / 2, y: middleY)
-            GlassButton(title: "Selanjutnya", width: width) { go(1) }
+            GlassIconButton(symbol: "house.fill", label: "Home", size: side, action: router.home)
+                .overlay { ring(for: Self.homeID) }
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: {
+                    homeFrame = $0
+                    updateTargets()
+                }
+                .position(x: margin + side / 2, y: margin + side / 2)
+            GlassIconButton(symbol: "chevron.left", label: "Sebelumnya", size: side) { go(-1) }
+                .overlay { ring(for: Self.previousID) }
+                .opacity(hasPrevious ? 1 : 0)
+                .disabled(!hasPrevious)
+                .accessibilityHidden(!hasPrevious)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: {
+                    previousFrame = $0
+                    updateTargets()
+                }
+                .position(x: margin + side / 2, y: size.height / 2)
+            GlassIconButton(symbol: "chevron.right", label: "Selanjutnya", size: side) { go(1) }
                 .overlay { ring(for: Self.nextID) }
                 .opacity(hasNext ? 1 : 0)
                 .disabled(!hasNext)
                 .accessibilityHidden(!hasNext)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: {
-                    rightFrame = $0
+                    nextFrame = $0
                     updateTargets()
                 }
-                .position(x: size.width - margin - width / 2, y: middleY)
+                .position(x: size.width - margin - side / 2, y: size.height / 2)
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
     }
@@ -285,8 +293,9 @@ struct GallerySlidesView: View {
                    width: rect.width / viewSize.width, height: rect.height / viewSize.height)
         }
         var targets: [HoverTarget] = []
-        if !leftFrame.isEmpty { targets.append(HoverTarget(id: leftID, frame: uv(leftFrame))) }
-        if hasNext, !rightFrame.isEmpty { targets.append(HoverTarget(id: Self.nextID, frame: uv(rightFrame))) }
+        if !homeFrame.isEmpty { targets.append(HoverTarget(id: Self.homeID, frame: uv(homeFrame))) }
+        if hasPrevious, !previousFrame.isEmpty { targets.append(HoverTarget(id: Self.previousID, frame: uv(previousFrame))) }
+        if hasNext, !nextFrame.isEmpty { targets.append(HoverTarget(id: Self.nextID, frame: uv(nextFrame))) }
         hands.buttons = targets
         hands.frames = !settled ? [] : slides.paintings(on: current).map {
             HoverTarget(id: Self.framePrefix + String($0), frame: frameRect(place: $0))
