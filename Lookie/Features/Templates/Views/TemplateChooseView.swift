@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// Second step of the picker: today's star picture big on the wall with a "Mulai melukis" button, and the other pictures in a grid of frames below; drag up and down to scroll the frames, touch one to preview it. Sizes follow the 1561-point wide screen.
+// Second step of the picker: today's star picture big on the wall with a "Mulai melukis" button, and the other pictures in a grid of frames below; drag up and down to scroll the frames, touch one to preview it; touching the big picture starts painting, like the button. Sizes follow the 1561-point wide screen.
 struct TemplateChooseView: View {
     let stage: WallStage
     let designs: [TemplateDesign]
@@ -123,6 +123,9 @@ struct TemplateChooseView: View {
 
     private func activate(_ id: String) {
         switch id {
+        case "hero":
+            onButtonPress()
+            onStart(quest)
         case "create":
             onButtonPress()
             onCreate?()

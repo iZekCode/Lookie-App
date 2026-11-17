@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// A big look at one picture from the grid: the wall goes dim and one frame comes close to the camera, with a glass "close" button and a glass "Mulai melukis" sign. Sizes follow the 1561-point wide screen.
+// A big look at one picture from the grid: the wall goes dim and one frame comes close to the camera, with a glass "close" button and a glass "Mulai melukis" sign; touching the picture starts painting too. Sizes follow the 1561-point wide screen.
 struct TemplatePreviewPopup: View {
     let stage: WallStage
     let design: TemplateDesign
@@ -15,8 +15,13 @@ struct TemplatePreviewPopup: View {
     let onStart: () -> Void
     let onClose: () -> Void
 
+    @Environment(\.onButtonPress) private var onButtonPress
+
+    // The button is as tall as the one under today's picture, with the same space above it.
+    private static let startHeight: CGFloat = 110
+    private static let startGap: CGFloat = 25
     private static let depth: Float = 3.2
-    private static let frameScale: Float = 1.18
+    private static let frameScale: Float = 1.3
 
     var body: some View {
         GeometryReader { proxy in
@@ -28,11 +33,20 @@ struct TemplatePreviewPopup: View {
                     .contentShape(Rectangle())
                     .onTapGesture(perform: onClose)
                     .accessibilityHidden(true)
+                Color.clear
+                    .frame(width: rect.width, height: rect.height)
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        onButtonPress()
+                        onStart()
+                    }
+                    .position(x: rect.midX, y: rect.midY)
+                    .accessibilityHidden(true)
                 GlassIconButton(symbol: "xmark", label: "Tutup", action: onClose)
                     .position(x: rect.maxX, y: rect.minY)
-                GlassButton(title: "Mulai melukis", width: 280 * scale, action: onStart)
+                GlassButton(title: "Mulai melukis", width: 280 * scale, height: Self.startHeight * scale, action: onStart)
                     .accessibilityHint(Text(verbatim: design.title))
-                    .position(x: rect.midX, y: rect.maxY + 130 * scale)
+                    .position(x: rect.midX, y: rect.maxY + (Self.startGap + Self.startHeight / 2) * scale)
             }
             .frame(width: size.width, height: size.height, alignment: .topLeading)
         }
@@ -42,7 +56,7 @@ struct TemplatePreviewPopup: View {
         .onAppear {
             AccessibilityNotification.ScreenChanged(nil).post()
             stage.dim(0.55)
-            stage.showPopup(WallFrame(id: "popup", center: [0, stage.eyeHeight + 0.2], scale: Self.frameScale, shape: .landscape),
+            stage.showPopup(WallFrame(id: "popup", center: [0, stage.eyeHeight], scale: Self.frameScale, shape: .landscape),
                             depth: Self.depth)
             stage.setPopupPaper(SketchTexture.image(for: design))
         }
