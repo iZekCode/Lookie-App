@@ -219,4 +219,19 @@ struct GalleryRoomWallTests {
         #expect(abs(water.scale.z - 1.15) < 0.0001)
         #expect(abs(water.scale.x - 1) < 0.0001)
     }
+
+    @Test func theFirstRoomComesBackEmptyAfterTheGalleryOrAWallPage() async throws {
+        let room = try #require(await GalleryRoom.load())
+        room.hang((0..<10).map { _ in UUID() })
+        room.focus(room: 2, animated: false)
+        room.showFirstRoom()
+        #expect(visibleFrames(in: room).isEmpty)
+        #expect(room.hungCount == 0)
+        #expect(abs(room.cameraNode.position.x - GalleryRoomLayout.cameraX(room: 0)) < 0.0001)
+
+        room.showWall(frames())
+        room.showFirstRoom()
+        #expect(room.wallFrameIDs.isEmpty)
+        #expect(abs(room.cameraNode.position.x - GalleryRoomLayout.cameraX(room: 0)) < 0.0001)
+    }
 }

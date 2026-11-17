@@ -143,6 +143,12 @@ final class GalleryRoom {
         loadPictures()
     }
 
+    // The first room as it is before any painting hangs: the window and the aquarium, no frames, the camera in its place. For pages that only want the room behind them, whatever the gallery or another page left in it.
+    func showFirstRoom() {
+        hang([])
+        focus(room: 0, animated: false)
+    }
+
     // Sets the camera height for the shape of the screen, so the top of the view stays on the wall.
     func layout(aspect: Float) {
         cameraNode.position.y = GalleryRoomLayout.cameraHeight(aspect: aspect)
