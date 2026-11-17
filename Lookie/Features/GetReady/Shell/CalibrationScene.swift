@@ -9,7 +9,7 @@ import SceneKit
 import UIKit
 import simd
 
-// The 3D layer over the camera picture in calibration: the two animals, the paint bucket with its liquid and the paint that streams into it, grown with the same paint texture as the canvas. One scene unit is one picture height.
+// The 3D layer over the camera picture in calibration: the two animals, the paint bucket with its liquid and the oil paint that streams into it, the same paint as on the canvas. One scene unit is one picture height.
 final class CalibrationScene {
     let scene = SCNScene()
     let cameraNode: SCNNode
@@ -39,9 +39,15 @@ final class CalibrationScene {
     private static let streamRadius: Float = 0.0213
     // Each stamp is a short straight stroke between two points of the path. The paint layer takes at most 256 stamps a frame and silently drops the rest, so the strokes are long (about two radii) to keep two streams being laid again and the wiping well under that.
     private static let stampSpacing: Float = 0.04
-    // The same 2048 texels across as the canvas, and a drop as wide, in picture heights, as a canvas stroke is in canvas heights, so the paint grows the same texture.
+    // The same 2048 texels across as the canvas, and a drop as wide, in picture heights, as a canvas stroke is in canvas heights, so the paint looks the same.
     private static let paintResolution = PaintLayer.defaultResolution
     private static let streamLift: Float = 0.12
+    // A stream lays nearly its full coat in one pass, so a stream laid again after a wipe or a clear never shows thin or broken.
+    private static let pourStyle: BrushStyle = {
+        var style = BrushStyle.oil
+        style.amount = 0.9
+        return style
+    }()
     // How long the paint takes to vanish from the animal to the bucket once the fist opens.
     private static let withdrawTime: Float = 0.8
     private static let animalScale: Float = 0.3
@@ -155,7 +161,7 @@ final class CalibrationScene {
         liquidMaterial.emission.intensity = 0.5
     }
 
-    // The paint layer is the canvas's own (same shader and grown paint texture), laid over the picture just behind the animals. It holds hundreds of megabytes of textures, so it only exists while the bucket is being filled.
+    // The paint layer is the canvas's own (same shader and oil paint), laid over the picture just behind the animals. It holds hundreds of megabytes of textures, so it only exists while the bucket is being filled.
     private func updatePaintLayer(step: CalibrationStep, aspect: Float) {
         let needed = step == .filling || step == .releasing || hasPaint
         guard needed else {
@@ -225,7 +231,7 @@ final class CalibrationScene {
             let spot = streamPoint(stream.origin, t: t, mouth: mouth, surface: surface, aspect: aspect)
             stampCount += 1
             paintLayer.stamp(from: previous, to: spot, radius: Self.streamRadius * (1 - 0.25 * t), color: Paint.pigment(critter.kind.colorIndex),
-                             speed: 1, seed: Float(index) * 13.7 + stampCount * 2.3, style: .oil)
+                             speed: 1, seed: Float(index) * 13.7 + stampCount * 2.3, style: Self.pourStyle)
             previous = spot
         }
         streams[index] = stream
@@ -233,12 +239,18 @@ final class CalibrationScene {
     }
 
     // Wiping spots walk along the old streams from the animal's end to the bucket's end, so the paint nearest the hand goes first.
+    // A spot that would touch a stream still pouring is skipped, so wiping an old stream never cuts a gap into a live one
+    // (near the bucket the old and new paths run close together); what it leaves is cleared at the next tidy.
     private func wipeGhosts(mouth: SIMD2<Float>, surface: SIMD2<Float>, aspect: Float, dt: Float) {
         guard let paintLayer else {
             ghosts.removeAll()
             return
         }
         let radius = Self.streamRadius * 1.8
+        let live = streams.compactMap { $0 }.map { stream in
+            livePath(stream, mouth: mouth, surface: surface, aspect: aspect)
+        }
+        let keepClear = radius + Self.streamRadius
         for g in ghosts.indices {
             let front = ghosts[g].front
             let next = min(front + dt / ghosts[g].seconds, 1)
@@ -246,11 +258,25 @@ final class CalibrationScene {
             let steps = max(Int(((next - front) * length / (radius * 0.8)).rounded(.up)), 1)
             for k in 0...steps {
                 let t = (front + (next - front) * Float(k) / Float(steps)) * ghosts[g].extent
-                paintLayer.erase(at: streamPoint(ghosts[g].origin, t: t, mouth: mouth, surface: surface, aspect: aspect), radius: radius, dt: 0.1)
+                let spot = streamPoint(ghosts[g].origin, t: t, mouth: mouth, surface: surface, aspect: aspect)
+                guard live.allSatisfy({ PourPath.distance(from: spot, toPathThrough: $0) > keepClear }) else {
+                    needsTidy = true
+                    continue
+                }
+                paintLayer.erase(at: spot, radius: radius, dt: 0.1)
             }
             ghosts[g].front = next
         }
         ghosts.removeAll { $0.front >= 1 }
+    }
+
+    // Points along the part of a stream that is laid down, close enough together to measure distances against.
+    private func livePath(_ stream: Stream, mouth: SIMD2<Float>, surface: SIMD2<Float>, aspect: Float) -> [SIMD2<Float>] {
+        let length = streamLength(origin: stream.origin, mouth: mouth, surface: surface, aspect: aspect) * stream.painted
+        let steps = max(Int((length / Self.stampSpacing).rounded(.up)), 1)
+        return (0...steps).map { k in
+            streamPoint(stream.origin, t: stream.painted * Float(k) / Float(steps), mouth: mouth, surface: surface, aspect: aspect)
+        }
     }
 
     private func streamPoint(_ origin: SIMD2<Float>, t: Float, mouth: SIMD2<Float>, surface: SIMD2<Float>, aspect: Float) -> SIMD2<Float> {

@@ -172,12 +172,16 @@ kernel void paintStep(texture2d<float, access::sample> paintIn [[texture(0)]],
         // A knife leaves a crisper edge and a taller ridge; watercolor fades out softly.
         float edge = mix(mix(0.7, 0.88, knife), 0.35, watery);
         float profile = 1.0 - smoothstep(edge, 1.0, x);
-        float rim = (x - 0.9) / 0.1;
-        float rimLift = (0.45 + 0.7 * knife) * (1.0 + impasto) * (1.0 - watery) * exp(-rim * rim);
 
-        // Bristle grooves running along the stroke; a fast brush goes dry and streaky.
         float len = sqrt(len2);
         float2 dir = len > 1e-5 ? seg / len : float2(1, 0);
+        float rim = (x - 0.9) / 0.1;
+        // The rim runs along the stroke's sides only: the round ends of each piece sit inside the stroke where the next piece
+        // joins, and a rim there would show as a ridge across the stroke at every join.
+        float pastEnd = len > 1e-4 ? max(-dot(world - a, dir), dot(world - b, dir)) : -1.0;
+        float sides = 1.0 - smoothstep(0.0, radius * 0.5, pastEnd);
+        float rimLift = (0.45 + 0.7 * knife) * (1.0 + impasto) * (1.0 - watery) * exp(-rim * rim) * sides;
+        // Bristle grooves running along the stroke; a fast brush goes dry and streaky.
         float u = dot(world, float2(-dir.y, dir.x));
         float along = dot(world, dir);
         // The bristles wander a little sideways along the stroke and press harder in some places than others.
