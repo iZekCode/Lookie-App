@@ -211,4 +211,12 @@ struct GalleryRoomWallTests {
         #expect(abs(spot.y - (1.2084 + 0.6)) < 0.01)
         #expect(abs(spot.z - (-(0.17 - 0.25))) < 0.01)
     }
+
+    @Test func theAquariumWaterReachesUpToTheLid() async throws {
+        let room = try #require(await GalleryRoom.load())
+        let tank = try #require(room.scene.rootNode.childNode(withName: "Aquarium_Root_Dyn", recursively: true))
+        let water = try #require(tank.childNode(withName: "Aquarium_Water", recursively: false))
+        #expect(abs(water.scale.z - 1.15) < 0.0001)
+        #expect(abs(water.scale.x - 1) < 0.0001)
+    }
 }

@@ -61,6 +61,7 @@ final class GalleryRoom {
     private static let backdropGrowth: Float = 1.5
     private static let shadowShrink: Float = 0.78
     private static let shadowDepthStep: Float = 0.001
+    private static let waterRise: Float = 1.15
     private static let beeLift = SIMD3<Float>(0, -0.25, 0.6)
     private static let slotShadowOpacity: CGFloat = 0.30
     // The designer's frames and paintings are not lit and not tinted by the time of day (their handoff says the artwork stays bright from morning to night): the wood is the designer's Frame_Wood_001 colour, the paper shows the painting as it is.
@@ -527,6 +528,9 @@ final class GalleryRoom {
     // The room file has the aquarium glass and water as solid (the see-through part of the material is lost in the export), so the glass is hidden and the water and bubbles are made see-through here.
     private func prepareAquarium() {
         scene.rootNode.childNode(withName: "Aquarium_Glass", recursively: true)?.isHidden = true
+        // With the glass hidden the water stops a little short of the baked lid, which then looks like it floats; the water is made taller so its top meets the lid.
+        scene.rootNode.childNode(withName: "Aquarium_Root_Dyn", recursively: true)?
+            .childNode(withName: "Aquarium_Water", recursively: false)?.simdScale.z *= Self.waterRise
         scene.rootNode.enumerateHierarchy { node, _ in
             guard node.geometry != nil, let name = node.name else { return }
             if name.hasPrefix("Aquarium_Water") { node.opacity = 0.4 }
