@@ -7,11 +7,12 @@
 
 import SwiftUI
 
-// The white rounded panel the report's blocks sit on.
+// The rounded panel the report's blocks sit on: white, or soft blue for the small number cards.
 struct ReportCard<Content: View>: View {
     @Environment(\.reportScale) private var scale
     var padding: CGFloat = 24
     var stretches = false
+    var tinted = false
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -19,7 +20,7 @@ struct ReportCard<Content: View>: View {
         content
             .padding(padding * scale)
             .frame(maxWidth: .infinity, maxHeight: stretches ? .infinity : nil, alignment: .topLeading)
-            .background { shape.fill(.white).shadow(color: .black.opacity(0.25), radius: 4 * scale, x: 3 * scale, y: 4 * scale) }
-            .overlay(shape.stroke(ReportPalette.border, lineWidth: 1))
+            .background { shape.fill(tinted ? ReportColors.blueSoft : .white).shadow(color: .black.opacity(0.08), radius: 6 * scale, y: 2 * scale) }
+            .overlay(shape.stroke(tinted ? ReportColors.blueEdge : ReportColors.line, lineWidth: 1))
     }
 }

@@ -64,6 +64,14 @@ nonisolated struct OverallReport: Equatable, Sendable {
         return calendar.dateComponents([.day], from: from, to: to).day
     }
 
+    // The highest arm lift of each hand over all the points; a hand that was never measured is left out.
+    static func bestRom(of points: [RomPoint]) -> [Side: Double] {
+        var best: [Side: Double] = [:]
+        if let left = points.compactMap(\.left).max() { best[.left] = left }
+        if let right = points.compactMap(\.right).max() { best[.right] = right }
+        return best
+    }
+
     // The points of one hand cut into unbroken runs, so a day without a number for that hand leaves a gap in the line.
     static func romRuns(_ points: [RomPoint], side: Side) -> [[RomPoint]] {
         var runs: [[RomPoint]] = []

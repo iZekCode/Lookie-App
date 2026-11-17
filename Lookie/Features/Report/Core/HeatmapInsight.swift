@@ -35,7 +35,6 @@ nonisolated struct HeatmapInsight: Equatable, Sendable {
         let area: Area?
     }
 
-    // A hand with 40 to 60 percent of the painting counts as evenly used.
     // Less painting time than this (in seconds) is too little to say anything about.
     static let minimumSeconds = 5.0
 
@@ -61,10 +60,15 @@ nonisolated struct HeatmapInsight: Equatable, Sendable {
                 continue
             }
             let share = shares[side] ?? 0
-            let use: Use = share > 0.6 ? .more : (share < 0.4 ? .less : .equal)
-            result[side] = Hand(use: use, area: Self.area(of: own, side: side))
+            result[side] = Hand(use: Self.use(share: share), area: Self.area(of: own, side: side))
         }
         hands = result
+    }
+
+    // The same limit as the hand dominance: a share of the balanced limit or more is more use, the mirror share or less is less use.
+    private static func use(share: Double) -> Use {
+        if share >= DominanceInsight.balancedLimit { return .more }
+        return 1 - share >= DominanceInsight.balancedLimit ? .less : .equal
     }
 
     private static func shares(of seconds: [Side: Double]) -> [Side: Double] {

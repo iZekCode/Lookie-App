@@ -33,17 +33,22 @@ extension ReportInsightText {
         return lines
     }
 
-    // For a date range: how the hands were shared, and how each arm's lift changed over the days.
+    // For a date range: how the hands were shared, the highest arm lift of the range, and how each arm's lift changed over the days.
     static func lines(for overall: OverallReport) -> [Line] {
         var lines: [Line] = []
         if let insight = DominanceInsight(dominance: overall.dominance) {
             lines.append(Line(title: String(localized: "Tangan dominan"), text: dominance(insight)))
         }
+        guard let best = RomInsight(degrees: OverallReport.bestRom(of: overall.romSeries)) else { return lines }
+        lines.append(Line(title: String(localized: "Jangkauan lengan"), text: rom(best)))
+        var trends = 0
         for side in [Side.right, .left] {
             guard let trend = RomTrendInsight(points: overall.romSeries, side: side) else { continue }
             let title = side == .left ? String(localized: "Perkembangan lengan kiri") : String(localized: "Perkembangan lengan kanan")
             lines.append(Line(title: title, text: romTrend(trend, side: side)))
+            trends += 1
         }
+        if trends == 0 { lines.append(Line(title: String(localized: "Perkembangan lengan"), text: romTrendTooShort)) }
         return lines
     }
 }

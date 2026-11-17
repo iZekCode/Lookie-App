@@ -13,7 +13,7 @@ struct ReportPDFChoice {
     let make: @MainActor () async -> URL?
 }
 
-// The button that downloads a report as a PDF and opens the share sheet for it; it looks like the date button. With one choice it makes that report at once, with more it first asks which one.
+// The button that downloads a report as a PDF and opens the share sheet for it; it sits beside the date button. With one choice it makes that report at once, with more it first asks which one.
 struct ReportPDFButton: View {
     @Environment(\.reportScale) private var scale
     let choices: [ReportPDFChoice]
@@ -26,31 +26,25 @@ struct ReportPDFButton: View {
         Button {
             if choices.count == 1, let only = choices.first { start(only) } else { asking = true }
         } label: {
-            HStack(spacing: 20 * scale) {
+            HStack(spacing: 14 * scale) {
                 ZStack {
                     if busy {
-                        ProgressView().tint(ReportPalette.green).accessibilityHidden(true)
+                        ProgressView().tint(ReportColors.blueText).accessibilityHidden(true)
                     } else {
-                        Image(systemName: "arrow.down.doc.fill")
-                            .scaledFont(size: 32 * scale)
-                            .foregroundStyle(ReportPalette.green)
+                        Image(systemName: "square.and.arrow.down")
+                            .scaledFont(size: 30 * scale, weight: .regular)
                     }
                 }
-                .frame(width: 40 * scale, height: 36 * scale)
+                .frame(minWidth: 34 * scale, minHeight: 34 * scale)
                 Text("Unduh laporan")
-                    .font(ReportFont.make(22 * scale))
-                    .foregroundStyle(ReportPalette.green)
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
+                    .scaledFont(size: 30 * scale, weight: .semibold)
+                    .wrapsAtLargeText()
             }
-            .padding(.horizontal, 28 * scale)
-            .padding(.vertical, 14 * scale)
-            .frame(minWidth: 381 * scale, minHeight: 76 * scale)
-            .background {
-                RoundedRectangle(cornerRadius: 10 * scale, style: .continuous).fill(.white)
-                    .shadow(color: .black.opacity(0.25), radius: 2 * scale, x: 4 * scale, y: 4 * scale)
-            }
-            .overlay(RoundedRectangle(cornerRadius: 10 * scale, style: .continuous).stroke(ReportPalette.green, lineWidth: 1))
+            .foregroundStyle(ReportColors.blueText)
+            .padding(.horizontal, 26 * scale)
+            .frame(minHeight: 72 * scale)
+            .background(ReportColors.blueButton, in: Capsule())
+            .overlay(Capsule().stroke(ReportColors.blueEdge, lineWidth: 1))
         }
         .buttonStyle(.tapSound)
         .disabled(busy)

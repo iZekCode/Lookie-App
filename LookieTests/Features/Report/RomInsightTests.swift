@@ -14,9 +14,25 @@ struct RomInsightTests {
     }
 
     @Test func levelFollowsTheHigherArm() {
-        #expect(RomInsight(degrees: [.left: 60, .right: 80])?.level == .low)
-        #expect(RomInsight(degrees: [.left: 60, .right: 120])?.level == .good)
+        #expect(RomInsight(degrees: [.left: 60, .right: 80])?.level == .limited)
+        #expect(RomInsight(degrees: [.left: 60, .right: 120])?.level == .fair)
+        #expect(RomInsight(degrees: [.left: 60, .right: 140])?.level == .functional)
         #expect(RomInsight(degrees: [.left: 160])?.level == .high)
+    }
+
+    @Test func ninetyDegreesIsWhereLimitedEnds() {
+        #expect(RomInsight(degrees: [.right: 89])?.level == .limited)
+        #expect(RomInsight(degrees: [.right: 90])?.level == .fair)
+    }
+
+    @Test func oneHundredThirtyDegreesIsWhereFunctionalStarts() {
+        #expect(RomInsight(degrees: [.right: 129])?.level == .fair)
+        #expect(RomInsight(degrees: [.right: 130])?.level == .functional)
+    }
+
+    @Test func oneHundredFiftyDegreesIsWhereHighStarts() {
+        #expect(RomInsight(degrees: [.right: 149])?.level == .functional)
+        #expect(RomInsight(degrees: [.right: 150])?.level == .high)
     }
 
     @Test func armsFarApartNameTheHigherOne() {
@@ -26,6 +42,12 @@ struct RomInsightTests {
 
     @Test func armsCloseTogetherHaveNoHigherOne() {
         #expect(RomInsight(degrees: [.left: 100, .right: 110])?.higher == nil)
+    }
+
+    @Test func fifteenDegreesApartIsWhereOneArmIsHigher() {
+        #expect(RomInsight(degrees: [.left: 100, .right: 114])?.higher == nil)
+        #expect(RomInsight(degrees: [.left: 100, .right: 115])?.higher == .right)
+        #expect(RomInsight(degrees: [.left: 115, .right: 100])?.higher == .left)
     }
 
     @Test func oneArmAloneHasNoHigherOne() {

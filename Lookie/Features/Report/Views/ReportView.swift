@@ -21,11 +21,15 @@ struct ReportView: View {
         GeometryReader { proxy in
             let scale = proxy.size.width / 1561
             ZStack {
-                VStack(spacing: 40 * scale) {
-                    header(scale: scale)
-                    ReportModeSwitch(selection: stage.mode) { mode in
-                        Task { await stage.setMode(mode) }
+                VStack(spacing: 24 * scale) {
+                    // The title and the switch stop growing at a big size, so the page below them keeps its room; the page itself keeps growing and scrolls.
+                    VStack(spacing: 24 * scale) {
+                        header(scale: scale)
+                        ReportModeSwitch(selection: stage.mode) { mode in
+                            Task { await stage.setMode(mode) }
+                        }
                     }
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     content
                 }
                 .padding(.horizontal, 24 * scale)
@@ -39,38 +43,34 @@ struct ReportView: View {
         .task { await stage.load() }
     }
 
-    // The Figma tree and hills, stretched over the whole screen up to every edge, behind the safe areas too.
+    // The plain cream page of the new design, up to every edge, behind the safe areas too.
     private var background: some View {
-        GeometryReader { proxy in
-            Image(decorative: "reportBackground")
-                .resizable()
-                .scaledToFill()
-                .frame(width: proxy.size.width, height: proxy.size.height, alignment: .bottomTrailing)
-                .clipped()
-        }
-        .background(ReportPalette.background)
-        .ignoresSafeArea()
-        .accessibilityHidden(true)
+        ReportColors.page.ignoresSafeArea()
     }
 
     private func header(scale: CGFloat) -> some View {
-        HStack {
-            Button(action: router.home) {
-                Image(decorative: "reportHome")
-                    .resizable().scaledToFit()
-                    .frame(width: 50 * scale, height: 50 * scale)
-                    .frame(width: 94 * scale, height: 94 * scale)
-                    .background(ReportPalette.background, in: Circle())
-                    .overlay(Circle().stroke(.black, lineWidth: 1))
-                    .shadow(color: .black.opacity(0.25), radius: 4 * scale, y: 4 * scale)
+        ZStack {
+            Text("Laporan kegiatan")
+                .scaledFont(size: 56 * scale, weight: .semibold)
+                .foregroundStyle(ReportColors.ink)
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 96 * scale)
+                .accessibilityAddTraits(.isHeader)
+            HStack {
+                Button(action: router.home) {
+                    Image(systemName: "chevron.left")
+                        .scaledFont(size: 30 * scale, weight: .semibold)
+                        .foregroundStyle(ReportColors.ink)
+                        .frame(width: 72 * scale, height: 72 * scale)
+                        .background(.white, in: Circle())
+                        .overlay(Circle().stroke(ReportColors.line, lineWidth: 1))
+                        .shadow(color: .black.opacity(0.08), radius: 4 * scale, y: 2 * scale)
+                }
+                .buttonStyle(.tapSound)
+                .accessibilityLabel("Beranda")
+                Spacer()
             }
-            .buttonStyle(.tapSound)
-            .accessibilityLabel("Beranda")
-            Spacer()
-            ReportHeading(title: "Laporan bermain", size: 52)
-                .foregroundStyle(.black)
-            Spacer()
-            Color.clear.frame(width: 94 * scale, height: 94 * scale)
         }
     }
 
@@ -83,7 +83,7 @@ struct ReportView: View {
                 Text("Laporan belum bisa dibuka")
                     .scaledFont(size: 26, weight: .heavy, design: .rounded)
                     .foregroundStyle(.black)
-                BigButton(title: "Coba lagi", symbol: "arrow.clockwise", tint: ReportPalette.green) {
+                BigButton(title: "Coba lagi", symbol: "arrow.clockwise", tint: ReportColors.blue) {
                     Task { await stage.load() }
                 }
             }

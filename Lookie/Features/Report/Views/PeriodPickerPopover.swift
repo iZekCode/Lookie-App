@@ -16,20 +16,31 @@ struct PeriodPickerPopover: View {
 
     var body: some View {
         VStack(spacing: 8 * scale) {
-            HStack(spacing: 8 * scale) {
-                quick("1 hari", .day)
-                quick("7 hari", .week)
-                quick("1 bulan", .month)
-                quick("Semua", .all)
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8 * scale) { chips(0..<4) }
+                VStack(spacing: 8 * scale) {
+                    HStack(spacing: 8 * scale) { chips(0..<2) }
+                    HStack(spacing: 8 * scale) { chips(2..<4) }
+                }
             }
             .padding(.top, 20 * scale)
             Text(firstDay == nil ? "Pilih tanggal awal" : "Pilih tanggal akhir")
-                .font(ReportFont.make(18 * scale))
-                .foregroundStyle(ReportPalette.gray)
+                .scaledFont(size: 18 * scale, weight: .regular)
+                .foregroundStyle(ReportColors.gray)
             RangeCalendar(calendar: stage.calendar, month: stage.range.end, marked: stage.markedDays(in:),
                           highlighted: firstDay.map { ReportRange(start: $0, end: $0, calendar: stage.calendar) } ?? stage.range) { day in
                 pick(day)
             }
+        }
+    }
+
+    private static let presets: [(title: LocalizedStringKey, preset: ReportRange.Preset)] = [
+        ("1 hari", .day), ("7 hari", .week), ("1 bulan", .month), ("Semua", .all),
+    ]
+
+    private func chips(_ range: Range<Int>) -> some View {
+        ForEach(range, id: \.self) { index in
+            quick(Self.presets[index].title, Self.presets[index].preset)
         }
     }
 
@@ -40,12 +51,12 @@ struct PeriodPickerPopover: View {
             Task { await stage.selectPreset(preset) }
         } label: {
             Text(title)
-                .font(ReportFont.make(20 * scale))
-                .foregroundStyle(chosen ? .white : ReportPalette.green)
+                .scaledFont(size: 20 * scale, weight: chosen ? .semibold : .regular)
+                .foregroundStyle(ReportColors.blueText)
                 .padding(.horizontal, 18 * scale)
                 .frame(minHeight: 48 * scale)
-                .background(chosen ? ReportPalette.green : .clear, in: Capsule())
-                .overlay(Capsule().stroke(ReportPalette.green, lineWidth: 1))
+                .background(chosen ? ReportColors.blueButton : .clear, in: Capsule())
+                .overlay(Capsule().stroke(ReportColors.blueEdge, lineWidth: 1))
         }
         .buttonStyle(.tapSound)
         .accessibilityAddTraits(chosen ? .isSelected : [])

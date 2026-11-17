@@ -11,7 +11,8 @@ import SwiftUI
 struct HeatmapCard: View {
     @Environment(\.reportScale) private var scale
     let session: PaintingSession?
-    @State private var side: Side?
+    @State private var showLeft = true
+    @State private var showRight = true
     @State private var explaining = false
 
     private var cells: [Double]? { session?.heatmap(side: side) }
@@ -26,77 +27,69 @@ struct HeatmapCard: View {
         return ReportInsightText.heatmap(insight)
     }
 
+    private var side: Side? {
+        switch (showLeft, showRight) {
+        case (true, false): .left
+        case (false, true): .right
+        default: nil
+        }
+    }
+
     var body: some View {
-        ReportCard(padding: 16) {
-            VStack(spacing: 30 * scale) {
-                ViewThatFits(in: .horizontal) {
-                    heading(picker: true)
-                    VStack(alignment: .leading, spacing: 16 * scale) {
-                        heading(picker: false)
-                        picker
+        ReportCard(padding: 24, stretches: true) {
+            VStack(alignment: .leading, spacing: 20 * scale) {
+                HStack(spacing: 10 * scale) {
+                    Text("Heatmap")
+                        .scaledFont(size: 32 * scale, weight: .semibold)
+                        .accessibilityAddTraits(.isHeader)
+                        .foregroundStyle(ReportColors.ink)
+                    Button { explaining = true } label: {
+                        Image(systemName: "info.circle").scaledFont(size: 24 * scale, weight: .regular)
+                            .foregroundStyle(ReportColors.gray)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Apa itu heatmap")
+                    .popover(isPresented: $explaining) {
+                        Text("Bagian kanvas yang paling sering dilukis")
+                            .scaledFont(size: 22 * scale)
+                            .padding(20 * scale)
+                            .frame(width: 420 * scale)
+                    }
                 }
-                picture
                 if let note { ReportInsightNote(text: note) }
+                picture
+                HStack(spacing: 28 * scale) {
+                    Spacer()
+                    legend("Kiri", isOn: $showLeft, color: ReportColors.blue, other: showRight)
+                    legend("Kanan", isOn: $showRight, color: ReportColors.orange, other: showLeft)
+                }
             }
-        }
-        .frame(minHeight: 664 * scale)
-    }
-
-    private func heading(picker showsPicker: Bool) -> some View {
-        HStack(spacing: 8 * scale) {
-            ReportHeading(title: "Heatmap")
-                .foregroundStyle(.black)
-            Button { explaining = true } label: {
-                Image(decorative: "reportInfo").resizable().scaledToFit().frame(width: 24 * scale, height: 24 * scale)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Apa itu heatmap")
-            .popover(isPresented: $explaining) {
-                Text("Bagian kanvas yang paling sering dilukis")
-                    .font(ReportFont.make(22 * scale))
-                    .padding(20 * scale)
-                    .frame(width: 420 * scale)
-            }
-            Spacer()
-            if showsPicker { picker }
         }
     }
 
-    private var picker: some View {
-        HStack(spacing: 4 * scale) {
-            option("Semua", nil)
-            option("Kiri", .left)
-            option("Kanan", .right)
-        }
-        .padding(4 * scale)
-        .frame(minWidth: 340 * scale)
-        .background(.white, in: Capsule())
-        .overlay(Capsule().stroke(ReportPalette.green, lineWidth: 1))
-    }
-
-    private func option(_ title: LocalizedStringKey, _ choice: Side?) -> some View {
+    // A tick box for one hand; the last one left ticked cannot be switched off, so the picture never goes blank by accident.
+    private func legend(_ title: LocalizedStringKey, isOn: Binding<Bool>, color: Color, other: Bool) -> some View {
         Button {
-            withAnimation(.easeInOut(duration: 0.2)) { side = choice }
+            guard !isOn.wrappedValue || other else { return }
+            withAnimation(.easeInOut(duration: 0.2)) { isOn.wrappedValue.toggle() }
         } label: {
-            Text(title)
-                .font(ReportFont.make(22 * scale))
-                .foregroundStyle(side == choice ? .white : .black)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
-                .padding(.horizontal, 8 * scale)
-                .frame(maxWidth: .infinity, minHeight: 44 * scale)
-                .background(side == choice ? ReportPalette.green : .clear, in: Capsule())
-                .contentShape(Capsule())
+            HStack(spacing: 10 * scale) {
+                Image(systemName: isOn.wrappedValue ? "checkmark.square.fill" : "square")
+                    .scaledFont(size: 30 * scale, weight: .regular)
+                    .foregroundStyle(color)
+                Text(title)
+                    .scaledFont(size: 28 * scale, weight: .medium)
+                    .foregroundStyle(ReportColors.ink)
+            }
+            .contentShape(Rectangle())
         }
         .buttonStyle(.tapSound)
-        .accessibilityAddTraits(side == choice ? .isSelected : [])
+        .accessibilityAddTraits(isOn.wrappedValue ? .isSelected : [])
     }
 
     private var picture: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 16 * scale, style: .continuous).fill(ReportPalette.border)
+            RoundedRectangle(cornerRadius: 16 * scale, style: .continuous).fill(ReportColors.picture)
             if let cells, let image = HeatmapImage.make(cells: cells, tint: side) {
                 Color.white
                     .aspectRatio(CGFloat(SessionStats.heatmapColumns) / CGFloat(SessionStats.heatmapRows), contentMode: .fit)
@@ -108,10 +101,10 @@ struct HeatmapCard: View {
                     .accessibilityLabel("Peta panas gerakan tangan di kanvas")
             } else {
                 Text("Belum ada data")
-                    .font(ReportFont.make(22 * scale))
-                    .foregroundStyle(ReportPalette.gray)
+                    .scaledFont(size: 24 * scale, weight: .regular)
+                    .foregroundStyle(ReportColors.gray)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: 360 * scale, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, minHeight: 420 * scale, maxHeight: .infinity)
     }
 }
