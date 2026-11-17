@@ -7,28 +7,27 @@
 
 import SwiftUI
 
-// What the numbers mean for a parent, a few short paragraphs each under its own small heading.
+// What the numbers mean for a parent, on a soft orange box like the screen's "Catatan": a few short paragraphs each under its own small heading.
 struct PDFInsightBox: View {
     let lines: [ReportInsightText.Line]
 
     var body: some View {
-        PDFBox(title: "Insight untuk orang tua") {
+        PDFBox(title: "Insight untuk orang tua", tint: .orange) {
             if lines.isEmpty {
                 Text("Belum ada data gerakan untuk dibaca.")
                     .font(.system(size: 10.5))
-                    .foregroundStyle(ReportPalette.gray)
+                    .foregroundStyle(ReportColors.orangeText)
             }
             ForEach(lines) { line in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(line.title)
-                        .font(ReportFont.make(13))
-                        .foregroundStyle(ReportPalette.green)
+                        .font(.system(size: 11, weight: .semibold))
                     Text(line.text)
                         .font(.system(size: 10))
-                        .foregroundStyle(.black)
                         .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .foregroundStyle(ReportColors.orangeText)
             }
         }
     }

@@ -13,8 +13,9 @@ nonisolated enum ReportPDFName {
         "Lookie-Laporan-Lukisan-\(format(date, "yyyy-MM-dd-HHmm", calendar)).pdf"
     }
 
-    static func daily(_ day: Date, calendar: Calendar) -> String {
-        "Lookie-Laporan-Harian-\(format(day, "yyyy-MM-dd", calendar)).pdf"
+    // Several paintings of one day in one file.
+    static func paintings(count: Int, on day: Date, calendar: Calendar) -> String {
+        "Lookie-Laporan-\(count)-Lukisan-\(format(day, "yyyy-MM-dd", calendar)).pdf"
     }
 
     static func overall(_ range: ReportRange, calendar: Calendar) -> String {

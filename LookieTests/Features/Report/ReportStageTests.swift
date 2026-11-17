@@ -68,6 +68,18 @@ struct ReportStageTests {
         #expect(s.isDayReady)
     }
 
+    @Test func pdfItemsAreTheTickedPaintingsOfTheDayOldestFirstWithTheirStats() async {
+        let early = Painting(paintedAt: date(8, hour: 9)), middle = Painting(paintedAt: date(8, hour: 12)), late = Painting(paintedAt: date(8, hour: 15))
+        let other = Painting(paintedAt: date(7, hour: 10))
+        let s = stage(Fake([early, middle, late, other], stats: [early.id: stats(duration: 100), late.id: stats(duration: 200)]))
+        await s.load()
+        let items = s.pdfItems(for: [late.id, early.id, middle.id, other.id])
+        #expect(items.map(\.painting.id) == [early.id, middle.id, late.id])
+        #expect(items.map { $0.session?.stats.duration } == [100, nil, 200])
+        #expect(s.pdfItems(for: [middle.id]).map(\.painting.id) == [middle.id])
+        #expect(s.pdfItems(for: []).isEmpty)
+    }
+
     @Test func selectingADayShowsItsPaintingsAndTheNewestOne() async {
         let a = Painting(paintedAt: date(5, hour: 9)), b = Painting(paintedAt: date(5, hour: 16))
         let s = stage(Fake([a, b, Painting(paintedAt: date(8))]))

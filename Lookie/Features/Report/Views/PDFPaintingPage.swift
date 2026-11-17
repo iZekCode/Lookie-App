@@ -7,14 +7,18 @@
 
 import SwiftUI
 
-// The one-page PDF of a single painting: the picture large in the middle, its numbers and what they mean below.
+// The one-page PDF of a painting, or of several paintings: the pictures large in the middle (smaller the more there are), then the numbers and what they mean; with several paintings the numbers are the average of them.
 struct PDFPaintingPage: View {
-    let painting: Painting
-    let image: CGImage?
-    // Nil for a painting made by touch.
-    let session: PaintingSession?
+    typealias Item = (painting: Painting, image: CGImage?, session: PaintingSession?)
+
+    // In the order they are shown; never empty.
+    let items: [Item]
     let calendar: Calendar
     let now: Date
+
+    // The paintings that have movement stats; those made by touch have none.
+    private var sessions: [PaintingSession] { items.compactMap(\.session) }
+    private var several: Bool { items.count > 1 }
 
     var body: some View {
         PDFPage(now: now, calendar: calendar) { pageContent }
@@ -24,22 +28,27 @@ struct PDFPaintingPage: View {
     var pageContent: some View {
         VStack(alignment: .leading, spacing: 10) {
             titleBlock
-            picture.frame(minHeight: 200)
-            if let session {
-                let summary = ActivitySummary(sessions: [session])
+            PDFBox(stretches: true) {
+                PDFPictureGrid(images: items.map(\.image))
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+            .frame(minHeight: 200)
+            if !sessions.isEmpty {
+                let summary = ActivitySummary(sessions: sessions)
+                // The play time and the arm lift share a row; the hand dominance has a row of its own, so none of them is squeezed small.
                 HStack(alignment: .top, spacing: 10) {
-                    PDFStatBox(icon: "reportController32", title: "Durasi bermain", value: duration(summary.duration))
-                        .frame(width: 130)
-                    PDFDominanceBox(dominance: summary.dominance)
+                    PDFStatBox(icon: "reportController32", title: several ? "Rata-rata waktu bermain" : "Total waktu bermain", value: duration(summary.duration))
+                        .frame(width: 170)
                     PDFRomBox(degrees: summary.romDegrees)
                 }
                 .fixedSize(horizontal: false, vertical: true)
+                PDFDominanceBox(dominance: summary.dominance, stretches: false)
                 PDFInsightBox(lines: ReportInsightText.lines(for: summary))
             } else {
                 PDFBox {
-                    Text("Belum ada data gerakan. Lukisan ini dibuat dengan sentuhan.")
+                    Text(several ? "Belum ada data gerakan. Lukisan-lukisan ini dibuat dengan sentuhan." : "Belum ada data gerakan. Lukisan ini dibuat dengan sentuhan.")
                         .font(.system(size: 10.5))
-                        .foregroundStyle(ReportPalette.gray)
+                        .foregroundStyle(ReportColors.gray)
                 }
             }
         }
@@ -47,27 +56,23 @@ struct PDFPaintingPage: View {
 
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 2) {
-            ReportHeading(title: "Laporan Lukisan", size: 24)
-                .foregroundStyle(.black)
-            Text(verbatim: "\(PDFFormat.date(painting.paintedAt, calendar: calendar)) · \(PDFFormat.time(painting.paintedAt, calendar: calendar))")
+            Text("Laporan Lukisan")
+                .font(.system(size: 24, weight: .bold))
+                .foregroundStyle(ReportColors.ink)
+            Text(verbatim: subtitle)
                 .font(.system(size: 11))
-                .foregroundStyle(ReportPalette.gray)
+                .foregroundStyle(ReportColors.gray)
         }
     }
 
-    private var picture: some View {
-        PDFBox(stretches: true) {
-            ZStack {
-                if let image {
-                    Image(decorative: image, scale: 1).resizable().scaledToFit()
-                } else {
-                    Text("Gambar tidak ditemukan")
-                        .font(ReportFont.make(14))
-                        .foregroundStyle(ReportPalette.gray)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-        }
+    private var subtitle: String {
+        guard let first = items.first?.painting else { return "" }
+        let date = PDFFormat.date(first.paintedAt, calendar: calendar)
+        guard several else { return "\(date) · \(PDFFormat.time(first.paintedAt, calendar: calendar))" }
+        let average = sessions.count == items.count
+            ? String(localized: "Rata-rata dari \(items.count) lukisan")
+            : String(localized: "Rata-rata dari \(sessions.count) lukisan yang punya data gerakan (\(items.count) dipilih)")
+        return "\(average) · \(date)"
     }
 
     private func duration(_ seconds: TimeInterval) -> [StatCard.Part] {

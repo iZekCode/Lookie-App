@@ -32,7 +32,7 @@ struct StatCard: View {
         ReportCard(padding: 22, tinted: true) {
             VStack(alignment: .leading, spacing: 8 * scale) {
                 HStack(spacing: 10 * scale) {
-                    Image(systemName: symbol)
+                    Image(systemName: Self.symbol(for: icon))
                         .scaledFont(size: 28 * scale, weight: .regular)
                         .accessibilityHidden(true)
                     Text(title)
@@ -58,8 +58,8 @@ struct StatCard: View {
         .accessibilityValue(spokenValue)
     }
 
-    // The little picture beside the title, drawn from the icon the words give.
-    private var symbol: String {
+    // The little picture beside the title, drawn from the icon the words give; the PDF uses it too.
+    static func symbol(for icon: String) -> String {
         switch icon {
         case "reportCalendarCard": "calendar"
         case "reportClock": "clock"

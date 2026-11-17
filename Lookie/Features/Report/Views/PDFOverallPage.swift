@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The PDF of a whole date range, laid out like the overall page: the four number blocks, hand dominance and the ROM chart, then what they mean.
+// The PDF of a whole date range, laid out like the overall page: the hand dominance ring beside the three number cards, the ROM chart, then what they mean.
 struct PDFOverallPage: View {
     let words: OverallReportWords
     let periodTitle: String
@@ -23,19 +23,24 @@ struct PDFOverallPage: View {
     var pageContent: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
-                ReportHeading(title: "Laporan Aktivitas Keseluruhan", size: 22)
-                    .foregroundStyle(.black)
+                Text("Laporan Aktivitas Keseluruhan")
+                    .font(.system(size: 22, weight: .bold))
+                    .foregroundStyle(ReportColors.ink)
                 Text(periodTitle)
                     .font(.system(size: 11))
-                    .foregroundStyle(ReportPalette.gray)
+                    .foregroundStyle(ReportColors.gray)
             }
+            // Like the overall screen: the dominance ring on the left and the three number cards under each other on the right.
             HStack(alignment: .top, spacing: 10) {
-                ForEach(words.items) { item in
-                    PDFStatBox(icon: item.icon, title: item.title, value: item.value, note: item.note, caption: item.caption)
+                PDFDominanceDonutBox(dominance: overall.dominance)
+                VStack(spacing: 8) {
+                    ForEach(words.items.prefix(3)) { item in
+                        PDFStatBox(icon: item.icon, title: item.title, value: item.value)
+                    }
                 }
+                .frame(width: 215)
             }
             .fixedSize(horizontal: false, vertical: true)
-            PDFDominanceBox(dominance: overall.dominance, stretches: false)
             PDFRomChart(points: overall.romSeries, oneDay: overall.range.dayCount(calendar: words.calendar) == 1)
             PDFInsightBox(lines: ReportInsightText.lines(for: overall))
         }

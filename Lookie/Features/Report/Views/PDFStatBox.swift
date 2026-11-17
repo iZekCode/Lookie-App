@@ -7,47 +7,35 @@
 
 import SwiftUI
 
-// One number in a PDF report: a title with its icon, a big value, and optional note and grey line.
+// One number in a PDF report on a soft blue box, like the screen's number cards: a title with its icon and a big value.
 struct PDFStatBox: View {
     let icon: String?
     let title: LocalizedStringKey
     let value: [StatCard.Part]
-    var note: String?
-    var caption: String?
 
     var body: some View {
-        PDFBox(stretches: true) {
+        PDFBox(tint: .blue, stretches: true) {
             HStack(spacing: 6) {
                 if let icon {
-                    Image(decorative: icon).resizable().scaledToFit().frame(width: 18, height: 18)
+                    Image(systemName: StatCard.symbol(for: icon))
+                        .font(.system(size: 12))
+                        .accessibilityHidden(true)
                 }
                 Text(title)
-                    .font(ReportFont.make(14))
-                    .foregroundStyle(.black)
+                    .font(.system(size: 12, weight: .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
+            .foregroundStyle(ReportColors.ink)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 ForEach(value) { part in
                     Text(part.text)
-                        .font(ReportFont.make(part.isUnit ? 11 : 26))
-                        .foregroundStyle(.black)
+                        .font(.system(size: part.isUnit ? 11 : 26, weight: part.isUnit ? .regular : .medium))
                 }
             }
+            .foregroundStyle(ReportColors.blueText)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
-            if let note {
-                Text(note)
-                    .font(.system(size: 8.5, weight: .semibold))
-                    .foregroundStyle(ReportPalette.green)
-                    .padding(.horizontal, 6).padding(.vertical, 2)
-                    .background(ReportPalette.lime, in: Capsule())
-            }
-            if let caption {
-                Text(caption)
-                    .font(.system(size: 8.5))
-                    .foregroundStyle(ReportPalette.gray)
-            }
         }
     }
 }

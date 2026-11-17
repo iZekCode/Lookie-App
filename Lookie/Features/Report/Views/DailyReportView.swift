@@ -87,28 +87,28 @@ struct DailyReportView: View {
         return ReportTopRow(title: "Hasil kegiatan") {
             dateButton
             if !stage.dayPaintings.isEmpty {
-                ReportPDFButton(choices: pdfChoices)
+                ReportPDFButton(choices: pdfChoices, picker: pdfPicker)
             }
         }
     }
 
-    // Saving asks which report: the chosen painting's, when one is chosen, or the whole day's.
+    // Saving asks which report: the chosen painting's, or a list of the day's paintings to tick.
     private var pdfChoices: [ReportPDFChoice] {
-        var choices: [ReportPDFChoice] = []
-        if let painting = stage.dayPaintings.first(where: { $0.id == stage.selectedPaintingID }) {
-            choices.append(ReportPDFChoice(title: "Laporan lukisan ini") { await paintingPDF(painting) })
+        guard let painting = stage.dayPaintings.first(where: { $0.id == stage.selectedPaintingID }) else { return [] }
+        return [ReportPDFChoice(title: "Laporan lukisan ini") { await paintingPDF(painting) }]
+    }
+
+    private var pdfPicker: ReportPDFPicker {
+        ReportPDFPicker(paintings: stage.dayPaintings, calendar: stage.calendar, thumbnail: { await stage.thumbnail(for: $0) }) { ids in
+            // Several pictures share one page, so each needs fewer pixels than a page of its own.
+            await ReportPDFMaker.paintings(stage.pdfItems(for: ids), image: { await stage.printImage(for: $0, maxPixels: ids.count == 1 ? 2000 : 1000) },
+                                           day: stage.day, calendar: stage.calendar)
         }
-        choices.append(ReportPDFChoice(title: "Laporan harian") { dailyPDF() })
-        return choices
     }
 
     private func paintingPDF(_ painting: Painting) async -> URL? {
         let image = await stage.printImage(for: painting.id)
         return ReportPDFMaker.painting(painting, image: image, session: stage.selectedSession, calendar: stage.calendar)
-    }
-
-    private func dailyPDF() -> URL? {
-        ReportPDFMaker.daily(day: stage.day, entries: stage.dayEntries, calendar: stage.calendar)
     }
 
     private var dateTitle: String {
