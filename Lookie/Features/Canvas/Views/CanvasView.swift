@@ -121,7 +121,7 @@ struct CanvasView: View {
         }
         .revealed(shown)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .overlay(alignment: .top) { cameraNote }
+        .overlay(alignment: .bottom) { cameraNote }
     }
 
     // Flips between the plain fabric and the see-through camera picture over it; the sign shows which one is on.
@@ -174,11 +174,14 @@ struct CanvasView: View {
             Label(LocalizedStringKey(note.text), systemImage: note.symbol)
                 .scaledFont(size: 22, weight: .heavy, design: .rounded)
                 .foregroundStyle(Theme.ink)
+                .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
-                .background(.white.opacity(0.9), in: Capsule())
+                .background(.white.opacity(0.9), in: RoundedRectangle(cornerRadius: 36, style: .continuous))
+                .frame(maxWidth: 760)
+                .padding(.horizontal, 24)
                 .allowsHitTesting(false)
-                .padding(.top, 20)
+                .padding(.bottom, 20)
         }
     }
 

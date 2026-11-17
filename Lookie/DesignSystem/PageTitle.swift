@@ -19,7 +19,7 @@ struct PageTitle: View {
             .foregroundStyle(.black)
             .boldened(.black, by: 1.2 * scale)
             .lineLimit(1)
-            .minimumScaleFactor(0.5)
+            .minimumScaleFactor(0.3)
             .padding(9 * scale)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(title)

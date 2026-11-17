@@ -53,23 +53,30 @@ struct RomCard: View {
         .frame(minHeight: 664 * scale)
     }
 
+    // A green tile: the side, the number, and the little dial behind them; it grows taller with Larger Text instead of letting the words run over each other.
     private func tile(_ side: Side) -> some View {
-        ZStack(alignment: .topLeading) {
-            RoundedRectangle(cornerRadius: 20 * scale, style: .continuous)
-                .fill(LinearGradient(colors: [ReportPalette.tileTop, ReportPalette.tileBottom], startPoint: .top, endPoint: .bottom))
-            Image(decorative: "reportGauge").resizable().scaledToFit().frame(width: 106 * scale, height: 98 * scale)
-                .offset(x: 100 * scale, y: 85 * scale)
+        VStack(alignment: .leading, spacing: 8 * scale) {
             Text(side == .left ? "Kiri" : "Kanan")
                 .font(ReportFont.make(34 * scale))
                 .foregroundStyle(.white)
-                .padding(.leading, 24 * scale).padding(.top, 27 * scale)
+            Spacer(minLength: 0)
             Text(degrees[side].map { "\(Int($0.rounded()))°" } ?? "—")
                 .font(ReportFont.make(72 * scale))
                 .foregroundStyle(.white)
-                .padding(.leading, 24 * scale).padding(.top, 128 * scale)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
         }
-        .frame(maxWidth: .infinity)
-        .frame(height: 217 * scale)
+        .padding(.leading, 24 * scale).padding(.top, 27 * scale).padding(.bottom, 12 * scale)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(minHeight: 217 * scale)
+        .background {
+            ZStack(alignment: .bottomTrailing) {
+                RoundedRectangle(cornerRadius: 20 * scale, style: .continuous)
+                    .fill(LinearGradient(colors: [ReportPalette.tileTop, ReportPalette.tileBottom], startPoint: .top, endPoint: .bottom))
+                Image(decorative: "reportGauge").resizable().scaledToFit().frame(width: 106 * scale, height: 98 * scale)
+                    .padding(.trailing, 24 * scale).padding(.bottom, 24 * scale)
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(side == .left ? "Kiri" : "Kanan")
         .accessibilityValue(degrees[side].map { "\(Int($0.rounded())) derajat" } ?? "Belum ada data")

@@ -44,15 +44,7 @@ struct GetReadyView: View {
             ZStack(alignment: .topLeading) {
                 Color.black
                 content(scale: scale, size: proxy.size)
-                GlassIconButton(symbol: "chevron.backward", label: "Kembali") { router.go(Flow.paint) }
-                    .padding(.leading, 28 * scale)
-                    .padding(.top, 24 * scale)
-                if stage.mode != .denied && stage.mode != .unavailable {
-                    GlassButton(title: "Lewati", width: 240 * scale, action: stage.skip)
-                        .padding(.trailing, 28 * scale)
-                        .padding(.top, 24 * scale)
-                        .frame(maxWidth: .infinity, alignment: .topTrailing)
-                }
+                topBar(scale: scale)
             }
             .onChange(of: proxy.size, initial: true) { _, size in screenSize = size }
         }
@@ -138,9 +130,6 @@ struct GetReadyView: View {
             CalibrationSceneView(scene: scene3D.scene, cameraNode: scene3D.cameraNode)
                 .frame(width: fill.width, height: fill.height)
                 .position(x: size.width / 2, y: size.height / 2)
-            if let text = stage.line?.text {
-                note(LocalizedStringKey(text), scale: scale, size: size)
-            }
             if case .countdown(let number) = step { countdown(number, scale: scale, size: size) }
         }
         .frame(width: size.width, height: size.height)
@@ -156,21 +145,37 @@ struct GetReadyView: View {
             .position(x: size.width / 2, y: size.height / 2)
     }
 
-    // The note at the top, level with the back and skip buttons, with one short sentence for the child; the bottom corners belong to the body figure and the bucket.
-    private func note(_ text: LocalizedStringKey, scale: CGFloat, size: CGSize) -> some View {
+    // The top bar: back arrow, the note with one short sentence for the child (it takes what room is left between the buttons), and "Lewati"; the bottom corners belong to the body figure and the bucket.
+    private func topBar(scale: CGFloat) -> some View {
+        HStack(alignment: .top, spacing: 16 * scale) {
+            GlassIconButton(symbol: "chevron.backward", label: "Kembali") { router.go(Flow.paint) }
+            if let text = stage.line?.text, stage.mode != .denied && stage.mode != .unavailable {
+                note(LocalizedStringKey(text), scale: scale)
+                    .frame(maxWidth: .infinity)
+            } else {
+                Spacer(minLength: 0)
+            }
+            if stage.mode != .denied && stage.mode != .unavailable {
+                GlassButton(title: "Lewati", width: 240 * scale, action: stage.skip)
+            }
+        }
+        .padding(.horizontal, 28 * scale)
+        .padding(.top, 24 * scale)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    private func note(_ text: LocalizedStringKey, scale: CGFloat) -> some View {
         Text(text)
             .font(Theme.signFont(size: Theme.FontSize.title * scale))
             .foregroundStyle(.black)
             .boldened(.black, by: 1.2 * scale)
             .wrapsAtLargeText()
             .minimumScaleFactor(0.5)
-            .padding(.horizontal, 60 * scale)
+            .padding(.horizontal, 40 * scale)
             .padding(.vertical, 28 * scale)
             .frame(maxWidth: 900 * scale)
-            .glassSurface(in: Capsule())
-        .frame(maxWidth: .infinity)
-        .padding(.top, 24 * scale)
-        .animation(nil, value: text)
+            .glassSurface(in: RoundedRectangle(cornerRadius: 70 * scale, style: .continuous))
+            .animation(nil, value: text)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(text)
     }
