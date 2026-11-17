@@ -142,11 +142,15 @@ struct TemplateMakerView: View {
                             scale: unit, action: { showsChoice = true }) {
                 Image(decorative: "iconCamera").resizable()
             }
-            .confirmationDialog("Pilih gambar", isPresented: $showsChoice, titleVisibility: .visible) {
-                if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                    Button("Kamera") { showsCamera = true }
-                }
-                Button("Galeri") { showsLibrary = true }
+            .overlay {
+                Color.clear
+                    .frame(width: 1, height: 1)
+                    .confirmationDialog("Pilih gambar", isPresented: $showsChoice, titleVisibility: .visible) {
+                        if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                            Button("Kamera") { showsCamera = true }
+                        }
+                        Button("Galeri") { showsLibrary = true }
+                    }
             }
             MakerChoiceCard(title: "Dari tulisan", detail: "Tulis apa yang\nmau kamu gambar.",
                             scale: unit, action: { stage = .idea }) {
