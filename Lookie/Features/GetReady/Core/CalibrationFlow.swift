@@ -8,7 +8,7 @@
 import Foundation
 import simd
 
-// Walks the child through calibration: the eye opens, the iPad sees the whole upper body, both hands catch an animal, fists fill the paint bucket, open hands let the animals go, then it counts down.
+// Walks the child through calibration: the eye opens, the iPad sees the whole upper body, both hands catch an animal, each fist fills the paint bucket on its side, open hands let the animals go, then it counts down.
 nonisolated struct CalibrationFlow: Sendable {
     static let openDuration: TimeInterval = 1.2
     static let findHold: TimeInterval = 0.8
@@ -18,11 +18,13 @@ nonisolated struct CalibrationFlow: Sendable {
     static let openHold: TimeInterval = 0.4
     static let fistFramesNeeded = 2
     static let countdownFrom = 3
+    static let bucketCount = 2
     static let startSpots: [SIMD2<Float>] = [SIMD2(0.30, 0.38), SIMD2(0.70, 0.38)]
 
     private(set) var step: CalibrationStep = .opening
     private(set) var critters: [CalibrationCritter] = []
-    private(set) var fill = PaintBucketFill()
+    // One bucket for each hand: index 0 is the left one on the picture, 1 the right one.
+    private(set) var fills = Array(repeating: PaintBucketFill(), count: CalibrationFlow.bucketCount)
     private let kinds: [CritterKind]
     private var generator: SplitMix64
     private var stepStart: TimeInterval
@@ -67,7 +69,7 @@ nonisolated struct CalibrationFlow: Sendable {
         case .filling:
             cues += moveCritters(reading, at: time, dt: dt)
             cues += pour(dt: dt)
-            if fill.isFull {
+            if fills.allSatisfy(\.isFull) {
                 enter(.releasing, at: time)
                 cues.append(.filled)
             }
@@ -132,16 +134,24 @@ nonisolated struct CalibrationFlow: Sendable {
                 critters[i].isFist = reading.hands[hand].isFist
                 critters[i].fistFrames = 0
                 critters[i].lastSeen = time
+                critters[i].bucket = Self.bucket(forCatchAt: critters[i].position.x, taken: Set(critters.compactMap(\.bucket)))
                 cues.append(.caught)
             }
         }
         return cues
     }
 
+    // A caught animal pours into the bucket on the side of the picture where it was caught; if the other animal already has that bucket, it takes the other one.
+    static func bucket(forCatchAt x: Float, taken: Set<Int>) -> Int {
+        let preferred = x < 0.5 ? 0 : 1
+        return taken.contains(preferred) ? 1 - preferred : preferred
+    }
+
     private mutating func pour(dt: Float) -> [CalibrationCue] {
         var cues: [CalibrationCue] = []
         for i in critters.indices where critters[i].isPouring {
-            fill.pour(critters[i].kind, dt: dt)
+            guard let bucket = critters[i].bucket else { continue }
+            fills[bucket].pour(critters[i].kind, dt: dt)
             if !critters[i].hasPoured {
                 critters[i].hasPoured = true
                 cues.append(.poured)

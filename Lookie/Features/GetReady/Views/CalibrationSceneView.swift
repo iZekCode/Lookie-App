@@ -8,7 +8,7 @@
 import SceneKit
 import SwiftUI
 
-// A see-through 3D view that sits over the camera picture in calibration: one for the beret, one for the animals, the bucket and the paint.
+// A see-through 3D view that sits over the camera picture in calibration: one for the beret, one for the animals, the two buckets and the paint.
 struct CalibrationSceneView: UIViewRepresentable {
     let scene: SCNScene
     let cameraNode: SCNNode
@@ -31,7 +31,7 @@ struct CalibrationSceneView: UIViewRepresentable {
     func updateUIView(_ view: SCNView, context: Context) {}
 }
 
-// A look at the 3D layers with made-up animals, a half-full bucket and a head, without a camera.
+// A look at the 3D layers with made-up animals, two half-full buckets and a head, without a camera.
 private struct CalibrationScenePreview: View {
     @State private var calibration = CalibrationScene()
     @State private var hat = CalibrationHatScene()
@@ -44,9 +44,12 @@ private struct CalibrationScenePreview: View {
         ladybug.fistFrames = 6
         butterfly.isHeld = true
         butterfly.fistFrames = 6
-        var fill = PaintBucketFill()
-        fill.pour(.ladybug, dt: 3)
-        fill.pour(.butterfly, dt: 1.8)
+        ladybug.bucket = 0
+        butterfly.bucket = 1
+        var left = PaintBucketFill()
+        left.pour(.ladybug, dt: 3)
+        var right = PaintBucketFill()
+        right.pour(.butterfly, dt: 1.8)
         return ZStack {
             Color.gray
             CalibrationSceneView(scene: hat.scene, cameraNode: hat.cameraNode)
@@ -55,7 +58,9 @@ private struct CalibrationScenePreview: View {
                     for _ in 0..<120 {
                         hat.update(dt: 1.0 / 60, aspect: 1.43, step: .filling, head: SIMD2(0.5, 0.33), shoulderWidth: 0.17)
                         calibration.update(dt: 1.0 / 60, aspect: 1.43, step: .filling, critters: [ladybug, butterfly],
-                                           fill: fill, bucketBase: SIMD2(0.8, 0.9))
+                                           fills: [left, right],
+                                           bucketBases: CalibrationLayout.bucketCenters(halfWidth: CalibrationBucket.halfWidth, viewWidth: 1.43, aspect: 1.43)
+                                               .map { SIMD2($0, 0.9) })
                     }
                 }
         }

@@ -9,7 +9,7 @@ import CoreGraphics
 import Foundation
 import Observation
 
-// Runs the Get ready page: wakes the camera, shows which parts of the upper body it sees, and moves on once both hands have caught an animal, filled the bucket and let go.
+// Runs the Get ready page: wakes the camera, shows which parts of the upper body it sees, and moves on once both hands have caught an animal, filled their buckets and let go.
 @MainActor
 @Observable
 final class GetReadyStage {
@@ -19,7 +19,7 @@ final class GetReadyStage {
     private(set) var aspect: CGFloat = 4.0 / 3.0
     private(set) var step: CalibrationStep = .opening
     private(set) var critters: [CalibrationCritter] = []
-    private(set) var fill = PaintBucketFill()
+    private(set) var fills = Array(repeating: PaintBucketFill(), count: CalibrationFlow.bucketCount)
     private(set) var seenParts: Set<UpperBodyPart> = []
     private(set) var hasAdvanced = false
 
@@ -70,7 +70,7 @@ final class GetReadyStage {
         handFrame = nil
         step = .opening
         critters = []
-        fill = PaintBucketFill()
+        fills = Array(repeating: PaintBucketFill(), count: CalibrationFlow.bucketCount)
         seenParts = []
         hasAdvanced = false
         camera.listenToBody(owner: self) { [weak self] frame in self?.receive(frame) }
@@ -119,7 +119,7 @@ final class GetReadyStage {
         let cues = flow.update(reading, at: clock())
         step = flow.step
         critters = flow.critters
-        fill = flow.fill
+        fills = flow.fills
         cues.forEach(onCue)
         if let clip = speaker.update(clip: line?.clip, at: clock(), isSpeaking: isSpeaking()) { speak(clip) }
         if step == .done { skip() }

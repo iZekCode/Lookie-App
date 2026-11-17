@@ -7,7 +7,7 @@
 
 import simd
 
-// How a free animal flies around: it glides to a random spot, slows near the ends, then picks the next spot, never crossing the bottom corners.
+// How a free animal flies around: it glides to a random spot, slows near the ends, then picks the next spot, never crossing the bottom middle where the buckets stand.
 nonisolated struct CritterWander: Equatable, Sendable {
     // Picture heights per second at full speed.
     static let speed: Float = 0.12

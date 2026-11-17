@@ -7,9 +7,9 @@
 
 import simd
 
-// Where things sit on the camera picture during calibration (0 to 1, y down): where animals may fly, and the two bottom corners kept for the body figure and the bucket.
+// Where things sit on the camera picture during calibration (0 to 1, y down): where animals may fly, and the bottom middle kept for the two buckets.
 nonisolated enum CalibrationLayout {
-    struct Corner: Sendable {
+    struct Zone: Sendable {
         let x: ClosedRange<Float>
         let y: ClosedRange<Float>
 
@@ -18,12 +18,16 @@ nonisolated enum CalibrationLayout {
 
     static let playX: ClosedRange<Float> = 0.10...0.90
     static let playY: ClosedRange<Float> = 0.20...0.78
-    static let overlayCorner = Corner(x: 0...0.34, y: 0.58...1)
-    static let bucketCorner = Corner(x: 0.66...1, y: 0.38...1)
+    static let bucketZone = Zone(x: 0.18...0.82, y: 0.66...1)
+    // Where the left and the right bucket stand across the picture (0 to 1): the free space left of the first, between the two and right of the second is the same. `viewWidth` is how wide the screen shows the picture, in picture heights (the screen can show less than the whole picture).
+    static func bucketCenters(halfWidth: Float, viewWidth: Float, aspect: Float) -> [Float] {
+        let space = (viewWidth - 4 * halfWidth) / 3
+        let left = 0.5 - viewWidth / (2 * max(aspect, 0.1))
+        return [left + (space + halfWidth) / aspect, left + (2 * space + 3 * halfWidth) / aspect]
+    }
 
     static func isFlyable(_ point: SIMD2<Float>) -> Bool {
-        playX.contains(point.x) && playY.contains(point.y)
-            && !overlayCorner.contains(point) && !bucketCorner.contains(point)
+        playX.contains(point.x) && playY.contains(point.y) && !bucketZone.contains(point)
     }
 
     // Whether a straight flight from one point to another stays where flying is allowed.

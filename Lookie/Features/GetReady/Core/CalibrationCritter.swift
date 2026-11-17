@@ -8,7 +8,7 @@
 import Foundation
 import simd
 
-// One animal playing in calibration: it flies free until a hand catches it, then it rides on that hand and pours paint while the hand is a fist.
+// One animal playing in calibration: it flies free until a hand catches it, then it rides on that hand and pours paint into the bucket on its side while the hand is a fist.
 nonisolated struct CalibrationCritter: Equatable, Sendable {
     let kind: CritterKind
     var wander: CritterWander
@@ -18,6 +18,8 @@ nonisolated struct CalibrationCritter: Equatable, Sendable {
     var lastSeen: TimeInterval = 0
     var fistFrames = 0
     var hasPoured = false
+    // Which bucket it pours into (0 is the left one on the picture, 1 the right one); set when it is caught and cleared when it is dropped.
+    var bucket: Int?
 
     var isPouring: Bool { isHeld && fistFrames >= CalibrationFlow.fistFramesNeeded }
 
@@ -32,6 +34,7 @@ nonisolated struct CalibrationCritter: Equatable, Sendable {
         isHeld = false
         isFist = false
         fistFrames = 0
+        bucket = nil
         wander.resume(at: position, using: &generator)
     }
 }
