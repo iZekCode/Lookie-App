@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The settings board over the canvas, a glass panel (a tap on the dim area around it carries on painting): voice command volume (only on a template, since a free canvas has no spoken guide), music, sound effects, how far the hand reaches and brush size, then two glass buttons: start over (left) and carry on (right). Leaving, undo and the camera picture sit on the canvas itself. Sizes follow the Figma frame, with `scale` the screen width over 1561 points.
+// The settings board over the canvas, a glass panel (a tap on the dim area around it carries on painting): voice command volume (only on a template, since a free canvas has no spoken guide), music, sound effects, how far the hand reaches and brush size, all in black Schoolbell, then two glass buttons the size of "Mulai melukis" (280): start over (left) and carry on (right). Leaving, undo and the camera picture sit on the canvas itself. Sizes follow the Figma frame, with `scale` the screen width over 1561 points.
 struct CanvasSettingsBoard: View {
     @Binding var settings: CanvasSettings
     let scale: CGFloat
@@ -18,8 +18,7 @@ struct CanvasSettingsBoard: View {
     @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private static let ink = Color(red: 0.17, green: 0.19, blue: 0.26)
-    private static let navy = Color(red: 0.07, green: 0.15, blue: 0.35)
+    private static let ink = Color.black
     private static let pixelsPerSize: Float = 12
 
     // `base` sizes the words, which Larger Text already grows; `unit` sizes the boxes, which may only grow a little so the board always fits the screen.
@@ -33,7 +32,7 @@ struct CanvasSettingsBoard: View {
                 .contentShape(Rectangle())
                 .onTapGesture(perform: resume)
                 .accessibilityHidden(true)
-            VStack(spacing: -77 * unit) {
+            VStack(spacing: -55 * scale) {
                 panel
                 buttons
             }
@@ -91,7 +90,7 @@ struct CanvasSettingsBoard: View {
                     HStack(spacing: 20 * unit) {
                         tile(symbol)
                         Text(title)
-                            .scaledFont(size: 40 * base, weight: .medium)
+                            .font(Theme.signFont(size: 40 * base))
                             .foregroundStyle(Self.ink)
                             .lineLimit(2)
                             .minimumScaleFactor(0.7)
@@ -107,7 +106,7 @@ struct CanvasSettingsBoard: View {
                     tile(symbol)
                         .padding(.leading, 30 * unit)
                     Text(title)
-                        .scaledFont(size: 40 * base, weight: .medium)
+                        .font(Theme.signFont(size: 40 * base))
                         .foregroundStyle(Self.ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -130,7 +129,7 @@ struct CanvasSettingsBoard: View {
         let fraction = (value.wrappedValue - range.lowerBound) / (range.upperBound - range.lowerBound)
         return row(title, symbol: symbol, value: value, range: range) {
             Text("\(Int((fraction * 100).rounded()))%")
-                .scaledFont(size: 38 * base, weight: .medium)
+                .font(Theme.signFont(size: 38 * base))
                 .foregroundStyle(Self.ink)
                 .monospacedDigit()
                 .accessibilityHidden(true)
@@ -142,7 +141,7 @@ struct CanvasSettingsBoard: View {
         return HStack(spacing: 10 * unit) {
             Circle().fill(Self.ink.opacity(0.85)).frame(width: 22 * unit, height: 22 * unit)
             Text("\(pixels) px")
-                .scaledFont(size: 38 * base, weight: .medium)
+                .font(Theme.signFont(size: 38 * base))
                 .foregroundStyle(Self.ink)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -167,28 +166,9 @@ struct CanvasSettingsBoard: View {
 
     private var buttons: some View {
         HStack(spacing: 33 * unit) {
-            glassAction("Mulai Ulang", symbol: "arrow.counterclockwise", width: 490, action: restart)
-            glassAction("Lanjutkan", symbol: "play", width: 740, action: resume)
+            GlassButton(title: "Mulai Ulang", width: 280 * scale, action: restart)
+            GlassButton(title: "Lanjutkan", width: 280 * scale, action: resume)
         }
-    }
-
-    private func glassAction(_ title: LocalizedStringKey, symbol: String, width: CGFloat, action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            HStack(spacing: 22 * unit) {
-                Image(systemName: symbol).scaledFont(size: 48 * base, weight: .regular)
-                Text(title).scaledFont(size: 54 * base, weight: .medium)
-            }
-            .foregroundStyle(Self.navy)
-            .lineLimit(isLarge ? 2 : 1)
-            .multilineTextAlignment(.center)
-            .minimumScaleFactor(0.6)
-            .padding(.horizontal, 24 * unit)
-            .frame(width: isLarge ? nil : width * unit)
-            .frame(maxWidth: isLarge ? .infinity : nil, minHeight: 163 * unit)
-            .glassSurface(in: Capsule())
-            .contentShape(Capsule())
-        }
-        .buttonStyle(.tapSound)
     }
 }
 

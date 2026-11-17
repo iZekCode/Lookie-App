@@ -9,15 +9,16 @@ import Foundation
 import QuartzCore
 import simd
 
-// Lets a finger or Pencil paint when the camera is not used.
+// Lets fingers or the Pencil paint, up to two at once, one for each character.
 final class PointerInput {
     private var tracker = PointerTracker()
 
     var isTouching: Bool { tracker.isTouching }
 
-    func touch(at uv: SIMD2<Float>) { tracker.touch(at: uv) }
-    func lift() { tracker.lift() }
+    func touch(id: Int = 0, at uv: SIMD2<Float>) { tracker.touch(id: id, at: uv) }
+    func lift(id: Int) { tracker.lift(id: id) }
+    func liftAll() { tracker.liftAll() }
 
-    // The touch hand for this frame, or nothing while no one touches.
-    func hand(now: Double = CACurrentMediaTime()) -> HandState? { tracker.hand(now: now) }
+    // The touch hands for this frame, one per finger on the screen.
+    func hands(now: Double = CACurrentMediaTime()) -> [HandState] { tracker.hands(now: now) }
 }

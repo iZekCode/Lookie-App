@@ -89,7 +89,7 @@ struct PlaygroundTests {
         let playground = playground()
         playground.pointer.touch(at: SIMD2(0.5, 0.4))
         run(playground, seconds: 3)
-        playground.pointer.lift()
+        playground.pointer.liftAll()
         playground.restartCanvas()
         playground.step(dt: frame)
         #expect(!playground.hasDrawing)
@@ -103,6 +103,17 @@ struct PlaygroundTests {
         run(playground, seconds: 6)
         #expect(playground.buddies[0].tool == target.tool)
         #expect(!target.isAsleep)
+    }
+
+    @Test func twoFingersPaintWithBothCharacters() {
+        let playground = playground()
+        playground.pointer.touch(id: 1, at: SIMD2(0.25, 0.4))
+        playground.pointer.touch(id: 2, at: SIMD2(0.75, 0.4))
+        run(playground, seconds: 3)
+        let left = playground.buddies[0].toolPosition.x
+        let right = playground.buddies[1].toolPosition.x
+        #expect(left < right)
+        #expect(playground.buddies.allSatisfy { $0.mode == .paint })
     }
 
     @Test func aFarAwayCharacterKeepsSleeping() {

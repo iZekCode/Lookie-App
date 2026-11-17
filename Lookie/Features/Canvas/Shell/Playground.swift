@@ -26,7 +26,7 @@ final class Playground {
             guard isAway, !oldValue else { return }
             handFrame = nil
             input.reset()
-            pointer.lift()
+            pointer.liftAll()
             guideVoice.stop()
             for slot in strokeBook.activeSlots { finishStroke(slot: slot) }
         }
@@ -239,7 +239,7 @@ final class Playground {
         clock += dt
         let beatPulse = FrameTiming.beatPulse(beat: audio.beat)
 
-        let hands = HandGain.apply(HandMerge.merge(camera: input.advance(dt: dt, now: now), pointer: pointer.hand(now: now)),
+        let hands = HandGain.apply(HandMerge.merge(camera: input.advance(dt: dt, now: now), pointers: pointer.hands(now: now)),
                                    gain: settings.sensitivity)
 
         var movement: Float = 0
