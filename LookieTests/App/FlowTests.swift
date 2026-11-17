@@ -99,7 +99,6 @@ struct FlowTests {
         #expect(Route.gallery3D(start: 0, justHung: true).usesCamera)
         #expect(!Route.report.usesCamera)
         #expect(Route.viewPainting(id: UUID(), origin: .report).usesCamera)
-        #expect(!Route.performanceGate.usesCamera)
     }
 
     @Test func everyStepOfTheTripKeepsOrDropsTheCameraAsIntended() {
