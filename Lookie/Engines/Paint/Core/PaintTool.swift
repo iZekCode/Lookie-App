@@ -44,11 +44,11 @@ nonisolated enum PaintTool: Int, CaseIterable, Equatable, Sendable {
     func dabs(from a: SIMD2<Float>, to b: SIMD2<Float>, radius: Float, speed: Float) -> [BrushDab] {
         switch self {
         case .ladybug, .bee:
-            return [BrushDab(from: a, to: b, radius: radius, speed: speed, style: .wash)]
+            return [BrushDab(from: a, to: b, radius: radius, speed: speed, style: .oil)]
         case .butterfly:
-            return [BrushDab(from: a, to: b, radius: radius * 1.15, speed: speed, style: .wash)]
+            return [BrushDab(from: a, to: b, radius: radius * 1.15, speed: speed, style: .oil)]
         case .snail:
-            return [BrushDab(from: a, to: b, radius: radius * 1.3, speed: speed, style: .wash)]
+            return [BrushDab(from: a, to: b, radius: radius * 1.3, speed: speed, style: .oil)]
         }
     }
 }

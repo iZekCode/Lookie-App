@@ -54,4 +54,16 @@ struct PourPathTests {
         #expect(point(-1) == point(0))
         #expect(point(2) == point(1))
     }
+
+    @Test func distanceToAPathIsMeasuredToItsNearestSegment() {
+        let path = [SIMD2<Float>(0, 0), SIMD2(1, 0), SIMD2(1, 1)]
+        #expect(abs(PourPath.distance(from: SIMD2(0.5, 0.2), toPathThrough: path) - 0.2) < 0.0001)
+        #expect(abs(PourPath.distance(from: SIMD2(1.3, 0.5), toPathThrough: path) - 0.3) < 0.0001)
+        #expect(abs(PourPath.distance(from: SIMD2(-1, 0), toPathThrough: path) - 1) < 0.0001)
+    }
+
+    @Test func thereIsNoDistanceToAMissingPath() {
+        #expect(PourPath.distance(from: .zero, toPathThrough: []) == .infinity)
+        #expect(PourPath.distance(from: SIMD2(3, 4), toPathThrough: [.zero]) == 5)
+    }
 }
