@@ -72,7 +72,7 @@ final class GalleryRoom {
     private static let shadowSize = SIMD2<Float>(2.4264, 1.8039)
     private static let shadowDrop: Float = 0.09
     private static let shadowGap: Float = 0.0054
-    private static let blankPaper = UIColor(red: 0.95, green: 0.93, blue: 0.88, alpha: 1)
+    private static let blankPaper = UIColor.white
     private static let log = Logger(subsystem: "LittleCrew.Lookie", category: "GalleryRoom")
 
     // The three room files, the shadow picture and the manifest, read away from the main thread; nil when one is missing or cannot be read.
