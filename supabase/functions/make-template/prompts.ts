@@ -20,4 +20,11 @@ colours, light, shadows and texture; put eyes only if the subject's face shows.`
 export const drawFromPhoto = (hint: string | null) =>
   "Make a tracing template of the main subject of this photo." + (hint ? ` Hint from the child: ${hint}.` : "");
 
-export const drawFromIdea = (idea: string) => `Idea: ${idea}`;
+// Only for ideas typed in words (not photos): a made-up picture should look balanced, like a heart or a butterfly seen from the front.
+export const drawFromIdea = (idea: string) =>
+  `Idea: ${idea}\n` +
+  "Draw it as a front view that is as left-right symmetric as possible. " +
+  "Imagine a vertical mirror line at x = 800: every point, stroke and inner line on the left should have a mirrored twin on the right " +
+  "(a point at x = 800 - d has a twin at x = 800 + d with the same y), like a heart, a butterfly, a house seen from the front or a face. " +
+  "Put the middle of the subject on x = 800, put eyes as a mirrored pair, and draw single parts (a nose, a door) right on the line x = 800. " +
+  "If the idea is a side view by nature, like an animal walking, pick the closest symmetric front view instead.";
