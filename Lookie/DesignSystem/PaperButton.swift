@@ -30,7 +30,7 @@ struct PaperButton: View {
         let fontScale = scale * Self.plainShrink
         let scale = fontScale * Theme.grown(growth)
         return ZStack(alignment: .topLeading) {
-            Image("paperButton")
+            Image(decorative: "paperButton")
                 .resizable()
                 .frame(width: 259 * scale, height: 104.5 * scale)
                 .shadow(color: .black.opacity(0.25), radius: 4 * scale, x: 5 * scale, y: 5 * scale)
@@ -51,7 +51,7 @@ struct PaperButton: View {
         let fontScale = scale
         let scale = fontScale * Theme.grown(growth)
         return ZStack(alignment: .topLeading) {
-            Image("paperButtonWide")
+            Image(decorative: "paperButtonWide")
                 .resizable()
                 .frame(width: 451 * scale, height: 105 * scale)
                 .shadow(color: .black.opacity(0.25), radius: 4 * scale, x: 5 * scale, y: 5 * scale)

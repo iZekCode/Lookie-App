@@ -25,7 +25,7 @@ struct SignButton: View {
         let scale = width / 370.877
         let height = width * Self.signRatio
         Button(action: action) {
-            Image("primaryButton")
+            Image(decorative: "primaryButton")
                 .resizable()
                 .aspectRatio(1, contentMode: .fit)
                 .frame(width: width, height: width)

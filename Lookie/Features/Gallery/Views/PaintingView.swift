@@ -75,11 +75,13 @@ struct PaintingView: View {
                 switch stage.page.picture {
                 case .loading, .shown:
                     ProgressView().controlSize(.large)
+                        .accessibilityLabel("Memuat")
                 case .missing:
                     VStack(spacing: 24) {
                         Image(systemName: "photo")
                             .scaledFont(size: 90)
                             .foregroundStyle(Theme.ink.opacity(0.35))
+                            .accessibilityHidden(true)
                         Text("Lukisan ini belum bisa dibuka")
                             .scaledFont(size: 34, weight: .black, design: .rounded)
                             .foregroundStyle(Theme.ink)

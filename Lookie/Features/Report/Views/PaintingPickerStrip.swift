@@ -21,11 +21,14 @@ struct PaintingPickerStrip: View {
             ScrollViewReader { proxy in
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 24 * scale) {
-                        ForEach(paintings) { painting in
+                        ForEach(Array(paintings.enumerated()), id: \.element.id) { index, painting in
                             Button { tap(painting) } label: {
                                 Thumbnail(painting: painting, stage: stage, chosen: painting.id == stage.selectedPaintingID)
                             }
                             .buttonStyle(.tapSound)
+                            .accessibilityLabel(Text("Lukisan \(index + 1)"))
+                            .accessibilityHint(painting.id == stage.selectedPaintingID ? "Ketuk dua kali untuk membuka lukisan" : "Ketuk dua kali untuk memilih")
+                            .accessibilityAddTraits(painting.id == stage.selectedPaintingID ? .isSelected : [])
                             .id(painting.id)
                         }
                     }
@@ -71,7 +74,7 @@ struct PaintingPickerStrip: View {
             let target = min(max(current + step, 0), list.count - 1)
             stage.selectPainting(list[target].id)
         } label: {
-            Image(image).resizable().scaledToFit().frame(width: 56 * scale, height: 56 * scale)
+            Image(decorative: image).resizable().scaledToFit().frame(width: 56 * scale, height: 56 * scale)
                 .scaleEffect(x: step > 0 ? -1 : 1)
                 .frame(width: 80 * scale, height: 80 * scale, alignment: step < 0 ? .leading : .trailing)
                 .padding(step < 0 ? .leading : .trailing, -3 * scale)

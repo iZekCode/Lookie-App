@@ -43,6 +43,7 @@ struct MakerChoiceCard<Icon: View, Footer: View>: View {
                 .font(Theme.signFont(size: 36 * scale))
                 .foregroundStyle(Self.titleInk)
                 .boldened(Self.titleInk, by: 1.2 * scale)
+                .accessibilityAddTraits(.isHeader)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .frame(height: 48 * scale)
@@ -61,6 +62,7 @@ struct MakerChoiceCard<Icon: View, Footer: View>: View {
 
     private var iconTile: some View {
         icon
+            .accessibilityHidden(true)
             .frame(width: 70 * scale, height: 70 * scale)
             .frame(width: 120 * scale, height: 120 * scale)
             .background(Self.iconTile, in: RoundedRectangle(cornerRadius: 31 * scale, style: .continuous))
@@ -85,7 +87,7 @@ extension MakerChoiceCard where Footer == GlassButton {
 #Preview(traits: .landscapeLeft) {
     HStack(spacing: 140) {
         MakerChoiceCard(title: "Dari gambar", detail: "Ambil foto atau pilih gambar\ndari galeri perangkatmu.", button: "Pilih gambar", scale: 1, action: {}) {
-            Image("iconCamera").resizable()
+            Image(decorative: "iconCamera").resizable()
         }
         MakerChoiceCard(title: "Dari tulisan", detail: "Tulis apa yang\nmau kamu gambar.", button: "Mulai menulis", scale: 1, action: {}) {
             Image(systemName: "text.bubble").resizable().scaledToFit().foregroundStyle(.white)

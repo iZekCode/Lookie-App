@@ -27,12 +27,15 @@ struct PlayTimeCard: View {
                     .foregroundStyle(.black)
                 }
                 .frame(maxWidth: .infinity, minHeight: 270 * scale, alignment: .topLeading)
-                Image("reportController").resizable().scaledToFit()
+                Image(decorative: "reportController").resizable().scaledToFit()
                     .frame(width: 112 * scale, height: 112 * scale)
                     .padding(.trailing, 20 * scale)
             }
         }
         .frame(minHeight: 310 * scale)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Durasi bermain")
+        .accessibilityValue(minutes == "—" ? "Belum ada" : "\(minutes) menit")
     }
 
     // Under a minute still shows 1, so a short picture never reads as nothing.

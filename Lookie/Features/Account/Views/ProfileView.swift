@@ -15,6 +15,7 @@ struct ProfileView: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @FocusState private var nameFocused: Bool
+    @AccessibilityFocusState private var statusFocused: Bool
     @State private var name = ""
     @State private var nonce = ""
     @State private var message: LocalizedStringKey?
@@ -54,7 +55,7 @@ struct ProfileView: View {
 
     private func content(scale: CGFloat) -> some View {
         ZStack(alignment: .topLeading) {
-            Image("boardWood")
+            Image(decorative: "boardWood")
                 .resizable()
                 .frame(width: 1056.8 * scale, height: 699.4 * scale)
                 .shadow(color: .black.opacity(0.35), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
@@ -74,6 +75,8 @@ struct ProfileView: View {
                     .multilineTextAlignment(.center)
                     .frame(width: 720 * scale)
                     .offset(x: 420.5 * scale, y: 840 * scale)
+                    .accessibilityFocused($statusFocused)
+                    .onAppear { statusFocused = true }
             }
 
             TitleSign(title: "Profil", scale: scale)
@@ -121,6 +124,7 @@ struct ProfileView: View {
         }
         .buttonStyle(.tapSound)
         .disabled(auth.isBusy)
+        .accessibilityHint("Menghapus akun dan semua lukisan. Ini tidak bisa dibatalkan.")
         .offset(x: 650.5 * scale, y: 755 * scale)
     }
 
@@ -129,7 +133,7 @@ struct ProfileView: View {
     private func row<Content: View>(_ index: Int, symbol: String, scale: CGFloat, @ViewBuilder content: () -> Content) -> some View {
         let top = Self.stripTop + CGFloat(index) * (Self.stripHeight + Self.stripGap)
         return ZStack(alignment: .leading) {
-            Image("boardRow").resizable().frame(width: 888 * scale, height: Self.stripHeight * scale)
+            Image(decorative: "boardRow").resizable().frame(width: 888 * scale, height: Self.stripHeight * scale)
             HStack(spacing: 36 * scale) {
                 Image(systemName: symbol)
                     .scaledFont(size: 38 * scale, weight: .regular)

@@ -38,6 +38,7 @@ struct TemplateChooseView: View {
                 badge(size: size, scale: scale)
                 GlassButton(title: "Mulai melukis", width: 280 * scale,
                             height: Self.startHeight * scale) { onStart(quest) }
+                    .accessibilityHint(Text("Tantangan hari ini: \(quest.title)"))
                     .position(startButton(size: size, scale: scale))
                 gridTitle(size: size, scale: scale)
             }
@@ -80,7 +81,7 @@ struct TemplateChooseView: View {
 
     private func badge(size: CGSize, scale: CGFloat) -> some View {
         let hero = pixels("hero", size: size)
-        return Image("questBadge")
+        return Image(decorative: "questBadge")
             .resizable()
             .scaledToFit()
             .frame(width: 120 * scale)
@@ -152,6 +153,17 @@ struct TemplateChooseView: View {
             }
         }
         .allowsHitTesting(false)
+        .accessibilityElement(children: .contain)
+        .accessibilityScrollAction { edge in
+            let step = size.height * 0.6
+            switch edge {
+            case .bottom: stage.dragged(by: step)
+            case .top: stage.dragged(by: -step)
+            default: return
+            }
+            stage.released(velocity: 0)
+            refreshPictures()
+        }
     }
 
     private func label(of cell: TemplateWallLayout.Cell) -> LocalizedStringKey {

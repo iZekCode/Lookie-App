@@ -21,6 +21,7 @@ struct GlassTextField: View {
             .padding(28 * scale)
             .frame(maxWidth: .infinity, alignment: .topLeading)
             .glassPanel(cornerRadius: 28 * scale)
+            .accessibilityLabel(prompt)
     }
 }
 

@@ -32,14 +32,14 @@ struct WoodSliceButton: View {
     @ViewBuilder private var slice: some View {
         if let symbol {
             ZStack {
-                Image("woodSlice").resizable()
+                Image(decorative: "woodSlice").resizable()
                 Image(systemName: symbol)
                     .scaledFont(size: 36 * scale, weight: .bold)
                     .foregroundStyle(Self.ink)
                     .contentTransition(.symbolEffect(.replace))
             }
         } else {
-            Image("woodSettings").resizable()
+            Image(decorative: "woodSettings").resizable()
         }
     }
 }

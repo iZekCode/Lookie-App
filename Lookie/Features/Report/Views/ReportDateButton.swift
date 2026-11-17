@@ -16,12 +16,12 @@ struct ReportDateButton: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 20 * scale) {
-                Image("reportCalendar").resizable().scaledToFit().frame(width: 40 * scale, height: 36 * scale)
+                Image(decorative: "reportCalendar").resizable().scaledToFit().frame(width: 40 * scale, height: 36 * scale)
                 Text(title)
                     .font(ReportFont.make(22 * scale))
                     .foregroundStyle(ReportPalette.green)
-                    .lineLimit(1)
-                Image("reportChevronDown").resizable().scaledToFit().frame(width: 25 * scale, height: 15 * scale)
+                    .wrapsAtLargeText()
+                Image(decorative: "reportChevronDown").resizable().scaledToFit().frame(width: 25 * scale, height: 15 * scale)
             }
             .padding(.leading, 28 * scale)
             .padding(.trailing, 23 * scale)
@@ -33,5 +33,6 @@ struct ReportDateButton: View {
             .overlay(RoundedRectangle(cornerRadius: 10 * scale, style: .continuous).stroke(ReportPalette.green, lineWidth: 1))
         }
         .buttonStyle(.tapSound)
+        .accessibilityHint("Membuka pilihan tanggal")
     }
 }

@@ -19,7 +19,7 @@ struct PDFStatBox: View {
         PDFBox(stretches: true) {
             HStack(spacing: 6) {
                 if let icon {
-                    Image(icon).resizable().scaledToFit().frame(width: 18, height: 18)
+                    Image(decorative: icon).resizable().scaledToFit().frame(width: 18, height: 18)
                 }
                 Text(title)
                     .font(ReportFont.make(14))

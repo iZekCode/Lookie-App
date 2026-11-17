@@ -15,7 +15,7 @@ struct DwellRing: ViewModifier {
     func body(content: Content) -> some View {
         content
             .overlay(alignment: alignment) {
-                if progress > 0 { HoldRing(progress: progress, tint: .black).padding(.horizontal, 22) }
+                if progress > 0 { HoldRing(progress: progress, tint: .black).padding(.horizontal, 22).accessibilityHidden(true) }
             }
             .scaleEffect(1 + 0.08 * progress)
     }

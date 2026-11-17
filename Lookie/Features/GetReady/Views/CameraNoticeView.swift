@@ -19,10 +19,12 @@ struct CameraNoticeView: View {
             Image(systemName: mode.symbol)
                 .scaledFont(size: 96 * scale, weight: .bold)
                 .foregroundStyle(.black)
+                .accessibilityHidden(true)
             Text(LocalizedStringKey(mode.title))
                 .font(Theme.signFont(size: Theme.FontSize.title * scale))
                 .foregroundStyle(.black)
                 .boldened(.black, by: 1.2 * scale)
+                .accessibilityAddTraits(.isHeader)
             if !mode.message.isEmpty {
                 Text(LocalizedStringKey(mode.message))
                     .font(Theme.signFont(size: Theme.FontSize.body * scale))
@@ -40,6 +42,8 @@ struct CameraNoticeView: View {
         .padding(48 * scale)
         .glassPanel(cornerRadius: 52 * scale)
         .padding(28 * scale)
+        .accessibilityElement(children: .contain)
+        .onAppear { AccessibilityNotification.ScreenChanged(nil).post() }
     }
 }
 

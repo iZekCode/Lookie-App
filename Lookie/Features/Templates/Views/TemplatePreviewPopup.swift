@@ -27,15 +27,20 @@ struct TemplatePreviewPopup: View {
                 Color.clear
                     .contentShape(Rectangle())
                     .onTapGesture(perform: onClose)
+                    .accessibilityHidden(true)
                 GlassIconButton(symbol: "xmark", label: "Tutup", action: onClose)
                     .position(x: rect.maxX, y: rect.minY)
                 GlassButton(title: "Mulai melukis", width: 280 * scale, action: onStart)
+                    .accessibilityHint(Text(verbatim: design.title))
                     .position(x: rect.midX, y: rect.maxY + 130 * scale)
             }
             .frame(width: size.width, height: size.height, alignment: .topLeading)
         }
         .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape, onClose)
         .onAppear {
+            AccessibilityNotification.ScreenChanged(nil).post()
             stage.dim(0.55)
             stage.showPopup(WallFrame(id: "popup", center: [0, stage.eyeHeight + 0.2], scale: Self.frameScale, shape: .landscape),
                             depth: Self.depth)
