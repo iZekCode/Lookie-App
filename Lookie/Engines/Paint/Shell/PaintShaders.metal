@@ -63,11 +63,8 @@ kernel void paintStep(texture2d<float, access::sample> paintIn [[texture(0)]],
                       constant PaintStamp *stamps [[buffer(1)]],
                       uint2 gid [[thread_position_in_grid]]) {
     if (gid.x >= uint(P.size.x) || gid.y >= uint(P.size.y)) return;
-    if (P.size.w > 0.5) {
-        paintOut.write(float4(1, 1, 1, 0), gid);
-        flowOut.write(float4(0), gid);
-        return;
-    }
+    // A cleared canvas starts this frame bare, and this frame's dabs are still laid on it.
+    const bool fresh = P.size.w > 0.5;
     constexpr sampler lin(coord::pixel, filter::linear, address::clamp_to_edge);
     const float dt = P.frame.w;
     const float2 pos = float2(gid) + 0.5;
@@ -122,6 +119,14 @@ kernel void paintStep(texture2d<float, access::sample> paintIn [[texture(0)]],
     // Runny paint stays runny a little longer, so it has time to bleed out past the brush's edge.
     wet *= exp(-P.tune.x * dt * (wet > 1.2 ? 0.45 : 1.0));
     if (wet < 0.02) { wet = 0; velocity = float2(0); }
+
+    if (fresh) {
+        color = float3(1);
+        thickness = 0.0;
+        wet = 0.0;
+        relief = 0.0;
+        velocity = float2(0);
+    }
 
     const float2 world = float2(P.frame.x + pos.x * P.frame.z, P.frame.y - pos.y * P.frame.z);
     const int count = int(P.size.z);

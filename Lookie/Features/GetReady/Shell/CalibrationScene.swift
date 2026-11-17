@@ -18,8 +18,8 @@ final class CalibrationScene {
     private struct Stream {
         var origin: SIMD2<Float>
         var painted: Float
-        // While an older stream beside it is being wiped off, this one is laid down again every frame so the wiping does not eat it.
-        var refresh: Float = 0
+        // Lay the whole stream down again this frame (after the layer was cleared).
+        var relay = false
     }
 
     // A stream that is being wiped off, from the animal's end to the bucket's end.
@@ -33,8 +33,7 @@ final class CalibrationScene {
     // How long a new stream takes to run from the animal into the bucket.
     private static let growSeconds: Float = 0.35
     // The animal can drift this far (in picture heights) before its stream moves with it.
-    private static let followDistance: Float = 0.05
-    private static let followWipeSeconds: Float = 0.2
+    private static let followDistance: Float = 0.02
     private static let tidyEvery: Float = 0.5
     private static let streamRadius: Float = 0.0213
     // Each stamp is a short straight stroke between two points of the path. The paint layer takes at most 256 stamps a frame and silently drops the rest, so the strokes are long (about two radii) to keep two streams being laid again and the wiping well under that.
@@ -90,6 +89,7 @@ final class CalibrationScene {
         let mouth = bucketBase - SIMD2(0, Self.bucketRimHeight)
         let surface = SIMD2(mouth.x, bucketBase.y - (Self.liquidBase + fill.level * Self.liquidTop) * Self.bucketScale * 0.94)
         var anyPouring = false
+        followAnimals(critters, step: step, aspect: aspect)
         wipeGhosts(mouth: mouth, surface: surface, aspect: aspect, dt: dt)
         // Wiping leaves faint specks, so once the old streams are gone (or every half second while the animals keep moving) the layer is cleared and the streams that are left are laid down again.
         if needsTidy {
@@ -97,7 +97,7 @@ final class CalibrationScene {
             if ghosts.isEmpty || tidyClock > Self.tidyEvery {
                 paintLayer?.clear()
                 ghosts.removeAll()
-                for i in streams.indices { streams[i]?.refresh = 0.05 }
+                for i in streams.indices { streams[i]?.relay = true }
                 needsTidy = false
                 tidyClock = 0
             }
@@ -199,7 +199,27 @@ final class CalibrationScene {
         hasPaint = false
     }
 
-    // One stream of wet paint per pouring animal, from the animal over the bucket's mouth and onto the liquid. It grows out of the animal, stays put while the animal hardly moves, moves with it when it drifts away (the old stream is wiped off quickly) and is wiped off slowly when the fist opens.
+    // When a pouring animal drifts away from where its stream starts, the layer is cleared and every stream is laid down again
+    // whole, from where its animal is now, in this same frame: there is only ever one stream per animal, however much the hand moves.
+    private func followAnimals(_ critters: [CalibrationCritter], step: CalibrationStep, aspect: Float) {
+        guard let paintLayer else { return }
+        var moved = false
+        for i in streams.indices where i < critters.count && step == .filling && critters[i].isPouring {
+            guard let stream = streams[i] else { continue }
+            if simd_length((critters[i].position - stream.origin) * SIMD2(aspect, 1)) > Self.followDistance {
+                streams[i] = Stream(origin: critters[i].position, painted: 1)
+                moved = true
+            }
+        }
+        guard moved else { return }
+        paintLayer.clear()
+        ghosts.removeAll()
+        needsTidy = false
+        tidyClock = 0
+        for i in streams.indices { streams[i]?.relay = true }
+    }
+
+    // One stream of wet paint per pouring animal, from the animal over the bucket's mouth and onto the liquid. It grows out of the animal, stays put while the animal hardly moves, follows it when it drifts away (see `followAnimals`) and is wiped off slowly when the fist opens.
     private func flowPaint(from index: Int, critter: CalibrationCritter, pouring: Bool, mouth: SIMD2<Float>, surface: SIMD2<Float>,
                            aspect: Float, dt: Float) {
         guard pouring else {
@@ -211,18 +231,9 @@ final class CalibrationScene {
         }
         guard let paintLayer else { return }
         var stream = streams[index] ?? Stream(origin: critter.position, painted: 0)
-        var instant = false
-        let drift = simd_length((critter.position - stream.origin) * SIMD2(aspect, 1))
-        if streams[index] != nil && drift > Self.followDistance {
-            ghosts.append(Ghost(origin: stream.origin, extent: stream.painted, seconds: Self.followWipeSeconds))
-            if ghosts.count > 8 { ghosts.removeFirst() }
-            needsTidy = true
-            stream = Stream(origin: critter.position, painted: 0, refresh: Self.followWipeSeconds + 0.1)
-            instant = true
-        }
-        let before = stream.refresh > 0 ? 0 : stream.painted
-        stream.refresh = max(stream.refresh - dt, 0)
-        stream.painted = instant ? 1 : min(stream.painted + dt / Self.growSeconds, 1)
+        let before = stream.relay ? 0 : stream.painted
+        stream.relay = false
+        stream.painted = min(stream.painted + dt / Self.growSeconds, 1)
         let length = streamLength(origin: stream.origin, mouth: mouth, surface: surface, aspect: aspect)
         let steps = max(Int(((stream.painted - before) * length / Self.stampSpacing).rounded(.up)), 1)
         var previous = streamPoint(stream.origin, t: before, mouth: mouth, surface: surface, aspect: aspect)
