@@ -86,6 +86,8 @@ final class PaintLayer {
     private var nextUndoID = 0
     private let surface: SCNNode
     private var material: SCNMaterial?
+    // The lit paint surface, for showing this paint on another shape (the calibration bucket's liquid).
+    var surfaceMaterial: SCNMaterial? { material }
     var emission: CGFloat = PaintLayer.emission {
         didSet { material?.emission.intensity = emission }
     }

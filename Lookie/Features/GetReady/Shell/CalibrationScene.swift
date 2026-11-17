@@ -69,8 +69,13 @@ final class CalibrationScene {
     private var streams: [Stream?] = []
     private var ghosts: [Ghost] = []
     private var paintLayer: PaintLayer?
+    // The paint in the bucket: a small canvas of the same oil paint, which each pouring animal stirs its colour into.
+    private var bucketPaint: PaintLayer?
+    private var stirClock: Float = 0
+    private var stirPoints: [SIMD2<Float>?] = []
     private var paintAspect: Float = 0
     private var stampCount: Float = 0
+    private var hasStirred = false
     private var hasPaint = false
     private var needsTidy = false
     private var tidyClock: Float = 0
@@ -90,6 +95,7 @@ final class CalibrationScene {
         let surface = SIMD2(mouth.x, bucketBase.y - (Self.liquidBase + fill.level * Self.liquidTop) * Self.bucketScale * 0.94)
         var anyPouring = false
         followAnimals(critters, step: step, aspect: aspect)
+        stirClock += dt
         wipeGhosts(mouth: mouth, surface: surface, aspect: aspect, dt: dt)
         // Wiping leaves faint specks, so once the old streams are gone (or every half second while the animals keep moving) the layer is cleared and the streams that are left are laid down again.
         if needsTidy {
@@ -108,7 +114,9 @@ final class CalibrationScene {
             anyPouring = anyPouring || pouring
             animal.update(dt: dt, target: SIMD3(spot.x, spot.y, Self.animalDepth), visible: step.showsAnimals, painting: pouring, beatPulse: 0)
             flowPaint(from: i, critter: critters[i], pouring: pouring, mouth: mouth, surface: surface, aspect: aspect, dt: dt)
+            stir(from: i, critter: critters[i], pouring: pouring, fill: fill, dt: dt)
         }
+        bucketPaint?.update(dt: dt)
         if hasPaint && !anyPouring && ghosts.isEmpty {
             paintLayer?.clear()
             hasPaint = false
@@ -161,6 +169,60 @@ final class CalibrationScene {
         liquidMaterial.emission.intensity = 0.5
     }
 
+    // MARK: Paint in the bucket
+
+    private static let bucketPaintResolution = 512
+    private static let stirRadius: Float = 0.07
+    private static let stirTurnsPerSecond: Float = 0.45
+
+    // The bucket's paint is laid on a small square canvas of oil paint, and its lit surface covers the liquid (top and sides).
+    private func prepareBucketPaint() {
+        releaseBucketPaint()
+        let layer = PaintLayer(center: .zero, size: SIMD2(1, 1), z: 0, pixelsAcross: Self.bucketPaintResolution)
+        guard layer.isAvailable, let surface = layer.surfaceMaterial else { return }
+        surface.shaderModifiers = [.geometry: Toybox.wobbleShader]
+        Toybox.setWobble(surface, 0.004)
+        surface.setValue(NSNumber(value: 4), forKey: "wobbleSpeed")
+        liquid.materials = [surface, surface, surface]
+        bucketPaint = layer
+    }
+
+    private func releaseBucketPaint() {
+        bucketPaint = nil
+        stirPoints = []
+        hasStirred = false
+        liquid.materials = [liquidMaterial]
+    }
+
+    // While an animal pours, its colour is stirred into the bucket in a slow swirl, so the paint there shows each colour and the
+    // same oil texture as the stream. The first colour in covers the whole surface, so no bare canvas ever shows.
+    private func stir(from index: Int, critter: CalibrationCritter, pouring: Bool, fill: PaintBucketFill, dt: Float) {
+        guard let bucketPaint else { return }
+        if stirPoints.count != streams.count { stirPoints = Array(repeating: nil, count: streams.count) }
+        if fill.level <= 0.001 && hasStirred {
+            bucketPaint.clear()
+            hasStirred = false
+        }
+        guard pouring else {
+            stirPoints[index] = nil
+            return
+        }
+        let color = Paint.pigment(critter.kind.colorIndex)
+        if !hasStirred {
+            var coat = BrushStyle.oil
+            coat.amount = 1
+            bucketPaint.stamp(from: .zero, to: .zero, radius: 0.9, color: color, speed: 0.3, seed: 1, style: coat)
+            hasStirred = true
+        }
+        let turn = stirClock * Self.stirTurnsPerSecond * 2 * .pi + Float(index) * .pi
+        let reach = 0.12 + 0.28 * (0.5 + 0.5 * sin(stirClock * 0.7 + Float(index) * 2.1))
+        let point = SIMD2(cos(turn), sin(turn)) * reach
+        let from = stirPoints[index] ?? point
+        bucketPaint.stamp(from: from, to: point, radius: Self.stirRadius, color: color, speed: 0.5,
+                          seed: stirClock * 3.1 + Float(index) * 7.7, style: .oil, drag: point - from)
+        stirPoints[index] = point
+    }
+
     // The paint layer is the canvas's own (same shader and oil paint), laid over the picture just behind the animals. It holds hundreds of megabytes of textures, so it only exists while the bucket is being filled.
     private func updatePaintLayer(step: CalibrationStep, aspect: Float) {
         let needed = step == .filling || step == .releasing || hasPaint
@@ -168,6 +230,7 @@ final class CalibrationScene {
             if paintLayer != nil {
                 paintLayer?.node.removeFromParentNode()
                 paintLayer = nil
+                releaseBucketPaint()
                 hasPaint = false
             }
             paintAspect = 0
@@ -178,6 +241,7 @@ final class CalibrationScene {
         let layer = PaintLayer(center: .zero, size: SIMD2(aspect, 1), z: -0.1, pixelsAcross: Self.paintResolution)
         scene.rootNode.addChildNode(layer.node)
         paintLayer = layer.isAvailable ? layer : nil
+        prepareBucketPaint()
         paintAspect = aspect
         hasPaint = false
     }
