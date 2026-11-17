@@ -9,7 +9,7 @@ import SwiftUI
 import PhotosUI
 import UIKit
 
-// The "Buat Sendiri" step of the picker: pick a photo, take one, or say what to draw; the new picture comes back in a frame on the wall, ready to paint. Sizes follow the 1561-point wide screen.
+// The "Buat Sendiri" step of the picker: pick a photo or take one (one card), or write what to draw (the other card); the new picture comes back in a frame on the wall, ready to paint. Sizes follow the 1561-point wide screen.
 struct TemplateMakerView: View {
     enum Stage: Equatable {
         case source
@@ -27,21 +27,23 @@ struct TemplateMakerView: View {
     let library: TemplateLibrary
     let onStart: (TemplateDesign) -> Void
 
-    @State private var stage: Stage
+    @Binding var stage: Stage
     @State private var photo: CGImage?
     @State private var words = ""
     @State private var pickerItem: PhotosPickerItem?
     @State private var showsCamera = false
+    @State private var showsChoice = false
+    @State private var showsLibrary = false
     @State private var job: Task<Void, Never>?
 
     init(wall: WallStage, scale: CGFloat, generator: any TemplateGenerator, library: TemplateLibrary,
-         onStart: @escaping (TemplateDesign) -> Void, stage: Stage = .source) {
+         onStart: @escaping (TemplateDesign) -> Void, stage: Binding<Stage>) {
         self.wall = wall
         self.scale = scale
         self.generator = generator
         self.library = library
         self.onStart = onStart
-        _stage = State(initialValue: stage)
+        _stage = stage
     }
 
     var body: some View {
@@ -60,6 +62,7 @@ struct TemplateMakerView: View {
             .frame(width: proxy.size.width, height: proxy.size.height, alignment: .topLeading)
         }
         .animation(.easeInOut(duration: 0.25), value: stage)
+        .photosPicker(isPresented: $showsLibrary, selection: $pickerItem, matching: .images)
         .fullScreenCover(isPresented: $showsCamera) {
             TemplateMakerCamera { image in
                 showsCamera = false
@@ -75,20 +78,24 @@ struct TemplateMakerView: View {
             }
         }
         .onAppear(perform: hangFrames)
-        .onChange(of: stage) { _, _ in hangFrames() }
+        .onChange(of: stage) { _, now in
+            if now == .source {
+                photo = nil
+                job?.cancel()
+            }
+            hangFrames()
+        }
         .onDisappear { job?.cancel() }
     }
 
     // Hangs the frames this step needs and puts its picture on the paper.
     private func hangFrames() {
         switch stage {
-        case .source:
-            wall.show(TemplateMakerLayout.sources)
+        case .source, .idea:
+            wall.show([])
         case .photo:
             wall.show([TemplateMakerLayout.beside])
             if let photo { wall.setPaper(id: "big", image: SketchTexture.photoCard(photo)) }
-        case .idea:
-            wall.show([])
         case .working, .limit, .failed:
             wall.show([TemplateMakerLayout.centered])
         case .done(let template):
@@ -127,75 +134,42 @@ struct TemplateMakerView: View {
 
     // MARK: Choose where the picture comes from
 
+    // Two glass cards, as in Figma (a 1338-point wide frame): a picture, from the camera or the gallery, or some words.
     private func sources(_ size: CGSize) -> some View {
-        ZStack(alignment: .topLeading) {
-            PhotosPicker(selection: $pickerItem, matching: .images) {
-                sourceLabel("photo", symbol: "photo.on.rectangle.angled", title: "Foto", size: size)
+        let unit = scale * 1561 / 1338
+        return HStack(spacing: 120 * unit) {
+            MakerChoiceCard(title: "Dari gambar", detail: "Ambil foto atau pilih gambar\ndari galeri perangkatmu.",
+                            button: "Pilih gambar", scale: unit, action: { showsChoice = true }) {
+                Image(decorative: "iconCamera").resizable()
+            } decorate: { button in
+                button.confirmationDialog("Pilih gambar", isPresented: $showsChoice, titleVisibility: .visible) {
+                    if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                        Button("Kamera") { showsCamera = true }
+                    }
+                    Button("Galeri") { showsLibrary = true }
+                }
             }
-            .buttonStyle(.tapSound)
-            .accessibilityLabel("Foto")
-            .position(center("photo", size))
-            Button { showsCamera = true } label: { sourceLabel("camera", symbol: "camera.fill", title: "Kamera", size: size) }
-                .buttonStyle(.tapSound)
-                .disabled(!UIImagePickerController.isSourceTypeAvailable(.camera))
-                .opacity(UIImagePickerController.isSourceTypeAvailable(.camera) ? 1 : 0.5)
-                .accessibilityLabel("Kamera")
-                .position(center("camera", size))
-            Button { stage = .idea } label: { sourceLabel("idea", symbol: "text.bubble.fill", title: "Cerita", size: size) }
-                .buttonStyle(.tapSound)
-                .accessibilityLabel("Cerita")
-                .position(center("idea", size))
+            MakerChoiceCard(title: "Dari tulisan", detail: "Tulis apa yang\nmau kamu gambar.",
+                            button: "Mulai menulis", scale: unit, action: { stage = .idea }) {
+                Image(systemName: "text.bubble").resizable().scaledToFit().foregroundStyle(.white)
+            }
         }
-    }
-
-    private func center(_ id: String, _ size: CGSize) -> CGPoint {
-        let rect = pixels(id, size)
-        return CGPoint(x: rect.midX, y: rect.midY)
-    }
-
-    private func sourceLabel(_ id: String, symbol: String, title: LocalizedStringKey, size: CGSize) -> some View {
-        let rect = pixels(id, size)
-        return VStack(spacing: rect.width * 0.1) {
-            Image(systemName: symbol)
-                .font(.system(size: rect.width * 0.42, weight: .bold))
-                .foregroundStyle(.black)
-                .accessibilityHidden(true)
-            black(title, size: Theme.FontSize.title * scale)
-        }
-        .frame(width: rect.width, height: rect.height)
-        .contentShape(Rectangle())
+        .position(x: size.width / 2, y: size.height / 2)
     }
 
     // MARK: Photo or idea
 
     private func photoStep(_ size: CGSize) -> some View {
-        VStack(alignment: .leading, spacing: 28 * scale) {
-            black("Ini gambar apa?", size: Theme.FontSize.title * scale)
-            GlassTextField(prompt: "Boleh dikosongkan", text: $words, scale: scale)
-            HStack(spacing: 24 * scale) {
-                GlassButton(title: "Ganti", width: 280 * scale) { photo = nil; stage = .source }
-                GlassButton(title: "Buat", width: 280 * scale) { make() }
-            }
-        }
-        .padding(40 * scale)
-        .frame(width: 640 * scale)
-        .glassPanel(cornerRadius: 48 * scale)
-        .position(x: size.width * 0.78, y: size.height * 0.46)
+        MakerPromptPanel(title: "Ini gambar apa?", prompt: "Boleh dikosongkan", text: $words, scale: scale * 1561 / 1338,
+                         buttonTitle: "Buat", action: { make() })
+            .position(x: size.width * 984 / 1338, y: size.height / 2)
     }
 
     private func ideaStep(_ size: CGSize) -> some View {
         let empty = words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        return VStack(spacing: 36 * scale) {
-            black("Mau gambar apa?", size: Theme.FontSize.display * scale)
-            GlassTextField(prompt: "Kucing tidur, roket, rumah…", text: $words, scale: scale)
-            GlassButton(title: "Buat gambar", width: 280 * scale) { make() }
-                .disabled(empty)
-                .opacity(empty ? 0.5 : 1)
-        }
-        .padding(48 * scale)
-        .frame(width: 1000 * scale)
-        .glassPanel(cornerRadius: 52 * scale)
-        .position(x: size.width / 2, y: size.height * 0.48)
+        return MakerPromptPanel(title: "Mau gambar apa?", prompt: "Kucing tidur, roket, rumah…", text: $words, scale: scale * 1561 / 1338,
+                                buttonTitle: "Buat gambar", action: { make() }, width: 960, isEnabled: !empty)
+            .position(x: size.width / 2, y: size.height / 2)
     }
 
     // MARK: Waiting and the answer
@@ -310,7 +284,7 @@ struct TemplateMakerView: View {
 #Preview(traits: .landscapeLeft) {
     WallBackground(clock: RoomClock(), loader: AppServices.shared.galleryRoom) { wall in
         TemplateMakerView(wall: wall, scale: 1, generator: PreviewGenerator(),
-                          library: TemplateLibrary(repository: LocalTemplateStore()), onStart: { _ in })
+                          library: TemplateLibrary(repository: LocalTemplateStore()), onStart: { _ in }, stage: .constant(.source))
     }
 }
 

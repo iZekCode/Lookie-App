@@ -21,6 +21,7 @@ struct TemplatePickerView: View {
     let loader: GalleryRoomLoader
 
     @State private var step: Step = .mode
+    @State private var makerStage: TemplateMakerView.Stage = .source
     @State private var preview: TemplateDesign?
     @State private var askToSignIn = false
 
@@ -64,7 +65,7 @@ struct TemplatePickerView: View {
             case .choose:
                 TemplateChooseView(stage: stage, designs: library.made + menu.designs, quest: quest, onStart: { pick(.template(id: $0.id)) }, onPreview: { preview = $0 }, onCreate: create)
             case .create:
-                TemplateMakerView(wall: stage, scale: scale, generator: generator, library: library, onStart: { pick(.template(id: $0.id)) })
+                TemplateMakerView(wall: stage, scale: scale, generator: generator, library: library, onStart: { pick(.template(id: $0.id)) }, stage: $makerStage)
             }
             PageTitle(title: title, scale: scale)
                 .padding(.top, 24 * scale)
@@ -84,7 +85,8 @@ struct TemplatePickerView: View {
         switch step {
         case .mode: router.home()
         case .choose: step = .mode
-        case .create: step = .choose
+        case .create:
+            if makerStage == .source { step = .choose } else { makerStage = .source }
         }
     }
 
