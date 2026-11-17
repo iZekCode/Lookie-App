@@ -28,6 +28,8 @@ struct MakerChoiceCard<Icon: View, Footer: View>: View {
         self.decorate = decorate
     }
 
+    @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
+
     static var width: CGFloat { 403 }
     static var height: CGFloat { 550.692 }
 
@@ -44,21 +46,27 @@ struct MakerChoiceCard<Icon: View, Footer: View>: View {
                 .foregroundStyle(Self.titleInk)
                 .boldened(Self.titleInk, by: 1.2 * scale)
                 .accessibilityAddTraits(.isHeader)
-                .lineLimit(1)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
                 .minimumScaleFactor(0.6)
-                .frame(height: 48 * scale)
+                .frame(minHeight: 48 * scale)
             Text(detail)
                 .font(Theme.signFont(size: 21 * scale))
                 .foregroundStyle(Self.detailInk)
                 .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.6)
-                .frame(width: 360 * scale, height: 56 * scale)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 56 * scale)
+                .padding(.horizontal, 20 * scale)
             decorate(GlassButton(title: button, width: 240 * scale, height: 60 * scale, action: action))
         }
-        .frame(width: Self.width * scale, height: Self.height * scale)
+        .padding(.vertical, 20 * scale)
+        .frame(width: cardWidth * scale)
+        .frame(minHeight: Self.height * scale)
         .background(card)
     }
+
+    // The card grows wider with Larger Text so the bigger glass button and words fit inside it.
+    private var cardWidth: CGFloat { max(Self.width, 240 * Theme.grown(growth) + 90) }
 
     private var iconTile: some View {
         icon

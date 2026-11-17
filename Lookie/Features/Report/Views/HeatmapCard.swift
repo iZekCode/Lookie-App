@@ -29,28 +29,39 @@ struct HeatmapCard: View {
     var body: some View {
         ReportCard(padding: 16) {
             VStack(spacing: 30 * scale) {
-                HStack(spacing: 8 * scale) {
-                    ReportHeading(title: "Heatmap")
-                        .foregroundStyle(.black)
-                    Button { explaining = true } label: {
-                        Image(decorative: "reportInfo").resizable().scaledToFit().frame(width: 24 * scale, height: 24 * scale)
+                ViewThatFits(in: .horizontal) {
+                    heading(picker: true)
+                    VStack(alignment: .leading, spacing: 16 * scale) {
+                        heading(picker: false)
+                        picker
                     }
-                    .buttonStyle(.plain)
-                    .accessibilityLabel("Apa itu heatmap")
-                    .popover(isPresented: $explaining) {
-                        Text("Bagian kanvas yang paling sering dilukis")
-                            .font(ReportFont.make(22 * scale))
-                            .padding(20 * scale)
-                            .frame(width: 420 * scale)
-                    }
-                    Spacer()
-                    picker
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 picture
                 if let note { ReportInsightNote(text: note) }
             }
         }
         .frame(minHeight: 664 * scale)
+    }
+
+    private func heading(picker showsPicker: Bool) -> some View {
+        HStack(spacing: 8 * scale) {
+            ReportHeading(title: "Heatmap")
+                .foregroundStyle(.black)
+            Button { explaining = true } label: {
+                Image(decorative: "reportInfo").resizable().scaledToFit().frame(width: 24 * scale, height: 24 * scale)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("Apa itu heatmap")
+            .popover(isPresented: $explaining) {
+                Text("Bagian kanvas yang paling sering dilukis")
+                    .font(ReportFont.make(22 * scale))
+                    .padding(20 * scale)
+                    .frame(width: 420 * scale)
+            }
+            Spacer()
+            if showsPicker { picker }
+        }
     }
 
     private var picker: some View {
@@ -60,7 +71,7 @@ struct HeatmapCard: View {
             option("Kanan", .right)
         }
         .padding(4 * scale)
-        .frame(width: 340 * scale)
+        .frame(minWidth: 340 * scale)
         .background(.white, in: Capsule())
         .overlay(Capsule().stroke(ReportPalette.green, lineWidth: 1))
     }
@@ -72,6 +83,9 @@ struct HeatmapCard: View {
             Text(title)
                 .font(ReportFont.make(22 * scale))
                 .foregroundStyle(side == choice ? .white : .black)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .padding(.horizontal, 8 * scale)
                 .frame(maxWidth: .infinity, minHeight: 44 * scale)
                 .background(side == choice ? ReportPalette.green : .clear, in: Capsule())
                 .contentShape(Capsule())

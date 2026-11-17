@@ -40,10 +40,11 @@ struct ReportPDFButton: View {
                 Text("Unduh laporan")
                     .font(ReportFont.make(22 * scale))
                     .foregroundStyle(ReportPalette.green)
-                    .wrapsAtLargeText()
-                    .minimumScaleFactor(0.7)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .padding(.horizontal, 28 * scale)
+            .padding(.vertical, 14 * scale)
             .frame(minWidth: 381 * scale, minHeight: 76 * scale)
             .background {
                 RoundedRectangle(cornerRadius: 10 * scale, style: .continuous).fill(.white)

@@ -34,11 +34,6 @@ struct ReviewView: View {
                 ZStack(alignment: .topLeading) {
                     sheet(in: picture, size: proxy.size)
 
-                    PageTitle(title: "Hasil Karyamu!", scale: scale)
-                        .padding(.top, 24 * scale)
-                        .frame(maxWidth: .infinity)
-                        .allowsHitTesting(false)
-
                     controls(scale: scale)
                         .opacity(stage.flow.canChoose || stage.flow.isBusy ? 1 : 0.4)
 
@@ -103,14 +98,17 @@ struct ReviewView: View {
             .offset(x: picture.minX, y: picture.minY)
     }
 
-    // The glass arrow top left (paint more), and "Hapus" and "Simpan" top right.
+    // The top bar: the glass arrow on the left, the title in the middle (it shrinks to fit so it never runs under a button), "Hapus" and "Simpan" on the right.
     private func controls(scale: CGFloat) -> some View {
-        ZStack(alignment: .topLeading) {
+        HStack(alignment: .center, spacing: 16 * scale) {
             tracked(.again) {
                 GlassIconButton(symbol: "chevron.backward", label: "Kembali") { stage.choose(.again) }
             }
-            .padding(.leading, 28 * scale)
-            .padding(.top, 28 * scale)
+
+            PageTitle(title: "Hasil Karyamu!", scale: scale)
+                .frame(maxWidth: .infinity)
+                .layoutPriority(-1)
+                .allowsHitTesting(false)
 
             HStack(spacing: 16 * scale) {
                 GlassButton(title: "Hapus", width: 240 * scale, action: askToRemove)
@@ -121,11 +119,10 @@ struct ReviewView: View {
                     }
                 }
             }
-            .padding(.trailing, 28 * scale)
-            .padding(.top, 28 * scale)
-            .frame(maxWidth: .infinity, alignment: .topTrailing)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .padding(.horizontal, 28 * scale)
+        .padding(.top, 28 * scale)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     }
 
     private func layout(picture: CGRect, size: CGSize) {
