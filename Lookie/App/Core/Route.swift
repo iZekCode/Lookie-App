@@ -30,7 +30,6 @@ nonisolated enum Route: Hashable, Sendable {
     case gallery3D(start: Int, justHung: Bool)
     case viewPainting(id: UUID, origin: ViewOrigin)
     case report
-    case performanceGate
 
     var isCanvas: Bool {
         if case .canvas = self { return true }
@@ -42,11 +41,10 @@ nonisolated enum Route: Hashable, Sendable {
         return false
     }
 
-    // The song behind each page: the home page has its own, every other page shares one, and the developer gate has none.
+    // The song behind each page: the home page has its own, and every other page shares one.
     var music: MusicTrack? {
         switch self {
         case .home: .home
-        case .performanceGate: nil
         default: .everywhere
         }
     }

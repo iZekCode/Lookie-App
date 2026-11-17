@@ -85,8 +85,6 @@ struct ContentView: View {
         case .canvas(let templateID):
             CanvasView(router: router, camera: AppServices.shared.camera, sound: AppServices.shared.sound, templateID: templateID,
                        lookup: AppServices.shared.templates.design(id:)).transition(.opacity)
-        case .performanceGate:
-            PerformanceGateView(router: router).transition(.opacity)
         case .report:
             ReportView(router: router, gallery: AppServices.shared.localStore, stats: AppServices.shared.localStore)
                 .transition(.opacity)

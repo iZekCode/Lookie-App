@@ -46,24 +46,13 @@ struct HomeView: View {
                     .accessibilityHint("Membuka profil dan akun")
                     .padding(48)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+
+                    TimeOfDayPicker(selection: $clock.forced)
+                        .padding(48)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 }
             }
             .ignoresSafeArea()
-
-            #if DEBUG
-            HStack(spacing: 0) {
-                Button { router.go(.performanceGate) } label: {
-                    Image(systemName: "speedometer")
-                        .scaledFont(size: 28, weight: .semibold)
-                        .foregroundStyle(Theme.ink.opacity(0.35))
-                        .frame(width: Theme.minTap, height: Theme.minTap)
-                }
-                .accessibilityLabel("Uji performa")
-                TimeOfDayPicker(selection: $clock.forced)
-            }
-            .padding(20)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            #endif
         }
     }
 }

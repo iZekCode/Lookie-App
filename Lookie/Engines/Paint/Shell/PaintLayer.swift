@@ -36,7 +36,6 @@ private struct PaintParams {
 // Wet oil paint on the canvas, simulated on the GPU: dabs, dragging, mixing, dripping, drying and a lit normal map.
 final class PaintLayer {
     let node = SCNNode()
-    let gpuMeter = GPUTimeMeter()
 
     // MARK: Tuning
 
@@ -504,9 +503,6 @@ final class PaintLayer {
         encoder.dispatchThreadgroups(groups, threadsPerThreadgroup: groupSize)
 
         encoder.endEncoding()
-        buffer.addCompletedHandler { @Sendable [gpuMeter] finished in
-            gpuMeter.record(milliseconds: (finished.gpuEndTime - finished.gpuStartTime) * 1000)
-        }
         buffer.commit()
         current = next
         stamps.removeAll(keepingCapacity: true)

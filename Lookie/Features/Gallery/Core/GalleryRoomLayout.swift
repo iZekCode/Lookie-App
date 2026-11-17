@@ -34,6 +34,13 @@ nonisolated enum GalleryRoomLayout {
     static let galleryScale: Float = 1.15
     // How far the frame sticks out of the wall.
     static let frameDepth: Float = 0.06474 * frameScale
+    // The review page's frame is the look every wall page copies: its wooden edge is this many times the designer's size and sticks out the designer's depth, so it reads as a thin, flat frame.
+    static let referenceWallScale: Float = 3.7
+
+    // A wall frame smaller than the review one keeps the review frame's shape: its depth shrinks in the same ratio as its size, so a small frame is not deep and its sides do not show as dark and light strips. 1 means the designer's full depth.
+    static func wallDepthShare(scale: Float) -> Float {
+        min(1, max(0, scale) / referenceWallScale)
+    }
 
     // On a squarer iPad the view is taller, and from the usual height its top edge would show above the wall as a black strip, so the camera comes down just enough to keep the top of the view on the wall.
     static func cameraHeight(aspect: Float) -> Float {

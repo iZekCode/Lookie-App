@@ -67,7 +67,7 @@ final class Playground {
     var scene: SCNScene { effects.scene }
     var cameraNode: SCNNode { easel.cameraNode }
 
-    // pixelsAcross is the paint resolution; the performance gate (C4) decides the value per iPad.
+    // pixelsAcross is the paint resolution.
     // `lookup` finds the outline behind a template id, child-made ones included.
     init(templateID: String?, sound: SoundBoard? = nil, pixelsAcross: Int = PaintLayer.defaultResolution,
          lookup: (String) -> TemplateDesign? = TemplateCatalog.design(id:)) {
