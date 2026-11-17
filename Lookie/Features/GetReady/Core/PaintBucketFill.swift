@@ -17,11 +17,11 @@ nonisolated struct PaintBucketFill: Equatable, Sendable {
 
     var isFull: Bool { level >= 0.9999 }
 
-    // The paint colour in the bucket: each animal's colour, weighted by how much it poured.
+    // The paint colour in the bucket: the paint each animal pours, weighted by how much it poured, shown as oil paint.
     var color: SIMD3<Float> {
         let total = poured.values.reduce(0, +)
         guard total > 0 else { return .zero }
-        return poured.reduce(SIMD3<Float>.zero) { $0 + $1.key.signatureColor * ($1.value / total) }
+        return Paint.asOil(poured.reduce(SIMD3<Float>.zero) { $0 + Paint.pigment($1.key.colorIndex) * ($1.value / total) })
     }
 
     mutating func pour(_ kind: CritterKind, dt: Float) {

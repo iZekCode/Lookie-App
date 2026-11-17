@@ -5,6 +5,7 @@
 //  Created by Filbert Naldo Wijaya on 07/11/26.
 //
 
+import Foundation
 import simd
 
 // The six paint colours. Four of them belong to the four characters.
@@ -24,4 +25,17 @@ nonisolated enum Paint {
     }
 
     static let deepYellow = SIMD3<Float>(1.0, 0.84, 0.52)
+
+    // How strongly oil paint shows its pigment; must match kOilSaturation, kOilDepth and kPaintLift in PaintShaders.metal.
+    static let oilSaturation: Float = 1.8
+    static let oilDepth: Float = 1.8
+    static let oilLift: Float = 0.9
+
+    // A pigment as it looks once laid as oil paint: more colourful and deeper, like the canvas shader shows it.
+    static func asOil(_ pigment: SIMD3<Float>) -> SIMD3<Float> {
+        let gray = simd_dot(pigment, SIMD3(0.299, 0.587, 0.114))
+        let vivid = simd_clamp(SIMD3(repeating: gray) + (pigment - gray) * oilSaturation, .zero, .one)
+        let power = oilDepth * oilLift
+        return SIMD3(pow(vivid.x, power), pow(vivid.y, power), pow(vivid.z, power))
+    }
 }

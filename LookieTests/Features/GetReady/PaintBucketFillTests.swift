@@ -45,7 +45,8 @@ struct PaintBucketFillTests {
         var fill = PaintBucketFill()
         fill.pour(.ladybug, dt: 3)
         fill.pour(.butterfly, dt: 1)
-        let expected = CritterKind.ladybug.signatureColor * 0.75 + CritterKind.butterfly.signatureColor * 0.25
+        let expected = Paint.asOil(Paint.pigment(CritterKind.ladybug.colorIndex) * 0.75
+                                   + Paint.pigment(CritterKind.butterfly.colorIndex) * 0.25)
         #expect(simd_length(fill.color - expected) < 0.0001)
     }
 

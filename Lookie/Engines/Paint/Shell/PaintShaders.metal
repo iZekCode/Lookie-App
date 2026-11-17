@@ -257,12 +257,12 @@ kernel void paintStep(texture2d<float, access::sample> paintIn [[texture(0)]],
     flowOut.write(float4(velocity, wet, relief), gid);
 }
 
-constant float kPaintLift = 0.9;          // < 1 lifts the mid tones of the displayed paint
+constant float kPaintLift = 0.9;          // < 1 lifts the mid tones of the displayed paint (Paint.oilLift)
 constant float kCameraMinOpacity = 0.45;  // over the camera, the palest paint still keeps this much body
 constant float kCanvasShadow = 0.55;      // how dark a paint shadow falls on the bare canvas
 constant float3 kShadowColor = float3(0.16, 0.13, 0.12);
-constant float kOilSaturation = 1.8;     // how much more colourful oil paint is than its pigment value
-constant float kOilDepth = 1.8;          // > 1 deepens the mid tones of oil paint
+constant float kOilSaturation = 1.8;     // how much more colourful oil paint is than its pigment value (Paint.oilSaturation)
+constant float kOilDepth = 1.8;          // > 1 deepens the mid tones of oil paint (Paint.oilDepth)
 constant float kThinFilm = 0.75;         // how opaque the thinnest film of paint is
 constant float kDrySheen = 0.42;          // roughness of dried oil paint
 constant float kWetSheen = 0.32;          // roughness of fresh, wet oil paint

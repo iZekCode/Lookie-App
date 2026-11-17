@@ -19,4 +19,11 @@ struct PaintTests {
             #expect(Paint.pigment(index) == Paint.colors[index])
         }
     }
+
+    @Test func oilPaintIsMoreColourfulThanItsPigment() {
+        let yellow = Paint.asOil(Paint.deepYellow)
+        #expect(yellow.x > yellow.y && yellow.y > yellow.z)
+        #expect(yellow.y > 0.6 && yellow.z < 0.2)
+        #expect(Paint.asOil(.one) == .one)
+    }
 }
