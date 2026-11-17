@@ -60,16 +60,6 @@ nonisolated struct GalleryRoomManifest: Decodable, Equatable, Sendable {
         }
     }
 
-    // How bright and what colour the frames and paintings are for a time of day: the baked wall seen on screen (measured at frame height on the iPad simulator) divided by the wall's own cream, so a white painting looks as bright as the wall next to it, and the lamp-lit night is as bright as the room.
-    static func frameTint(for time: TimeOfDay) -> SIMD3<Double> {
-        switch time {
-        case .morning: [0.80, 0.72, 0.59]
-        case .day: [0.84, 0.80, 0.72]
-        case .sunset: [0.84, 0.66, 0.50]
-        case .night: [0.98, 0.83, 0.62]
-        }
-    }
-
     // The designer's runtime_suggestion in lighting_presets.json: the sun is the same as the home room's, the soft light a little stronger.
     private static func animals(for time: TimeOfDay) -> (light: RoomLook.Light, ambient: RoomLook.Ambient) {
         switch time {

@@ -35,9 +35,7 @@ final class GalleryRoom {
     private let rig: RoomLightRig
     private let furtherRoom: SCNNode
     private let frameTemplate: SCNNode
-    private let woodMaterial: SCNMaterial
     private let slotShadow: SCNMaterial?
-    private let wallShadow: SCNMaterial?
     private let wallNode = SCNNode()
     private let popupNode = SCNNode()
     private let dimNode = SCNNode()
@@ -45,8 +43,6 @@ final class GalleryRoom {
     private var wallPapers: [String: SIMD2<Float>] = [:]
     private var wallOrder: [String] = []
     private var popupMaterial: SCNMaterial?
-    private var tinted: [SCNMaterial] = []
-    private var tint = GalleryRoomManifest.frameTint(for: GalleryRoomManifest.embeddedTime)
     private var materialsByAtlas: [String: [SCNMaterial]] = [:]
     private var slots: [Slot] = []
     private var bakedFrames: [Int: [BakedFrame]] = [:]
@@ -59,7 +55,6 @@ final class GalleryRoom {
     private static let dimOrder = 500
     private static let popupOrder = 1000
     private static let backdropGrowth: Float = 1.5
-    private static let shadowShrink: Float = 0.78
     private static let shadowDepthStep: Float = 0.001
     private static let waterRise: Float = 1.15
     private static let beeLift = SIMD3<Float>(0, -0.25, 0.6)
@@ -73,9 +68,9 @@ final class GalleryRoom {
     }()
     // The designer's frame hangs its paper the other way round, so a picture comes out left to right unless it is turned back.
     private static let mirror = SCNMatrix4Mult(SCNMatrix4MakeScale(-1, 1, 1), SCNMatrix4MakeTranslation(1, 0, 0))
-    // The soft shadow behind a frame before it is shrunk: its size, how far it hangs below the middle of the frame, and how far it sits off the wall.
-    private static let shadowSize = SIMD2<Float>(2.52, 1.872)
-    private static let shadowDrop: Float = 0.063
+    // The designer's shadow quad behind a frame, as in the room files: its size, how far it hangs below the middle of the frame, and how far it sits off the wall (all in the frame's own size).
+    private static let shadowSize = SIMD2<Float>(2.4264, 1.8039)
+    private static let shadowDrop: Float = 0.09
     private static let shadowGap: Float = 0.0054
     private static let blankPaper = UIColor(red: 0.95, green: 0.93, blue: 0.88, alpha: 1)
     private static let log = Logger(subsystem: "LittleCrew.Lookie", category: "GalleryRoom")
@@ -103,21 +98,16 @@ final class GalleryRoom {
             log.error("a gallery room file has no room in it")
             return nil
         }
-        let shadow = BakedRoomKit.url(for: "shadow_soft.png", folder: folder).flatMap { UIImage(contentsOfFile: $0.path) }
         let frameShadow = BakedRoomKit.url(for: "frame_shadow.png", folder: folder).flatMap { UIImage(contentsOfFile: $0.path) }
-        return GalleryRoom(scene: first, moduleRoot: moduleRoot, frameTemplate: template, shadow: shadow, frameShadow: frameShadow, manifest: manifest)
+        return GalleryRoom(scene: first, moduleRoot: moduleRoot, frameTemplate: template, frameShadow: frameShadow, manifest: manifest)
     }
 
-    private init(scene: SCNScene, moduleRoot: SCNNode, frameTemplate: SCNNode, shadow: UIImage?, frameShadow: UIImage?, manifest: GalleryRoomManifest) {
+    private init(scene: SCNScene, moduleRoot: SCNNode, frameTemplate: SCNNode, frameShadow: UIImage?, manifest: GalleryRoomManifest) {
         self.scene = scene
         self.manifest = manifest
         self.frameTemplate = frameTemplate
         furtherRoom = moduleRoot
         slotShadow = frameShadow.map { Self.shadowMaterial($0, opacity: Self.slotShadowOpacity) }
-        wallShadow = shadow.map { Self.shadowMaterial($0) }
-        woodMaterial = Self.wood(of: frameTemplate)
-        woodMaterial.lightingModel = .lambert
-        tinted = [woodMaterial]
         rig = RoomLightRig(in: scene.rootNode)
         for root in [scene.rootNode, moduleRoot] { root.enumerateHierarchy { node, _ in node.camera = nil } }
         scene.background.contents = UIColor.black
@@ -141,7 +131,6 @@ final class GalleryRoom {
     // Hangs these paintings (newest first) in the frames, building as many rooms as they need; replaces what hung before. A frame without a painting stays hidden.
     func hang(_ ids: [Painting.ID]) {
         clearWall()
-        tinted = [woodMaterial]
         let roomCount = GallerySlides(paintingCount: ids.count).slideCount
         addFurtherRooms(count: roomCount)
         hideBakedFrames()
@@ -207,8 +196,6 @@ final class GalleryRoom {
             scene.rootNode.childNode(withName: name, recursively: true)?.isHidden = name != look.backdrop
         }
         rig.apply(look)
-        tint = GalleryRoomManifest.frameTint(for: time)
-        for material in tinted { material.multiply.contents = Self.color(tint) }
         SCNTransaction.commit()
     }
 
@@ -222,7 +209,6 @@ final class GalleryRoom {
         hideBakedFrames()
         let centerX = GalleryRoomLayout.cameraX(room: 1)
         cameraNode.position.x = centerX
-        tinted = [woodMaterial]
         wallNode.position = SCNVector3Zero
         scene.rootNode.addChildNode(wallNode)
         for frame in frames {
@@ -416,7 +402,7 @@ final class GalleryRoom {
             template.simdPosition = SIMD3(0, 0, pushOut)
             holder.addChildNode(template)
         }
-        let wood = order == nil ? woodMaterial : floating(woodMaterial, tinted: true)
+        let wood = order == nil ? Self.slotWood : floating(Self.slotWood)
         template.enumerateHierarchy { node, _ in
             guard node.name == "FrameMesh", let geometry = node.geometry?.copy() as? SCNGeometry else { return }
             geometry.materials = [wood]
@@ -426,8 +412,6 @@ final class GalleryRoom {
         let material = SCNMaterial()
         Self.makeFlatTinted(material)
         material.diffuse.contents = Self.blankPaper
-        material.multiply.contents = Self.color(tint)
-        tinted.append(material)
         template.enumerateHierarchy { node, _ in
             guard node.name == "ArtworkMesh", let geometry = node.geometry?.copy() as? SCNGeometry else { return }
             geometry.materials = [material]
@@ -441,7 +425,7 @@ final class GalleryRoom {
                 let isShadow = node.name == "Painting_Shadow"
                 node.renderingOrder = order + (isShadow ? 0 : 1)
                 if isShadow, let copy = geometry.copy() as? SCNGeometry {
-                    copy.materials = copy.materials.map { floating($0, tinted: false) }
+                    copy.materials = copy.materials.map { floating($0) }
                     node.geometry = copy
                 }
             }
@@ -494,15 +478,11 @@ final class GalleryRoom {
         wrap.simdPosition = SIMD3(move.x, move.y, 0)
     }
 
-    // A copy of a material that ignores the depth buffer; a tinted one follows the time of day like the frames do.
-    private func floating(_ material: SCNMaterial, tinted follows: Bool) -> SCNMaterial {
+    // A copy of a material that ignores the depth buffer.
+    private func floating(_ material: SCNMaterial) -> SCNMaterial {
         let copy = (material.copy() as? SCNMaterial) ?? SCNMaterial()
         copy.readsFromDepthBuffer = false
         copy.writesToDepthBuffer = false
-        if follows {
-            copy.multiply.contents = Self.color(tint)
-            tinted.append(copy)
-        }
         return copy
     }
 
@@ -544,22 +524,10 @@ final class GalleryRoom {
         return SIMD3(side, GalleryRoomLayout.frameScale * depthShare, side)
     }
 
-    private static func wood(of template: SCNNode) -> SCNMaterial {
-        var found: SCNMaterial?
-        template.enumerateHierarchy { node, _ in
-            if node.name == "FrameMesh", found == nil, let material = node.geometry?.materials.first { found = material }
-        }
-        return (found?.copy() as? SCNMaterial) ?? SCNMaterial()
-    }
-
-    // Frames and paintings ignore the room's SceneKit lights, which cannot match the baked light; a colour multiplied over them sets their brightness for the time of day.
+    // Frames and paintings ignore the room's SceneKit lights: a painting shows its own colours at every time of day.
     private static func makeFlatTinted(_ material: SCNMaterial) {
         material.lightingModel = .constant
         material.diffuse.mipFilter = .linear
-    }
-
-    private static func color(_ c: SIMD3<Double>) -> UIColor {
-        UIColor(red: c.x, green: c.y, blue: c.z, alpha: 1)
     }
 
     // The soft see-through picture of a frame's shadow: not lit. (The room files carry the shadow's shape but not its picture.)
@@ -573,18 +541,16 @@ final class GalleryRoom {
         return material
     }
 
-    // The wall pages' frame has no shadow, so the soft picture is hung behind it: a little smaller than drawn so it hugs the frame, and lower than the frame so it falls below it.
+    // The wall pages' frame has no shadow, so the designer's shadow picture is hung behind it the same way as in the room files: at the same size and drop, so it falls below the frame.
     private func prepareFrame() {
-        guard let wallShadow else { return }
-        let size = Self.shadowSize * Self.shadowShrink
-        let material = wallShadow
-        let plane = SCNPlane(width: CGFloat(size.x), height: CGFloat(size.y))
-        plane.materials = [material]
+        guard let slotShadow else { return }
+        let plane = SCNPlane(width: CGFloat(Self.shadowSize.x), height: CGFloat(Self.shadowSize.y))
+        plane.materials = [slotShadow]
         let node = SCNNode(geometry: plane)
         node.name = "Painting_Shadow"
         node.castsShadow = false
         node.simdEulerAngles = SIMD3(.pi / 2, 0, 0)
-        node.simdPosition = SIMD3(0, -Self.shadowGap, -Self.shadowDrop * Self.shadowShrink)
+        node.simdPosition = SIMD3(0, -Self.shadowGap, -Self.shadowDrop)
         frameTemplate.addChildNode(node)
     }
 

@@ -52,16 +52,4 @@ struct GalleryRoomManifestTests {
         let manifest = try manifest()
         #expect(manifest.look(for: .night).light.strength < manifest.look(for: .day).light.strength)
     }
-
-    @Test func frameTintsStayInsideTheColourRange() {
-        for time in TimeOfDay.allCases {
-            let tint = GalleryRoomManifest.frameTint(for: time)
-            #expect(tint.x > 0 && tint.x <= 1 && tint.y > 0 && tint.y <= 1 && tint.z > 0 && tint.z <= 1)
-        }
-    }
-
-    @Test func theLampLitNightIsAsBrightAsTheDayForFrames() {
-        let night = GalleryRoomManifest.frameTint(for: .night), day = GalleryRoomManifest.frameTint(for: .day)
-        #expect(night.x + night.y + night.z >= day.x + day.y + day.z)
-    }
 }
