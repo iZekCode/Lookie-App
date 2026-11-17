@@ -31,7 +31,7 @@ struct SfxVoicingTests {
 
     @Test func everySoundEffectIsAudible() {
         for kind in Sfx.allCases {
-            let result = effectPeak(kind)
+            let result = effectPeak(kind, c: kind == .stretch ? 0.8 : 0)
             #expect(result.finite, "\(kind) is finite")
             #expect(result.peak > 0.002, "\(kind) is audible")
         }
@@ -43,6 +43,33 @@ struct SfxVoicingTests {
             #expect(result.finite, "\(kind) is finite")
             #expect(result.peak < 1.0, "\(kind) stays under full scale")
         }
+    }
+
+    @Test func aBiggerPullSnapsLouderAndLongerThanASmallOne() {
+        func render(_ a: Float) -> [Float] {
+            let synth = GrooveSynth(sampleRate: Self.rate)
+            synth.play(SfxEvent(kind: .snap, a: a, b: 0))
+            return synth.renderOffline(frames: Int(Self.rate), musicOn: false).left
+        }
+        func energy(_ x: [Float]) -> Float { x.reduce(0) { $0 + $1 * $1 } }
+        #expect(energy(render(1)) > energy(render(0.1)) * 1.5)
+    }
+
+    @Test func fasterStretchesSoundDifferentFromSlowOnes() {
+        func render(_ c: Float) -> [Float] {
+            let synth = GrooveSynth(sampleRate: Self.rate)
+            synth.play(SfxEvent(kind: .stretch, a: 0.6, b: 0, c: c))
+            return synth.renderOffline(frames: 9_600, musicOn: false).left
+        }
+        func energy(_ x: [Float]) -> Float { x.reduce(0) { $0 + $1 * $1 } }
+        #expect(energy(render(1)) > energy(render(0.1)) * 1.5)
+        #expect(energy(render(0)) < energy(render(0.1)))
+    }
+
+    @Test func stretchToneStaysBoundedWhenAskedAgainAndAgain() {
+        let result = effectPeak(.stretch, repeats: 4, c: 0.8)
+        #expect(result.finite)
+        #expect(result.peak < 1.0)
     }
 
     @Test func everyBrushAnimalHasAnAudibleVoiceForEveryMoment() {

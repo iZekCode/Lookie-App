@@ -104,6 +104,36 @@ nonisolated enum SfxVoicing {
             for _ in 0..<3 where unit(bank) > 0.2 {
                 bubble(bank, 350 + 1100 * unit(bank) + 150 * s, peak: 0.04, decay: 0.07, at: Int(unit(bank) * 0.1 * sampleRate), pan: pan + 0.3 * bank.noise())
             }
+        case .stretch:
+            // One long soft rubbery stretch sound that glides up a little as the painting is pulled further, swells and gets a rubbing hiss with the speed of the pull, and fades when it stops.
+            if e.a < 0 {
+                bank.releaseHeld()
+            } else {
+                let reach = min(max(e.a, 0), 1)
+                let speed = min(abs(e.c), 1)
+                bank.hold(pitch: 210 * pow(2, reach * 1.2), level: speed.squareRoot(), brightness: speed, pan: pan)
+            }
+        case .squish:
+            // A soft rubbery "bwup": a round low blob that dips, a tiny tap of air and a wet bubble.
+            let strength = min(max(e.a, 0), 1)
+            let f = 150 + 40 * unit(bank)
+            bank.start(.sine, f, peak: 0.07 + 0.1 * strength, decay: 0.1 + 0.08 * strength, at: 0, pan: pan, attack: 0.004,
+                       glideFrom: f * (1.6 + 0.6 * strength), glideTime: 0.045)
+            bank.start(.noise, 0, peak: 0.02 + 0.04 * strength, decay: 0.04, at: 0, pan: pan, attack: 0.002,
+                       filter: .bandPass(700 + 600 * strength, q: 0.8, sr: sampleRate))
+            if strength > 0.3 {
+                bubble(bank, 320 + 260 * unit(bank), peak: 0.03 + 0.03 * strength, decay: 0.07, at: Int(0.06 * sampleRate), pan: pan, rise: 1.5, speed: 0.04)
+            }
+        case .snap:
+            // A bouncy "boi-oi-oing": a sine that swoops down and wobbles like a toy spring, then a couple of soft wet bubbles. A bigger pull is higher and rings longer.
+            let strength = min(max(e.a, 0), 1)
+            let f = Pitch.hz(Self.stretchScale[2]) * (0.9 + 0.2 * unit(bank))
+            bank.start(.sine, f, peak: 0.12 + 0.07 * strength, decay: 0.25 + 0.3 * strength, at: 0, pan: pan, attack: 0.004,
+                       glideFrom: f * (1.9 + 0.9 * strength), glideTime: 0.05 + 0.03 * strength, vibrato: (0.16, 9 + 4 * strength))
+            bubble(bank, 380 + 120 * unit(bank), peak: 0.03 + 0.03 * strength, decay: 0.08, at: Int(0.11 * sampleRate), pan: pan, rise: 1.5, speed: 0.04)
+            if strength > 0.4 {
+                bubble(bank, 480 + 160 * unit(bank), peak: 0.02 + 0.025 * strength, decay: 0.06, at: Int(0.19 * sampleRate), pan: pan, rise: 1.6, speed: 0.04)
+            }
         case .gluk:
             // "glu-k": a round blob of ink that dips and pops back up, with a few bubbles breaking after it.
             let s = min(max(e.a, 0), 1)
@@ -117,6 +147,9 @@ nonisolated enum SfxVoicing {
             }
         }
     }
+
+    // A happy scale for the painting's stretch sounds, from C5 up two octaves of a pentatonic.
+    private static let stretchScale: [Float] = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93]
 
     // A random number from 0 to 1 out of the bank's repeatable noise.
     private static func unit(_ bank: VoiceBank) -> Float { (bank.noise() + 1) / 2 }

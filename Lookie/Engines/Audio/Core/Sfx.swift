@@ -21,4 +21,7 @@ nonisolated enum Sfx: UInt8, Sendable, CaseIterable {
     case drop      // a small bubble or drip of paint (a = pitch 0…1, b = pan, c = 1 for the drop as the brush lifts, 2 for the big bloop when a hold starts)
     case gluk      // a round "gluk" of ink while the brush is held (a = how long it was held 0…1, b = pan, c = 0…1 picks the pitch)
     case inkFlow   // ink or water running out of a held brush, played every ~0.1 s (a = how long it was held 0…1, b = pan)
+    case stretch   // one long "wiii" while the painting is pulled, sent every frame (a = how far it is pulled 0…1, or below 0 to end it, b = pan, c = pull speed 0…1, negative while it eases back)
+    case squish    // a soft rubbery press as a fist grabs the painting or a hand brushes it (a = strength 0…1, b = pan)
+    case snap      // the painting let go: a "boi-oing" that springs home (a = how far it was pulled 0…1, b = pan)
 }

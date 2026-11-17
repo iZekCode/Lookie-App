@@ -47,13 +47,13 @@ final class ReviewStage {
     @ObservationIgnored let gestures = SheetGestures()
     @ObservationIgnored private let saver: ReviewSaver?
     @ObservationIgnored private let audio: GrooveEngine?
-    @ObservationIgnored private let sound: SoundBoard?
     @ObservationIgnored private let hands = HandInput()
     @ObservationIgnored private let sheet = SCNNode()
     @ObservationIgnored private let material = SCNMaterial()
     @ObservationIgnored private let canvasMaterial = SCNMaterial()
     @ObservationIgnored private let frameDriver = FrameDriver()
     @ObservationIgnored private var ripples = SheetRipples()
+    @ObservationIgnored private var elastic = ElasticSounder()
     @ObservationIgnored private var aspect: Float = 16 / 10
     @ObservationIgnored private var halfHeight: Float = 3
     @ObservationIgnored private var viewport = CGRect(x: 0, y: 0, width: 1, height: 1)
@@ -68,11 +68,10 @@ final class ReviewStage {
     static let canvasDepth: Float = -0.3
 
     // A page that only shows a saved painting has no saver, and so nothing to save.
-    init(draft: ReviewDraft, saver: ReviewSaver?, audio: GrooveEngine? = nil, sound: SoundBoard? = nil) {
+    init(draft: ReviewDraft, saver: ReviewSaver?, audio: GrooveEngine? = nil) {
         self.draft = draft
         self.saver = saver
         self.audio = audio
-        self.sound = sound
         build()
         canvasMaterial.diffuse.contents = draft.photos.canvas
         material.diffuse.contents = draft.photos.paint
@@ -90,7 +89,7 @@ final class ReviewStage {
         hands.reset()
         pointer = nil
         gestures.reset(solver: solver)
-        sound?.silenceGestures()
+        for event in elastic.reset() { audio?.play(event) }
         cursors = []
         dwell = nil
     }
@@ -159,13 +158,9 @@ final class ReviewStage {
         let hovering = updateDwell(states, dt: Double(dt))
         if hovering { sheetHands.removeAll { $0.slot < 2 && $0.pose != .fist } }
 
-        let palmOnPainting = !hovering && states.contains {
-            $0.tracking && $0.pose == .open && viewport.contains(CGPoint(x: CGFloat($0.position.x), y: CGFloat($0.position.y)))
-        }
-        sound?.updatePalm(touching: palmOnPainting, dt: dt)
-
         for event in gestures.update(hands: sheetHands, dt: dt, solver: solver) { react(to: event) }
         solver.step(Double(dt))
+        playElasticSounds(hands: sheetHands, dt: dt)
         ripples.advance(dt: dt)
         updateMesh()
 
@@ -173,17 +168,33 @@ final class ReviewStage {
         if next != cursors { cursors = next }
     }
 
+    // The squeak while a fist pulls the painting and the boing when it lets go; it follows how far and how fast the paint is pulled.
+    private func playElasticSounds(hands: [SheetHand], dt: Float) {
+        let pulling = gestures.state == .grabbing || gestures.state == .stretching
+        let fists = hands.filter { $0.tracking && $0.pose == .fist }
+        let middle = fists.isEmpty ? 0 : fists.reduce(0) { $0 + $1.position.x } / Float(fists.count)
+        for event in elastic.update(pulling: pulling, stretch: solver.maxDisplacement, pan: pan(ofX: middle), dt: dt) {
+            audio?.play(event)
+        }
+    }
+
+    // Where a point on the sheet sits from left (-0.6) to right (0.6) in the stereo picture.
+    private func pan(of point: SIMD2<Float>) -> Float { pan(ofX: point.x) }
+
+    private func pan(ofX x: Float) -> Float { min(max(x / (halfHeight * aspect), -1), 1) * 0.6 }
+
     private func react(to event: SheetGestures.Event) {
         switch event {
         case .grabbed(let p):
             ripples.add(at: p, strength: 0.25)
-            sound?.playFist()
+            audio?.play(SfxEvent(kind: .squish, a: 0.5, b: pan(of: p)))
         case .released(let p):
             ripples.add(at: p, strength: 0.6)
         case let .pushed(p, strength):
             ripples.add(at: p, strength: strength)
+            audio?.play(SfxEvent(kind: .squish, a: 0.15 + 0.5 * strength, b: pan(of: p)))
         case .stretchStarted:
-            sound?.playFist()
+            break
         case .stretchEnded(let p):
             ripples.add(at: p, strength: 0.5)
         }

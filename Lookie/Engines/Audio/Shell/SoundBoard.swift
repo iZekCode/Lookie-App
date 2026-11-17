@@ -8,27 +8,20 @@
 import AVFoundation
 import os
 
-// Plays the recorded sounds: the songs behind the pages, the animal voices while painting (they follow the hands, see CritterVoice), the tap on a button, and the fist and open palm on the review page.
+// Plays the recorded sounds: the songs behind the pages, the animal voices while painting (they follow the hands, see CritterVoice), and the tap on a button.
 @MainActor
 final class SoundBoard {
     private var music: AVAudioPlayer?
     private var track: MusicTrack?
     private let critters: CritterVoice?
     private let taps: [AVAudioPlayer]
-    private let fist: AVAudioPlayer?
-    private let palm: AVAudioPlayer?
     private var nextTap = 0
-    private var palmFade = SoundFade()
     private var musicVolume = CanvasSettings.defaultMusicVolume
     private var effectsVolume = CanvasSettings.defaultEffectsVolume
     private var isActive = true
 
     private static let musicGain: Float = 0.25
     private static let tapGain: Float = 1
-    private static let fistGain: Float = 1
-    private static let palmGain: Float = 1
-    private static let fistOverlap: TimeInterval = 0.3
-    private static let palmLoopLength: TimeInterval = 1
     private static let songFade: TimeInterval = 0.6
 
     init() {
@@ -39,8 +32,6 @@ final class SoundBoard {
         #endif
         critters = CritterVoice(slots: BrushVoiceDirector.slotCount)
         taps = (0..<3).compactMap { _ in Self.player("sound_button", "mp3", loops: 0) }
-        fist = Self.player("sound_fist", "wav", loops: 0)
-        palm = Self.player("sound_palm", "wav", loops: -1)
     }
 
     // Starts the song for a page (nil for none) with a short cross-fade; asking for the song already playing does nothing.
@@ -68,11 +59,10 @@ final class SoundBoard {
         music?.volume = Self.musicGain * musicVolume
     }
 
-    // The settings board's effects slider, 0 (silent) to 1 (normal); it covers the animal voices, the taps, the fist and the palm.
+    // The settings board's effects slider, 0 (silent) to 1 (normal); it covers the animal voices and the taps.
     func setEffectsVolume(_ level: Float) {
         effectsVolume = min(max(level, 0), 1)
         critters?.setVolume(effectsVolume)
-        palm?.volume = Self.palmGain * effectsVolume * palmFade.level
     }
 
     // Short tap sound for a pressed button.
@@ -83,37 +73,6 @@ final class SoundBoard {
         player.currentTime = 0
         player.volume = Self.tapGain * effectsVolume
         player.play()
-    }
-
-    // A fist closing on the painting (one fist or two); a second fist closing at the same moment shares the one sound.
-    func playFist() {
-        guard isActive, let fist else { return }
-        if fist.isPlaying, fist.currentTime < Self.fistOverlap { return }
-        fist.currentTime = 0
-        fist.volume = Self.fistGain * effectsVolume
-        fist.play()
-    }
-
-    // Call every frame on the review page: the palm sound loops while an open hand is over the painting, and fades away after. The recording is one splash in its first second and then silence, so only that first second is looped.
-    func updatePalm(touching: Bool, dt: Float) {
-        guard let palm else { return }
-        palmFade.step(active: touching && isActive, dt: dt)
-        palm.volume = Self.palmGain * effectsVolume * palmFade.level
-        if palmFade.isSilent {
-            if palm.isPlaying { palm.pause() }
-        } else if !palm.isPlaying {
-            palm.play()
-        } else if palm.currentTime >= Self.palmLoopLength {
-            palm.currentTime = 0
-        }
-    }
-
-    // Stops the fist and palm sounds straight away (leaving the review page).
-    func silenceGestures() {
-        fist?.stop()
-        fist?.prepareToPlay()
-        palmFade = SoundFade()
-        palm?.pause()
     }
 
     // Call every frame with the orders for the animal voices (often none).
@@ -134,7 +93,6 @@ final class SoundBoard {
         } else {
             music?.pause()
             critters?.pause()
-            silenceGestures()
         }
     }
 
