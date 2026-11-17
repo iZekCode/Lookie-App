@@ -18,6 +18,7 @@ final class Playground {
     private(set) var canUndo = false
     var comesBack = false
     private(set) var breakIsDue = false
+    private(set) var celebrationIsDue = false
     var settings = CanvasSettings() {
         didSet { apply(settings, was: oldValue) }
     }
@@ -56,6 +57,7 @@ final class Playground {
     @ObservationIgnored private var recorder = SessionRecorder(mirrored: PoseTracker.mirrored)
     @ObservationIgnored let startedAt = Date()
     @ObservationIgnored private var breakClock = BreakClock()
+    @ObservationIgnored private var celebrationTimer = CelebrationTimer()
     @ObservationIgnored var draftID = UUID()
 
     // The hands the camera saw last, kept only while the see-through camera picture is on, so its dots can be drawn.
@@ -302,7 +304,15 @@ final class Playground {
         let cue = voiceGuide?.update(dt: dt, hands: inputs, speaking: guideVoice.isSpeaking)
         if let guide = voiceGuide { outline?.showProgress(covered: guide.covered, finished: guide.isFinished) }
         if let cue { guideVoice.play(fileNames: cue.clips.map(\.fileName), pan: cue.pan) }
+        let finished = voiceGuide?.isFinished ?? false
+        if celebrationTimer.update(dt: dt, finished: finished, voiceSpeaking: guideVoice.isSpeaking) {
+            celebrationIsDue = true
+            sound?.celebrate()
+        }
     }
+
+    // The pop-up has been shown; the child goes on painting or leaves.
+    func celebrationSeen() { celebrationIsDue = false }
 
     // MARK: Painting
 

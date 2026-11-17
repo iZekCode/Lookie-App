@@ -19,6 +19,7 @@ struct CanvasView: View {
     @State private var keepsCamera = false
     @State private var reveal = ButtonReveal()
     @State private var onBreak = false
+    @State private var celebrating = false
 
     init(router: AppRouter, camera: CameraStage, sound: SoundBoard? = nil, templateID: String?,
          lookup: (String) -> TemplateDesign? = TemplateCatalog.design(id:)) {
@@ -55,6 +56,10 @@ struct CanvasView: View {
                     BreakView(hasArtwork: playground.hasDrawing, seeArtwork: saveImage, carryOn: endBreak)
                         .transition(.opacity)
                 }
+                if celebrating {
+                    CelebrationView(keepPainting: keepPainting, finish: finishCelebrating)
+                        .transition(.opacity)
+                }
                 if showingSettings {
                     settingsBoard(scale: scale)
                         .transition(.opacity)
@@ -78,7 +83,12 @@ struct CanvasView: View {
             if !keepsCamera { camera.stop() }
         }
         .animation(.easeInOut(duration: 0.6), value: onBreak)
-        .onChange(of: showingSettings) { _, showing in playground.isAway = showing || onBreak }
+        .animation(.easeInOut(duration: 0.4), value: celebrating)
+        .onChange(of: showingSettings) { _, showing in playground.isAway = showing || onBreak || celebrating }
+        .onChange(of: playground.celebrationIsDue) { _, due in
+            guard due else { return }
+            startCelebration()
+        }
         .onChange(of: playground.breakIsDue) { _, due in
             guard due else { return }
             startBreak()
@@ -201,7 +211,26 @@ struct CanvasView: View {
     private func endBreak() {
         playground.endBreak()
         onBreak = false
-        playground.isAway = showingSettings
+        playground.isAway = showingSettings || celebrating
+    }
+
+    // The picture is finished: hands rest and the reward pops up (it never covers the break panel or the settings).
+    private func startCelebration() {
+        playground.celebrationSeen()
+        guard !onBreak, !showingSettings else { return }
+        reveal.hide()
+        playground.isAway = true
+        celebrating = true
+    }
+
+    private func keepPainting() {
+        celebrating = false
+        playground.isAway = showingSettings || onBreak
+    }
+
+    private func finishCelebrating() {
+        celebrating = false
+        saveImage()
     }
 
     // Photographs the painting and takes it to the review page; the camera stays on for the hands there.

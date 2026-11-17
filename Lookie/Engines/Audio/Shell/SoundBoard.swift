@@ -8,13 +8,14 @@
 import AVFoundation
 import os
 
-// Plays the recorded sounds: the songs behind the pages, the animal voices while painting (they follow the hands, see CritterVoice), and the tap on a button.
+// Plays the recorded sounds: the songs behind the pages, the animal voices while painting (they follow the hands, see CritterVoice), the tap on a button and the "ta-daa" for a finished picture.
 @MainActor
 final class SoundBoard {
     private var music: AVAudioPlayer?
     private var track: MusicTrack?
     private let critters: CritterVoice?
     private let taps: [AVAudioPlayer]
+    private let tadaa: AVAudioPlayer?
     private var nextTap = 0
     private var musicVolume = CanvasSettings.defaultMusicVolume
     private var effectsVolume = CanvasSettings.defaultEffectsVolume
@@ -22,6 +23,7 @@ final class SoundBoard {
 
     private static let musicGain: Float = 0.25
     private static let tapGain: Float = 1
+    private static let tadaaGain: Float = 0.35
     private static let songFade: TimeInterval = 0.6
 
     init() {
@@ -32,6 +34,7 @@ final class SoundBoard {
         #endif
         critters = CritterVoice(slots: BrushVoiceDirector.slotCount)
         taps = (0..<3).compactMap { _ in Self.player("sound_button", "mp3", loops: 0) }
+        tadaa = Self.player("tadaa-sound", "mp3", loops: 0)
     }
 
     // Starts the song for a page (nil for none) with a short cross-fade; asking for the song already playing does nothing.
@@ -73,6 +76,14 @@ final class SoundBoard {
         player.currentTime = 0
         player.volume = Self.tapGain * effectsVolume
         player.play()
+    }
+
+    // The happy "ta-daa" when a picture is finished.
+    func celebrate() {
+        guard isActive, let tadaa else { return }
+        tadaa.currentTime = 0
+        tadaa.volume = Self.tadaaGain * effectsVolume
+        tadaa.play()
     }
 
     // Call every frame with the orders for the animal voices (often none).
