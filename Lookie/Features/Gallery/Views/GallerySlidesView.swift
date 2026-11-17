@@ -187,7 +187,7 @@ struct GallerySlidesView: View {
     private var handOverlay: some View {
         ZStack {
             ForEach(hands.cursors) { cursor in
-                HandCursor(fist: cursor.fist)
+                HandCursor(fist: cursor.fist, slot: cursor.slot)
                     .scaleEffect(0.6)
                     .opacity(0.8)
                     .position(x: CGFloat(cursor.position.x) * viewSize.width, y: CGFloat(cursor.position.y) * viewSize.height)

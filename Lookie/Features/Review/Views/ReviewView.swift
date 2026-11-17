@@ -51,7 +51,7 @@ struct ReviewView: View {
                     }
 
                     ForEach(stage.cursors) { cursor in
-                        HandCursor(fist: cursor.fist)
+                        HandCursor(fist: cursor.fist, slot: cursor.slot)
                             .position(x: CGFloat(cursor.position.x) * proxy.size.width,
                                       y: CGFloat(cursor.position.y) * proxy.size.height)
                             .allowsHitTesting(false)

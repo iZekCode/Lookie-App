@@ -83,7 +83,7 @@ struct GalleryHallView: View {
                 SceneView(scene: hall.scene, pointOfView: hall.cameraNode, options: [.rendersContinuously],
                           antialiasingMode: .multisampling4X)
                 ForEach(hall.cursors) { cursor in
-                    HandCursor(fist: cursor.fist)
+                    HandCursor(fist: cursor.fist, slot: cursor.slot)
                         .scaleEffect(0.6)
                         .opacity(0.8)
                         .position(x: CGFloat(cursor.position.x) * proxy.size.width,

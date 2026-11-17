@@ -1,0 +1,12 @@
+{
+  "images" : [
+    {
+      "filename" : "handFist.png",
+      "idiom" : "universal"
+    }
+  ],
+  "info" : {
+    "author" : "xcode",
+    "version" : 1
+  }
+}
