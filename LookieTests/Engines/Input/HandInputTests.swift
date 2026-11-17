@@ -121,4 +121,18 @@ struct HandInputTests {
         #expect((first?.palmImage.x ?? 0) > 0.55)
         #expect(abs((second?.palmImage.x ?? 0) - missing) < 1e-4)
     }
+
+    // The first hand seen sits left of the middle but is really the right one; when the other shows up further left, the slots follow where the hands are.
+    @Test func aSecondHandOnTheFarSideTakesTheSlotThatMatchesItsPlace() {
+        let input = HandInput()
+        input.ingest(frame(palm: SIMD2(0.45, 0.5), fist: false), now: 0)
+        #expect(input.tracked.map(\.slot) == [0])
+        let both = HandFrame(hands: [observation(palm: SIMD2(0.45, 0.5), fist: false),
+                                     observation(palm: SIMD2(0.15, 0.5), fist: false)], imageAspect: 0.75)
+        input.ingest(both, now: 0.03)
+        let left = input.tracked.first { $0.slot == 0 }
+        let right = input.tracked.first { $0.slot == 1 }
+        #expect((left?.palmImage.x ?? 1) < 0.3)
+        #expect((right?.palmImage.x ?? 0) > 0.4)
+    }
 }

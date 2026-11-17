@@ -51,10 +51,9 @@ final class HandInput {
                 update(&tracked[i], with: reading, now: now)
             } else if tracked.count < 2 {
                 let uv = viewUV(fromImage: reading.palm)
-                let used = Set(tracked.map(\.slot))
-                var slot = uv.x < 0.5 ? 0 : 1
-                if used.contains(slot) { slot = 1 - slot }
-                var hand = Tracked(id: nextID, slot: slot)
+                let placement = HandSlots.place(newX: uv.x, existing: tracked.first.map { (slot: $0.slot, x: $0.target.x) })
+                if placement.existingMoves { tracked[0].slot = 1 - tracked[0].slot }
+                var hand = Tracked(id: nextID, slot: placement.slot)
                 nextID += 1
                 hand.poseFilter = PoseFilter(pose: reading.extendedFingers == 0 ? .fist : .open)
                 update(&hand, with: reading, now: now)

@@ -5,10 +5,11 @@
 //  Created by Filbert Naldo Wijaya on 08/11/26.
 //
 
-// Joins the camera's hands with a finger or Pencil touch once per frame; the touch takes the left hand's place.
+// Joins the camera's hands with finger or Pencil touches once per frame; each touch takes the place of the camera hand in its slot.
 nonisolated enum HandMerge {
-    static func merge(camera: [HandState], pointer: HandState?) -> [HandState] {
-        guard let pointer else { return camera }
-        return camera.filter { $0.slot != pointer.slot } + [pointer]
+    static func merge(camera: [HandState], pointers: [HandState]) -> [HandState] {
+        guard !pointers.isEmpty else { return camera }
+        let taken = Set(pointers.map(\.slot))
+        return camera.filter { !taken.contains($0.slot) } + pointers
     }
 }

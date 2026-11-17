@@ -7,22 +7,25 @@
 
 import SwiftUI
 
-// Where a camera hand is: an open hand or a fist in a soft bubble.
+// Where a camera hand is: a drawn open hand or fist. The open picture is a right hand (thumb to the left) and the fist picture is a left hand (thumb to the right), so each is mirrored for the other side.
 struct HandCursor: View {
     let fist: Bool
+    var slot = 1
 
     var body: some View {
-        Text(fist ? "✊" : "🖐️")
-            .font(.system(size: 28))
-            .frame(width: 56, height: 56)
-            .background((fist ? Color.pink : Color.blue).opacity(0.75).gradient, in: Circle())
-            .overlay(Circle().stroke(.white, lineWidth: 3))
-            .shadow(color: .black.opacity(0.2), radius: 6, y: 3)
-            .scaleEffect(fist ? 0.85 : 1)
+        Image(decorative: fist ? "handFist" : "handOpen")
+            .resizable()
+            .scaledToFit()
+            .frame(width: 84, height: 84)
+            .scaleEffect(x: (fist ? slot == 1 : slot == 0) ? -1 : 1, y: 1)
+            .shadow(color: .black.opacity(0.25), radius: 5, y: 3)
+            .scaleEffect(fist ? 0.9 : 1)
             .animation(.spring(duration: 0.2), value: fist)
     }
 }
 
 #Preview {
-    HStack { HandCursor(fist: false); HandCursor(fist: true) }.padding()
+    HStack { HandCursor(fist: false, slot: 0); HandCursor(fist: false); HandCursor(fist: true, slot: 0); HandCursor(fist: true) }
+        .padding()
+        .background(.gray)
 }
