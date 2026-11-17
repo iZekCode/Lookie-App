@@ -5406,23 +5406,6 @@
         }
       }
     },
-    "Tekstur NCA" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "NCA texture"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tekstur NCA"
-          }
-        }
-      }
-    },
     "Template" : {
       "extractionState" : "manual",
       "localizations" : {

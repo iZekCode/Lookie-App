@@ -7,7 +7,7 @@
 
 import simd
 
-// The six paint colours. The order matches the texture model file, and four of them belong to the four characters.
+// The six paint colours. Four of them belong to the four characters.
 nonisolated enum Paint {
     static let colors: [SIMD3<Float>] = [
         SIMD3(0.97, 0.38, 0.40),
@@ -17,4 +17,11 @@ nonisolated enum Paint {
         SIMD3(0.08, 0.66, 0.35),
         SIMD3(0.54, 0.42, 0.77),
     ]
+
+    // The colour a character actually paints with: its own colour, except the orange, which paints a warm yellow (it shows as about #F4BE38 on the canvas).
+    static func pigment(_ index: Int) -> SIMD3<Float> {
+        index == 3 ? deepYellow : colors[index]
+    }
+
+    static let deepYellow = SIMD3<Float>(1.0, 0.84, 0.52)
 }

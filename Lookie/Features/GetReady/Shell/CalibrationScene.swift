@@ -224,9 +224,8 @@ final class CalibrationScene {
             let t = before + (stream.painted - before) * Float(k) / Float(steps)
             let spot = streamPoint(stream.origin, t: t, mouth: mouth, surface: surface, aspect: aspect)
             stampCount += 1
-            paintLayer.stamp(from: previous, to: spot, radius: Self.streamRadius * (1 - 0.25 * t), color: critter.kind.signatureColor,
-                             speed: 1, seed: Float(index) * 13.7 + stampCount * 2.3, style: .wash,
-                             strokeSeed: Float(index) * 13.7, ncaModel: critter.kind.colorIndex)
+            paintLayer.stamp(from: previous, to: spot, radius: Self.streamRadius * (1 - 0.25 * t), color: Paint.pigment(critter.kind.colorIndex),
+                             speed: 1, seed: Float(index) * 13.7 + stampCount * 2.3, style: .oil)
             previous = spot
         }
         streams[index] = stream

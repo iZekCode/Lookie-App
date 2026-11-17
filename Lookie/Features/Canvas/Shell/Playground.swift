@@ -320,7 +320,7 @@ final class Playground {
         let radius = CanvasLayout.strokeRadius * settings.characterSize
         let dabs = buddy.tool.dabs(from: from, to: p, radius: radius, speed: buddy.critter.speed)
             + buddy.critter.holdDabs(at: p, radius: radius)
-        lay(dabs, color: buddy.color, ncaModel: buddy.colorIndex,
+        lay(dabs, color: Paint.pigment(buddy.colorIndex),
             seed: Float(slot) * 13.7 + Float(strokeBook.count) * 2.3, brush: buddy.critter.kind)
         strokeBook.stamped(slot: slot, at: p)
         brushSteps.append(BrushStep(slot: slot, from: from, to: p, pan: pan(forX: p.x), tool: buddy.tool))
@@ -343,11 +343,10 @@ final class Playground {
         perches.contains { CanvasLayout.touches(p, characterAt: $0.root.simdPosition) }
     }
 
-    private func lay(_ dabs: [BrushDab], color: SIMD3<Float>, ncaModel: Int, seed: Float, brush: CritterKind) {
+    private func lay(_ dabs: [BrushDab], color: SIMD3<Float>, seed: Float, brush: CritterKind) {
         for (k, dab) in dabs.enumerated() {
             paintLayer.stamp(from: dab.from, to: dab.to, radius: dab.radius, color: color, speed: dab.speed,
-                             seed: seed + Float(k) * 5.1, style: dab.style, drag: dab.drag, strokeSeed: seed,
-                             ncaModel: ncaModel)
+                             seed: seed + Float(k) * 5.1, style: dab.style, drag: dab.drag)
         }
     }
 

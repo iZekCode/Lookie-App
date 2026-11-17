@@ -17,7 +17,6 @@ private struct PaintStamp {
     var motion: SIMD4<Float>
     var shape: SIMD4<Float>
     var extra: SIMD4<Float>
-    var nca: SIMD4<Float> = .zero
 }
 
 // The tuning numbers sent to the GPU every step. It must match `PaintParams` in PaintShaders.metal.
@@ -27,48 +26,40 @@ private struct PaintParams {
     var tune: SIMD4<Float>
     var shade: SIMD4<Float>
     var canvas: SIMD4<Float>
-    var nca: SIMD4<Float>
-    var ncaShade: SIMD4<Float>
-    var ncaPatch: SIMD4<Float>
-    var ncaSpeed: SIMD4<Float>
+    var light: SIMD4<Float>
+    var shadow: SIMD4<Float>
 }
 
-// Wet oil paint on the canvas, simulated on the GPU: dabs, dragging, mixing, dripping, drying and a lit normal map.
+// Wet oil paint on the canvas, simulated on the GPU: dabs, dragging, mixing, drying, a lit normal map and shadows under thick paint.
 final class PaintLayer {
     let node = SCNNode()
 
     // MARK: Tuning
 
     private static let dryRate: Float = 3.0
-    private static let leveling: Float = 2
+    private static let leveling: Float = 0.35
     private static let damping: Float = 5
     private static let gravity: Float = 260
+    private static let sagThickness: Float = 0.9
     private static let normalStrength: Float = 20
     private static let cavity: Float = 3
-    static let emission: CGFloat = 0.6
+    static let emission: CGFloat = 0.45
     private static let reliefHeight: Float = 0.12
     private static let bodyHeight: Float = 0.15
     private static let weaveDepth: Float = 0.012
     private static let grainHeight: Float = 0.02
     private static let maxStamps = 256
+    // From the first speed (world units a second) a stroke starts going dry and broken; by the second it is a thin, dry scrape.
+    private static let drySpeed: ClosedRange<Float> = 1.2...3.5
 
-    // MARK: NCA texture brushes (the numbers must match the training run behind nca.bin)
+    // MARK: Shadow under thick paint (the key light shines from above the canvas, see EaselScene.keyPosition)
 
-    private static let ncaWeightFile = "nca"
-    private static let ncaModelCount = 6
-    private static let ncaWeightCount = 5856
-    private static let ncaStride: Float = 1
-    private static let ncaJitter: Float = 0
-    private static let ncaDT: Float = 1
-    private static let ncaFireRate: Float = 0.5
-    private static let ncaHeight: Float = 0.2
-    private static let ncaColor: Float = 1.0
-    private static let ncaLifePerSecond: Float = 0.3
-    private static let ncaPatchSize: Float = 0.8
-    private static let ncaPatchEdge = SIMD2<Float>(0.02, 0.2)
-    private static let ncaPatchBias: Float = 0.05
-    private static let ncaSlowSpeed: Float = 0.4
-    private static let ncaFastSpeed: Float = 8
+    private static let lightRise: Float = 6.0 / 7.0
+    private static let shadowGain: Float = 6
+    private static let shadowDarkness: Float = 0.75
+    private static let shadowStep: Float = 1.2
+    private static let shadowSoftness: Float = 2.5
+    private static let dryClearCoat: Float = 0.04
 
     private let width: Int
     private let height: Int
@@ -79,20 +70,9 @@ final class PaintLayer {
     private let commandQueue: MTLCommandQueue?
     private let stepPipeline: MTLComputePipelineState?
     private let shadePipeline: MTLComputePipelineState?
-    private let ncaPipeline: MTLComputePipelineState?
-    private let ncaWeights: MTLBuffer?
-    private let ncaMeans: MTLBuffer?
-    private let ncaLoaded: Bool
     private var paint: [MTLTexture] = []
     private var flow: [MTLTexture] = []
     private var current = 0
-    private var ncaA: [MTLTexture] = []
-    private var ncaB: [MTLTexture] = []
-    private var ncaC: [MTLTexture] = []
-    private var ncaLife: [MTLTexture] = []
-    private var ncaCurrent = 0
-    private var ncaUsed = false
-    private var frameNumber: UInt32 = 0
     private var albedo: MTLTexture?
     private var glow: MTLTexture?
     private var normalMap: MTLTexture?
@@ -117,7 +97,7 @@ final class PaintLayer {
         guard over != overCamera else { return }
         overCamera = over
         emission = over ? 0.12 : Self.emission
-        material?.clearCoat.contents = NSNumber(value: over ? 0.08 : 0.3)
+        material?.clearCoat.contents = NSNumber(value: over ? 0 : Self.dryClearCoat)
         settleTime = max(settleTime, 0.1)
     }
 
@@ -128,7 +108,6 @@ final class PaintLayer {
     private final class UndoStep {
         let id: Int
         var blank = false
-        var ncaUsed = false
         var saved = false
         let written = DispatchGroup()
 
@@ -148,7 +127,7 @@ final class PaintLayer {
         case restore(UndoStep, UndoLoad)
     }
 
-    private static let undoTextureCount = 6
+    private static let undoTextureCount = 2
 
     deinit { undoFiles.removeAll() }
 
@@ -172,11 +151,7 @@ final class PaintLayer {
         let library = device?.makeDefaultLibrary()
         stepPipeline = library?.makeFunction(name: "paintStep").flatMap { try? device?.makeComputePipelineState(function: $0) }
         shadePipeline = library?.makeFunction(name: "paintShade").flatMap { try? device?.makeComputePipelineState(function: $0) }
-        ncaPipeline = library?.makeFunction(name: "ncaStep").flatMap { try? device?.makeComputePipelineState(function: $0) }
-        guard let device, stepPipeline != nil, shadePipeline != nil, ncaPipeline != nil else {
-            ncaWeights = nil
-            ncaMeans = nil
-            ncaLoaded = false
+        guard let device, stepPipeline != nil, shadePipeline != nil else {
             surface.isHidden = true
             return
         }
@@ -188,15 +163,7 @@ final class PaintLayer {
             d.storageMode = .private
             return device.makeTexture(descriptor: d)
         }
-        let trained = Self.loadNCAWeights(device)
-        ncaLoaded = trained != nil
-        ncaWeights = trained?.weights ?? device.makeBuffer(length: Self.ncaModelCount * Self.ncaWeightCount * MemoryLayout<Float>.stride)
-        ncaMeans = trained?.means ?? device.makeBuffer(length: Self.ncaModelCount * 4 * MemoryLayout<Float>.stride)
         paint = (0..<2).compactMap { _ in texture(.rgba16Float) }
-        ncaA = (0..<2).compactMap { _ in texture(.rgba16Float) }
-        ncaB = (0..<2).compactMap { _ in texture(.rgba16Float) }
-        ncaC = (0..<2).compactMap { _ in texture(.rgba16Float) }
-        ncaLife = (0..<2).compactMap { _ in texture(.rgba16Float) }
         flow = (0..<2).compactMap { _ in texture(.rgba16Float) }
         albedo = texture(.rgba8Unorm)
         glow = texture(.rgba8Unorm)
@@ -212,25 +179,13 @@ final class PaintLayer {
         m.normal.contents = normalMap
         m.roughness.contents = roughness
         m.metalness.contents = NSNumber(value: 0.0)
-        m.clearCoat.contents = NSNumber(value: 0.3)
-        m.clearCoatRoughness.contents = NSNumber(value: 0.15)
+        m.clearCoat.contents = NSNumber(value: Self.dryClearCoat)
+        m.clearCoatRoughness.contents = NSNumber(value: 0.45)
         m.transparencyMode = .aOne
         m.blendMode = .alpha
         m.writesToDepthBuffer = false
         plane.materials = [m]
         isAvailable = true
-    }
-
-    private static func loadNCAWeights(_ device: MTLDevice) -> (weights: MTLBuffer, means: MTLBuffer)? {
-        let stride = MemoryLayout<Float>.stride
-        let weightLength = ncaModelCount * ncaWeightCount * stride
-        let meanLength = ncaModelCount * 4 * stride
-        guard let url = Bundle.main.url(forResource: ncaWeightFile, withExtension: "bin"),
-              let data = try? Data(contentsOf: url), data.count == weightLength + meanLength,
-              let weights = data.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress!, length: weightLength) }),
-              let means = data.withUnsafeBytes({ device.makeBuffer(bytes: $0.baseAddress! + weightLength, length: meanLength) })
-        else { return nil }
-        return (weights, means)
     }
 
     static let defaultResolution = 2048
@@ -239,22 +194,19 @@ final class PaintLayer {
     // MARK: Painting
 
     func stamp(from a: SIMD2<Float>, to b: SIMD2<Float>, radius: Float, color paint: SIMD3<Float>,
-               speed: Float, seed: Float, style: BrushStyle = .brush, drag moved: SIMD2<Float>? = nil,
-               strokeSeed: Float? = nil, ncaModel: Int = 0) {
+               speed: Float, seed: Float, style: BrushStyle = .brush, drag moved: SIMD2<Float>? = nil) {
         guard stamps.count < Self.maxStamps else { return }
         let len = simd_length(moved ?? b - a)
         let moving = smoothStep(0.002, 0.02, len)
         let amount = style.amount ?? 0.03 + (0.3 - 0.03) * moving
-        let dry = smoothStep(1.6, 4.5, speed) * style.bristles
+        let dry = smoothStep(Self.drySpeed.lowerBound, Self.drySpeed.upperBound, speed) * style.bristles
         let drag = texelVelocity(moved ?? b - a)
         stamps.append(PaintStamp(segment: SIMD4(a.x, a.y, b.x, b.y),
                                  color: SIMD4(paint.x, paint.y, paint.z, 0),
                                  brush: SIMD4(radius, amount, dry, seed),
                                  motion: SIMD4(drag.x, drag.y, 0, style.push),
                                  shape: SIMD4(style.nibAngle, style.nibAspect, style.bristles, style.watery),
-                                 extra: SIMD4(style.knife, style.impasto, style.runs, style.blend),
-                                 nca: SIMD4(ncaLoaded ? style.nca : 0, style.ncaSeed, strokeSeed ?? seed, Float(ncaModel))))
-        if ncaLoaded && style.nca > 0.5 { ncaUsed = true }
+                                 extra: SIMD4(style.knife, style.impasto, style.runs, style.blend)))
         settleTime = max(settleTime, 5 + style.watery * 3)
     }
 
@@ -264,13 +216,12 @@ final class PaintLayer {
                                  color: SIMD4(0, 0, 0, 1),
                                  brush: SIMD4(radius, 0, 0, 0),
                                  motion: SIMD4(0, 0, min(1, dt * 10), 0),
-                                 shape: SIMD4(0, 1, 0, 0), extra: .zero, nca: .zero))
+                                 shape: SIMD4(0, 1, 0, 0), extra: .zero))
         settleTime = max(settleTime, 5)
     }
 
     func clear() {
         needsClear = true
-        ncaUsed = false
         stamps.removeAll()
         undoQueue.removeAll()
         undoSteps.removeAll()
@@ -301,9 +252,8 @@ final class PaintLayer {
     private var undoTextureLength: Int { width * height * 8 }
 
     private func liveState() -> [MTLTexture]? {
-        guard paint.count == 2, flow.count == 2, ncaA.count == 2, ncaB.count == 2, ncaC.count == 2, ncaLife.count == 2
-        else { return nil }
-        return [paint[current], flow[current], ncaA[ncaCurrent], ncaB[ncaCurrent], ncaC[ncaCurrent], ncaLife[ncaCurrent]]
+        guard paint.count == 2, flow.count == 2 else { return nil }
+        return [paint[current], flow[current]]
     }
 
     private func startLoading(_ step: UndoStep, into load: UndoLoad) {
@@ -366,7 +316,6 @@ final class PaintLayer {
     }
 
     private func save(_ step: UndoStep, from live: [MTLTexture], with blit: MTLBlitCommandEncoder, on commands: MTLCommandBuffer) {
-        step.ncaUsed = ncaUsed
         let length = undoTextureLength
         guard !needsClear, let device,
               let staging = device.makeBuffer(length: length * live.count, options: .storageModeShared) else {
@@ -395,7 +344,6 @@ final class PaintLayer {
     }
 
     private func restore(_ step: UndoStep, _ load: UndoLoad, into live: [MTLTexture], with blit: MTLBlitCommandEncoder) {
-        ncaUsed = step.ncaUsed
         stamps.removeAll()
         settleTime = max(settleTime, 1)
         if step.blank {
@@ -432,7 +380,6 @@ final class PaintLayer {
         settleTime -= dt
         guard let commandQueue, let stepPipeline, let shadePipeline, paint.count == 2, flow.count == 2,
               let albedo, let glow, let normalMap, let roughness,
-              let ncaPipeline, let ncaWeights, let ncaMeans, ncaA.count == 2, ncaB.count == 2, ncaC.count == 2, ncaLife.count == 2,
               let buffer = commandQueue.makeCommandBuffer() else { return }
         guard runUndoRequests(on: buffer) else {
             buffer.commit()
@@ -446,13 +393,10 @@ final class PaintLayer {
             tune: SIMD4(Self.dryRate, Self.leveling, Self.damping, Self.gravity),
             shade: SIMD4(Self.normalStrength, Self.cavity, Self.reliefHeight, Self.bodyHeight),
             canvas: SIMD4(weaveThreadPitch / worldPerTexel, Self.weaveDepth, Self.grainHeight, overCamera ? 1 : 0),
-            nca: SIMD4(Self.ncaStride, Self.ncaDT, Self.ncaFireRate, Float(frameNumber)),
-            ncaShade: SIMD4(Self.ncaHeight, Self.ncaColor, Self.ncaLifePerSecond, Self.ncaJitter),
-            ncaPatch: SIMD4(Self.ncaPatchSize, Self.ncaPatchEdge.x, Self.ncaPatchEdge.y, Self.ncaPatchBias),
-            ncaSpeed: SIMD4(Self.ncaSlowSpeed, Self.ncaFastSpeed, 0, 0))
-        frameNumber &+= 1
+            light: SIMD4(0, -1, Self.lightRise, Self.shadowGain),
+            shadow: SIMD4(Self.shadowDarkness, Self.shadowStep, Self.shadowSoftness, Self.sagThickness))
         let stampData = stamps.isEmpty
-            ? [PaintStamp(segment: .zero, color: .zero, brush: .zero, motion: .zero, shape: .zero, extra: .zero, nca: .zero)]
+            ? [PaintStamp(segment: .zero, color: .zero, brush: .zero, motion: .zero, shape: .zero, extra: .zero)]
             : stamps
         guard let stampBuffer = stampData.withUnsafeBytes({ device?.makeBuffer(bytes: $0.baseAddress!, length: $0.count) })
         else { encoder.endEncoding(); return }
@@ -470,36 +414,14 @@ final class PaintLayer {
         encoder.setBuffer(stampBuffer, offset: 0, index: 1)
         encoder.dispatchThreadgroups(groups, threadsPerThreadgroup: groupSize)
 
-        if needsClear || ncaUsed {
-            let ncaNext = 1 - ncaCurrent
-            encoder.setComputePipelineState(ncaPipeline)
-            encoder.setTexture(ncaA[ncaCurrent], index: 0)
-            encoder.setTexture(ncaB[ncaCurrent], index: 1)
-            encoder.setTexture(ncaC[ncaCurrent], index: 2)
-            encoder.setTexture(ncaLife[ncaCurrent], index: 3)
-            encoder.setTexture(flow[current], index: 4)
-            encoder.setTexture(ncaA[ncaNext], index: 5)
-            encoder.setTexture(ncaB[ncaNext], index: 6)
-            encoder.setTexture(ncaC[ncaNext], index: 7)
-            encoder.setTexture(ncaLife[ncaNext], index: 8)
-            encoder.setBytes(&params, length: MemoryLayout<PaintParams>.stride, index: 0)
-            encoder.setBuffer(stampBuffer, offset: 0, index: 1)
-            encoder.setBuffer(ncaWeights, offset: 0, index: 2)
-            encoder.dispatchThreadgroups(groups, threadsPerThreadgroup: groupSize)
-            ncaCurrent = ncaNext
-        }
-
         encoder.setComputePipelineState(shadePipeline)
         encoder.setTexture(paint[next], index: 0)
         encoder.setTexture(flow[next], index: 1)
         encoder.setTexture(albedo, index: 2)
         encoder.setTexture(normalMap, index: 3)
         encoder.setTexture(roughness, index: 4)
-        encoder.setTexture(ncaA[ncaCurrent], index: 5)
-        encoder.setTexture(ncaLife[ncaCurrent], index: 6)
-        encoder.setTexture(glow, index: 7)
+        encoder.setTexture(glow, index: 5)
         encoder.setBytes(&params, length: MemoryLayout<PaintParams>.stride, index: 0)
-        encoder.setBuffer(ncaMeans, offset: 0, index: 1)
         encoder.dispatchThreadgroups(groups, threadsPerThreadgroup: groupSize)
 
         encoder.endEncoding()

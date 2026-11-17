@@ -31,6 +31,6 @@ struct PaintToolTests {
         let snail = PaintTool.snail.dabs(from: a, to: b, radius: 0.1, speed: 1)
         #expect(ladybug.count == 1 && snail.count == 1)
         #expect(snail[0].radius > ladybug[0].radius)
-        #expect(ladybug[0].style == .wash)
+        #expect(ladybug[0].style == .oil)
     }
 }

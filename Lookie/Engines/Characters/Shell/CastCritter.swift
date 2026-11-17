@@ -62,7 +62,9 @@ final class CastCritter: Critter {
         let flow = Ooze.flow(holdTime: holdTime)
         guard flow > 0 else { return [] }
         let swell = Ooze.swell(holdTime: holdTime)
-        var style = BrushStyle.wash
+        var style = BrushStyle.oil
+        style.impasto = 1
+        style.bristles = 0
         style.amount = Ooze.amount(flow: flow, swell: swell)
         let rays = 8
         let reach = (0.08 + 0.12 * swell) * flow

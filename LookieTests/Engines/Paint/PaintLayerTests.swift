@@ -26,7 +26,7 @@ struct PaintLayerTests {
         for tool in PaintTool.allCases {
             for dab in tool.dabs(from: SIMD2(0, 0), to: SIMD2(0.3, 0.1), radius: 0.1, speed: 1) {
                 paint.stamp(from: dab.from, to: dab.to, radius: dab.radius, color: tool.color, speed: dab.speed,
-                            seed: 0.5, style: dab.style, ncaModel: tool.colorIndex)
+                            seed: 0.5, style: dab.style)
             }
         }
         for _ in 0..<30 { paint.update(dt: 1.0 / 60) }
@@ -65,8 +65,7 @@ struct PaintLayerTests {
         #expect(paint.undoCount == 0)
     }
 
-    @Test func bundleCarriesTheTextureModelAndShaders() {
-        #expect(Bundle.main.url(forResource: "nca", withExtension: "bin") != nil)
+    @Test func bundleCarriesTheShaders() {
         #expect(Bundle.main.url(forResource: "default", withExtension: "metallib") != nil)
     }
 }
