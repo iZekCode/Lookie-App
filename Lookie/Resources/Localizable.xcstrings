@@ -5746,23 +5746,6 @@
         }
       }
     },
-    "Ulang" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Again"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ulang"
-          }
-        }
-      }
-    },
     "Ulangi" : {
       "extractionState" : "manual",
       "localizations" : {

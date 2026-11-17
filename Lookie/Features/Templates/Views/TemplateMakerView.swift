@@ -190,7 +190,9 @@ struct TemplateMakerView: View {
                 TimelineView(.animation) { context in
                     let t = context.date.timeIntervalSinceReferenceDate
                     Image(decorative: "iconPencil")
+                        .renderingMode(.template)
                         .resizable()
+                        .foregroundStyle(.black)
                         .frame(width: 220 * scale, height: 194.6 * scale)
                         .rotationEffect(.degrees(sin(t * 3) * 12))
                         .offset(x: cos(t * 2) * 40 * scale)
@@ -209,10 +211,8 @@ struct TemplateMakerView: View {
                 .accessibilityLabel(template.title)
                 .accessibilityAddTraits(.isImage)
                 .onAppear { AccessibilityNotification.ScreenChanged(nil).post() }
-            GlassButton(title: "Ulang", width: 280 * scale) { make() }
-                .position(underFrame(-1.3, size))
             GlassButton(title: "Mulai melukis", width: 280 * scale) { start(template) }
-                .position(underFrame(1.3, size))
+                .position(underFrame(0, size))
         }
     }
 
