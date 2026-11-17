@@ -7,73 +7,77 @@
 
 import SwiftUI
 
-// The first screen: the app's name on a wooden board and one "Mulai" sign; pressing it means the parent agrees to the privacy policy and terms on the website. Sizes follow the Figma frame, 1561 points wide.
+// The first screen: the app's name and what it does on one liquid glass pane over the wall, and a "Mulai" button; pressing it means a parent or guardian agrees to the privacy policy and terms on the website. Sizes follow the Figma frame, 1561 points wide.
 struct ConsentView: View {
     let consent: ConsentStore
+    let clock: RoomClock
+    let loader: GalleryRoomLoader
 
     @Environment(\.openURL) private var openURL
+    @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
 
-    private static let frame = CGSize(width: 1561, height: 1090)
+    private static let ink = Color.black
+    private static let mutedInk = Color(white: 0.3)
+    private static let link = Color(red: 0.07, green: 0.15, blue: 0.35)
 
     var body: some View {
-        GeometryReader { proxy in
-            let scale = proxy.size.width / Self.frame.width
-            ZStack(alignment: .topLeading) {
-                WallBackdrop(size: proxy.size, dim: 0.5)
-                    .blur(radius: 5.4)
-                content(scale: scale)
-                    .offset(y: (proxy.size.height - Self.frame.height * scale) / 2)
+        WallBackground(clock: clock, loader: loader) { _ in
+            GeometryReader { proxy in
+                let scale = proxy.size.width / 1561
+                pane(scale: scale)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
         }
-        .ignoresSafeArea()
     }
 
-    private func content(scale: CGFloat) -> some View {
-        ZStack(alignment: .topLeading) {
-            Image(decorative: "boardWood")
-                .resizable()
-                .frame(width: 1056.8 * scale, height: 699.4 * scale)
-                .shadow(color: .black.opacity(0.35), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
-                .offset(x: 252 * scale, y: 195 * scale)
-
-            VStack(spacing: 6 * scale) {
+    private func pane(scale: CGFloat) -> some View {
+        let grown = Theme.grown(growth)
+        return VStack(spacing: 0) {
+            VStack(spacing: 14 * scale) {
                 Text("Lookie")
-                    .font(Theme.signFont(size: 170 * scale))
-                    .foregroundStyle(.white)
-                    .boldened(.white, by: 2.4 * scale)
+                    .font(Theme.signFont(size: 150 * scale))
+                    .foregroundStyle(Self.ink)
+                    .boldened(Self.ink, by: 2.4 * scale)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .accessibilityAddTraits(.isHeader)
                 Text("Melukis di udara")
                     .font(Theme.signFont(size: Theme.FontSize.title * scale))
-                    .foregroundStyle(.white.opacity(0.9))
+                    .foregroundStyle(Self.ink)
+                    .multilineTextAlignment(.center)
+                Text("Lukis dengan gerakan tangan di depan kamera iPad.")
+                    .font(Theme.signFont(size: 30 * scale))
+                    .foregroundStyle(Self.mutedInk)
+                    .multilineTextAlignment(.center)
+                    .padding(.top, 4 * scale)
             }
-            .frame(width: 1056.8 * scale)
-            .offset(x: 252 * scale, y: 290 * scale)
             .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isHeader)
 
-            SignButton(title: "Mulai", width: 520 * scale, bold: true) {
-                consent.accept()
-            }
-            .accessibilityHint("Berarti kamu setuju dengan kebijakan privasi dan syarat penggunaan")
-            .shadow(color: .black.opacity(0.3), radius: 3 * scale, x: 5 * scale, y: 5 * scale)
-            .offset(x: 520.5 * scale, y: 620 * scale)
+            GlassButton(title: "Mulai", width: 420 * scale) { consent.accept() }
+                .accessibilityHint("Berarti orang tua atau wali setuju dengan kebijakan privasi dan syarat penggunaan")
+                .padding(.top, 56 * scale * grown)
 
-            Text("Dengan menekan Mulai, kamu setuju dengan [Kebijakan Privasi](lookie-link://privacy) dan [Syarat Penggunaan](lookie-link://terms).")
-                .font(Theme.signFont(size: Theme.FontSize.label * scale))
-                .foregroundStyle(.white)
-                .tint(Theme.sunlight)
+            Text("Dengan menekan Mulai, orang tua atau wali menyetujui [Kebijakan Privasi](lookie-link://privacy) dan [Syarat Penggunaan](lookie-link://terms).")
+                .font(Theme.signFont(size: 24 * scale))
+                .foregroundStyle(Self.mutedInk)
+                .tint(Self.link)
                 .multilineTextAlignment(.center)
-                .frame(width: 900 * scale)
-                .offset(x: 330.5 * scale, y: 930 * scale)
+                .padding(.top, 36 * scale * grown)
                 .environment(\.openURL, OpenURLAction { link in
                     guard let destination = LegalLinks.destination(of: link) else { return .systemAction }
                     openURL(destination)
                     return .handled
                 })
         }
-        .frame(width: Self.frame.width * scale, height: Self.frame.height * scale, alignment: .topLeading)
+        .padding(.horizontal, 72 * scale * grown)
+        .padding(.vertical, 64 * scale * grown)
+        .frame(maxWidth: 1000 * scale * grown)
+        .glassPanel(cornerRadius: 72 * scale)
+        .padding(24 * scale)
     }
 }
 
 #Preview(traits: .landscapeLeft) {
-    ConsentView(consent: ConsentStore(defaults: UserDefaults(suiteName: "preview")!))
+    ConsentView(consent: ConsentStore(defaults: UserDefaults(suiteName: "preview")!),
+                clock: RoomClock(), loader: AppServices.shared.galleryRoom)
 }

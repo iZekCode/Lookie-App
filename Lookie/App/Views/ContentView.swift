@@ -33,13 +33,13 @@ struct ContentView: View {
     private var content: some View {
         Group {
             if consent.needsConsent {
-                ConsentView(consent: consent)
+                ConsentView(consent: consent, clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom)
             } else {
                 page
             }
         }
         .immersive()
-        .fullScreenCover(isPresented: $router.showsProfile) { ProfileView(auth: auth) }
+        .fullScreenCover(isPresented: $router.showsProfile) { ProfileView(auth: auth, clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom) }
         .environment(\.onButtonPress) { AppServices.shared.sound.tap() }
         .onChange(of: consent.needsConsent ? nil : router.route.music, initial: true) { _, track in
             AppServices.shared.sound.playMusic(track)

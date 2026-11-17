@@ -8,14 +8,17 @@
 import AuthenticationServices
 import SwiftUI
 
-// For the parent: the child's nickname, whether the paintings are saved to an Apple account, and sign in, sign out or delete the account. Sizes follow the Figma frame, 1561 points wide.
+// For the parent: one liquid glass pane over the wall with the child's nickname and whether the paintings are saved to an Apple account, where to sign in, sign out or delete the account. Sizes follow the Figma frame, 1561 points wide.
 struct ProfileView: View {
     let auth: AuthStage
+    let clock: RoomClock
+    let loader: GalleryRoomLoader
 
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
     @FocusState private var nameFocused: Bool
     @AccessibilityFocusState private var statusFocused: Bool
+    @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
     @State private var name = ""
     @State private var nonce = ""
     @State private var message: LocalizedStringKey?
@@ -24,28 +27,19 @@ struct ProfileView: View {
     @State private var confirmForceSignOut = false
     @State private var confirmDelete = false
 
-    private static let frame = CGSize(width: 1561, height: 1090)
-    private static let stripTop: CGFloat = 262
-    private static let stripHeight: CGFloat = 92
-    private static let stripGap: CGFloat = 14
+    private static let ink = Color.black
+    private static let mutedInk = Color(white: 0.3)
+    private static let warning = Color(red: 0.7, green: 0.1, blue: 0.1)
 
     var body: some View {
-        GeometryReader { proxy in
-            let scale = proxy.size.width / Self.frame.width
-            ZStack(alignment: .topLeading) {
-                WallBackdrop(size: proxy.size, dim: 0.5)
-                    .blur(radius: 5.4)
-                content(scale: scale)
-                    .offset(y: (proxy.size.height - Self.frame.height * scale) / 2)
-                WoodBackButton(scale: scale) { dismiss() }
-                    .padding(.leading, 28 * scale)
-                    .padding(.top, 24 * scale)
+        WallBackground(clock: clock, loader: loader) { _ in
+            GeometryReader { proxy in
+                page(scale: proxy.size.width / 1561, size: proxy.size)
             }
-            .glassDialog("Keluar dari akun?", isPresented: $confirmSignOut) { signOut(force: false) }
-            .glassDialog("Belum tersimpan. Tetap keluar?", isPresented: $confirmForceSignOut) { signOut(force: true) }
-            .glassDialog("Hapus akun dan semua lukisan?", isPresented: $confirmDelete) { deleteAccount() }
         }
-        .ignoresSafeArea()
+        .glassDialog("Keluar dari akun?", isPresented: $confirmSignOut) { signOut(force: false) }
+        .glassDialog("Lukisan belum selesai disimpan. Tetap keluar?", isPresented: $confirmForceSignOut) { signOut(force: true) }
+        .glassDialog("Hapus akun dan semua lukisan? Ini tidak bisa dibatalkan.", isPresented: $confirmDelete) { deleteAccount() }
         .immersive()
         .onAppear { name = auth.nickname.value ?? "" }
         .onChange(of: auth.nickname.value) { _, value in
@@ -53,123 +47,183 @@ struct ProfileView: View {
         }
     }
 
-    private func content(scale: CGFloat) -> some View {
-        ZStack(alignment: .topLeading) {
-            Image(decorative: "boardWood")
-                .resizable()
-                .frame(width: 1056.8 * scale, height: 699.4 * scale)
-                .shadow(color: .black.opacity(0.35), radius: 14.9 * scale, x: 10 * scale, y: 10 * scale)
-                .offset(x: 252 * scale, y: 195 * scale)
-
-            row(0, symbol: "person.crop.circle", scale: scale) { nicknameField(scale: scale) }
-            if auth.isSignedIn {
-                signedInRows(scale: scale)
-            } else {
-                guestRows(scale: scale)
+    private func page(scale: CGFloat, size: CGSize) -> some View {
+        let grown = Theme.grown(growth)
+        return ZStack(alignment: .topLeading) {
+            ViewThatFits(in: .vertical) {
+                pane(scale: scale)
+                ScrollView { pane(scale: scale) }.scrollIndicators(.hidden)
             }
+            .frame(maxWidth: 1000 * scale * grown)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.top, 130 * scale)
+            .padding(.bottom, 150 * scale)
 
-            if let line = working ?? message {
-                Text(line)
-                    .font(Theme.signFont(size: Theme.FontSize.label * scale))
-                    .foregroundStyle(working == nil ? Color(red: 1, green: 0.75, blue: 0.7) : .white)
-                    .multilineTextAlignment(.center)
-                    .frame(width: 720 * scale)
-                    .offset(x: 420.5 * scale, y: 840 * scale)
-                    .accessibilityFocused($statusFocused)
-                    .onAppear { statusFocused = true }
+            PageTitle(title: "Profil", scale: scale)
+                .padding(.top, 24 * scale)
+                .frame(width: size.width, alignment: .top)
+            GlassIconButton(symbol: "chevron.backward", label: "Kembali") { dismiss() }
+                .padding(.leading, 28 * scale)
+                .padding(.top, 24 * scale)
+
+            VStack(spacing: 16 * scale) {
+                status(scale: scale)
+                links(scale: scale)
             }
-
-            TitleSign(title: "Profil", scale: scale)
-                .offset(x: 530.5 * scale)
-
-            links(scale: scale)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+            .padding(.bottom, 24 * scale)
         }
-        .frame(width: Self.frame.width * scale, height: Self.frame.height * scale, alignment: .topLeading)
+    }
+
+    // MARK: Pane
+
+    private func pane(scale: CGFloat) -> some View {
+        VStack(spacing: 24 * scale) {
+            nicknameCard(scale: scale)
+            if auth.isSignedIn {
+                signedInCard(scale: scale)
+                deleteButton(scale: scale)
+            } else {
+                guestCard(scale: scale)
+            }
+        }
+        .padding(40 * scale)
+        .frame(maxWidth: .infinity)
+        .glassPanel(cornerRadius: 64 * scale)
+    }
+
+    private func nicknameCard(scale: CGFloat) -> some View {
+        card(scale: scale) {
+            HStack(spacing: 28 * scale) {
+                tile("person.crop.circle", scale: scale)
+                VStack(alignment: .leading, spacing: 2 * scale) {
+                    Text("Nama panggilan")
+                        .font(Theme.signFont(size: 24 * scale))
+                        .foregroundStyle(Self.mutedInk)
+                    TextField("", text: $name, prompt: Text("Ketuk untuk mengisi").foregroundStyle(.black.opacity(0.4)))
+                        .font(Theme.signFont(size: Theme.FontSize.body * scale))
+                        .foregroundStyle(Self.ink)
+                        .focused($nameFocused)
+                        .submitLabel(.done)
+                        .textInputAutocapitalization(.words)
+                        .autocorrectionDisabled()
+                        .onSubmit { saveName() }
+                        .onChange(of: name) { _, value in
+                            if value.count > Nickname.maxLength { name = String(value.prefix(Nickname.maxLength)) }
+                        }
+                        .onChange(of: nameFocused) { _, focused in
+                            if !focused { saveName() }
+                        }
+                        .accessibilityLabel("Nama panggilan")
+                }
+                Image(systemName: "pencil")
+                    .scaledFont(size: 30 * scale)
+                    .foregroundStyle(Self.mutedInk)
+                    .accessibilityHidden(true)
+            }
+            .contentShape(Rectangle())
+            .onTapGesture { nameFocused = true }
+        }
     }
 
     // MARK: Guest
 
-    @ViewBuilder private func guestRows(scale: CGFloat) -> some View {
-        row(1, symbol: "ipad", scale: scale) {
-            Text("Lukisan hanya ada di iPad ini. Masuk dengan Apple supaya tidak hilang kalau iPad diganti.")
+    private func guestCard(scale: CGFloat) -> some View {
+        card(scale: scale) {
+            VStack(spacing: 28 * scale) {
+                accountText(symbol: "ipad", title: "Hanya tersimpan di iPad ini",
+                            detail: "Masuk dengan Apple supaya lukisan tetap aman kalau iPad diganti.", scale: scale)
+                SignInWithAppleButton(.continue, onRequest: prepare, onCompletion: finish)
+                    .signInWithAppleButtonStyle(.black)
+                    .frame(maxWidth: 520 * scale * Theme.grown(growth))
+                    .frame(height: max(84 * scale, Theme.minTap))
+                    .clipShape(Capsule())
+                    .disabled(auth.isBusy)
+            }
         }
-        SignInWithAppleButton(.continue, onRequest: prepare, onCompletion: finish)
-            .signInWithAppleButtonStyle(.white)
-            .frame(width: 520 * scale, height: 84 * scale)
-            .clipShape(RoundedRectangle(cornerRadius: 18 * scale))
-            .shadow(color: .black.opacity(0.3), radius: 3 * scale, x: 5 * scale, y: 5 * scale)
-            .disabled(auth.isBusy)
-            .offset(x: 520.5 * scale, y: 540 * scale)
     }
 
     // MARK: Signed in
 
-    @ViewBuilder private func signedInRows(scale: CGFloat) -> some View {
-        row(1, symbol: "checkmark.icloud", scale: scale) { Text("Tersimpan di akun Apple.") }
-        row(2, symbol: "info.circle", scale: scale) {
-            Text("Keluar menghapus lukisan di iPad ini. Lukisan tetap tersimpan di akunmu.")
+    private func signedInCard(scale: CGFloat) -> some View {
+        card(scale: scale) {
+            VStack(spacing: 28 * scale) {
+                accountText(symbol: "checkmark.icloud", title: "Tersimpan di akun Apple",
+                            detail: "Kalau kamu keluar, lukisan di iPad ini dihapus. Lukisan di akunmu tetap aman dan muncul lagi saat kamu masuk.",
+                            scale: scale)
+                GlassButton(title: "Keluar", width: 280 * scale) {
+                    guard !auth.isBusy else { return }
+                    confirmSignOut = true
+                }
+            }
         }
-        SignButton(title: "Keluar", width: 400 * scale, bold: true) {
-            guard !auth.isBusy else { return }
-            confirmSignOut = true
-        }
-        .shadow(color: .black.opacity(0.3), radius: 3 * scale, x: 5 * scale, y: 5 * scale)
-        .offset(x: 580.5 * scale, y: 580 * scale)
+    }
+
+    private func deleteButton(scale: CGFloat) -> some View {
         Button { confirmDelete = true } label: {
             Text("Hapus akun")
-                .font(Theme.signFont(size: Theme.FontSize.label * scale))
-                .foregroundStyle(Color(red: 1, green: 0.75, blue: 0.7))
-                .frame(width: 260 * scale, height: Theme.minTap)
+                .font(Theme.signFont(size: 28 * scale))
+                .foregroundStyle(Self.warning)
+                .underline()
+                .frame(minWidth: 260 * scale, minHeight: Theme.minTap)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.tapSound)
         .disabled(auth.isBusy)
         .accessibilityHint("Menghapus akun dan semua lukisan. Ini tidak bisa dibatalkan.")
-        .offset(x: 650.5 * scale, y: 755 * scale)
     }
 
     // MARK: Pieces
 
-    private func row<Content: View>(_ index: Int, symbol: String, scale: CGFloat, @ViewBuilder content: () -> Content) -> some View {
-        let top = Self.stripTop + CGFloat(index) * (Self.stripHeight + Self.stripGap)
-        return ZStack(alignment: .leading) {
-            Image(decorative: "boardRow").resizable().frame(width: 888 * scale, height: Self.stripHeight * scale)
-            HStack(spacing: 36 * scale) {
-                Image(systemName: symbol)
-                    .scaledFont(size: 38 * scale, weight: .regular)
-                    .foregroundStyle(.white)
-                    .frame(width: 50 * scale)
-                    .accessibilityHidden(true)
-                content()
-                    .font(Theme.signFont(size: Theme.FontSize.label * scale))
-                    .foregroundStyle(.white)
-                    .lineSpacing(10 * scale)
-                    .minimumScaleFactor(0.4)
-                    .frame(width: 720 * scale, height: (Self.stripHeight - 20) * scale, alignment: .leading)
+    private func accountText(symbol: String, title: LocalizedStringKey, detail: LocalizedStringKey, scale: CGFloat) -> some View {
+        HStack(alignment: .top, spacing: 28 * scale) {
+            tile(symbol, scale: scale)
+            VStack(alignment: .leading, spacing: 8 * scale) {
+                Text(title)
+                    .font(Theme.signFont(size: Theme.FontSize.body * scale))
+                    .foregroundStyle(Self.ink)
+                    .accessibilityAddTraits(.isHeader)
+                Text(detail)
+                    .font(Theme.signFont(size: 28 * scale))
+                    .foregroundStyle(Self.mutedInk)
+                    .lineSpacing(6 * scale)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.leading, 38 * scale)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .frame(width: 888 * scale, height: Self.stripHeight * scale, alignment: .leading)
-        .offset(x: 337 * scale, y: top * scale)
     }
 
-    private func nicknameField(scale: CGFloat) -> some View {
-        HStack(spacing: 12 * scale) {
-            TextField("Nama panggilan", text: $name, prompt: Text("Nama panggilan").foregroundStyle(.white.opacity(0.55)))
-                .focused($nameFocused)
-                .submitLabel(.done)
-                .textInputAutocapitalization(.words)
-                .autocorrectionDisabled()
-                .onSubmit { saveName() }
-                .onChange(of: name) { _, value in
-                    if value.count > Nickname.maxLength { name = String(value.prefix(Nickname.maxLength)) }
-                }
-                .onChange(of: nameFocused) { _, focused in
-                    if !focused { saveName() }
-                }
-            Image(systemName: "pencil")
-                .foregroundStyle(.white.opacity(0.6))
-                .accessibilityHidden(true)
+    // A white strip on the pane that holds one thing.
+    private func card<Content: View>(scale: CGFloat, @ViewBuilder content: () -> Content) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 40 * scale, style: .continuous)
+        return content()
+            .padding(.horizontal, 32 * scale)
+            .padding(.vertical, 28 * scale)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(.white.opacity(0.35), in: shape)
+            .overlay(shape.stroke(.white.opacity(0.5), lineWidth: 1))
+    }
+
+    private func tile(_ symbol: String, scale: CGFloat) -> some View {
+        Image(systemName: symbol)
+            .scaledFont(size: 40 * scale)
+            .foregroundStyle(Self.ink)
+            .frame(width: 84 * scale, height: 84 * scale)
+            .background(.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 24 * scale, style: .continuous))
+            .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func status(scale: CGFloat) -> some View {
+        if let line = working ?? message {
+            Text(line)
+                .font(Theme.signFont(size: 28 * scale))
+                .foregroundStyle(working == nil ? Self.warning : Self.ink)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 36 * scale)
+                .padding(.vertical, 14 * scale)
+                .glassSurface(in: Capsule(), reacts: false)
+                .accessibilityFocused($statusFocused)
+                .onAppear { statusFocused = true }
         }
     }
 
@@ -179,11 +233,10 @@ struct ProfileView: View {
             Text("·").accessibilityHidden(true)
             Button("Syarat Penggunaan") { openURL(LegalLinks.termsOfUse) }
         }
-        .font(Theme.signFont(size: Theme.FontSize.label * scale))
-        .foregroundStyle(Theme.sunlight)
+        .font(Theme.signFont(size: 24 * scale))
+        .foregroundStyle(Self.mutedInk)
         .buttonStyle(.tapSound)
-        .frame(width: Self.frame.width * scale, height: Theme.minTap)
-        .offset(y: 940 * scale)
+        .frame(minHeight: Theme.minTap)
     }
 
     // MARK: Actions
@@ -204,20 +257,20 @@ struct ProfileView: View {
     private func finish(_ result: Result<ASAuthorization, Error>) {
         switch result {
         case .failure(let error):
-            if (error as? ASAuthorizationError)?.code != .canceled { message = "Gagal masuk dengan Apple." }
+            if (error as? ASAuthorizationError)?.code != .canceled { message = "Belum bisa masuk dengan Apple. Coba lagi." }
         case .success(let authorization):
             guard let credential = authorization.credential as? ASAuthorizationAppleIDCredential,
                   let data = credential.identityToken, let token = String(data: data, encoding: .utf8) else {
-                message = "Gagal masuk dengan Apple."
+                message = "Belum bisa masuk dengan Apple. Coba lagi."
                 return
             }
             let nonce = nonce
-            working = "Masuk..."
+            working = "Sedang masuk…"
             Task {
                 do {
                     try await auth.signInWithApple(idToken: token, nonce: nonce)
                 } catch {
-                    message = "Gagal masuk. Coba lagi nanti."
+                    message = "Belum berhasil masuk. Coba lagi nanti."
                 }
                 working = nil
             }
@@ -227,14 +280,14 @@ struct ProfileView: View {
     // Leaves the account; if the backup cannot finish, asks once more before erasing what is not saved.
     private func signOut(force: Bool) {
         message = nil
-        working = "Menyimpan lukisan..."
+        working = "Menyimpan lukisan…"
         Task {
             do {
                 try await auth.signOut(force: force)
             } catch AccountError.backupNotFinished {
                 confirmForceSignOut = true
             } catch {
-                message = "Gagal keluar. Coba lagi nanti."
+                message = "Belum berhasil keluar. Coba lagi nanti."
             }
             working = nil
         }
@@ -243,13 +296,13 @@ struct ProfileView: View {
     // Deletes the account after the parent confirms; shows a message if the server says no.
     private func deleteAccount() {
         message = nil
-        working = "Menghapus akun..."
+        working = "Menghapus akun…"
         Task {
             do {
                 try await auth.deleteAccount()
                 dismiss()
             } catch {
-                message = "Gagal menghapus akun. Coba lagi nanti."
+                message = "Akun belum terhapus. Coba lagi nanti."
             }
             working = nil
         }
@@ -257,5 +310,5 @@ struct ProfileView: View {
 }
 
 #Preview(traits: .landscapeLeft) {
-    ProfileView(auth: .preview)
+    ProfileView(auth: .preview, clock: RoomClock(), loader: AppServices.shared.galleryRoom)
 }
