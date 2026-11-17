@@ -51,7 +51,7 @@ struct TemplatePickerView: View {
                             .transition(.opacity)
                     }
                 }
-                .animation(.easeInOut(duration: 0.2), value: preview)
+                .animation(.easeOut(duration: 0.12), value: preview)
             }
         }
         .glassDialog("Masuk dengan Apple dulu?", isPresented: $askToSignIn) { router.openProfile() }
