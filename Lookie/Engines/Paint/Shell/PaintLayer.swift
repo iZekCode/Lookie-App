@@ -222,6 +222,17 @@ final class PaintLayer {
         settleTime = max(settleTime, 5)
     }
 
+    // Gives the paint inside the circle a new colour, keeping its thickness and texture.
+    func recolor(at center: SIMD2<Float>, radius: Float, color paint: SIMD3<Float>) {
+        guard stamps.count < Self.maxStamps else { return }
+        stamps.append(PaintStamp(segment: SIMD4(center.x, center.y, center.x, center.y),
+                                 color: SIMD4(paint.x, paint.y, paint.z, 2),
+                                 brush: SIMD4(radius, 0, 0, 0),
+                                 motion: .zero,
+                                 shape: SIMD4(0, 1, 0, 0), extra: .zero))
+        settleTime = max(settleTime, 1)
+    }
+
     func clear() {
         needsClear = true
         stamps.removeAll()

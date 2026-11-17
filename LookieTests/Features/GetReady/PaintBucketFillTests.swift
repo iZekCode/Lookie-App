@@ -41,13 +41,37 @@ struct PaintBucketFillTests {
         #expect(fill.poured[.bee] == 1)
     }
 
-    @Test func colourIsThePourWeightedAverage() {
+    @Test func onePaintStaysItsOwnColour() {
         var fill = PaintBucketFill()
-        fill.pour(.ladybug, dt: 3)
-        fill.pour(.butterfly, dt: 1)
-        let expected = Paint.asOil(Paint.pigment(CritterKind.ladybug.colorIndex) * 0.75
-                                   + Paint.pigment(CritterKind.butterfly.colorIndex) * 0.25)
-        #expect(simd_length(fill.color - expected) < 0.0001)
+        fill.pour(.butterfly, dt: 2)
+        #expect(simd_length(fill.pigment - Paint.pigment(CritterKind.butterfly.colorIndex)) < 0.0001)
+    }
+
+    @Test func blueAndYellowMakeGreen() {
+        var fill = PaintBucketFill()
+        fill.pour(.butterfly, dt: 2)
+        fill.pour(.bee, dt: 2)
+        let c = fill.color
+        #expect(c.y > c.x && c.y > c.z)
+    }
+
+    @Test func redAndBlueMakePurple() {
+        var fill = PaintBucketFill()
+        fill.pour(.ladybug, dt: 2)
+        fill.pour(.butterfly, dt: 2)
+        let c = fill.color
+        #expect(c.x > c.y && c.z > c.y)
+    }
+
+    @Test func morePouredPaintPullsTheMixTowardIt() {
+        var mostlyRed = PaintBucketFill()
+        mostlyRed.pour(.ladybug, dt: 3)
+        mostlyRed.pour(.butterfly, dt: 1)
+        var mostlyBlue = PaintBucketFill()
+        mostlyBlue.pour(.ladybug, dt: 1)
+        mostlyBlue.pour(.butterfly, dt: 3)
+        #expect(mostlyRed.color.x > mostlyBlue.color.x)
+        #expect(mostlyRed.color.z < mostlyBlue.color.z)
     }
 
     @Test func emptyBucketHasNoColour() {

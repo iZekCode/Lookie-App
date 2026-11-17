@@ -5,6 +5,7 @@
 //  Created by Filbert Naldo Wijaya on 16/11/26.
 //
 
+import Foundation
 import simd
 
 // How full the paint bucket is and which colours went in: each fist pours its animal's colour, and the paint never drains.
@@ -17,11 +18,22 @@ nonisolated struct PaintBucketFill: Equatable, Sendable {
 
     var isFull: Bool { level >= 0.9999 }
 
-    // The paint colour in the bucket: the paint each animal pours, weighted by how much it poured, shown as oil paint.
-    var color: SIMD3<Float> {
+    // The paint in the bucket as one pigment: the animals' paints stirred together the way paints mix, each weighted by how much
+    // it poured (a weighted geometric mean, so each paint takes away light like a real pigment: blue and yellow make green,
+    // red and blue make purple, not grey).
+    var pigment: SIMD3<Float> {
         let total = poured.values.reduce(0, +)
         guard total > 0 else { return .zero }
-        return Paint.asOil(poured.reduce(SIMD3<Float>.zero) { $0 + Paint.pigment($1.key.colorIndex) * ($1.value / total) })
+        let logs = poured.reduce(SIMD3<Float>.zero) { sum, entry in
+            let paint = simd_max(Paint.pigment(entry.key.colorIndex), SIMD3(repeating: 0.02))
+            return sum + SIMD3(log(paint.x), log(paint.y), log(paint.z)) * (entry.value / total)
+        }
+        return SIMD3(exp(logs.x), exp(logs.y), exp(logs.z))
+    }
+
+    // The bucket's paint colour as it shows, laid as oil paint.
+    var color: SIMD3<Float> {
+        poured.isEmpty ? .zero : Paint.asOil(pigment)
     }
 
     mutating func pour(_ kind: CritterKind, dt: Float) {

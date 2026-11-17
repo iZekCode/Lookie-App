@@ -8,7 +8,7 @@ using namespace metal;
 
 struct PaintStamp {
     float4 segment;   // a.xy, b.xy in world units
-    float4 color;     // rgb, kind (0 = paint, 1 = erase)
+    float4 color;     // rgb, kind (0 = paint, 1 = erase, 2 = recolour the paint already there)
     float4 brush;     // radius, amount, dryness, seed
     float4 motion;    // brush velocity (texels/s) xy, erase rate, push
     float4 shape;     // nib angle, nib aspect (1 = round), bristles (0…1), watery (0…1)
@@ -153,6 +153,11 @@ kernel void paintStep(texture2d<float, access::sample> paintIn [[texture(0)]],
             if (dist > radius * 1.5) continue;
         }
 
+        if (st.color.w > 1.5) {
+            // Recolour: the paint keeps its body and texture and only takes the new colour.
+            if (thickness > 0.002) color = mix(color, st.color.rgb, 1.0 - smoothstep(radius * 0.9, radius, dist));
+            continue;
+        }
         if (st.color.w > 0.5) {
             // Starfish scrub: smear thin and wipe away.
             float k = 1.0 - smoothstep(radius * 0.55, radius, dist);
