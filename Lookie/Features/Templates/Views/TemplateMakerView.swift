@@ -139,19 +139,18 @@ struct TemplateMakerView: View {
         let unit = scale * 1561 / 1338
         return HStack(spacing: 120 * unit) {
             MakerChoiceCard(title: "Dari gambar", detail: "Ambil foto atau pilih gambar\ndari galeri perangkatmu.",
-                            button: "Pilih gambar", scale: unit, action: { showsChoice = true }) {
+                            scale: unit, action: { showsChoice = true }) {
                 Image(decorative: "iconCamera").resizable()
-            } decorate: { button in
-                button.confirmationDialog("Pilih gambar", isPresented: $showsChoice, titleVisibility: .visible) {
-                    if UIImagePickerController.isSourceTypeAvailable(.camera) {
-                        Button("Kamera") { showsCamera = true }
-                    }
-                    Button("Galeri") { showsLibrary = true }
+            }
+            .confirmationDialog("Pilih gambar", isPresented: $showsChoice, titleVisibility: .visible) {
+                if UIImagePickerController.isSourceTypeAvailable(.camera) {
+                    Button("Kamera") { showsCamera = true }
                 }
+                Button("Galeri") { showsLibrary = true }
             }
             MakerChoiceCard(title: "Dari tulisan", detail: "Tulis apa yang\nmau kamu gambar.",
-                            button: "Mulai menulis", scale: unit, action: { stage = .idea }) {
-                Image(systemName: "text.bubble").resizable().scaledToFit().foregroundStyle(.white)
+                            scale: unit, action: { stage = .idea }) {
+                Image(systemName: "text.bubble").resizable().scaledToFit().foregroundStyle(.black)
             }
         }
         .position(x: size.width / 2, y: size.height / 2)

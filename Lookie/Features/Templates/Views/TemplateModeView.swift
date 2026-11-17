@@ -17,11 +17,11 @@ struct TemplateModeView: View {
         GeometryReader { proxy in
             let unit = proxy.size.width / 1338
             HStack(spacing: 120 * unit) {
-                MakerChoiceCard(title: "Bebas", detail: "Lukis apa saja\ndi kanvas kosong.", button: "Mulai melukis", scale: unit, action: onFree) {
-                    Image(systemName: "pencil").resizable().scaledToFit().foregroundStyle(.white)
+                MakerChoiceCard(title: "Bebas", detail: "Lukis apa saja\ndi kanvas kosong.", scale: unit, action: onFree) {
+                    Image(systemName: "pencil").resizable().scaledToFit().foregroundStyle(.black)
                 }
-                MakerChoiceCard(title: "Template", detail: "Pilih gambar lalu\nikuti garisnya.", button: "Pilih gambar", scale: unit, action: onTemplate) {
-                    Image(systemName: "star").resizable().scaledToFit().foregroundStyle(.white)
+                MakerChoiceCard(title: "Template", detail: "Pilih gambar lalu\nikuti garisnya.", scale: unit, action: onTemplate) {
+                    Image(systemName: "star").resizable().scaledToFit().foregroundStyle(.black)
                 }
             }
             .position(x: proxy.size.width / 2, y: proxy.size.height / 2)
