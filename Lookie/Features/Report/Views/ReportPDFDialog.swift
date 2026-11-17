@@ -19,6 +19,11 @@ struct ReportPDFDialog: View {
     let onPick: (Set<Painting.ID>) -> Void
     let onCancel: () -> Void
 
+    // The height, and with it the size of the hand-written words, of the glass buttons on the artwork page ("Hapus", "Simpan", 240 wide); here the buttons are wider so a whole label fits on one line.
+    private static let buttonHeight: CGFloat = 240 * 146.232 / 370.877
+    private static let optionWidth: CGFloat = 560
+    private static let pairWidth: CGFloat = 440
+
     @State private var step = Step.options
     @State private var ticked: Set<Painting.ID> = []
     @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
@@ -60,12 +65,12 @@ struct ReportPDFDialog: View {
     private func options(scale: CGFloat) -> some View {
         VStack(spacing: 24 * scale) {
             ForEach(choices.indices, id: \.self) { index in
-                GlassButton(title: choices[index].title, width: 640 * scale, height: 120 * scale) { onChoose(choices[index]) }
+                GlassButton(title: choices[index].title, width: Self.optionWidth * scale, height: Self.buttonHeight * scale) { onChoose(choices[index]) }
             }
             if picker != nil {
-                GlassButton(title: "Pilih lukisan", width: 640 * scale, height: 120 * scale) { step = .picking }
+                GlassButton(title: "Pilih lukisan", width: Self.optionWidth * scale, height: Self.buttonHeight * scale) { step = .picking }
             }
-            GlassButton(title: "Batal", width: 640 * scale, height: 120 * scale, action: onCancel)
+            GlassButton(title: "Batal", width: Self.optionWidth * scale, height: Self.buttonHeight * scale, action: onCancel)
         }
     }
 
@@ -111,8 +116,8 @@ struct ReportPDFDialog: View {
     }
 
     @ViewBuilder private func buttons(scale: CGFloat) -> some View {
-        GlassButton(title: "Kembali", width: 380 * scale, height: 120 * scale) { step = .options }
-        GlassButton(title: "Unduh (\(ticked.count))", width: 380 * scale, height: 120 * scale) {
+        GlassButton(title: "Kembali", width: Self.pairWidth * scale, height: Self.buttonHeight * scale) { step = .options }
+        GlassButton(title: "Unduh (\(ticked.count))", width: Self.pairWidth * scale, height: Self.buttonHeight * scale) {
             if let picker { onPick(Set(picker.paintings.map(\.id)).intersection(ticked)) }
         }
         .disabled(ticked.isEmpty)

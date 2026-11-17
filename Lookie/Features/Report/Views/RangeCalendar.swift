@@ -26,6 +26,11 @@ struct RangeCalendar: View {
         _month = State(initialValue: month)
     }
 
+    // The width of the calendar, which grows with Larger Text; what sits above it in the popover is kept to the same width.
+    static func width(scale: CGFloat, growth: CGFloat) -> CGFloat {
+        520 * scale * Theme.grown(growth)
+    }
+
     var body: some View {
         let grid = MonthGrid(month: month, calendar: calendar)
         let dots = marked(month)
@@ -49,7 +54,7 @@ struct RangeCalendar: View {
             }
         }
         .padding(20 * scale)
-        .frame(width: 520 * scale * Theme.grown(growth))
+        .frame(width: Self.width(scale: scale, growth: growth))
     }
 
     private var header: some View {
