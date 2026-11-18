@@ -115,7 +115,6 @@ struct PDFRomChart: View {
         }
     }
 
-    // One label under every day when there are few, else about six evenly spread.
     private func labelDates(_ dates: [Date]) -> [Date] {
         guard dates.count > 7 else { return dates }
         let step = Double(dates.count - 1) / 5

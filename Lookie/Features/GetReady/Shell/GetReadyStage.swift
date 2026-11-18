@@ -38,7 +38,6 @@ final class GetReadyStage {
     var hint: DistanceHint { DistanceHint(distance) }
     var previewLayer: CameraPreviewLayer { camera.previewLayer }
 
-    // What the note says now and which clip says it; nil while the eye opens and during the countdown.
     var line: CalibrationLine? {
         CalibrationNote.line(step: step, hint: hint, allPartsSeen: seenParts.count == UpperBodyPart.allCases.count,
                              animalsHeld: critters.allSatisfy(\.isHeld))
@@ -83,7 +82,6 @@ final class GetReadyStage {
         camera.hands.stopListening(owner: self)
     }
 
-    // Asks again when the child's parent comes back from Settings with the camera switched on.
     func retryCameraIfBlocked() {
         guard camera.status.isBlocked else { return }
         camera.start()
@@ -125,7 +123,6 @@ final class GetReadyStage {
         if step == .done { skip() }
     }
 
-    // Leaves calibration for the painting page; used by the Lewati button and the touch-only notices.
     func skip() {
         guard !hasAdvanced else { return }
         hasAdvanced = true

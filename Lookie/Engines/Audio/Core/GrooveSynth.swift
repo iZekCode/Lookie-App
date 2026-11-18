@@ -21,13 +21,10 @@ nonisolated final class GrooveSynth: @unchecked Sendable {
         clock = BeatClock(sampleRate: sampleRate)
     }
 
-    // Musical time in beats (quarter notes) since the start; it keeps counting while the music is muted.
     var beat: Double { clock.beat }
 
-    // How many voices are sounding right now.
     var activeVoices: Int { bank.activeCount }
 
-    // Starts a sound effect; it is heard from the next render.
     func play(_ event: SfxEvent) {
         SfxVoicing.play(event, into: bank)
     }
@@ -38,7 +35,6 @@ nonisolated final class GrooveSynth: @unchecked Sendable {
         let block = Float(frameCount) / sampleRate
         energy += (targetEnergy - energy) * (1 - exp(-block / 1.2))
 
-        // Sequencer: every sixteenth note starts sample-accurately; the clock runs on while the music is off.
         let currentEnergy = energy
         let bank = bank
         clock.advance(frames: frameCount) { offset, step, bar in
@@ -53,7 +49,6 @@ nonisolated final class GrooveSynth: @unchecked Sendable {
         }
         bank.mix(frameCount: frameCount, left: left, right: right)
 
-        // A soft limiter, and a short fade-in so the first block never clicks.
         let masterStep = 1 - exp(-1 / (0.1 * sampleRate))
         for n in 0..<frameCount {
             master += (1 - master) * masterStep

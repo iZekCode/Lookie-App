@@ -103,7 +103,6 @@ struct CritterTests {
     @Test func addFaceBuildsEyesBrowsCheeksAndLips() {
         let critter = makeCritter()
         #expect(critter.eyes.count == 2)
-        // Two eyes with brows, two cheeks and the lips.
         #expect(critter.squashNode.childNodes.count == 2 + 2 + 1)
     }
 

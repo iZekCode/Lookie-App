@@ -12,7 +12,6 @@ import Observation
 @Observable
 final class NicknameStore {
     private(set) var value: String?
-    // True when a change made while signed in did not reach the server yet.
     private(set) var needsPush: Bool
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -25,7 +24,6 @@ final class NicknameStore {
         needsPush = defaults.bool(forKey: Self.pushKey)
     }
 
-    // A store that forgets everything when the app closes, for previews and tests.
     static func temporary() -> NicknameStore {
         NicknameStore(defaults: UserDefaults(suiteName: "nickname.\(UUID().uuidString)")!)
     }

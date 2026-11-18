@@ -18,7 +18,6 @@ nonisolated struct CalibrationCritter: Equatable, Sendable {
     var lastSeen: TimeInterval = 0
     var fistFrames = 0
     var hasPoured = false
-    // Which bucket it pours into (0 is the left one on the picture, 1 the right one); set when it is caught and cleared when it is dropped.
     var bucket: Int?
 
     var isPouring: Bool { isHeld && fistFrames >= CalibrationFlow.fistFramesNeeded }
@@ -29,7 +28,6 @@ nonisolated struct CalibrationCritter: Equatable, Sendable {
         wander = CritterWander(start: start, using: &generator)
     }
 
-    // Lets go of the animal where it is, and it flies on from there.
     mutating func drop(using generator: inout some RandomNumberGenerator) {
         isHeld = false
         isFist = false

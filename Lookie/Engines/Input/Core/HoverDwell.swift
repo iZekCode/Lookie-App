@@ -22,7 +22,6 @@ nonisolated struct HoverDwell: Sendable {
     private var latched: String?
     private var waitingForRelease = false
 
-    // Ignores presses until the hand moves off every button, so a new page is not pressed by accident.
     mutating func requireRelease() {
         waitingForRelease = true
         time = 0

@@ -40,7 +40,6 @@ struct QuestDayTests {
     }
 
     @Test func dayFollowsTheLocalCalendar() {
-        // 23:30 and 00:30 local are one hour apart but two days, and the same day in UTC.
         let late = jakarta.date(from: DateComponents(year: 2026, month: 11, day: 1, hour: 23, minute: 30))!
         let early = jakarta.date(from: DateComponents(year: 2026, month: 11, day: 2, hour: 0, minute: 30))!
         #expect(QuestDay(late, calendar: jakarta) == QuestDay(year: 2026, month: 11, day: 1))

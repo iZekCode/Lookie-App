@@ -23,7 +23,6 @@ nonisolated struct CalibrationFlow: Sendable {
 
     private(set) var step: CalibrationStep = .opening
     private(set) var critters: [CalibrationCritter] = []
-    // One bucket for each hand: index 0 is the left one on the picture, 1 the right one.
     private(set) var fills = Array(repeating: PaintBucketFill(), count: CalibrationFlow.bucketCount)
     private let kinds: [CritterKind]
     private var generator: SplitMix64
@@ -141,7 +140,6 @@ nonisolated struct CalibrationFlow: Sendable {
         return cues
     }
 
-    // A caught animal pours into the bucket on the side of the picture where it was caught; if the other animal already has that bucket, it takes the other one.
     static func bucket(forCatchAt x: Float, taken: Set<Int>) -> Int {
         let preferred = x < 0.5 ? 0 : 1
         return taken.contains(preferred) ? 1 - preferred : preferred

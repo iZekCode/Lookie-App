@@ -26,7 +26,6 @@ nonisolated struct SessionStats: Codable, Equatable, Sendable {
 
     init() {}
 
-    // Older saved stats still load: numbers they miss stay empty, and numbers that are no longer kept are ignored.
     init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         duration = try c.decodeIfPresent(TimeInterval.self, forKey: .duration) ?? 0

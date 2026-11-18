@@ -19,7 +19,6 @@ struct ReportPDFDialog: View {
     let onPick: (Set<Painting.ID>) -> Void
     let onCancel: () -> Void
 
-    // The height, and with it the size of the hand-written words, of the glass buttons on the artwork page ("Hapus", "Simpan", 240 wide); here the buttons are wider so a whole label fits on one line.
     private static let buttonHeight: CGFloat = 240 * 146.232 / 370.877
     private static let optionWidth: CGFloat = 560
     private static let pairWidth: CGFloat = 440
@@ -95,7 +94,6 @@ struct ReportPDFDialog: View {
             }
             .buttonStyle(.tapSound)
             .accessibilityAddTraits(allTicked ? .isSelected : [])
-            // The list takes only the room it needs, and scrolls once there are more paintings than fit.
             let grid = LazyVGrid(columns: [GridItem(.adaptive(minimum: 250 * scale * Theme.grown(growth)), spacing: 24 * scale)], spacing: 24 * scale) {
                 ForEach(Array(picker.paintings.enumerated()), id: \.element.id) { index, painting in
                     ReportPDFPaintingCell(painting: painting, number: index + 1, isTicked: ticked.contains(painting.id), calendar: picker.calendar, scale: scale, thumbnail: picker.thumbnail) {

@@ -9,15 +9,12 @@ import Foundation
 
 // Every thing the guide can say, and the recorded clip in Resources/voice-command that says it.
 nonisolated enum GuideClip: Equatable, Sendable {
-    // Tell the child what to do
     case goal
     case raiseHand(GuideSide)
     case aimAtStart
     case makeFist
-    // Which hand a direction is for, said just before the direction
     case hand(GuideSide)
     case move(GuideDirection, little: Bool, again: Bool)
-    // Cheering, each one tied to something that really happened on the line
     case praise
     case partDone
     case nextPart
@@ -68,12 +65,10 @@ nonisolated struct GuideCue: Equatable, Sendable {
         self.pan = pan
     }
 
-    // The clip that carries the meaning; a hand name in front of it is only there to say who it is for.
     var clip: GuideClip {
         clips.first { if case .hand = $0 { false } else { true } } ?? clips[0]
     }
 
-    // The hand the cue names, if it names one.
     var namedSide: GuideSide? {
         for clip in clips {
             if case .hand(let side) = clip { return side }

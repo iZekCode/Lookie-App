@@ -39,7 +39,6 @@ nonisolated enum SfxVoicing {
             let f = Pitch.hz(60 + 12 * max(0, min(e.a, 1)) + Float(wobble))
             bank.start(.sine, f, peak: 0.09, decay: 0.07, at: 0, pan: pan, glideFrom: f * 0.6, glideTime: 0.02)
         case .pick:
-            // Slurp up, then a bright two-note "ding" whose pitch matches the color.
             let base = Pitch.blipScale[min(max(Int(e.a), 0), 5) + 2]
             bank.start(.sine, 900, peak: 0.12, decay: 0.15, at: 0, pan: pan, glideFrom: 250, glideTime: 0.06)
             bank.start(.fm, Pitch.hz(base), peak: 0.15, decay: 0.7, at: Int(0.07 * sampleRate), pan: pan, fm: (3.5, 2.2, 0.15))
@@ -59,7 +58,6 @@ nonisolated enum SfxVoicing {
         case .critter:
             critter(e, into: bank)
         case .spurt:
-            // A splash: a soft swoosh of water, then a little handful of bubbles that pop out at random.
             let s = min(max(e.a, 0), 1)
             bank.start(.noise, 0, peak: 0.06 + 0.03 * s, decay: 0.2, at: 0, pan: pan, attack: 0.025,
                        filter: .bandPass(500 + 250 * s, q: 0.5, sr: sampleRate))
@@ -69,7 +67,6 @@ nonisolated enum SfxVoicing {
                 bubble(bank, 420 + 1100 * unit(bank), peak: 0.05, decay: 0.06, at: Int(Float(k) * 0.03 * sampleRate) + Int(unit(bank) * 0.02 * sampleRate), pan: pan + 0.15 * bank.noise())
             }
         case .flow:
-            // Water running: a low wash that never sounds the same twice, and a few tiny bubbles.
             let s = min(max(e.a, 0), 1)
             bank.start(.noise, 0, peak: 0.014 + 0.018 * s, decay: 0.3, at: 0, pan: pan, attack: 0.09,
                        filter: .bandPass(380 + 300 * s + 140 * bank.noise(), q: 0.5, sr: sampleRate))
@@ -82,7 +79,6 @@ nonisolated enum SfxVoicing {
             let i = min(max(Int(e.a * Float(Pitch.blipScale.count)), 0), Pitch.blipScale.count - 1)
             let f = Pitch.hz(Pitch.blipScale[i] - 12)
             if e.c >= 1.5 {
-                // The first big blob of ink coming out: one round bubble and a trail of small ones.
                 bubble(bank, 230, peak: 0.16, decay: 0.28, at: 0, pan: pan, rise: 2.2, speed: 0.14)
                 for k in 0..<4 {
                     bubble(bank, 500 + 900 * unit(bank), peak: 0.05, decay: 0.06, at: Int((0.08 + Float(k) * 0.05) * sampleRate), pan: pan + 0.2 * bank.noise())
@@ -90,12 +86,10 @@ nonisolated enum SfxVoicing {
             } else if e.c >= 0.5 {
                 bubble(bank, f * 0.9, peak: 0.07, decay: 0.12, at: 0, pan: pan, rise: 0.8)
             } else {
-                // A water drop: a quick bubble and a softer echo of it.
                 bubble(bank, f, peak: 0.06, decay: 0.11, at: 0, pan: pan)
                 bubble(bank, f * 1.34, peak: 0.022, decay: 0.09, at: Int(0.055 * sampleRate), pan: pan)
             }
         case .inkFlow:
-            // Ink or water running while the brush is held: a soft wash with lots of little bubbles.
             let s = min(max(e.a, 0), 1)
             bank.start(.noise, 0, peak: 0.028 + 0.028 * s, decay: 0.3, at: 0, pan: pan, attack: 0.07,
                        filter: .bandPass(520 + 260 * s + 120 * bank.noise(), q: 0.55, sr: sampleRate))
@@ -105,7 +99,6 @@ nonisolated enum SfxVoicing {
                 bubble(bank, 350 + 1100 * unit(bank) + 150 * s, peak: 0.04, decay: 0.07, at: Int(unit(bank) * 0.1 * sampleRate), pan: pan + 0.3 * bank.noise())
             }
         case .stretch:
-            // One long soft rubbery stretch sound that glides up a little as the painting is pulled further, swells and gets a rubbing hiss with the speed of the pull, and fades when it stops.
             if e.a < 0 {
                 bank.releaseHeld()
             } else {
@@ -114,7 +107,6 @@ nonisolated enum SfxVoicing {
                 bank.hold(pitch: 210 * pow(2, reach * 1.2), level: speed.squareRoot(), brightness: speed, pan: pan)
             }
         case .squish:
-            // A soft rubbery "bwup": a round low blob that dips, a tiny tap of air and a wet bubble.
             let strength = min(max(e.a, 0), 1)
             let f = 150 + 40 * unit(bank)
             bank.start(.sine, f, peak: 0.07 + 0.1 * strength, decay: 0.1 + 0.08 * strength, at: 0, pan: pan, attack: 0.004,
@@ -125,7 +117,6 @@ nonisolated enum SfxVoicing {
                 bubble(bank, 320 + 260 * unit(bank), peak: 0.03 + 0.03 * strength, decay: 0.07, at: Int(0.06 * sampleRate), pan: pan, rise: 1.5, speed: 0.04)
             }
         case .snap:
-            // A bouncy "boi-oi-oing": a sine that swoops down and wobbles like a toy spring, then a couple of soft wet bubbles. A bigger pull is higher and rings longer.
             let strength = min(max(e.a, 0), 1)
             let f = Pitch.hz(Self.stretchScale[2]) * (0.9 + 0.2 * unit(bank))
             bank.start(.sine, f, peak: 0.12 + 0.07 * strength, decay: 0.25 + 0.3 * strength, at: 0, pan: pan, attack: 0.004,
@@ -135,7 +126,6 @@ nonisolated enum SfxVoicing {
                 bubble(bank, 480 + 160 * unit(bank), peak: 0.02 + 0.025 * strength, decay: 0.06, at: Int(0.19 * sampleRate), pan: pan, rise: 1.6, speed: 0.04)
             }
         case .gluk:
-            // "glu-k": a round blob of ink that dips and pops back up, with a few bubbles breaking after it.
             let s = min(max(e.a, 0), 1)
             let top = 300 + 260 * unit(bank) - 60 * s
             bank.start(.sine, top * 0.5, peak: 0.15, decay: 0.11, at: 0, pan: pan, attack: 0.008, glideFrom: top, glideTime: 0.055)
@@ -148,13 +138,10 @@ nonisolated enum SfxVoicing {
         }
     }
 
-    // A happy scale for the painting's stretch sounds, from C5 up two octaves of a pentatonic.
     private static let stretchScale: [Float] = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93]
 
-    // A random number from 0 to 1 out of the bank's repeatable noise.
     private static func unit(_ bank: VoiceBank) -> Float { (bank.noise() + 1) / 2 }
 
-    // One water bubble: a short sine whose pitch slides up as it pops, the way a real bubble does (`rise` is how far up, `speed` how fast).
     private static func bubble(_ bank: VoiceBank, _ frequency: Float, peak: Float, decay: Float, at delay: Int, pan: Float,
                                rise: Float = 1.7, speed: Float = 0.025) {
         bank.start(.sine, frequency, peak: peak, decay: decay, at: delay, pan: min(max(pan, -1), 1), attack: 0.002,

@@ -62,7 +62,6 @@ struct CelebrationView: View {
         .accessibilityHidden(true)
     }
 
-    // With the biggest accessibility text sizes the card scrolls instead of running off the screen.
     @ViewBuilder private func cardHolder(scale: CGFloat, height: CGFloat) -> some View {
         if typeSize.isAccessibilitySize {
             ScrollView { card(scale: scale).padding(.vertical, 24 * scale) }
@@ -108,7 +107,6 @@ struct CelebrationView: View {
         GlassButton(title: "Selesai", width: 240 * scale, action: finish)
     }
 
-    // A big party popper that wiggles with joy.
     private func popper(scale: CGFloat) -> some View {
         Text("🎉")
             .font(.system(size: (typeSize.isAccessibilitySize ? 70 : 110) * scale))

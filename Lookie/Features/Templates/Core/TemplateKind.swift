@@ -52,7 +52,6 @@ nonisolated enum TemplateKind: String, CaseIterable, Sendable {
         }
     }
 
-    // Easy and medium shapes stay near the middle; hard ones are drawn bigger and push into the corners, so the arms travel further.
     var art: OutlineArt {
         switch self {
         case .pebble:

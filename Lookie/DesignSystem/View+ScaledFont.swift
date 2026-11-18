@@ -35,19 +35,16 @@ private struct WrapsAtLargeText: ViewModifier {
 }
 
 extension View {
-    // Use for text that sits in a box which can grow taller, so Larger Text is never cut short or squeezed small.
     func wrapsAtLargeText(normal: Int = 1) -> some View {
         modifier(WrapsAtLargeText(normal: normal))
     }
 
-    // Use in place of `.scaledFont(size:)`, which would stay the same size whatever the Larger Text setting is.
     func scaledFont(size: CGFloat, weight: Font.Weight = .regular, design: Font.Design = .default) -> some View {
         modifier(ScaledFont(size: size, weight: weight, design: design))
     }
 }
 
 extension Theme {
-    // Big text grows less than small text when Larger Text is on, the way the system's own text styles do.
     static func textStyle(forSize size: CGFloat) -> Font.TextStyle {
         switch size {
         case 40...: .largeTitle
@@ -57,10 +54,8 @@ extension Theme {
         }
     }
 
-    // The most a sign or button is allowed to grow, so it never fills the whole page.
     static let maxGrowth: CGFloat = 1.6
 
-    // Turns a Larger Text multiplier (1 at the normal size) into how much a sign or button behind the text may grow.
     static func grown(_ growth: CGFloat) -> CGFloat {
         min(max(growth, 1), maxGrowth)
     }

@@ -29,7 +29,6 @@ nonisolated struct QuestDay: Equatable, Hashable, Comparable, Sendable {
         ordinal = era * 146_097 + dayOfEra - 719_468
     }
 
-    // The local calendar day this moment falls on.
     init(_ date: Date, calendar: Calendar) {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         self.init(year: parts.year ?? 1970, month: parts.month ?? 1, day: parts.day ?? 1)

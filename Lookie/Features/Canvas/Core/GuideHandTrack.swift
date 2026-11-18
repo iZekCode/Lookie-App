@@ -13,7 +13,6 @@ nonisolated struct GuideHandInput: Equatable, Sendable {
     let slot: Int
     let position: SIMD2<Float>
     let tracking: Bool
-    // True while the hand is a fist, so paint is really landing.
     let painting: Bool
 }
 
@@ -27,7 +26,6 @@ nonisolated struct GuideHandTrack: Sendable {
     private(set) var lostFor: Float = 0
     private var seen = false
 
-    // Canvas units per second, smoothed over about a third of a second so a tremble does not read as travelling.
     var activity: Float { simd_length(velocity) }
 
     init(slot: Int) {

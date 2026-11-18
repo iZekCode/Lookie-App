@@ -15,7 +15,6 @@ nonisolated struct WallFrame: Equatable, Sendable, Identifiable {
     }
 
     let id: String
-    // In metres: x from the middle of the wall (left is negative), y up from the floor.
     var center: SIMD2<Float>
     var scale: Float
     var shape: Shape

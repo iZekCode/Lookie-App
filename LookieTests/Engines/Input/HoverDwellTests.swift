@@ -9,7 +9,6 @@ import Testing
 @testable import Lookie
 
 struct HoverDwellTests {
-    // Rests on button `id` for `seconds` and returns the buttons that got pressed.
     private func hold(_ dwell: inout HoverDwell, _ id: String?, seconds: Double, dt: Double = 0.1) -> [String] {
         var fired: [String] = []
         for _ in 0..<Int((seconds / dt).rounded()) {

@@ -15,7 +15,6 @@ final class HandFrameRelay {
         self.listener = listener
     }
 
-    // Stops listening only if `owner` is still the one listening.
     func stopListening(owner: AnyObject) {
         guard self.owner === owner else { return }
         self.owner = nil

@@ -17,7 +17,6 @@ final class CalibrationModels {
     private var loaded = false
     private static let log = Logger(subsystem: "LittleCrew.Lookie", category: "CalibrationModels")
 
-    // Reads both files now, so the calibration page does not stall when they first show.
     func preload() {
         guard !loaded else { return }
         loaded = true
@@ -25,13 +24,11 @@ final class CalibrationModels {
         bucketNode = Self.part(named: "PaintBucket", in: "paint_bucket")
     }
 
-    // A fresh beret, or nil when the file or the part is missing.
     func beret() -> SCNNode? {
         preload()
         return beretNode?.clone()
     }
 
-    // A fresh bucket, or nil when the file or the part is missing.
     func bucket() -> SCNNode? {
         preload()
         return bucketNode?.clone()
@@ -53,10 +50,8 @@ final class CalibrationModels {
         part.enumerateHierarchy { node, _ in
             for key in node.animationKeys { node.removeAnimation(forKey: key) }
             node.skinner = nil
-            // SceneKit smooths the dome and band into a huge blocky shape, so the smoothing stays off.
             node.geometry?.subdivisionLevel = 0
         }
-        // The files are Z-up (Blender); SceneKit stands on Y, so tip the part upright and put its origin at the bottom middle.
         part.position = SCNVector3Zero
         part.eulerAngles = SCNVector3(-Float.pi / 2, 0, 0)
         let upright = SCNNode()

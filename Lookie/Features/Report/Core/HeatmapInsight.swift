@@ -25,20 +25,16 @@ nonisolated struct HeatmapInsight: Equatable, Sendable {
     struct Area: Equatable, Sendable {
         let zone: Zone
         let reach: Reach
-        // More than a fifth of the hand's time was on the other half of the canvas.
         let crossesMiddle: Bool
     }
 
     struct Hand: Equatable, Sendable {
         let use: Use
-        // Nil when the hand was hardly used.
         let area: Area?
     }
 
-    // Less painting time than this (in seconds) is too little to say anything about.
     static let minimumSeconds = 5.0
 
-    // The canvas is cut into blocks of 4 by 4 cells; a thin trail of paint touches few cells but still reaches many blocks.
     private static let blockSize = 4
     private static let blockColumns = SessionStats.heatmapColumns / blockSize
     private static let blockRows = SessionStats.heatmapRows / blockSize
@@ -65,7 +61,6 @@ nonisolated struct HeatmapInsight: Equatable, Sendable {
         hands = result
     }
 
-    // The same limit as the hand dominance: a share of the balanced limit or more is more use, the mirror share or less is less use.
     private static func use(share: Double) -> Use {
         if share >= DominanceInsight.balancedLimit { return .more }
         return 1 - share >= DominanceInsight.balancedLimit ? .less : .equal
@@ -93,7 +88,6 @@ nonisolated struct HeatmapInsight: Equatable, Sendable {
         return Area(zone: zones[best], reach: reach, crossesMiddle: other / cells.reduce(0, +) > 0.2)
     }
 
-    // The share of canvas blocks that got at least one percent of the painting time.
     private static func coverage(of cells: [Double]) -> Double {
         let columns = SessionStats.heatmapColumns
         var blockTime = [Double](repeating: 0, count: blockColumns * blockRows)

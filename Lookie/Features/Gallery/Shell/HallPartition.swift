@@ -10,7 +10,6 @@ import UIKit
 
 // One wooden partition, floor to ceiling, with a white-framed canvas and a little lamp over it.
 enum HallPartition {
-    // The painting keeps the easel canvas's shape.
     static let artSize = SIMD2<Float>(4.2, 4.2 * CanvasLayout.canvasSize.y / CanvasLayout.canvasSize.x)
     static let artY: Float = 0.55
 
@@ -50,7 +49,6 @@ enum HallPartition {
         artwork.simdPosition = SIMD3(0, artY, 0)
         node.addChildNode(artwork)
 
-        // A slim picture lamp on an arm above the frame, its bulb glowing.
         let lampY = artY + size.y / 2 + 0.45
         node.addChildNode(Toybox.node(SCNBox(width: 0.06, height: 0.06, length: 0.5, chamferRadius: 0.02),
                                       lampMaterial, at: SIMD3(0, lampY, 0.25)))

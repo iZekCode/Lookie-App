@@ -18,7 +18,6 @@ final class TemplateOutline {
     private let progress: OutlineProgress?
     private var shownDone: [Bool]
     private var lastRender: Double = 0
-    // The whole lines (before they are cut into dashes) in canvas units, the same ones the voice guide follows.
     let lines: [[SIMD2<Float>]]
 
     private static let pixelsPerUnit: Float = 200

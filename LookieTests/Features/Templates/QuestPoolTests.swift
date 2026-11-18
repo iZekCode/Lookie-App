@@ -24,13 +24,11 @@ struct QuestPoolTests {
     }
 
     @Test func currentPoolCoversEveryTemplateSoNoneWasAppendedWithoutARelease() {
-        // Adding a template to the catalog without adding a release here fails this on purpose.
         #expect(QuestPool.current.releases.last?.count == QuestPool.current.ids.count)
         #expect(QuestPool.current.version == QuestPool.current.releases.last?.version)
     }
 
     @Test func authoredIDsNeverReorderOrChange() {
-        // Pinned on 8 Nov 2026. New templates go at the end only; this list may grow but never change in front.
         let pinned = [
             "fish", "duck", "puddle", "turtle", "wiggle", "peanut", "reach", "sprawl", "zigzag",
             "quest-rocket", "quest-house", "quest-tree", "quest-flower", "quest-ice-cream", "quest-moon",

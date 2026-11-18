@@ -19,7 +19,6 @@ struct HallHandsTests {
         HandState(slot: slot, pose: pose, position: SIMD2(x, y), velocity: .zero, tracking: tracking)
     }
 
-    // Keeps the hands still for `seconds` and collects every event.
     private func hold(_ hands: inout HallHands, _ states: [HandState], seconds: Double, settled: Bool = true,
                       start: Double = 0) -> [HallHands.Event] {
         var events: [HallHands.Event] = []

@@ -12,7 +12,6 @@ nonisolated enum TemplateChoice: Equatable, Sendable {
     case template(id: String)
     case freeCanvas
 
-    // The id saved with the painting; a free canvas has none.
     var templateID: String? {
         switch self {
         case .template(let id): id
@@ -20,6 +19,5 @@ nonisolated enum TemplateChoice: Equatable, Sendable {
         }
     }
 
-    // Every choice goes through Get ready before the canvas.
     var route: Route { .instruction(templateID: templateID) }
 }

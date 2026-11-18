@@ -21,7 +21,6 @@ struct VoiceGuideTests {
         GuideHandInput(slot: slot, position: SIMD2(x, y), tracking: true, painting: painting)
     }
 
-    // Runs the guide for some seconds and collects what it says; `hands(t)` gives the hands at each moment.
     private func run(_ guide: inout VoiceGuide, seconds: Float, speaking: Bool = false,
                      hands: (Float) -> [GuideHandInput]) -> [GuideCue] {
         var cues: [GuideCue] = []

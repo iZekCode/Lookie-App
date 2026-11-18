@@ -16,7 +16,6 @@ struct UpperBodyOverlay: View {
     static let found = Color(red: 0.2, green: 0.85, blue: 0.4)
     static let missing = Color(red: 0.86, green: 0.2, blue: 0.27)
 
-    // The drawing is 802 by 808 points; the shoulders are 330 apart, and their middle sits at (401, 300).
     static let drawingSize = CGSize(width: 802, height: 808)
     static let drawingShoulderWidth: CGFloat = 330
     static let drawingShoulderCenter = CGPoint(x: 401, y: 300)

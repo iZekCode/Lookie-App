@@ -9,11 +9,9 @@ import SwiftUI
 
 // One A4 sheet of a PDF report: plain white paper with the Lookie logo and name on top and a small footer.
 struct PDFPage<Content: View>: View {
-    // A4 in points (595.28 by 841.89).
     static var width: CGFloat { 595.28 }
     static var height: CGFloat { 841.89 }
 
-    // The room left under the letterhead and above the footer, and the width of a page's content.
     static var contentHeight: CGFloat { 680 }
     static var contentWidth: CGFloat { width - 80 }
 

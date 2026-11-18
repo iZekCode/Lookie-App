@@ -9,16 +9,13 @@ import SwiftUI
 
 // Makes the top and bottom of a scrolling page melt away, so content that is cut off by the edge fades instead of being chopped.
 struct ReportScrollFade: ViewModifier {
-    // The room kept free at the top of the page, in Figma points; the fade itself is a bit shorter, so nothing is faded at rest.
     static let height: CGFloat = 28
-    // The room kept free left and right of the page, in Figma points, so the shadows of cards and buttons are not cut off.
     static let sideRoom: CGFloat = 20
 
     @Environment(\.reportScale) private var scale
 
     func body(content: Content) -> some View {
         let fade = Self.height * scale
-        // The paddings come after the mask: the mask then covers the whole widened page, not only the part inside the margins.
         content
             .mask {
                 VStack(spacing: 0) {

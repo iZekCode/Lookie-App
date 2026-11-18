@@ -49,7 +49,6 @@ final class AuthStage {
         isBusy = true
         defer { isBusy = false }
         let signedIn = try await service.signInWithApple(idToken: idToken, nonce: nonce)
-        // Whatever this iPad remembers about being backed up belongs to nobody now, so start the backup from scratch.
         await forgetBackupState()
         state = signedIn
         isReady = false
@@ -57,7 +56,6 @@ final class AuthStage {
         await finishSigningIn(agreement)
     }
 
-    // Leaves the account after the backup is finished, and empties this iPad so the next child starts clean. A backup that cannot finish throws backupNotFinished, and the page may ask again with force.
     func signOut(force: Bool = false) async throws {
         guard !isBusy, isSignedIn else { return }
         isBusy = true
@@ -68,7 +66,6 @@ final class AuthStage {
         await clearLocalData()
     }
 
-    // Erases the account online, then the paintings on this iPad; if the server fails, nothing here changes.
     func deleteAccount() async throws {
         try await service.deleteAccount()
         reset()

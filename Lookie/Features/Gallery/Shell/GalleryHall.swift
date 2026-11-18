@@ -27,7 +27,6 @@ final class GalleryHall {
         var id: Int { slot }
     }
 
-    // The id `onPress` gets when a fist is held over the painting.
     static let paintingID = HallHands.paintingID
 
     private(set) var cursors: [Cursor] = []
@@ -120,7 +119,6 @@ final class GalleryHall {
         loadTextures()
     }
 
-    // Walks to stand in front of painting `index`; jumps there when not animated.
     func focus(_ index: Int, animated: Bool = true) {
         guard slots.indices.contains(index) else { return }
         walk.go(to: index, animated: animated)
@@ -128,7 +126,6 @@ final class GalleryHall {
         loadTextures()
     }
 
-    // The animals cheer the painting in front of them, with confetti.
     func cheer() {
         for (k, visitor) in visitors.enumerated() {
             visitor.critter.squash.velocity += SIMD3(-2, 3, 0)
@@ -185,7 +182,6 @@ final class GalleryHall {
         scene.rootNode.addChildNode(cameraNode)
         scene.rootNode.addChildNode(row)
 
-        // One shadow-casting light that walks with the camera keeps a long row cheap.
         let track = SCNLight()
         track.type = .spot
         track.intensity = 1100

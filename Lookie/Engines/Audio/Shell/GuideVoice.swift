@@ -15,7 +15,6 @@ final class GuideVoice {
     private var waiting: [AVAudioPlayer] = []
     private var volume: Float = 1
 
-    // True from the first clip until the last one has finished, so the voice never talks over itself.
     var isSpeaking: Bool { (current?.isPlaying ?? false) || !waiting.isEmpty }
 
     func setVolume(_ level: Float) {
@@ -23,7 +22,6 @@ final class GuideVoice {
         current?.volume = volume
     }
 
-    // Starts the clips one after the other; whatever was still playing is cut off.
     func play(fileNames: [String], pan: Float = 0) {
         stop()
         self.pan = pan
@@ -31,7 +29,6 @@ final class GuideVoice {
         playNext()
     }
 
-    // Called every frame; moves on to the next clip of the cue when the one before has ended.
     func advance() {
         guard !waiting.isEmpty, !(current?.isPlaying ?? false) else { return }
         playNext()

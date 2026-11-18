@@ -123,7 +123,6 @@ struct GetReadyStageTests {
         return HandObservation(joints: joints, confidence: 0.9)
     }
 
-    // Walks the stage to the moment both animals are caught and the buckets are out; gives back where the animals are.
     private func reachFilling(_ rig: Rig) -> [SIMD2<Float>] {
         rig.stage.begin()
         rig.source.sendHands(HandFrame(hands: raised.map { open(at: $0) }, imageAspect: 1.5))

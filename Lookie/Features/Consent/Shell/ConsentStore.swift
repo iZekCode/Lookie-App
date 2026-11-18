@@ -38,7 +38,6 @@ final class ConsentStore {
         defaults.set(date.timeIntervalSince1970, forKey: Self.dateKey)
     }
 
-    // Forgets the agreement, so the parent is asked again.
     func reset() {
         acceptedVersion = nil
         acceptedAt = nil

@@ -30,7 +30,6 @@ nonisolated struct PaintingPage: Equatable, Sendable {
 
     var isAsking: Bool { ask.isAsking }
 
-    // The buttons ignore touches while a removal is running.
     var isBusy: Bool { removal == .working }
 
     mutating func pictureLoaded(found: Bool) { picture = found ? .shown : .missing }
@@ -43,14 +42,12 @@ nonisolated struct PaintingPage: Equatable, Sendable {
 
     mutating func keep() { ask.cancel() }
 
-    // Returns the painting to remove, once; a second press while it is being removed gets nothing.
     mutating func confirmRemoval() -> Painting.ID? {
         guard !isBusy, let target = ask.confirm() else { return nil }
         removal = .working
         return target
     }
 
-    // True when the page should leave because the painting is gone.
     mutating func removalFinished(succeeded: Bool) -> Bool {
         removal = succeeded ? .idle : .failed
         return succeeded

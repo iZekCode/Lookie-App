@@ -63,7 +63,6 @@ struct OverallReportView: View {
         }
     }
 
-    // The first three number blocks of the page; the fourth, the last activity, is only in the PDF.
     private func cards(_ overall: OverallReport) -> some View {
         VStack(spacing: 20 * scale) {
             ForEach(OverallReportWords(overall: overall, calendar: stage.calendar, today: stage.today).items.prefix(3)) { item in

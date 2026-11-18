@@ -44,7 +44,6 @@ nonisolated enum GetReadyMode: Equatable, Sendable {
         }
     }
 
-    // Only a switched-off camera can be fixed from the iPad's Settings app.
     var offersSettings: Bool { self == .denied }
 
     var showsPicture: Bool { self == .checking }

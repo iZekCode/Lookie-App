@@ -10,9 +10,7 @@ import UIKit
 
 // Lets two fingers on the iPad keyboard's trackpad (or a mouse wheel) scroll up and down; finger touches pass straight through to what lies below.
 struct TrackpadScrollView: UIViewRepresentable {
-    // Called with how many points the content moved up the screen.
     let onScroll: (CGFloat) -> Void
-    // Called when the fingers lift, with how many points a second the content was moving up.
     let onEnd: (CGFloat) -> Void
 
     func makeUIView(context: Context) -> ScrollCatcher {

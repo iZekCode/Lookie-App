@@ -17,7 +17,6 @@ nonisolated enum CalibrationStep: Equatable, Sendable {
     case countdown(Int)
     case done
 
-    // The beret goes on as soon as the iPad starts looking for the child.
     var showsHat: Bool { self != .opening }
 
     var showsAnimals: Bool {
@@ -27,10 +26,8 @@ nonisolated enum CalibrationStep: Equatable, Sendable {
         }
     }
 
-    // The small body figure helps the child find their place, so it goes away as soon as the animals come.
     var showsBodyGuide: Bool { self == .opening || self == .finding }
 
-    // The bucket stays on screen through the countdown.
     var showsBucket: Bool {
         switch self {
         case .filling, .releasing, .countdown: true

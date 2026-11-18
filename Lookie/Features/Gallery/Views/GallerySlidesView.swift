@@ -103,7 +103,6 @@ struct GallerySlidesView: View {
 
     // MARK: Touch
 
-    // An invisible layer over the room: a swipe slides to the next room and a tap on a frame opens it.
     private var pager: some View {
         Color.clear
             .contentShape(Rectangle())
@@ -252,7 +251,6 @@ struct GallerySlidesView: View {
         }
     }
 
-    // Checks the clock now and then, so a gallery left open turns from afternoon to evening by itself.
     private func followClock() async {
         guard let room else { return }
         while !Task.isCancelled {
@@ -280,7 +278,6 @@ struct GallerySlidesView: View {
         id.hasPrefix(Self.framePrefix) ? Int(id.dropFirst(Self.framePrefix.count)) : nil
     }
 
-    // Where a frame is on screen while the camera stands in the room in view.
     private func frameRect(place: Int) -> CGRect {
         let aspect = viewSize.height > 0 ? Float(viewSize.width / viewSize.height) : 4.0 / 3.0
         return GalleryRoomLayout.screenFrame(place: place, cameraX: GalleryRoomLayout.cameraX(room: current), aspect: aspect)

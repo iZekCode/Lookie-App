@@ -13,7 +13,6 @@ struct WallBackdrop: View {
     var showsFloor = true
     var dim: Double = 0
 
-    // The floor is 157 of the 1090 points of the Figma wall.
     private var floorHeight: CGFloat { size.height * 157 / 1090 }
 
     var body: some View {

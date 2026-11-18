@@ -58,7 +58,6 @@ struct StatCard: View {
         .accessibilityValue(spokenValue)
     }
 
-    // The little picture beside the title, drawn from the icon the words give; the PDF uses it too.
     static func symbol(for icon: String) -> String {
         switch icon {
         case "reportCalendarCard": "calendar"

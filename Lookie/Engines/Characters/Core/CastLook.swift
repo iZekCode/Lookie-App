@@ -9,17 +9,12 @@ import simd
 
 // How one of the four Blender characters is placed in the app: the name of its part in the designer's files, how big it is drawn, and how it moves.
 nonisolated struct CastLook: Equatable, Sendable {
-    // The name of the character's top part in animal_idle.usdz and animal_move.usdz.
     let partName: String
-    // Blender units to app units; the characters are 2 to 3 Blender units wide.
     let scale: Float
-    // The middle of the character in Blender units, so it can be centred on the spot where the hand holds it.
     let centre: SIMD3<Float>
     let followStiffness: Float
     let followDamping: Float
-    // How high it bobs while it floats.
     let bobHeight: Float
-    // How fast it bobs, in radians per second.
     let bobRate: Float
 
     static func look(for kind: CritterKind) -> CastLook {
@@ -39,7 +34,6 @@ nonisolated struct CastLook: Equatable, Sendable {
         }
     }
 
-    // How much the character shows its move clip: none while it rests, all of it when it travels fast.
     static func moveBlend(speed: Float) -> Float {
         smoothStep(0.15, 1.2, speed)
     }

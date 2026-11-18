@@ -36,14 +36,12 @@ struct WallBackground<Content: View>: View {
 
     private func makeStage(size: CGSize) {
         guard stage == nil, let room else { return }
-        // The room is shared with the gallery and the other pages, so it starts from the empty first room; a page that hangs frames does so after this.
         room.showFirstRoom()
         let made = WallStage(room: room)
         made.setViewSize(size)
         stage = made
     }
 
-    // Keeps the scroll going on every screen frame while the wall is still moving, and sleeps otherwise.
     private func ticker(_ stage: WallStage) -> some View {
         TimelineView(.animation(paused: !stage.needsTick)) { context in
             Color.clear.onChange(of: context.date) { _, date in stage.tick(date) }
@@ -51,7 +49,6 @@ struct WallBackground<Content: View>: View {
         .allowsHitTesting(false)
     }
 
-    // Checks the clock now and then, so a page left open turns from afternoon to evening by itself.
     private func followClock() async {
         guard let stage else { return }
         while !Task.isCancelled {

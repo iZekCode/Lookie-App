@@ -9,7 +9,6 @@ import Foundation
 
 // Decides when the calibration voice speaks: a new line once it has stayed for a moment, never over the voice that is still talking, and the same line again as a reminder after a while.
 nonisolated struct CalibrationSpeaker: Sendable {
-    // A line must stay this long before it is spoken, so a distance hint that flickers is not read out each time.
     static let settle: TimeInterval = 0.4
     static let minGap: TimeInterval = 1
     static let repeatAfter: TimeInterval = 10

@@ -2,7 +2,6 @@ import "@supabase/functions-js/edge-runtime.d.ts";
 import { createClient } from "@supabase/supabase-js";
 import { BUCKET } from "../_shared/storage.ts";
 
-// A device that was offline longer than this could bring a deleted painting back, so keep tombstones long.
 const TOMBSTONE_DAYS = 90;
 const BATCH_SIZE = 100;
 const MAX_BATCHES = 50;
@@ -35,7 +34,6 @@ Deno.serve(async (req) => {
 
 type Result = { count: number; error?: string };
 
-// Files go first, so a failure leaves the rows in place and the next run retries them.
 async function purgeTombstones(admin: ReturnType<typeof createClient>): Promise<Result> {
   let count = 0;
   for (let batch = 0; batch < MAX_BATCHES; batch++) {
@@ -57,7 +55,6 @@ async function purgeTombstones(admin: ReturnType<typeof createClient>): Promise<
   return { count };
 }
 
-// Child-made templates have no files, so old tombstones are just deleted; the request log only needs the last day.
 async function purgeTemplateRows(admin: ReturnType<typeof createClient>): Promise<Result> {
   const { count, error } = await admin
     .from("custom_templates")

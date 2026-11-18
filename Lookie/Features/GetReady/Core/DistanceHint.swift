@@ -13,7 +13,6 @@ nonisolated struct DistanceHint: Equatable, Sendable {
     let text: String
     let progress: Double
     let isInBand: Bool
-    // The recorded clip in Resources/voice-command that says the text.
     let clip: String
 
     init(_ state: DistanceGate.State) {

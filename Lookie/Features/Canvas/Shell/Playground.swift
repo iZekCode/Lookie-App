@@ -60,16 +60,13 @@ final class Playground {
     @ObservationIgnored private var celebrationTimer = CelebrationTimer()
     @ObservationIgnored var draftID = UUID()
 
-    // The hands the camera saw last, kept only while the see-through camera picture is on, so its dots can be drawn.
     private(set) var handFrame: HandFrame?
 
-    // How much of the dotted picture the hands have passed over (0 to 1); nil on a free canvas.
     var guideProgress: Float? { voiceGuide?.progress }
 
     var scene: SCNScene { effects.scene }
     var cameraNode: SCNNode { easel.cameraNode }
 
-    // pixelsAcross is the paint resolution.
     // `lookup` finds the outline behind a template id, child-made ones included.
     init(templateID: String?, sound: SoundBoard? = nil, pixelsAcross: Int = PaintLayer.defaultResolution,
          lookup: (String) -> TemplateDesign? = TemplateCatalog.design(id:)) {
@@ -105,13 +102,11 @@ final class Playground {
         sound?.setEffectsVolume(CanvasSettings.defaultEffectsVolume)
     }
 
-    // Fills any window shape with canvas and lines the four sleeping characters up along its bottom edge.
     func layout(size: CGSize) {
         easel.fit(size: size)
         placePerches()
     }
 
-    // The page lays the fabric and the camera picture under the 3D view; the fabric board steps aside while they do.
     func setBoardVisible(_ visible: Bool) {
         easel.setBoardVisible(visible)
         paintLayer.setOverCamera(!visible)
@@ -143,8 +138,6 @@ final class Playground {
         canUndo = paintLayer.undoCount > 0
     }
 
-    // Wipes the paint but keeps the dotted outline.
-    // The break is over: painting time counts from zero again.
     func endBreak() {
         breakClock.reset()
         breakIsDue = false
@@ -217,20 +210,17 @@ final class Playground {
 
     // MARK: Camera
 
-    // A camera reading of the child's hands; ignored while another page is up.
     func ingest(_ frame: HandFrame) {
         guard !isAway else { return }
         if settings.cameraMode == .overlay { handFrame = frame }
         input.ingest(frame)
     }
 
-    // The body pose for the arm-movement numbers; only counts while the canvas is up.
     func ingest(_ body: BodyFrame) {
         guard !isAway else { return }
         recorder.record(body: body, at: CACurrentMediaTime())
     }
 
-    // The movement numbers so far; nil when only touch drew.
     func sessionStats() -> SessionStats? { recorder.finish() }
 
     // MARK: Frame loop
@@ -311,7 +301,6 @@ final class Playground {
         }
     }
 
-    // The pop-up has been shown; the child goes on painting or leaves.
     func celebrationSeen() { celebrationIsDue = false }
 
     // MARK: Painting

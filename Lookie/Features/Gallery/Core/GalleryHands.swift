@@ -40,7 +40,6 @@ nonisolated struct GalleryHands: Sendable {
         return events
     }
 
-    // Forgets every swipe and hold, and ignores presses until the hands move away; used when the page appears or goes.
     mutating func reset() {
         swipe.reset()
         hover.requireRelease()

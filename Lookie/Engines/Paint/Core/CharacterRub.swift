@@ -61,7 +61,6 @@ nonisolated enum CharacterRub {
         return perch
     }
 
-    // How far along the fastest rubber of this character is. 0 when nobody rubs it.
     static func progress(of tool: PaintTool, rubs: [(target: PaintTool?, amount: Float)]) -> Float {
         rubs.filter { $0.target == tool }.map(\.amount).max() ?? 0
     }

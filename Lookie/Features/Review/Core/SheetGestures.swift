@@ -72,7 +72,6 @@ nonisolated final class SheetGestures {
         return events
     }
 
-    // Forgets every hand and lets the sheet spring back, for when the page closes.
     func reset(solver: SheetSolver) {
         if !grabs.isEmpty { solver.release(heaviness: 1) }
         grabs.removeAll()

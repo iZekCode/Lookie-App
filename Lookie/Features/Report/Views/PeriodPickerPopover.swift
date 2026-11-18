@@ -16,7 +16,6 @@ struct PeriodPickerPopover: View {
     @ScaledMetric(relativeTo: .body) private var growth = 1.0
 
     var body: some View {
-        // The popover scrolls when Larger Text makes it taller than the screen, so neither the chips nor the last week of the month is cut off.
         ScrollView {
             content
         }
@@ -25,7 +24,6 @@ struct PeriodPickerPopover: View {
 
     private var content: some View {
         VStack(spacing: 8 * scale) {
-            // Four chips in a row at the normal size, two per row once Larger Text is on; every chip is as wide as the others and shows its whole words in the same size, so none is cut or smaller than another.
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8 * scale), count: growth > 1.15 ? 2 : 4), spacing: 8 * scale) {
                 chips(0..<4)
             }
@@ -54,11 +52,9 @@ struct PeriodPickerPopover: View {
     private func quick(_ title: LocalizedStringKey, _ preset: ReportRange.Preset) -> some View {
         let chosen = stage.preset == preset
         return Button {
-            // The popover stays open: the chosen chip and the marked days change, and it closes when the parent taps outside it.
             firstDay = nil
             Task { await stage.selectPreset(preset) }
         } label: {
-            // The same weight whether chosen or not, so choosing never makes the row wider and never pushes a chip onto a new line.
             Text(title)
                 .scaledFont(size: 20 * scale, weight: .medium)
                 .foregroundStyle(ReportColors.blueText)

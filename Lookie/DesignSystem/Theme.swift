@@ -24,10 +24,8 @@ enum Theme {
                  Color(red: 0.4, green: 0.55, blue: 1)],
         startPoint: .leading, endPoint: .trailing)
 
-    // The milky white that tints the liquid glass buttons.
     static let glassTint = Color.white
 
-    // The brown the hand-written text is painted in on the cream wooden signs.
     static let signInk = Color(red: 0.325, green: 0.165, blue: 0.075)
 
     // The five text sizes of the font design system, in Figma points; multiply by the page scale to use them.
@@ -43,7 +41,6 @@ enum Theme {
 
     static let minTap: CGFloat = 84
 
-    // The hand-written font used on the wooden signs; it follows the Larger Text setting, and is loaded from the app bundle the first time it is asked for.
     static func signFont(size: CGFloat) -> Font {
         _ = signFontLoaded
         return .custom("Schoolbell-Regular", size: size, relativeTo: textStyle(forSize: size))
@@ -56,7 +53,6 @@ enum Theme {
 }
 
 extension View {
-    // Hides the status bar and home bar, since every page fills the screen.
     func immersive() -> some View {
         statusBarHidden().persistentSystemOverlays(.hidden)
     }

@@ -193,7 +193,6 @@ struct ProfileView: View {
         }
     }
 
-    // A white strip on the pane that holds one thing.
     private func card<Content: View>(scale: CGFloat, @ViewBuilder content: () -> Content) -> some View {
         let shape = RoundedRectangle(cornerRadius: 40 * scale, style: .continuous)
         return content()

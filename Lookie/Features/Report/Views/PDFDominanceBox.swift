@@ -10,7 +10,6 @@ import SwiftUI
 // Which hand did more of the painting, as two big percentages over one bar split between left (blue) and right (orange).
 struct PDFDominanceBox: View {
     let dominance: [Side: Double]
-    // True when the box sits in a row and should be as tall as its neighbours.
     var stretches = true
 
     private var percent: DominancePercent { DominancePercent(dominance: dominance) }

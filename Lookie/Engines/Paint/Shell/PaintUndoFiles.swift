@@ -14,7 +14,6 @@ nonisolated final class PaintUndoFiles: @unchecked Sendable {
         let pointer: UnsafeMutableRawPointer
     }
 
-    // How many copies may still be on their way to disk; a stroke that begins past this joins the one before it instead of waiting.
     static let busyLimit = 2
 
     private let folder = FileManager.default.temporaryDirectory.appendingPathComponent("PaintUndo-\(UUID().uuidString)")
@@ -23,7 +22,6 @@ nonisolated final class PaintUndoFiles: @unchecked Sendable {
 
     deinit { try? FileManager.default.removeItem(at: folder) }
 
-    // True when a new copy may start; the caller must then call `save` for it.
     func reserve() -> Bool {
         lock.lock()
         defer { lock.unlock() }
@@ -32,7 +30,6 @@ nonisolated final class PaintUndoFiles: @unchecked Sendable {
         return true
     }
 
-    // Gives the reservation back when no copy was made after all.
     func cancel() { release() }
 
     private func release() {

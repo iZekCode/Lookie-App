@@ -24,7 +24,6 @@ final class CastModels {
     private var loaded = false
     private static let log = Logger(subsystem: "LittleCrew.Lookie", category: "CastModels")
 
-    // Reads both files now, so the first animal does not stall the page.
     func preload() {
         guard !loaded else { return }
         loaded = true

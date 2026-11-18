@@ -14,7 +14,6 @@ nonisolated enum CritterKind: Int, CaseIterable, Equatable, Sendable {
 
     static let gardenCast: [CritterKind] = [.ladybug, .butterfly, .bee, .snail]
 
-    // Which of the paint colours (and which grown paint texture) this animal paints with.
     var colorIndex: Int {
         switch self {
         case .ladybug: return 0

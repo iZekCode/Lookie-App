@@ -19,7 +19,6 @@ nonisolated struct TemplateMenu: Equatable, Sendable {
     let quest: TemplateDesign?
     let levels: [Level]
 
-    // Every template in one list, for a page that does not show levels.
     var designs: [TemplateDesign] { levels.flatMap(\.designs) }
 
     init(quest: Quest, catalog: [TemplateDesign] = TemplateCatalog.all) {
@@ -29,7 +28,6 @@ nonisolated struct TemplateMenu: Equatable, Sendable {
         }
     }
 
-    // The menu for a day, with the quest picked by the same rule for every child.
     init(date: Date, source: any QuestSource, catalog: [TemplateDesign] = TemplateCatalog.all) {
         self.init(quest: source.quest(on: date), catalog: catalog)
     }

@@ -41,7 +41,6 @@ nonisolated enum Route: Hashable, Sendable {
         return false
     }
 
-    // The song behind each page: the home page has its own, and every other page shares one.
     var music: MusicTrack? {
         switch self {
         case .home: .home
@@ -49,7 +48,6 @@ nonisolated enum Route: Hashable, Sendable {
         }
     }
 
-    // The pages that read the camera; the app turns it off everywhere else.
     var usesCamera: Bool {
         switch self {
         case .instruction, .canvas, .review, .gallery3D, .viewPainting: true

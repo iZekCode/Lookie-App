@@ -111,7 +111,6 @@ final class EaselScene {
                                         CanvasLayout.cameraY + Float.random(in: -jolt...jolt), layout.cameraDistance)
     }
 
-    // Hides the fabric board and the room colour so what sits under the view (fabric and camera picture) shows through; the paint stays.
     func setBoardVisible(_ visible: Bool) {
         canvasBoard?.isHidden = !visible
         scene.background.contents = visible ? Self.roomColor : UIColor.clear

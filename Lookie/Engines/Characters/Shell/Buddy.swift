@@ -34,7 +34,6 @@ final class Buddy {
     var color: SIMD3<Float> { tool.color }
     var colorIndex: Int { tool.colorIndex }
 
-    // Turns into another character right where it is, and gives back the old one so the page can remove it.
     func equip(_ newTool: PaintTool) -> Critter? {
         guard newTool != tool else { return nil }
         tool = newTool

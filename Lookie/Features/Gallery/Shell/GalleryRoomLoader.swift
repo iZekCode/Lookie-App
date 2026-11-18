@@ -22,7 +22,6 @@ final class GalleryRoomLoader {
         }
     }
 
-    // The rooms, waiting for them if they are still loading; nil if they could not load.
     func ready() async -> GalleryRoom? {
         if let room { return room }
         return await loading?.value

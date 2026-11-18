@@ -8,7 +8,6 @@
 import SwiftUI
 
 extension View {
-    // Puts a milky white liquid glass pane behind a view that reacts to touch; older iPads get a frosted look instead. `milk` is how white it is, and a pane that only holds other things turns off the touch reaction.
     @ViewBuilder
     func glassSurface<S: Shape>(in shape: S, milk: Double = 0.5, reacts: Bool = true) -> some View {
         if #available(iOS 26, *) {
