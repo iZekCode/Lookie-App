@@ -101,6 +101,23 @@ final class PaintLayer {
         settleTime = max(settleTime, 0.1)
     }
 
+    // Runs a photo once the GPU has caught up, with the paint shaded the normal way even while the camera shows through the canvas and thins it out.
+    func withStudioLook<T>(_ photo: () -> T) -> T {
+        let wasOverCamera = overCamera
+        overCamera = false
+        material?.emission.intensity = Self.emission
+        material?.clearCoat.contents = NSNumber(value: Self.dryClearCoat)
+        settleTime = max(settleTime, 0.1)
+        simulate(dt: 0, waiting: true)
+        defer {
+            overCamera = wasOverCamera
+            material?.emission.intensity = emission
+            material?.clearCoat.contents = NSNumber(value: wasOverCamera ? 0 : Self.dryClearCoat)
+            settleTime = max(settleTime, 0.1)
+        }
+        return photo()
+    }
+
     var undoCount: Int { undoSteps.count }
 
     // One remembered canvas: its copy lives in files, and `written` opens once they are all on disk.
@@ -381,7 +398,7 @@ final class PaintLayer {
         simulate(dt: dt)
     }
 
-    private func simulate(dt: Float) {
+    private func simulate(dt: Float, waiting: Bool = false) {
         guard needsClear || !stamps.isEmpty || settleTime > 0 || !undoQueue.isEmpty else { return }
         settleTime -= dt
         guard let commandQueue, let stepPipeline, let shadePipeline, paint.count == 2, flow.count == 2,
@@ -432,6 +449,7 @@ final class PaintLayer {
 
         encoder.endEncoding()
         buffer.commit()
+        if waiting { buffer.waitUntilCompleted() }
         current = next
         stamps.removeAll(keepingCapacity: true)
         needsClear = false
