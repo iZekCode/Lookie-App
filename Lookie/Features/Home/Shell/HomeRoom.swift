@@ -80,7 +80,6 @@ final class HomeRoom {
         SCNTransaction.commit()
     }
 
-    // The tint in the manifest is a linear brightness factor; SceneKit reads a colour as sRGB, so convert it first.
     private static func color(linear: SIMD3<Double>) -> UIColor {
         func encode(_ v: Double) -> CGFloat {
             let c = min(max(v, 0), 1)
@@ -123,7 +122,6 @@ final class HomeRoom {
         }
     }
 
-    // The sky pictures are shown without light too, and only the one for the time of day is visible.
     private func prepareBackdrops() {
         for name in manifest.backdrops {
             scene.rootNode.childNode(withName: name, recursively: true)?.enumerateHierarchy { node, _ in

@@ -10,13 +10,11 @@ import SwiftUI
 // Second step of the picker: today's star picture big on the wall with a "Mulai melukis" button, and below it two grids of frames, the ones the child made (with "Buat Sendiri") and the built-in ones; drag up and down to scroll the frames, touch one to preview it; touching the big picture starts painting, like the button. Sizes follow the 1561-point wide screen.
 struct TemplateChooseView: View {
     let stage: WallStage
-    // The pictures the child made with "Buat Sendiri", then the built-in ones.
     let made: [TemplateDesign]
     let designs: [TemplateDesign]
     let quest: TemplateDesign
     let onStart: (TemplateDesign) -> Void
     let onPreview: (TemplateDesign) -> Void
-    // Opens "Buat Sendiri" from the "+" slot, the first cell of the grid.
     var onCreate: (() -> Void)?
 
     @Environment(\.onButtonPress) private var onButtonPress
@@ -63,7 +61,6 @@ struct TemplateChooseView: View {
         return CGPoint(x: uv.x * size.width, y: uv.y * size.height)
     }
 
-    // A title above a grid starts where the grid does.
     private func sectionTitle(_ title: LocalizedStringKey, wallY: Float, size: CGSize, scale: CGFloat) -> some View {
         let left = at(layout.gridLabelLeftX, 0, size: size).x
         return PageTitle(title: title, scale: scale)
@@ -72,12 +69,12 @@ struct TemplateChooseView: View {
             .position(x: (size.width + left) / 2, y: at(0, wallY, size: size).y)
     }
 
-    // The start button hangs from the right edge of the big picture.
     private static let startHeight: CGFloat = 110
+    private static let signHeight: CGFloat = 96
 
     private func startButton(size: CGSize, scale: CGFloat) -> CGPoint {
         CGPoint(x: at(layout.heroButtonRightX, 0, size: size).x - 280 * scale / 2,
-                y: at(0, layout.heroLabelY, size: size).y + (Self.startHeight - PaperButton.wideSize.height) * scale / 2)
+                y: at(0, layout.heroLabelY, size: size).y + (Self.startHeight - Self.signHeight) * scale / 2)
     }
 
     private func pixels(_ id: String, size: CGSize) -> CGRect {

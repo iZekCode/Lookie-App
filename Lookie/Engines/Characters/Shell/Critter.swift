@@ -106,14 +106,12 @@ class Critter {
 
     // MARK: Reactions
 
-    // A big gulp when it starts a new line.
     func gulp() {
         squash.velocity += SIMD3(-3, 4, 0)
         flare(1)
         react(.excited, for: 0.45)
     }
 
-    // A short feeling that wins over what the character is doing, for a few seconds.
     func react(_ mood: Mood, for seconds: Float) {
         reaction = (mood, clock + seconds)
         if mood == .surprised { flare(0.8) }
@@ -225,19 +223,14 @@ class Critter {
     var followStiffness: Float { 95 }
     var followDamping: Float { 19.5 }
     var leanAmount: Float { 1 }
-    var holdProgress: Float? { nil }
     var bob: Float { sin(clock * 2.2) * 0.02 }
 
-    // A little kick of secondary motion (legs splay, wings flutter).
     func flare(_ amount: Float) {}
 
-    // Secondary motion of the animal's own parts, after the body is placed for this frame.
     func animate(dt: Float, painting: Bool, beatPulse: Float, scale: Float, hidden: Bool) {}
 
-    // Extra paint around the brush point while the fist stays closed and still (the characters ooze it outward).
     func holdDabs(at point: SIMD2<Float>, radius: Float) -> [BrushDab] { [] }
 
-    // The paint this animal lays for the brush path a to b while its fist is closed.
     func dabs(from a: SIMD2<Float>, to b: SIMD2<Float>, radius: Float, speed: Float) -> [BrushDab] {
         [BrushDab(from: a, to: b, radius: radius, speed: speed)]
     }

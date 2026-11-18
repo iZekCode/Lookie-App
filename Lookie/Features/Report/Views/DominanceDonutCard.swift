@@ -52,7 +52,6 @@ struct DominanceDonutCard: View {
         }
     }
 
-    // The pointer or a tap on a part of the ring shows that hand's name and share in the middle.
     private var ring: some View {
         let width = 56 * scale
         let size = 380 * scale
@@ -86,7 +85,6 @@ struct DominanceDonutCard: View {
         .accessibilityHidden(true)
     }
 
-    // Which part of the ring a point is on, counted clockwise from the top; nil in the hole and outside the ring.
     private func side(at point: CGPoint, size: CGFloat, ringWidth: CGFloat, leftShare: Double) -> Side? {
         let dx = point.x - size / 2, dy = point.y - size / 2
         let distance = (dx * dx + dy * dy).squareRoot()

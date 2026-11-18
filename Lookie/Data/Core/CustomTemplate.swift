@@ -20,10 +20,8 @@ nonisolated struct CustomTemplate: Identifiable, Equatable, Codable, Sendable {
 
     static let templateIDPrefix = "custom-"
 
-    // The id a painting saves, so it can show this outline again.
     var templateID: String { Self.templateIDPrefix + id.uuidString.lowercased() }
 
-    // The template behind a painting's template id, when it is one a child made.
     static func id(fromTemplateID templateID: String) -> UUID? {
         guard templateID.hasPrefix(templateIDPrefix) else { return nil }
         return UUID(uuidString: String(templateID.dropFirst(templateIDPrefix.count)))

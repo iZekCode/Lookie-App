@@ -9,8 +9,7 @@ import Foundation
 import Testing
 @testable import Lookie
 
-// Calls the real Gemini through a local `make-template` (run `supabase functions serve --env-file supabase/functions/.env`)
-// and needs TEST_RUNNER_MAKE_TEMPLATE_INTEGRATION=1; it costs one Gemini request and about a minute, so it is off by default.
+// Calls the real Gemini through a local `make-template`; needs TEST_RUNNER_MAKE_TEMPLATE_INTEGRATION=1, so it is off by default.
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["MAKE_TEMPLATE_INTEGRATION"] != nil))
 struct SupabaseTemplateGeneratorIntegrationTests {
     @Test func wordsBecomeADrawableTemplate() async throws {

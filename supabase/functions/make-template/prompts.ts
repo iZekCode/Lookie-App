@@ -1,6 +1,5 @@
 // The words sent to Gemini. Kept on the server so they can be tuned without an app update.
 
-// The drawing rules, for a child's idea and for a photo alike.
 export const DRAW_RULES = `You make a tracing template for young children (3 to 7 years old). \
 They paint it on an easel by moving a fist and arm in the air, so lines must be big, smooth and few.
 
@@ -20,7 +19,6 @@ colours, light, shadows and texture; put eyes only if the subject's face shows.`
 export const drawFromPhoto = (hint: string | null) =>
   "Make a tracing template of the main subject of this photo." + (hint ? ` Hint from the child: ${hint}.` : "");
 
-// Only for ideas typed in words (not photos): a made-up picture should look balanced, like a heart or a butterfly seen from the front.
 export const drawFromIdea = (idea: string) =>
   `Idea: ${idea}\n` +
   "Draw it as a front view that is as left-right symmetric as possible. " +

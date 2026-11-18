@@ -47,7 +47,6 @@ nonisolated struct ElasticSounder {
         return events
     }
 
-    // Forgets everything, for when the page closes; says what to send to quiet the tone.
     mutating func reset() -> [SfxEvent] {
         let wasSounding = wasPulling
         self = ElasticSounder()

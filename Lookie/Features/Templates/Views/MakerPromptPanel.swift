@@ -23,7 +23,6 @@ struct MakerPromptPanel: View {
     static var height: CGFloat { 450 }
 
     private static var radius: CGFloat { 29.807 }
-    // The same size as "Hapus" on the review page: 240 points of its 1561-point frame, in points of this 1338-point frame.
     private static var buttonWidth: CGFloat { 240 * 1338 / 1561 }
     private static var titleInk: Color { Color(red: 0.169, green: 0.188, blue: 0.169) }
     private static var promptInk: Color { Color(red: 0.388, green: 0.412, blue: 0.369) }

@@ -30,12 +30,10 @@ nonisolated struct QuestPool: Sendable {
         self.releases = releases
     }
 
-    // How many ids are in the pool on this day.
     func size(on day: QuestDay) -> Int {
         releases.last { $0.firstDay <= day }?.count ?? releases[0].count
     }
 
-    // Version 1: the first 39 templates from the start. Version 2: the twenty Figma pictures (59 in all) from 20 Nov 2026. Append a release here whenever the catalog grows.
     static let current = QuestPool(
         ids: TemplateCatalog.authored.map(\.id),
         releases: [

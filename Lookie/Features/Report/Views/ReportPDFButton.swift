@@ -79,7 +79,6 @@ struct ReportPDFButton: View {
         }
     }
 
-    // The dialog comes and goes without the cover sliding, so it feels like the page's other glass questions.
     private func setAsking(_ value: Bool) {
         var transaction = Transaction()
         transaction.disablesAnimations = true

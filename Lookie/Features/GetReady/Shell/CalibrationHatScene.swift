@@ -14,12 +14,10 @@ final class CalibrationHatScene {
     let cameraNode: SCNNode
 
     private static let beretWidth: Float = 2.1
-    // Sizes in shoulder widths: the beret is a little wider than the head and its band sits on the forehead; the invisible head is an ellipsoid a little under the band.
     private static let beretFit: Float = 0.75
     private static let hatAboveNose: Float = 0.26
     private static let headBelowHat: Float = 0.2
     private static let headRadii = SIMD3<Float>(0.32, 0.40, 0.30)
-    // A negative tilt lifts the front edge of the beret, so its top faces a little upward.
     private static let beretTilt: Float = -0.12
 
     private let hatNode = SCNNode()

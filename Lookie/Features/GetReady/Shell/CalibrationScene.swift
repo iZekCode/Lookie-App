@@ -18,7 +18,6 @@ final class CalibrationScene {
         var origin: SIMD2<Float>
         var painted: Float
         var bucket: Int
-        // Lay the whole stream down again this frame (after the layer was cleared).
         var relay = false
     }
 
@@ -37,27 +36,20 @@ final class CalibrationScene {
         var surface: SIMD2<Float>
     }
 
-    // How long a new stream takes to run from the animal into the bucket.
     private static let growSeconds: Float = 0.35
-    // The animal can drift this far (in picture heights) before its stream moves with it.
     private static let followDistance: Float = 0.02
     private static let tidyEvery: Float = 0.5
     private static let streamRadius: Float = 0.0213
-    // Each stamp is a short straight stroke between two points of the path. The paint layer takes at most 256 stamps a frame and silently drops the rest, so the strokes are long (about two radii) to keep two streams being laid again and the wiping well under that.
     private static let stampSpacing: Float = 0.04
-    // The same 2048 texels across as the canvas, and a drop as wide, in picture heights, as a canvas stroke is in canvas heights, so the paint looks the same.
     private static let paintResolution = PaintLayer.defaultResolution
     private static let streamLift: Float = 0.12
-    // A stream lays nearly its full coat in one pass, so a stream laid again after a wipe or a clear never shows thin or broken.
     private static let pourStyle: BrushStyle = {
         var style = BrushStyle.oil
         style.amount = 0.9
         return style
     }()
-    // How long the paint takes to vanish from the animal to the bucket once the fist opens.
     private static let withdrawTime: Float = 0.8
     private static let animalScale: Float = 0.3
-    // The animals sit in front of the bucket (0.2) and the paint (-0.1), so none of them hides an animal.
     private static let animalDepth: Float = 1.5
     private let buckets = (0..<CalibrationFlow.bucketCount).map { _ in CalibrationBucket() }
     private var animals: [Critter] = []
@@ -91,7 +83,6 @@ final class CalibrationScene {
         var anyPouring = false
         followAnimals(critters, step: step, aspect: aspect)
         wipeGhosts(targets: targets, aspect: aspect, dt: dt)
-        // Wiping leaves faint specks, so once the old streams are gone (or every half second while the animals keep moving) the layer is cleared and the streams that are left are laid down again.
         if needsTidy {
             tidyClock += dt
             if ghosts.isEmpty || tidyClock > Self.tidyEvery {
@@ -161,8 +152,7 @@ final class CalibrationScene {
         hasPaint = false
     }
 
-    // When a pouring animal drifts away from where its stream starts, the layer is cleared and every stream is laid down again
-    // whole, from where its animal is now, in this same frame: there is only ever one stream per animal, however much the hand moves.
+    // When a pouring animal drifts away, its stream is laid down again whole, so there is one stream per animal.
     private func followAnimals(_ critters: [CalibrationCritter], step: CalibrationStep, aspect: Float) {
         guard let paintLayer else { return }
         var moved = false
@@ -213,9 +203,7 @@ final class CalibrationScene {
         hasPaint = true
     }
 
-    // Wiping spots walk along the old streams from the animal's end to the bucket's end, so the paint nearest the hand goes first.
-    // A spot that would touch a stream still pouring is skipped, so wiping an old stream never cuts a gap into a live one
-    // (near the bucket the old and new paths run close together); what it leaves is cleared at the next tidy.
+    // Wipes old streams from the animal's end to the bucket's end, skipping spots that would cut a live stream.
     private func wipeGhosts(targets: [Target], aspect: Float, dt: Float) {
         guard let paintLayer else {
             ghosts.removeAll()
@@ -247,7 +235,6 @@ final class CalibrationScene {
         ghosts.removeAll { $0.front >= 1 }
     }
 
-    // Points along the part of a stream that is laid down, close enough together to measure distances against.
     private func livePath(_ stream: Stream, target: Target, aspect: Float) -> [SIMD2<Float>] {
         let mouth = target.mouth
         let surface = target.surface

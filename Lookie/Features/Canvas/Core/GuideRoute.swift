@@ -43,7 +43,6 @@ nonisolated struct GuideRoute: Sendable {
 
     func part(of index: Int) -> Int { partOf[index] }
 
-    // The point `steps` along the same line (negative goes back); a closed line wraps round, an open one stops at its end.
     func advance(_ index: Int, by steps: Int) -> Int {
         let range = parts[partOf[index]]
         if closed[partOf[index]] {
@@ -53,7 +52,6 @@ nonisolated struct GuideRoute: Sendable {
         return min(max(index + steps, range.lowerBound), range.upperBound - 1)
     }
 
-    // The nearest point that passes `include`, and how far away it is.
     func nearest(to point: SIMD2<Float>, where include: (Int) -> Bool = { _ in true }) -> (index: Int, distance: Float)? {
         var best: (index: Int, distance: Float)?
         for index in samples.indices where include(index) {
@@ -63,7 +61,6 @@ nonisolated struct GuideRoute: Sendable {
         return best
     }
 
-    // Which way the line runs for the next few points; nil at the very end of an open line.
     func direction(at index: Int, forward: Bool, span: Int = 6) -> GuideDirection? {
         let ahead = advance(index, by: forward ? span : -span)
         let vector = samples[ahead] - samples[index]

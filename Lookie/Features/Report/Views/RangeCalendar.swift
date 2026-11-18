@@ -26,7 +26,6 @@ struct RangeCalendar: View {
         _month = State(initialValue: month)
     }
 
-    // The width of the calendar, which grows with Larger Text; what sits above it in the popover is kept to the same width.
     static func width(scale: CGFloat, growth: CGFloat) -> CGFloat {
         520 * scale * Theme.grown(growth)
     }

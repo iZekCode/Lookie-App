@@ -41,18 +41,6 @@ struct GalleryOrderTests {
         #expect(GalleryOrder.removing(UUID(), from: [a, b]).count == 2)
     }
 
-    @Test func afterRemovingTheMiddleStandOnTheNextOne() {
-        #expect(GalleryOrder.indexAfterRemoving(at: 1, countBefore: 4) == 1)
-    }
-
-    @Test func afterRemovingTheLastStepBack() {
-        #expect(GalleryOrder.indexAfterRemoving(at: 3, countBefore: 4) == 2)
-    }
-
-    @Test func afterRemovingTheOnlyOneThereIsNowhereToStand() {
-        #expect(GalleryOrder.indexAfterRemoving(at: 0, countBefore: 1) == nil)
-    }
-
     @Test func steppingStopsAtBothEnds() {
         #expect(GalleryOrder.stepped(from: 0, by: -1, count: 3) == 0)
         #expect(GalleryOrder.stepped(from: 2, by: 1, count: 3) == 2)

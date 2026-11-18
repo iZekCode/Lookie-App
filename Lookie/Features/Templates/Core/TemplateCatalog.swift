@@ -9,7 +9,6 @@ import Foundation
 
 // Every template, all open from the start. `authored` keeps the order they were written in, which the daily quest depends on; `all` is the same list sorted easy to hard for the list page.
 nonisolated enum TemplateCatalog {
-    // Only ever add new templates at the end of this list, and add a release to `QuestPool.current` at the same time.
     static let authored: [TemplateDesign] = {
         let shapes = TemplateKind.allCases.map {
             TemplateDesign(id: $0.id, title: $0.title, level: $0.level, art: $0.art)
@@ -25,7 +24,6 @@ nonisolated enum TemplateCatalog {
 
     static func design(id: String) -> TemplateDesign? { byID[id] }
 
-    // The abstract shape with this id, if it is one (old paintings store those ids).
     static func kind(id: String) -> TemplateKind? { TemplateKind(rawValue: id) }
 
     static var levels: [Int] { Array(Set(all.map(\.level))).sorted() }

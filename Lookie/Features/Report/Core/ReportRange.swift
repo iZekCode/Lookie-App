@@ -17,7 +17,6 @@ nonisolated struct ReportRange: Equatable, Sendable {
     let start: Date
     let end: Date
 
-    // Both dates become the start of their day, and a start after the end swaps with it.
     init(start: Date, end: Date, calendar: Calendar) {
         let first = calendar.startOfDay(for: start)
         let last = calendar.startOfDay(for: end)
@@ -44,13 +43,11 @@ nonisolated struct ReportRange: Equatable, Sendable {
         (calendar.dateComponents([.day], from: start, to: end).day ?? 0) + 1
     }
 
-    // True for any moment from the first minute of the first day to the last minute of the last day.
     func contains(_ date: Date, calendar: Calendar) -> Bool {
         let after = calendar.date(byAdding: .day, value: 1, to: end) ?? end
         return date >= start && date < after
     }
 
-    // The range just before this one, with the same number of days.
     func previous(calendar: Calendar) -> ReportRange {
         let count = dayCount(calendar: calendar)
         let last = calendar.date(byAdding: .day, value: -1, to: start) ?? start

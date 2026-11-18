@@ -48,7 +48,6 @@ final class CritterVoice {
         engine.mainMixerNode.outputVolume = Self.gain * volume
     }
 
-    // The settings board's effects slider, 0 (silent) to 1 (normal).
     func setVolume(_ level: Float) {
         volume = min(max(level, 0), 1)
         engine.mainMixerNode.outputVolume = Self.gain * volume
@@ -88,7 +87,6 @@ final class CritterVoice {
         restartIfStopped()
     }
 
-    // Quiets every voice straight away (leaving the canvas).
     func silence() {
         for chain in chains {
             chain.fading = false
@@ -96,7 +94,6 @@ final class CritterVoice {
         }
     }
 
-    // Pauses the engine while the app is in the background; the next voice wakes it again.
     func pause() {
         wantsRunning = false
         silence()

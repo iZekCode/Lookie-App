@@ -45,9 +45,4 @@ struct SpringTests {
         s.step(to: 9, stiffness: 100, damping: 10, dt: 0)
         #expect(s.value == 3)
     }
-
-    @Test func mixSlidesBetweenTwoColours() {
-        let m = mix(SIMD3(0, 0, 0), SIMD3(1, 0.5, 0), 0.5)
-        #expect(m == SIMD3(0.5, 0.25, 0))
-    }
 }

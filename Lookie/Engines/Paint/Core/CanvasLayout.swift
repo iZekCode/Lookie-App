@@ -29,7 +29,6 @@ nonisolated struct CanvasLayout: Sendable {
     private(set) var aspect: Float = 16.0 / 10.0
     private(set) var cameraDistance: Float = 7
 
-    // Pulls the camera in until the canvas just covers the window, edge to edge.
     mutating func fit(width: Float, height: Float) {
         guard width > 0, height > 0 else { return }
         aspect = width / height
@@ -43,7 +42,6 @@ nonisolated struct CanvasLayout: Sendable {
         return SIMD2(halfH * aspect, halfH)
     }
 
-    // A point on the screen (0 to 1, y down) to a point in the world at depth z.
     func worldPoint(_ uv: SIMD2<Float>, z: Float) -> SIMD3<Float> {
         let h = visibleHalfSize(atZ: z)
         return SIMD3((uv.x * 2 - 1) * h.x, Self.cameraY + (1 - uv.y * 2) * h.y, z)
@@ -59,13 +57,11 @@ nonisolated struct CanvasLayout: Sendable {
         return SIMD3(sin(t) * h.x * 0.6, Self.cameraY - h.y * 0.3 + sin(t * 2.3) * 0.15, z)
     }
 
-    // How high a buddy hovers: low while painting so its legs reach the canvas, higher for a bigger brush.
     static func buddyZ(painting: Bool, brushSize: Float?) -> Float {
         guard painting else { return 0.42 }
         return canvasZ + (paintHoverZ - canvasZ) * max(brushSize ?? 1, 1)
     }
 
-    // Where the sleeping characters float, left to right in a row along the bottom edge.
     func characterSlots(count: Int) -> [SIMD2<Float>] {
         let h = visibleHalfSize(atZ: Self.characterZ)
         let spacing = max(0, min(Self.characterMaxSpacing, (h.x - Self.characterRadius) * 2 / Float(max(count - 1, 1))))
@@ -77,27 +73,16 @@ nonisolated struct CanvasLayout: Sendable {
         simd_distance(p, SIMD2(center.x, center.y)) < characterRadius
     }
 
-    // Where a brush at p lays paint, kept inside the canvas edge. Nil when it is off the canvas.
     static func brushPoint(_ p: SIMD2<Float>) -> SIMD2<Float>? {
         let half = canvasSize * 0.5 - SIMD2(repeating: strokeRadius)
         guard abs(p.x - canvasCenter.x) <= half.x + 0.05, abs(p.y - canvasCenter.y) <= half.y + 0.12 else { return nil }
         return simd_clamp(p, canvasCenter - half, canvasCenter + half)
     }
 
-    static func isOnCanvas(_ p: SIMD2<Float>) -> Bool {
-        abs(p.x - canvasCenter.x) <= canvasSize.x / 2 && abs(p.y - canvasCenter.y) <= canvasSize.y / 2
-    }
-
-    // A world point to a spot on the canvas (0 to 1, y down). Nil when it is off the canvas.
     static func canvasUV(_ p: SIMD3<Float>) -> SIMD2<Float>? {
         let uv = SIMD2((p.x - canvasCenter.x + canvasSize.x * 0.5) / canvasSize.x,
                        (canvasCenter.y + canvasSize.y * 0.5 - p.y) / canvasSize.y)
         guard uv.x >= 0, uv.x <= 1, uv.y >= 0, uv.y <= 1 else { return nil }
         return uv
-    }
-
-    // Height on the canvas, 0 at the bottom edge and 1 at the top, used for the pitch of a paint blip.
-    static func blipHeight(_ p: SIMD2<Float>) -> Float {
-        (p.y - canvasCenter.y) / canvasSize.y + 0.5
     }
 }

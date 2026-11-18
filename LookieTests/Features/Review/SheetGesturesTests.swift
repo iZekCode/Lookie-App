@@ -59,7 +59,6 @@ struct SheetGesturesTests {
         let i = solver.nearestNode(to: SIMD2(0.5, 0))
         let x = solver.position(i).x
         #expect(x > solver.rest[i].x * 1.35)
-        // The middle stays put under a symmetric stretch.
         #expect(displacement(solver, at: .zero) < 0.2)
     }
 
@@ -151,10 +150,8 @@ struct SheetGesturesTests {
             smallest = min(smallest, smallestTriangleArea(solver))
             return [hand(0, .fist, SIMD2(min(Float(f) / 90, 1) * 4.5, min(Float(f) / 90, 1) * -1.5))]
         }
-        // Pushed-up paint may bunch a little, never by more than half a grid cell turning inside out.
         let cell = SheetSolver.size.x / Float(SheetSolver.columns - 1) * SheetSolver.size.y / Float(SheetSolver.rows - 1)
         #expect(smallest > -cell * 0.5)
-        // The patch travelled all the way with the hand.
         #expect(solver.maxDisplacement > 4)
     }
 
@@ -187,7 +184,6 @@ struct SheetGesturesTests {
         let gestures = SheetGestures()
         run(gestures, solver, frames: 90) { f in [hand(0, .fist, SIMD2(min(Float(f) / 60, 1) * 1.5, 0))] }
         #expect(solver.maxDisplacement > 1.2)
-        // Anything more than 3 units from the hand's path stays where it was drawn.
         for i in 0..<solver.count {
             let p = solver.rest[i]
             let along = min(max(p.x / 1.5, 0), 1)

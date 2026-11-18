@@ -22,7 +22,6 @@ nonisolated struct HandState: Sendable {
     var tracking: Bool
     var isPointer = false
 
-    // A finger or Pencil touch acting as a hand (the left one unless told otherwise), always painting.
     static func pointer(at p: SIMD2<Float>, previous: SIMD2<Float>, dt: Float, slot: Int = 0) -> HandState {
         HandState(slot: slot, pose: .fist, position: p, velocity: (p - previous) / dt, tracking: true, isPointer: true)
     }

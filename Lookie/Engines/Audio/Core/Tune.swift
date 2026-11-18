@@ -7,6 +7,6 @@
 
 // Which tune the background music plays.
 nonisolated enum Tune: UInt8, Sendable {
-    case groove    // the cheerful toy-pop groove
-    case silly     // a wobbly circus oom-pah with a kazoo
+    case groove
+    case silly
 }

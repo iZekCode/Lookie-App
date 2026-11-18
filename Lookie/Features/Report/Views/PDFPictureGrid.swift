@@ -12,7 +12,6 @@ struct PDFPictureGrid: View {
     let images: [CGImage?]
 
     private static let spacing: CGFloat = 8
-    // The shape every picture is planned in; a real picture of another shape simply sits inside its cell.
     private static let aspect: CGFloat = 4 / 3
 
     var body: some View {

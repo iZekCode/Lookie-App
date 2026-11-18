@@ -17,7 +17,6 @@ struct HeatmapCard: View {
 
     private var cells: [Double]? { session?.heatmap(side: side) }
 
-    // The same for every button: it sums up the whole painting, and the buttons only change the picture.
     private var note: String? {
         guard let session else { return nil }
         let cells = Side.allCases.reduce(into: [Side: [Double]]()) { $0[$1] = session.heatmap(side: $1) }

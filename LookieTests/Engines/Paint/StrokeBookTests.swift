@@ -28,7 +28,7 @@ struct StrokeBookTests {
     @Test func movingGrowsTheSameStroke() {
         var book = StrokeBook()
         _ = paint(&book, 0)
-        _ = paint(&book, 0.02)          // too close for a bead
+        _ = paint(&book, 0.02)
         #expect(book.strokes[0].points.count == 1)
         _ = paint(&book, 0.1)
         #expect(book.count == 1)
@@ -81,7 +81,6 @@ struct StrokeBookTests {
         let result9 = book.erase(at: SIMD2(0.2, 0), radius: 0.03)
         #expect(result9)
         #expect(book.count == 2)
-        // The hand keeps painting the first piece.
         let result10 = paint(&book, 0.5)
         #expect(result10 != .started)
     }

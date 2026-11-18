@@ -49,7 +49,6 @@ nonisolated struct WallScroll: Sendable {
         offset = edge + (target - edge) / 3
     }
 
-    // The finger lets go while moving this many metres a second.
     mutating func release(velocity speed: Float) {
         velocity = speed.isFinite ? speed : 0
         isMoving = true

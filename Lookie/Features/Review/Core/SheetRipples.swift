@@ -26,19 +26,16 @@ nonisolated struct SheetRipples: Sendable {
     var isEmpty: Bool { ripples.isEmpty }
     var count: Int { ripples.count }
 
-    // Starts a wave at a spot on the sheet; the oldest wave goes first when there are too many.
     mutating func add(at center: SIMD2<Float>, strength: Float) {
         ripples.append(Ripple(center: center, age: 0, strength: strength))
         if ripples.count > Self.maxCount { ripples.removeFirst(ripples.count - Self.maxCount) }
     }
 
-    // Ages every wave and drops the ones that have faded out.
     mutating func advance(dt: Float) {
         for k in ripples.indices { ripples[k].age += dt }
         ripples.removeAll { $0.age > Self.lifetime }
     }
 
-    // How far the waves lift the sheet at a spot.
     func lift(at point: SIMD2<Float>) -> Float {
         var z: Float = 0
         for ripple in ripples {

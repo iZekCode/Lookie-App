@@ -12,15 +12,12 @@ nonisolated enum FigmaWall {
     static let width: Float = 1561
     static let height: Float = 1090
 
-    // How many metres of wall one Figma point covers at the depth of the frames.
     static var metresPerPoint: Float {
         let depth = GalleryRoomLayout.cameraDistance - GalleryRoomLayout.frameDepth
         return 2 * depth * Float(tan(GalleryRoomLayout.horizontalFOV * .pi / 360)) / width
     }
 
-    // x from the middle of the wall (left is negative).
     static func wallX(figma x: Float) -> Float { (x - width / 2) * metresPerPoint }
 
-    // y up from the floor; the middle of the Figma screen is the camera height.
     static func wallY(figma y: Float) -> Float { GalleryRoomLayout.cameraHeight + (height / 2 - y) * metresPerPoint }
 }

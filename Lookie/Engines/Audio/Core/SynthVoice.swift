@@ -15,7 +15,7 @@ nonisolated struct SynthVoice {
     var wave: Wave = .sine
     var frequency: Float = 440
     var glideTarget: Float = 440
-    var glideRate: Float = 0          // 0 = no glide
+    var glideRate: Float = 0
     var phase: Float = 0
     var modPhase: Float = 0
     var modRatio: Float = 2
@@ -29,7 +29,7 @@ nonisolated struct SynthVoice {
     var vibratoDepth: Float = 0
     var vibratoRate: Float = 0
     var vibratoPhase: Float = 0
-    var lowpass: Float = 1            // one-pole coefficient (1 = off)
+    var lowpass: Float = 1
     var lowState: Float = 0
     var useFilter = false
     var filter = Biquad()

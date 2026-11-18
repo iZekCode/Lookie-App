@@ -21,7 +21,6 @@ struct CanvasLayoutTests {
         for (w, h) in [(1600, 1000), (1000, 1000), (2400, 1000), (1000, 1600)] as [(Float, Float)] {
             let layout = fitted(w, h)
             let half = layout.visibleHalfSize(atZ: CanvasLayout.canvasZ)
-            // The view never shows more than the canvas, and the canvas touches the window edges on the tighter side.
             #expect(half.x <= CanvasLayout.canvasSize.x * 0.5 + 1e-4)
             #expect(half.y <= CanvasLayout.canvasSize.y * 0.5 + 1e-4)
             #expect(abs(half.x - CanvasLayout.canvasSize.x * 0.5) < 1e-3 || abs(half.y - CanvasLayout.canvasSize.y * 0.5) < 1e-3)
@@ -40,7 +39,6 @@ struct CanvasLayoutTests {
             for slot in slots {
                 #expect(abs(slot.x) + CanvasLayout.characterRadius <= view.x + 1e-4)
                 #expect(slot.y < CanvasLayout.cameraY)
-                // The whole body is on screen, just above the bottom edge.
                 #expect(slot.y - CanvasLayout.characterRadius >= CanvasLayout.cameraY - view.y)
             }
         }

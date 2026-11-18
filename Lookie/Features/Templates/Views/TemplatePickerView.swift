@@ -76,7 +76,6 @@ struct TemplatePickerView: View {
         }
     }
 
-    // "Buat Sendiri" needs an account, so a guest is first offered the profile page where Sign in with Apple lives.
     private func create() {
         if auth.isSignedIn { step = .create } else { askToSignIn = true }
     }

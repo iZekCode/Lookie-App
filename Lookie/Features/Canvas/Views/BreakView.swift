@@ -46,7 +46,6 @@ struct BreakView: View {
         .onAppear { AccessibilityNotification.ScreenChanged(nil).post() }
     }
 
-    // Soft pastel clouds of colour behind the glass, over a dimmed painting.
     private var backdrop: some View {
         ZStack {
             Color.black.opacity(0.35)

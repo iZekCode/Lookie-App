@@ -15,7 +15,6 @@ nonisolated enum Nickname {
         let words = raw.split(whereSeparator: \.isWhitespace).joined(separator: " ")
         var result = ""
         var used = 0
-        // The server counts Unicode scalars, so count those and never cut a letter in half.
         for character in words {
             let size = character.unicodeScalars.count
             if used + size > maxLength { break }

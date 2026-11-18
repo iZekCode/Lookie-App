@@ -37,12 +37,10 @@ actor SyncEngine {
         self.sleep = sleep
     }
 
-    // Nothing is backed up until the app is logged in and the agreement is saved.
     func enable() {
         enabled = true
     }
 
-    // Stops the backup, for example after the account is deleted or changed; a round in progress stops before its next step.
     func disable() {
         enabled = false
         generation += 1
@@ -71,8 +69,7 @@ actor SyncEngine {
         } while again && enabled
     }
 
-    // Works until everything on this iPad is online, for a parent who is about to sign out. False when it is not finished
-    // (no connection, or an upload that keeps failing), so the page can warn before anything is erased.
+    // Works until everything on this iPad is online, so a parent can sign out; false when it could not finish.
     func finishBackup(maxChecks: Int = 20) async -> Bool {
         guard enabled else { return false }
         for _ in 0..<maxChecks {
@@ -88,7 +85,6 @@ actor SyncEngine {
         return false
     }
 
-    // True when the server has everything this iPad has and nothing is on its way; nil when the server cannot be reached.
     private func isBackedUp() async -> Bool? {
         guard let theirs = try? await remote.allPaintings(), let snapshot = try? await local.syncSnapshot() else { return nil }
         guard SyncPlan.actions(local: snapshot, remote: theirs).isEmpty,
@@ -114,7 +110,6 @@ actor SyncEngine {
 
     // MARK: One pass
 
-    // Does one round of backup, child-made templates first; true when everything went through.
     private func syncOnce() async -> Bool {
         let started = generation
         let templatesOK = await templates?.syncOnce() ?? true

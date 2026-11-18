@@ -27,7 +27,6 @@ nonisolated struct PaintingRow: Codable, Equatable, Sendable {
         case deletedAt = "deleted_at"
     }
 
-    // Builds the table row for this user's painting.
     init(_ painting: Painting, userID: UUID) {
         id = painting.id
         self.userID = userID

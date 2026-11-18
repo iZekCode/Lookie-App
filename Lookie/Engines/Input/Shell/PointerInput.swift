@@ -19,6 +19,5 @@ final class PointerInput {
     func lift(id: Int) { tracker.lift(id: id) }
     func liftAll() { tracker.liftAll() }
 
-    // The touch hands for this frame, one per finger on the screen.
     func hands(now: Double = CACurrentMediaTime()) -> [HandState] { tracker.hands(now: now) }
 }

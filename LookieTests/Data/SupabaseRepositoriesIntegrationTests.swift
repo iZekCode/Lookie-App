@@ -9,8 +9,7 @@ import Foundation
 import Testing
 @testable import Lookie
 
-// Needs a running local Supabase (`supabase start`) and TEST_RUNNER_SUPABASE_INTEGRATION=1, otherwise skipped.
-// The tests share one login on the device, so they run one after another.
+// Needs a local Supabase (`supabase start`) and TEST_RUNNER_SUPABASE_INTEGRATION=1, otherwise skipped; runs one test at a time.
 @Suite(.serialized, .enabled(if: ProcessInfo.processInfo.environment["SUPABASE_INTEGRATION"] != nil))
 struct SupabaseRepositoriesIntegrationTests {
     @Test func paintingAndStatsRoundTripThroughSupabase() async throws {

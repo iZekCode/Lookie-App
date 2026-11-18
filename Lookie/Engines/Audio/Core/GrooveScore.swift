@@ -7,7 +7,6 @@
 
 // The notes of the two tunes: chord roots, chords, a bass pattern and eight bars of melody (-1 is a rest).
 nonisolated enum GrooveScore {
-    // The garden groove: G C D Em.
     static let roots: [Float] = [43, 48, 50, 40]
     static let triads: [[Float]] = [[62, 67, 71], [64, 67, 72], [62, 66, 69], [64, 67, 71]]
     static let bassSteps: [Int: Float] = [0: 0, 3: 0, 6: 12, 8: 0, 10: 7, 14: 12]
@@ -22,7 +21,6 @@ nonisolated enum GrooveScore {
         [79, -1, 76, -1, 74, 76, 79, -1, 83, -1, 79, -1, -1, -1, -1, -1],
     ]
 
-    // The silly tune: C F G C twice, a staccato kazoo over a tuba oom-pah.
     static let sillyRoots: [Float] = [36, 41, 43, 36]
     static let sillyTriads: [[Float]] = [[60, 64, 67], [60, 65, 69], [59, 62, 67], [60, 64, 67]]
     static let sillyMelody: [[Float]] = [

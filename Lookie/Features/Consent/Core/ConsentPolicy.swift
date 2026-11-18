@@ -16,7 +16,6 @@ nonisolated enum ConsentPolicy {
         return acceptedVersion < currentVersion
     }
 
-    // Updates the profile only when it has no agreement or an older one.
     static func needsProfileUpdate(storedVersion: Int?, agreedVersion: Int) -> Bool {
         guard let storedVersion else { return true }
         return storedVersion < agreedVersion

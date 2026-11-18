@@ -49,7 +49,6 @@ final class PaintLayer {
     private static let weaveDepth: Float = 0.012
     private static let grainHeight: Float = 0.02
     private static let maxStamps = 256
-    // From the first speed (world units a second) a stroke starts going dry and broken; by the second it is at its driest, which still leaves a clear line.
     private static let drySpeed: ClosedRange<Float> = 2.5...7
     private static let maxDryness: Float = 0
 
@@ -87,7 +86,6 @@ final class PaintLayer {
     private var nextUndoID = 0
     private let surface: SCNNode
     private var material: SCNMaterial?
-    // The lit paint surface, for showing this paint on another shape (the calibration bucket's liquid).
     var surfaceMaterial: SCNMaterial? { material }
     var emission: CGFloat = PaintLayer.emission {
         didSet { material?.emission.intensity = emission }
@@ -95,7 +93,6 @@ final class PaintLayer {
     private(set) var isAvailable = false
     private var overCamera = false
 
-    // Over the camera picture the paint drops its white film, glow and gloss, so it sits in the picture instead of on a sticker.
     func setOverCamera(_ over: Bool) {
         guard over != overCamera else { return }
         overCamera = over
@@ -104,7 +101,6 @@ final class PaintLayer {
         settleTime = max(settleTime, 0.1)
     }
 
-    // How many strokes can still be taken back; changes at once, the GPU catches up on the next frame.
     var undoCount: Int { undoSteps.count }
 
     // One remembered canvas: its copy lives in files, and `written` opens once they are all on disk.
@@ -223,7 +219,6 @@ final class PaintLayer {
         settleTime = max(settleTime, 5)
     }
 
-    // Gives the paint inside the circle a new colour, keeping its thickness and texture.
     func recolor(at center: SIMD2<Float>, radius: Float, color paint: SIMD3<Float>) {
         guard stamps.count < Self.maxStamps else { return }
         stamps.append(PaintStamp(segment: SIMD4(center.x, center.y, center.x, center.y),
@@ -244,7 +239,6 @@ final class PaintLayer {
 
     // MARK: Undo
 
-    // Remember the canvas as it is now; call it right before a stroke begins. False when the disk is still busy with the last copy, so this stroke joins the one before it.
     @discardableResult
     func saveUndoPoint() -> Bool {
         guard isAvailable, undoFiles.reserve() else { return false }
@@ -255,7 +249,6 @@ final class PaintLayer {
         return true
     }
 
-    // Put the canvas back to the last remembered point. False when there is nothing to go back to.
     @discardableResult
     func undo() -> Bool {
         guard isAvailable, let step = undoSteps.popLast() else { return false }
@@ -318,7 +311,6 @@ final class PaintLayer {
         return true
     }
 
-    // A step that will never be restored: its files go once they are written.
     private func discard(_ step: UndoStep) {
         guard step.saved else { return }
         let files = undoFiles

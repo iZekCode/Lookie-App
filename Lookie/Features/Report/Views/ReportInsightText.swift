@@ -34,7 +34,6 @@ enum ReportInsightText {
         let rightName = String(localized: "Tangan kanan").lowercased()
         let leftName = String(localized: "Tangan kiri").lowercased()
 
-        // One hand did all the painting.
         if let area = right.area, left.area == nil {
             return String(localized: "Anak melukis hampir hanya dengan \(rightName), paling banyak di \(zone(area.zone)) kanvas. Coba ajak anak memakai \(leftName) juga supaya kedua tangannya terlatih.")
         }
@@ -66,7 +65,6 @@ enum ReportInsightText {
         return [story, note].compactMap { $0 }.joined(separator: "\n")
     }
 
-    // The nice extra: a hand reaching the other side, or both hands spreading wide.
     private static func crossingNote(_ right: HeatmapInsight.Area, _ left: HeatmapInsight.Area) -> String? {
         switch (right.crossesMiddle, left.crossesMiddle) {
         case (true, true): String(localized: "Kedua tangannya bahkan sampai menjangkau sisi seberang kanvas, bagus untuk kerja sama kedua sisi tubuh.")

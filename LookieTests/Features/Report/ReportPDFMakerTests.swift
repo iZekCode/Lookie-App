@@ -115,7 +115,6 @@ struct ReportPDFMakerTests {
 
     // MARK: Fit
 
-    // The page content must be no taller than the room under the letterhead, or it would run into the footer.
     private func height<Content: View>(of content: Content) -> CGFloat {
         let host = UIHostingController(rootView: content.frame(width: PDFPage<EmptyView>.contentWidth).fixedSize(horizontal: false, vertical: true))
         let h = host.sizeThatFits(in: CGSize(width: PDFPage<EmptyView>.contentWidth, height: 5000)).height

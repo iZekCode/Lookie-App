@@ -3,15 +3,12 @@ import { createClient } from "@supabase/supabase-js";
 import { DRAW_RULES, drawFromIdea, drawFromPhoto } from "./prompts.ts";
 
 // Turns a child's photo or words into a new picture to trace, with Gemini. The key lives only here.
-// One Gemini call: the photo (or the words) goes in, the outline comes out.
 
 const MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-4-hydrogen";
-const DAILY_LIMIT = Number(Deno.env.get("TEMPLATE_DAILY_LIMIT") ?? "20");
+const DAILY_LIMIT = Number(Deno.env.get("TEMPLATE_DAILY_LIMIT") ?? "100");
 const MAX_PHOTO_BASE64 = 3_000_000;
 const MAX_WORDS = 200;
-// Free-plan functions are stopped after about 150 s, so give up on Gemini first and answer cleanly.
 const GEMINI_TIMEOUT_MS = Number(Deno.env.get("GEMINI_TIMEOUT_MS") ?? "120000");
-// Empty keeps the model's own default thinking; "low" answers faster.
 const THINKING = Deno.env.get("GEMINI_THINKING") ?? "";
 
 type Generated = { title: string; paths: string[]; eyes: number[][] };
@@ -30,7 +27,6 @@ Deno.serve(async (req) => {
     auth: { persistSession: false },
   });
 
-  // The user id comes from the verified token, never from the request body.
   const { data: { user }, error: userError } = await admin.auth.getUser(token);
   if (userError || !user) {
     return new Response("Unauthorized", { status: 401 });
@@ -51,7 +47,6 @@ Deno.serve(async (req) => {
     return new Response("Photo too large", { status: 413 });
   }
 
-  // Every request counts, failed ones included, so the limit also stops retry storms.
   const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const { count, error: countError } = await admin
     .from("template_generations")

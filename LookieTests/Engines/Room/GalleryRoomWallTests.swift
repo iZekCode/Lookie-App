@@ -96,7 +96,6 @@ struct GalleryRoomWallTests {
         #expect(all.allSatisfy { $0.readsFromDepthBuffer })
     }
 
-    // Where the middle of the soft shadow is, from the middle of the frame, in the frame holder's own directions (x right, y up).
     private func shadowMiddle(of node: SCNNode) -> SIMD3<Float>? {
         var found: SIMD3<Float>?
         node.enumerateHierarchy { child, _ in
@@ -160,7 +159,6 @@ struct GalleryRoomWallTests {
             let spot = try #require(shadow).convertPosition(SCNVector3Zero, to: nil)
             depths.append(spot.z)
         }
-        // Room_01 has two slots and Room_02 four; the wall is at z 0 and the camera at positive z.
         #expect(abs(depths[1] - depths[0] - 0.001) < 0.0002)
         #expect(abs(depths[3] - depths[2] - 0.001) < 0.0002)
         #expect(abs(depths[4] - depths[3] - 0.001) < 0.0002)
@@ -205,7 +203,6 @@ struct GalleryRoomWallTests {
         let room = try #require(await GalleryRoom.load())
         let lift = try #require(room.scene.rootNode.childNode(withName: "bee-lift", recursively: true))
         let bee = try #require(lift.childNode(withName: "Bee_Armature", recursively: false))
-        // The file puts the bee's origin at x 1.13, 0.17 into the wall and 1.208 up; the scene's directions are x right, y up, z toward the viewer.
         let spot = bee.convertPosition(SCNVector3Zero, to: nil)
         #expect(abs(spot.x - 1.13) < 0.01)
         #expect(abs(spot.y - (1.2084 + 0.6)) < 0.01)

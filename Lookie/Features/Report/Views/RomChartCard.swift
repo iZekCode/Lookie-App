@@ -40,7 +40,6 @@ struct RomChartCard: View {
         }
     }
 
-    // The highest lift of the whole range first, then how each arm changed (the left arm's note, then the right's), or a line saying there are too few days.
     private var note: String? {
         guard let best = RomInsight(degrees: OverallReport.bestRom(of: points)) else { return nil }
         let trends = Side.allCases.compactMap { side in
@@ -50,7 +49,6 @@ struct RomChartCard: View {
         return ReportInsightText.rom(best) + "\n" + progress
     }
 
-    // The painted day closest to where the finger is, so the line and the box always sit on real data.
     private var chosenDay: Date? {
         guard let touched else { return nil }
         return entries.map(\.at).min { abs($0.timeIntervalSince(touched)) < abs($1.timeIntervalSince(touched)) }
@@ -111,13 +109,11 @@ struct RomChartCard: View {
         .accessibilityAddTraits(isOn.wrappedValue ? .isSelected : [])
     }
 
-    // One tick under every painted day, or six evenly spaced ones when there are many.
     private var xTicks: [Date] {
         let days = Array(Set(allEntries.map(\.at))).sorted()
         return days.count <= 7 ? days : []
     }
 
-    // The chart runs a little past the last day, so that its label fits under it.
     private var xDomain: ClosedRange<Date> {
         let dates = allEntries.map(\.at)
         guard let first = dates.min(), let last = dates.max() else { return Date()...Date() }

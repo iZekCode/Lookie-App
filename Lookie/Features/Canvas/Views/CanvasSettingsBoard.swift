@@ -21,7 +21,6 @@ struct CanvasSettingsBoard: View {
     private static let ink = Color.black
     private static let pixelsPerSize: Float = 12
 
-    // `base` sizes the words, which Larger Text already grows; `unit` sizes the boxes, which may only grow a little so the board always fits the screen.
     private var base: CGFloat { scale * 0.8 }
     private var unit: CGFloat { base * min(Theme.grown(growth), 1.3) }
     private var isLarge: Bool { typeSize.isAccessibilitySize }

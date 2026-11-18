@@ -16,7 +16,6 @@ final class LaunchLoader {
         jobs.append(Task { await work() })
     }
 
-    // Returns when everything added so far has loaded.
     func finished() async {
         for job in jobs { await job.value }
     }

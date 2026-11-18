@@ -12,7 +12,6 @@ struct HeatmapInsightTests {
     private let columns = SessionStats.heatmapColumns
     private let rows = SessionStats.heatmapRows
 
-    // Cells with `seconds` in every cell of the box (columns and rows, end excluded).
     private func box(columns cols: Range<Int>, rows rs: Range<Int>, seconds: Double = 1) -> [Double] {
         var cells = [Double](repeating: 0, count: columns * rows)
         for row in rs { for col in cols { cells[row * columns + col] = seconds } }

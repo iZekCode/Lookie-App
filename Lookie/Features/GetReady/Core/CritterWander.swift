@@ -9,7 +9,6 @@ import simd
 
 // How a free animal flies around: it glides to a random spot, slows near the ends, then picks the next spot, never crossing the bottom middle where the buckets stand.
 nonisolated struct CritterWander: Equatable, Sendable {
-    // Picture heights per second at full speed.
     static let speed: Float = 0.12
 
     private(set) var position: SIMD2<Float>
@@ -24,7 +23,6 @@ nonisolated struct CritterWander: Equatable, Sendable {
         chooseGoal(using: &generator)
     }
 
-    // Starts flying again from where a hand let the animal go.
     mutating func resume(at point: SIMD2<Float>, using generator: inout some RandomNumberGenerator) {
         position = point
         chooseGoal(using: &generator)

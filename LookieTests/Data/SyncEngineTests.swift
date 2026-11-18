@@ -17,7 +17,6 @@ struct SyncEngineTests {
                  deletedAt: deleted ? Date(timeIntervalSince1970: seconds + 1) : nil)
     }
 
-    // Makes the pretend parts inside the function, because Swift cannot make them as default values.
     private func makeEngine(local: FakeLocal, remote: FakeRemote, uploader: FakeUploader? = nil,
                             sleeps: SleepLog? = nil) -> SyncEngine {
         let uploader = uploader ?? FakeUploader()

@@ -22,13 +22,11 @@ nonisolated struct TemplateWallLayout: Equatable, Sendable {
     }
 
     let cells: [Cell]
-    // Wall height of the middle of the "Mulai melukis" button and of the two grid titles, and where the button's right edge and the titles' left edge are. There is no made title when there is nothing to show in that section.
     let heroLabelY: Float
     let madeLabelY: Float?
     let gridLabelY: Float
     let heroButtonRightX: Float
     let gridLabelLeftX: Float
-    // How far the content reaches down from the top of the screen at scroll 0, in metres.
     let contentHeight: Float
 
     private static let heroWidth: Float = 1000
@@ -59,7 +57,6 @@ nonisolated struct TemplateWallLayout: Equatable, Sendable {
         let buttonTop = Self.heroTop + heroHeight + Self.buttonGap
         let cellHeight = natural.y * (Self.gridWidth * mpp / natural.x) / mpp
 
-        // Hangs the kinds in rows of three from `top` and tells where the last row ends.
         var cells = [Cell(frame: hero, kind: .hero)]
         func hang(_ kinds: [Cell.Kind], top: Float) -> Float {
             for (index, kind) in kinds.enumerated() {
@@ -100,7 +97,6 @@ nonisolated struct TemplateWallLayout: Equatable, Sendable {
         contentHeight = (lastBottom + Self.bottomSpace) * mpp
     }
 
-    // How far the wall can scroll up when this much of it shows on the screen.
     func scrollLimit(visibleHeight: Float) -> Float {
         max(contentHeight - visibleHeight, 0)
     }

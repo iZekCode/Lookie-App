@@ -9,15 +9,10 @@ import Foundation
 
 // The movement numbers of one painting, or the average of several paintings; the PDF report is written from it.
 nonisolated struct ActivitySummary: Equatable, Sendable {
-    // Painting time of one painting (the average when there are several).
     let duration: TimeInterval
-    // Each hand's share of the fist time (the average of the paintings' shares); empty when no hand painted.
     let dominance: [Side: Double]
-    // The highest arm lift of each hand (the average of the paintings that measured that hand).
     let romDegrees: [Side: Double]
-    // Seconds of painting per canvas cell, for both hands together, as an average painting; nil when no painting saved a heatmap.
     let heatmap: [Double]?
-    // The same per hand; a hand is left out when no painting saved its heatmap.
     let sideHeatmaps: [Side: [Double]]
 
     // Paintings made by touch have no stats and are simply not in `sessions`.

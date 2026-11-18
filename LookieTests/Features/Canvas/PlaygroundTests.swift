@@ -131,7 +131,6 @@ struct PlaygroundTests {
         #expect(!playground.pointer.isTouching)
     }
 
-    // A camera reading with one hand at `palm`, open or as a fist.
     private func cameraFrame(palm: SIMD2<Float>, fist: Bool) -> HandFrame {
         var joints = [SIMD2<Float>?](repeating: nil, count: HandJoint.allCases.count)
         joints[HandJoint.wrist.rawValue] = palm + SIMD2(0, 0.1)

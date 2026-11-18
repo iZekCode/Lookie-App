@@ -10,7 +10,6 @@ import simd
 @testable import Lookie
 
 struct HandInputTests {
-    // Makes a camera reading with one hand at `palm`, open or as a fist.
     private func frame(palm: SIMD2<Float>, fist: Bool) -> HandFrame {
         HandFrame(hands: [observation(palm: palm, fist: fist)], imageAspect: 0.75)
     }
@@ -85,7 +84,6 @@ struct HandInputTests {
         #expect(hand != nil && abs((hand?.position.x ?? 0) - 0.5) < 0.1)
     }
 
-    // Two hands walk through each other in the middle; each must keep its own slot, whatever order the camera lists them in.
     @Test func twoHandsCrossingKeepTheirOwnSlots() {
         let input = HandInput()
         let step = 1.0 / 30
@@ -103,7 +101,6 @@ struct HandInputTests {
         #expect((second?.palmImage.x ?? 1) < 0.4)
     }
 
-    // One hand drops out of the camera while the other sweeps fast past where it was; the visible hand keeps its own slot.
     @Test func aFastHandNearAMissingOneKeepsItsOwnSlot() {
         let input = HandInput()
         let step = 1.0 / 30
@@ -122,7 +119,6 @@ struct HandInputTests {
         #expect(abs((second?.palmImage.x ?? 0) - missing) < 1e-4)
     }
 
-    // The first hand seen sits left of the middle but is really the right one; when the other shows up further left, the slots follow where the hands are.
     @Test func aSecondHandOnTheFarSideTakesTheSlotThatMatchesItsPlace() {
         let input = HandInput()
         input.ingest(frame(palm: SIMD2(0.45, 0.5), fist: false), now: 0)

@@ -13,6 +13,5 @@ nonisolated enum CameraStatus: Equatable, Sendable {
 
     var isRunning: Bool { self == .running }
 
-    // True when no camera picture will come, so the page must work by touch alone.
     var isBlocked: Bool { self == .denied || self == .unavailable }
 }

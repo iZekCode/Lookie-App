@@ -13,12 +13,10 @@ nonisolated struct ButtonReveal: Equatable, Sendable {
 
     private(set) var hidesAt: Date?
 
-    // A tap on the canvas flips the buttons between shown and hidden.
     mutating func tap(at now: Date) {
         if isShown(at: now) { hidesAt = nil } else { hidesAt = now.addingTimeInterval(Self.showFor) }
     }
 
-    // A press on one of the buttons keeps them up for another full wait.
     mutating func keepUp(at now: Date) {
         guard isShown(at: now) else { return }
         hidesAt = now.addingTimeInterval(Self.showFor)

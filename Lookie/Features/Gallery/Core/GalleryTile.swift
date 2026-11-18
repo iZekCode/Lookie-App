@@ -11,7 +11,6 @@ import Foundation
 nonisolated struct GalleryTile: Identifiable, Equatable, Sendable {
     let id: Painting.ID
     let paintedAt: Date
-    // A painting made from a template gets a star; a free painting does not.
     let hasStar: Bool
 
     init(_ painting: Painting) {
