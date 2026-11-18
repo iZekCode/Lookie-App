@@ -22,7 +22,6 @@ final class HomeRoomLoader {
         }
     }
 
-    // The room, waiting for it if it is still loading; nil if it could not load.
     func ready() async -> HomeRoom? {
         if let room { return room }
         return await loading?.value

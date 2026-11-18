@@ -10,8 +10,7 @@ import Supabase
 import Testing
 @testable import Lookie
 
-// A guest iPad signs in to an existing account on a real local Supabase; needs `supabase start` and TEST_RUNNER_SUPABASE_INTEGRATION=1.
-// The Apple step itself cannot run locally (it needs a real Apple token), so the test signs in again with the saved session.
+// Needs a local Supabase (`supabase start`) and TEST_RUNNER_SUPABASE_INTEGRATION=1; the Apple step is replaced by the saved session.
 @Suite(.enabled(if: ProcessInfo.processInfo.environment["SUPABASE_INTEGRATION"] != nil))
 struct RestoreAccountIntegrationTests {
     private struct StoredConsent: Decodable {
@@ -54,7 +53,6 @@ struct RestoreAccountIntegrationTests {
                                            stats: SupabaseStatsRepository(client: client))
         let png = try #require(Data(base64Encoded: "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="))
 
-        // The existing account, with a newer agreement and one painting with stats.
         let existingID = try await IntegrationAccount.makeUser(client)
         try await profiles.record(ConsentRecord(acceptedAt: Date(timeIntervalSince1970: 2_000), version: 2), for: existingID)
         let old = await makeDevice(service: service, remote: remote)
@@ -70,14 +68,12 @@ struct RestoreAccountIntegrationTests {
         }
         let saved = try await client.auth.session
 
-        // A new iPad: a guest with one painting of its own, with no account, so nothing is backed up.
         try await client.auth.signOut(scope: .local)
         let device = await makeDevice(service: service, remote: remote)
         defer { try? FileManager.default.removeItem(at: device.folder) }
         let mine = Painting(templateID: "fish", paintedAt: Date(timeIntervalSince1970: 1_762_400_000))
         try await device.store.save(mine, png: png)
 
-        // Signing in, as AuthStage does it: sign in, forget the backup state, record the agreement, start the backup.
         try await client.auth.setSession(accessToken: saved.accessToken, refreshToken: saved.refreshToken)
         try await device.store.resetSyncState()
         try await profiles.record(ConsentRecord(acceptedAt: Date(timeIntervalSince1970: 1_000), version: 1), for: existingID)
@@ -92,7 +88,6 @@ struct RestoreAccountIntegrationTests {
         #expect(try await device.store.stats(for: theirs.id) == stats)
         #expect(try await remote.imageData(for: mine.id) == png)
 
-        // The older agreement of this iPad did not replace the newer one on the profile.
         let stored: [StoredConsent] = try await client.from("profiles").select("consent_version").eq("id", value: existingID).execute().value
         #expect(stored.first?.consentVersion == 2)
     }

@@ -56,7 +56,6 @@ final class GrooveEngine {
         }
     }
 
-    // Pauses the engine (leaving the canvas, or the app going to the background); `start()` resumes it.
     func stop() {
         wantsRunning = false
         if engine.isRunning { engine.pause() }
@@ -70,40 +69,33 @@ final class GrooveEngine {
         dsp?.play(event)
     }
 
-    // The settings board's effects slider, 0 (silent) to 1 (the normal loudness); the synth tune itself is muted, so this is the synth sound effects.
     func setVolume(_ level: Float) {
         volume = min(max(level, 0), 1)
         engine.mainMixerNode.outputVolume = Self.baseVolume * volume
     }
 
-    // The settings menu's sound switch: turns the music and the sound effects off or on together.
     func setSoundOn(_ on: Bool) {
         setMuted(!on)
         setEffectsMuted(!on)
     }
 
-    // Mutes only the background music; effects and the beat clock carry on.
     func setMuted(_ muted: Bool) {
         musicMuted = muted
         dsp?.setMuted(muted)
     }
 
-    // Silences only the sound effects.
     func setEffectsMuted(_ muted: Bool) {
         effectsMuted = muted
         dsp?.setEffectsMuted(muted)
     }
 
-    // Switches the background tune; sound effects and the beat clock carry on.
     func setTune(_ tune: Tune) {
         self.tune = tune
         dsp?.setTune(tune)
     }
 
-    // Beats since the music started (fractional). Drives the dance-to-the-beat animations.
     var beat: Double { dsp?.beat ?? 0 }
 
-    // Call every frame: passes on how much the child moves, and restarts the engine if the system stopped it.
     func update(energy: Float, now: Double) {
         dsp?.setEnergy(energy)
         if wantsRunning && dsp != nil && !engine.isRunning && now - lastRestart > 1 {

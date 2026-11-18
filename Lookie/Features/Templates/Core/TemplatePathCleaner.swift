@@ -95,7 +95,6 @@ nonisolated enum TemplatePathCleaner {
         return out.joined(separator: " ")
     }
 
-    // True when the paths span a real area, so fitting them into a box will not divide by zero.
     static func isDrawable(_ paths: [String], eyes: [SIMD2<Float>]) -> Bool {
         let numbers = paths.flatMap { $0.split(separator: " ").compactMap { Float($0) } }
         var xs: [Float] = eyes.map(\.x), ys: [Float] = eyes.map(\.y)
@@ -104,7 +103,6 @@ nonisolated enum TemplatePathCleaner {
         return x1 - x0 > 10 && y1 - y0 > 10
     }
 
-    // A generated picture as a template to keep, or nil when nothing drawable is left after cleaning.
     static func template(from generated: GeneratedTemplate, id: UUID = UUID(), createdAt: Date) -> CustomTemplate? {
         let paths = generated.paths.compactMap(normalize)
         let eyes = generated.eyes.filter { $0.count == 2 }

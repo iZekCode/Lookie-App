@@ -28,7 +28,6 @@ struct NicknameTests {
     }
 
     @Test func aLetterMadeOfSeveralPartsIsNeverCutInHalf() {
-        // A family emoji is one letter made of five Unicode scalars; four fit in 20, the fifth would not.
         let family = "👨‍👩‍👧"
         #expect(family.unicodeScalars.count == 5)
         let cleaned = Nickname.clean(String(repeating: family, count: 5))

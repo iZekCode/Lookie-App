@@ -14,7 +14,6 @@ nonisolated struct HallHands: Sendable {
         case press(String)
     }
 
-    // The id a held fist presses.
     static let paintingID = "painting"
 
     private(set) var dwell: (id: String, progress: Double)?
@@ -45,7 +44,6 @@ nonisolated struct HallHands: Sendable {
         return events
     }
 
-    // Forgets every swipe and hold, and ignores presses until the hands move away; used when the page appears or goes.
     mutating func reset() {
         swipe.reset()
         hover.requireRelease()

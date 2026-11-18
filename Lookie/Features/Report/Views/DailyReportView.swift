@@ -43,7 +43,6 @@ struct DailyReportView: View {
         .reportScrollFade()
     }
 
-    // Side by side at the normal size; under each other once Larger Text makes the columns too narrow.
     @ViewBuilder private var details: some View {
         let heatmap = HeatmapCard(session: stage.selectedSession)
         let playTime = PlayTimeCard(seconds: stage.selectedSession?.stats.duration)
@@ -74,7 +73,6 @@ struct DailyReportView: View {
             .accessibilityAddTraits(.isHeader)
     }
 
-    // The title and the two buttons in one row; when Larger Text leaves no room, the buttons drop under the title.
     private var topRow: some View {
         let dateButton = ReportDateButton(title: dateTitle) { choosingDay = true }
             .popover(isPresented: $choosingDay) {
@@ -92,7 +90,6 @@ struct DailyReportView: View {
         }
     }
 
-    // Saving asks which report: the chosen painting's, or a list of the day's paintings to tick.
     private var pdfChoices: [ReportPDFChoice] {
         guard let painting = stage.dayPaintings.first(where: { $0.id == stage.selectedPaintingID }) else { return [] }
         return [ReportPDFChoice(title: "Laporan lukisan ini") { await paintingPDF(painting) }]
@@ -100,7 +97,6 @@ struct DailyReportView: View {
 
     private var pdfPicker: ReportPDFPicker {
         ReportPDFPicker(paintings: stage.dayPaintings, calendar: stage.calendar, thumbnail: { await stage.thumbnail(for: $0) }) { ids in
-            // Several pictures share one page, so each needs fewer pixels than a page of its own.
             await ReportPDFMaker.paintings(stage.pdfItems(for: ids), image: { await stage.printImage(for: $0, maxPixels: ids.count == 1 ? 2000 : 1000) },
                                            day: stage.day, calendar: stage.calendar)
         }

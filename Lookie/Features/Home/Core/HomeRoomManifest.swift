@@ -39,7 +39,6 @@ nonisolated struct HomeRoomManifest: Decodable, Equatable, Sendable {
         let ambientStrength: Double
     }
 
-    // The time of day whose pictures are already inside the room file.
     var embeddedTime: TimeOfDay? { TimeOfDay(rawValue: embeddedPreset) }
 
     // The look for a time of day; nil when the manifest leaves that time out or has a colour with fewer than three numbers.
@@ -56,7 +55,6 @@ nonisolated struct HomeRoomManifest: Decodable, Equatable, Sendable {
             pictureTint: easelTint(for: time))
     }
 
-    // The name of the easel drawing node, without the group in front of it; nil when the manifest has no drawing.
     var easelArtNode: String? {
         easelArt.map { ($0.node as NSString).lastPathComponent }
     }
@@ -75,7 +73,6 @@ nonisolated struct HomeRoomManifest: Decodable, Equatable, Sendable {
         }
     }
 
-    // Every sky node name the manifest uses, so the room can hide the ones that are not shown.
     var backdrops: [String] {
         Array(Set(presets.values.map(\.backdrop))).sorted()
     }

@@ -19,7 +19,6 @@ struct PDFOverallPage: View {
         PDFPage(now: now, calendar: words.calendar) { pageContent }
     }
 
-    // Everything under the letterhead, apart so a test can measure that it fits the sheet.
     var pageContent: some View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
@@ -30,7 +29,6 @@ struct PDFOverallPage: View {
                     .font(.system(size: 11))
                     .foregroundStyle(ReportColors.gray)
             }
-            // Like the overall screen: the dominance ring on the left and the three number cards under each other on the right.
             HStack(alignment: .top, spacing: 10) {
                 PDFDominanceDonutBox(dominance: overall.dominance)
                 VStack(spacing: 8) {

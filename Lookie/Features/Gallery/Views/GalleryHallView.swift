@@ -174,7 +174,6 @@ struct GalleryHallView: View {
         hall?.dwell?.id == Self.openID ? hall?.dwell?.progress ?? 0 : 0
     }
 
-
     private var titleCapsule: some View {
         VStack(spacing: 2) {
             Text("Galeri")

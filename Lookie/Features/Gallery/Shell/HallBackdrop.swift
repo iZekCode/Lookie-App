@@ -27,7 +27,6 @@ enum HallBackdrop {
             if let g = CGGradient(colorsSpace: space, colors: sky, locations: [0, 0.5, 1]) {
                 ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: H), end: CGPoint(x: 0, y: horizon), options: [])
             }
-            // Three layers of leaf clumps, far and bright to near and dark.
             for (count, rMin, rMax, shade) in [(60, 60.0, 130.0, 0.95), (70, 50.0, 110.0, 0.8), (60, 40.0, 90.0, 0.62)]
                 as [(Int, CGFloat, CGFloat, Float)] {
                 for _ in 0..<count {
@@ -39,7 +38,6 @@ enum HallBackdrop {
                                                width: r * 2, height: r * 1.5))
                 }
             }
-            // Bright gaps where the sun comes through.
             for _ in 0..<14 {
                 ctx.setFillColor(CGColor(red: 1, green: 0.98, blue: 0.75, alpha: 0.55))
                 let r = 30 + random() * 60
@@ -53,7 +51,6 @@ enum HallBackdrop {
             }
             branch([CGPoint(x: 0, y: 700), CGPoint(x: 360, y: 560), CGPoint(x: 380, y: 610), CGPoint(x: 0, y: 820)])
             branch([CGPoint(x: W, y: 640), CGPoint(x: W - 340, y: 520), CGPoint(x: W - 360, y: 580), CGPoint(x: W, y: 780)])
-            // The deck: warm planks, a rail along the back and string lights above.
             ctx.setFillColor(CGColor(red: 0.72, green: 0.54, blue: 0.35, alpha: 1))
             ctx.fill(CGRect(x: 0, y: 0, width: W, height: horizon))
             for k in 0..<12 {
@@ -73,7 +70,6 @@ enum HallBackdrop {
                 ctx.fillEllipse(in: CGRect(x: x - 14, y: y - 14, width: 28, height: 28))
             }
         }) else { return nil }
-        // Shallow depth of field: everything behind the partition is soft.
         let input = CIImage(cgImage: sharp)
         let blurred = input.clampedToExtent().applyingGaussianBlur(sigma: 9).cropped(to: input.extent)
         return Toybox.platformImage(CIContext().createCGImage(blurred, from: input.extent) ?? sharp)

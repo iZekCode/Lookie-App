@@ -19,15 +19,12 @@ nonisolated struct OverallReport: Equatable, Sendable {
     let range: ReportRange
     let sessionCount: Int
     let activeDays: Int
-    // How many days in a row the child painted, counted back from the newest painting day in the range.
     let streak: Int
     let streakStart: Date?
     let totalDuration: TimeInterval
     let lastActivity: Date?
-    // Each hand's share of the fist time over the range; empty when no hand painted.
     let dominance: [Side: Double]
     let romSeries: [RomPoint]
-    // How much more or less than the range before (0.15 is 15 percent); nil when there is nothing to compare with.
     let sessionChange: Double?
     let durationChange: Double?
 
@@ -57,14 +54,12 @@ nonisolated struct OverallReport: Equatable, Sendable {
         }
     }
 
-    // Whole days from the newest painting in the range to today (0 is today); nil when the range has none.
     func daysSinceLastActivity(today: Date, calendar: Calendar) -> Int? {
         guard let lastActivity else { return nil }
         let from = calendar.startOfDay(for: lastActivity), to = calendar.startOfDay(for: today)
         return calendar.dateComponents([.day], from: from, to: to).day
     }
 
-    // The highest arm lift of each hand over all the points; a hand that was never measured is left out.
     static func bestRom(of points: [RomPoint]) -> [Side: Double] {
         var best: [Side: Double] = [:]
         if let left = points.compactMap(\.left).max() { best[.left] = left }

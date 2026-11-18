@@ -22,7 +22,6 @@ struct ReportView: View {
             let scale = proxy.size.width / 1561
             ZStack {
                 VStack(spacing: 24 * scale) {
-                    // The title and the switch stop growing at a big size, so the page below them keeps its room; the page itself keeps growing and scrolls.
                     VStack(spacing: 24 * scale) {
                         header(scale: scale)
                         ReportModeSwitch(selection: stage.mode) { mode in
@@ -43,7 +42,6 @@ struct ReportView: View {
         .task { await stage.load() }
     }
 
-    // The plain cream page of the new design, up to every edge, behind the safe areas too.
     private var background: some View {
         ReportColors.page.ignoresSafeArea()
     }

@@ -40,7 +40,6 @@ nonisolated final class BackgroundImageUploader: NSObject, ImageUploader, URLSes
         session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
     }
 
-    // Starts listening for finished uploads and hands over any that finished earlier.
     func setOnFinish(_ handler: @escaping @Sendable (Painting.ID, Bool) -> Void) {
         lock.lock()
         self.handler = handler
@@ -50,7 +49,6 @@ nonisolated final class BackgroundImageUploader: NSObject, ImageUploader, URLSes
         for (id, success) in waiting { handler(id, success) }
     }
 
-    // Called when iPadOS wakes the app because an upload finished.
     func handleSystemEvents(completion: @escaping @MainActor @Sendable () -> Void) {
         lock.lock()
         systemCompletion = completion
@@ -73,7 +71,6 @@ nonisolated final class BackgroundImageUploader: NSObject, ImageUploader, URLSes
         task.resume()
     }
 
-    // Stops every upload in progress, for example when the account changes under them.
     func cancelAll() async {
         let tasks = await session.allTasks
         for task in tasks { task.cancel() }

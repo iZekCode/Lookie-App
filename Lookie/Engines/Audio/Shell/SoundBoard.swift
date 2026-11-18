@@ -56,19 +56,16 @@ final class SoundBoard {
         player.setVolume(Self.musicGain * musicVolume, fadeDuration: Self.songFade)
     }
 
-    // The settings board's music slider, 0 (silent) to 1 (normal); it covers only the songs.
     func setMusicVolume(_ level: Float) {
         musicVolume = min(max(level, 0), 1)
         music?.volume = Self.musicGain * musicVolume
     }
 
-    // The settings board's effects slider, 0 (silent) to 1 (normal); it covers the animal voices and the taps.
     func setEffectsVolume(_ level: Float) {
         effectsVolume = min(max(level, 0), 1)
         critters?.setVolume(effectsVolume)
     }
 
-    // Short tap sound for a pressed button.
     func tap() {
         guard isActive, !taps.isEmpty else { return }
         let player = taps[nextTap]
@@ -78,7 +75,6 @@ final class SoundBoard {
         player.play()
     }
 
-    // The happy "ta-daa" when a picture is finished.
     func celebrate() {
         guard isActive, let tadaa else { return }
         tadaa.currentTime = 0
@@ -86,17 +82,14 @@ final class SoundBoard {
         tadaa.play()
     }
 
-    // Call every frame with the orders for the animal voices (often none).
     func updateCritters(_ commands: [CritterVoiceCommand], dt: Float) {
         critters?.apply(isActive ? commands : [], dt: dt)
     }
 
-    // Stops the animal voices straight away (leaving the canvas).
     func silenceCritters() {
         critters?.silence()
     }
 
-    // The app going to the background pauses the song; coming back resumes it.
     func setActive(_ active: Bool) {
         isActive = active
         if active {

@@ -17,7 +17,6 @@ struct TemplatePreviewPopup: View {
 
     @Environment(\.onButtonPress) private var onButtonPress
 
-    // The button is as tall as the one under today's picture, with the same space above it.
     private static let startHeight: CGFloat = 110
     private static let startGap: CGFloat = 25
     private static let depth: Float = 3.2

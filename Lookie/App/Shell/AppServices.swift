@@ -82,7 +82,6 @@ final class AppServices {
         Task { await bootstrap() }
     }
 
-    // Logs back in (once the parent has agreed) and starts the backup.
     func bootstrap() async {
         await templates.reload()
         await auth.start(agreement: ConsentStore().agreement)

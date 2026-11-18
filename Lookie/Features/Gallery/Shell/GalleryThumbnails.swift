@@ -19,7 +19,6 @@ final class GalleryThumbnails {
         cache.totalCostLimit = memoryLimit
     }
 
-    // A picture no bigger than `maxPixels` on its long side, or nil when it cannot be read.
     func image(for id: Painting.ID, maxPixels: Int) async -> UIImage? {
         let key = "\(id.uuidString)-\(maxPixels)" as NSString
         if let cached = cache.object(forKey: key) { return cached }

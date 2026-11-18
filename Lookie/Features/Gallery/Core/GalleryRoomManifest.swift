@@ -30,10 +30,8 @@ nonisolated struct GalleryRoomManifest: Decodable, Equatable, Sendable {
         return decoder
     }()
 
-    // The time of day whose pictures are already inside the room files.
     static let embeddedTime = TimeOfDay.day
 
-    // Every baked picture name, so the rooms can swap the ones that differ.
     var atlases: [String] {
         Array(Set(models.values.flatMap { $0.atlases?.keys ?? [:].keys })).sorted()
     }
@@ -42,14 +40,12 @@ nonisolated struct GalleryRoomManifest: Decodable, Equatable, Sendable {
         Dictionary(uniqueKeysWithValues: atlases.map { ($0, "lightmaps/LM_\($0)_\(time.rawValue).png") })
     }
 
-    // The look for a time of day: the sky outside the window, the baked pictures and the light for the animals and frames, the same as in the home room.
     func look(for time: TimeOfDay) -> RoomLook {
         let animals = Self.animals(for: time)
         return RoomLook(backdrop: Self.backdrop(for: time), lightmaps: lightmaps(for: time),
                         light: animals.light, ambient: animals.ambient)
     }
 
-    // Every sky node name, so the room can hide the ones that are not shown.
     static let backdrops = ["Backdrop_Day", "Backdrop_Sunset", "Backdrop_Night"]
 
     static func backdrop(for time: TimeOfDay) -> String {

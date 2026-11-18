@@ -16,7 +16,6 @@ struct ContentView: View {
     @State private var loaded = false
     @Environment(\.scenePhase) private var scenePhase
 
-    // A black screen covers the app on the first launch while the heavy parts (the 3D rooms) load, then fades away.
     var body: some View {
         ZStack {
             content

@@ -122,7 +122,6 @@ final class ReviewStage {
         }
     }
 
-    // Frames the sheet to cover the 3D view of the given size, a sliver of its edge may be cut; `viewport` is where that view sits in the window, as shares of it, so hands and touches anywhere in the window land on the right spot of the sheet.
     func layout(size: CGSize, viewport: CGRect = CGRect(x: 0, y: 0, width: 1, height: 1)) {
         guard size.width > 0, size.height > 0, viewport.width > 0, viewport.height > 0 else { return }
         self.viewport = viewport
@@ -132,7 +131,6 @@ final class ReviewStage {
         cameraNode.camera?.orthographicScale = Double(halfHeight)
     }
 
-    // A point given as shares of the window, turned into a point on the sheet.
     func sheetPoint(fromView uv: SIMD2<Float>) -> SIMD2<Float> {
         let local = (uv - SIMD2(Float(viewport.minX), Float(viewport.minY))) / viewportSize
         return SIMD2((local.x - 0.5) * 2 * halfHeight * aspect, (0.5 - local.y) * 2 * halfHeight)
@@ -168,7 +166,6 @@ final class ReviewStage {
         if next != cursors { cursors = next }
     }
 
-    // The squeak while a fist pulls the painting and the boing when it lets go; it follows how far and how fast the paint is pulled.
     private func playElasticSounds(hands: [SheetHand], dt: Float) {
         let pulling = gestures.state == .grabbing || gestures.state == .stretching
         let fists = hands.filter { $0.tracking && $0.pose == .fist }
@@ -178,7 +175,6 @@ final class ReviewStage {
         }
     }
 
-    // Where a point on the sheet sits from left (-0.6) to right (0.6) in the stereo picture.
     private func pan(of point: SIMD2<Float>) -> Float { pan(ofX: point.x) }
 
     private func pan(ofX x: Float) -> Float { min(max(x / (halfHeight * aspect), -1), 1) * 0.6 }

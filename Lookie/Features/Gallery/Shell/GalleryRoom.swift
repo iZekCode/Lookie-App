@@ -59,16 +59,13 @@ final class GalleryRoom {
     private static let waterRise: Float = 1.15
     private static let beeLift = SIMD3<Float>(0, -0.25, 0.6)
     private static let slotShadowOpacity: CGFloat = 0.30
-    // The designer's frames and paintings are not lit and not tinted by the time of day (their handoff says the artwork stays bright from morning to night): the wood is the designer's Frame_Wood_001 colour, the paper shows the painting as it is.
     private static let slotWood: SCNMaterial = {
         let material = SCNMaterial()
         material.lightingModel = .constant
         material.diffuse.contents = UIColor(red: 0.58, green: 0.38, blue: 0.19, alpha: 1)
         return material
     }()
-    // The designer's frame hangs its paper the other way round, so a picture comes out left to right unless it is turned back.
     private static let mirror = SCNMatrix4Mult(SCNMatrix4MakeScale(-1, 1, 1), SCNMatrix4MakeTranslation(1, 0, 0))
-    // The designer's shadow quad behind a frame, as in the room files: its size, how far it hangs below the middle of the frame, and how far it sits off the wall (all in the frame's own size).
     private static let shadowSize = SIMD2<Float>(2.4264, 1.8039)
     private static let shadowDrop: Float = 0.09
     private static let shadowGap: Float = 0.0054
@@ -123,7 +120,6 @@ final class GalleryRoom {
         buildCamera()
     }
 
-    // The page that shows the rooms gives them its source of painting pictures each time it opens.
     func attach(thumbnails: GalleryThumbnails) {
         self.thumbnails = thumbnails
     }
@@ -143,18 +139,15 @@ final class GalleryRoom {
         loadPictures()
     }
 
-    // The first room as it is before any painting hangs: the window and the aquarium, no frames, the camera in its place. For pages that only want the room behind them, whatever the gallery or another page left in it.
     func showFirstRoom() {
         hang([])
         focus(room: 0, animated: false)
     }
 
-    // Sets the camera height for the shape of the screen, so the top of the view stays on the wall.
     func layout(aspect: Float) {
         cameraNode.position.y = GalleryRoomLayout.cameraHeight(aspect: aspect)
     }
 
-    // Slides the camera to a room; jumps there when not animated.
     func focus(room: Int, animated: Bool) {
         self.room = room
         SCNTransaction.begin()
@@ -229,12 +222,10 @@ final class GalleryRoom {
         wallOrder = frames.map(\.id)
     }
 
-    // Moves every wall frame up by this many metres, for scrolling.
     func moveWall(y: Float) {
         wallNode.position.y = y
     }
 
-    // Puts a picture on a wall frame's paper; nil leaves it blank.
     func setPaper(id: String, image: UIImage?) {
         wallMaterials[id]?.diffuse.contents = image ?? Self.blankPaper
     }
@@ -351,7 +342,6 @@ final class GalleryRoom {
                         return
                     }
                     setMaterial(slotShadow, on: node)
-                    // Neighbouring shadows lie on the same plane and would draw as a stepped box, so each slot's shadow comes 1 mm further out of the wall than the one before (shadow_depth_offset_m in the handoff); the frame's own space is turned and scaled, so the step is turned and divided by the scale.
                     node.parent?.simdPosition.y += Float(index) * Self.shadowDepthStep / GalleryRoomLayout.galleryScale
                 } else if name.hasPrefix("FrameMesh") {
                     setMaterial(Self.slotWood, on: node)
@@ -363,7 +353,6 @@ final class GalleryRoom {
         }
     }
 
-    // The room's copies share their meshes, so a frame gets its own mesh before it gets its own material.
     private func setMaterial(_ material: SCNMaterial, on node: SCNNode) {
         guard let geometry = node.geometry?.copy() as? SCNGeometry else { return }
         geometry.materials = [material]
@@ -374,7 +363,6 @@ final class GalleryRoom {
         for frames in bakedFrames.values { frames.forEach { $0.node.isHidden = true } }
     }
 
-    // The frame a place in the painting row hangs in.
     private func bakedFrame(place: Int) -> BakedFrame {
         let (room, slot) = GalleryRoomLayout.roomSlot(place: place)
         if let frames = bakedFrames[room], frames.indices.contains(slot) { return frames[slot] }
@@ -382,7 +370,6 @@ final class GalleryRoom {
         return BakedFrame(node: SCNNode(), paper: SCNMaterial())
     }
 
-    // Whether every baked picture of a look is in the app, so a time of day whose pictures were not delivered keeps the ones that show.
     private static func hasLightmaps(_ look: RoomLook) -> Bool {
         let missing = look.lightmaps.values.filter { BakedRoomKit.url(for: $0, folder: folder) == nil }
         if !missing.isEmpty { log.error("no baked pictures for \(missing.joined(separator: ", ")); keeping the ones that show") }
@@ -395,7 +382,6 @@ final class GalleryRoom {
         template.simdEulerAngles = SIMD3(-.pi / 2, 0, 0)
         let depthShare = order == nil ? 1 : GalleryRoomLayout.wallDepthShare(scale: scale)
         template.simdScale = Self.frameScaling(scale, depthShare: depthShare)
-        // The front edge stays where the page's layout expects it, so only the part behind it gets shallower.
         let pushOut = GalleryRoomLayout.frameDepth * (1 - depthShare)
         if portrait {
             let body = SCNNode()
@@ -484,7 +470,6 @@ final class GalleryRoom {
         wrap.simdPosition = SIMD3(move.x, move.y, 0)
     }
 
-    // A copy of a material that ignores the depth buffer.
     private func floating(_ material: SCNMaterial) -> SCNMaterial {
         let copy = (material.copy() as? SCNMaterial) ?? SCNMaterial()
         copy.readsFromDepthBuffer = false
@@ -492,7 +477,6 @@ final class GalleryRoom {
         return copy
     }
 
-    // The snail and the ladybug are skinned with USD skeletons, which SceneKit plays wrong (they tumble and float out of the aquarium and off the table). Their parts stay as they were modelled and still follow their path, which is a plain animation on the rig node; only the small crawling motion is lost.
     private func stopSkeletons() {
         scene.rootNode.enumerateHierarchy { node, _ in
             for key in node.animationKeys where key.hasPrefix("/root/") { node.removeAnimation(forKey: key) }
@@ -500,7 +484,6 @@ final class GalleryRoom {
         }
     }
 
-    // The bee's path goes in and out of the wall in some frames, and it flies lower than the window. Its whole path is moved forward and up, into the air in front of the window (the offset is in the room file's own directions: x right, y into the wall, z up).
     private func liftBee() {
         guard let parent = scene.rootNode.childNode(withName: "Room_01_Root_Dyn", recursively: true),
               let bee = parent.childNode(withName: "Bee_Armature", recursively: false) else { return }
@@ -514,7 +497,6 @@ final class GalleryRoom {
     // The room file has the aquarium glass and water as solid (the see-through part of the material is lost in the export), so the glass is hidden and the water and bubbles are made see-through here.
     private func prepareAquarium() {
         scene.rootNode.childNode(withName: "Aquarium_Glass", recursively: true)?.isHidden = true
-        // With the glass hidden the water stops a little short of the baked lid, which then looks like it floats; the water is made taller so its top meets the lid.
         scene.rootNode.childNode(withName: "Aquarium_Root_Dyn", recursively: true)?
             .childNode(withName: "Aquarium_Water", recursively: false)?.simdScale.z *= Self.waterRise
         scene.rootNode.enumerateHierarchy { node, _ in
@@ -524,19 +506,16 @@ final class GalleryRoom {
         }
     }
 
-    // A bigger frame grows wider and taller but stays as deep as the designer made it (a wall frame smaller than the review one gets shallower, by `depthShare`); grown in every direction, a big frame is so deep that its sloped edge shows as dark and light bands.
     private static func frameScaling(_ scale: Float, depthShare: Float = 1) -> SIMD3<Float> {
         let side = GalleryRoomLayout.frameScale * scale
         return SIMD3(side, GalleryRoomLayout.frameScale * depthShare, side)
     }
 
-    // Frames and paintings ignore the room's SceneKit lights: a painting shows its own colours at every time of day.
     private static func makeFlatTinted(_ material: SCNMaterial) {
         material.lightingModel = .constant
         material.diffuse.mipFilter = .linear
     }
 
-    // The soft see-through picture of a frame's shadow: not lit. (The room files carry the shadow's shape but not its picture.)
     private static func shadowMaterial(_ shadow: UIImage, opacity: CGFloat = 1) -> SCNMaterial {
         let material = SCNMaterial()
         material.transparency = opacity

@@ -13,9 +13,7 @@ nonisolated enum DominanceInsight: Equatable, Sendable {
     case leaning(Side)
     case strong(Side)
 
-    // From this share a hand leads: 55 percent is a use ratio of 0.82, the lowest healthy value (Bailey and Lang 2013: 0.95 plus or minus 0.06).
     static let balancedLimit = 0.55
-    // From this share one hand does nearly all: 70 percent is a laterality index of 40 (Edinburgh Handedness Inventory, Oldfield 1971).
     static let strongLimit = 0.70
 
     // Nil when no hand painted.

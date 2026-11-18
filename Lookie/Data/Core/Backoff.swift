@@ -14,7 +14,6 @@ nonisolated struct Backoff: Equatable, Sendable {
 
     static let standard = Backoff()
 
-    // `failures` is how many tries in a row went wrong.
     func delay(afterFailures failures: Int) -> TimeInterval {
         guard failures > 0 else { return 0 }
         let doublings = min(failures - 1, 30)

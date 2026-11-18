@@ -45,7 +45,6 @@ nonisolated struct HeldTone {
         quietSamples = 0
     }
 
-    // Lets the tone fade out now.
     mutating func release() {
         wantedLevel = 0
     }

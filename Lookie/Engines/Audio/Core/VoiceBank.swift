@@ -32,22 +32,18 @@ nonisolated final class VoiceBank: @unchecked Sendable {
         voices.deallocate()
     }
 
-    // How many voices are sounding right now.
     var activeCount: Int {
         var count = 0
         for i in 0..<Self.voiceCount where voices[i].active { count += 1 }
         return count
     }
 
-    // Keeps the one long smooth tone going at this pitch and loudness; ask again every frame to keep it.
     func hold(pitch: Float, level: Float, brightness: Float, pan: Float) {
         held.hold(pitch: pitch, level: level, brightness: brightness, pan: pan)
     }
 
-    // Lets the long tone fade out.
     func releaseHeld() { held.release() }
 
-    // The next hiss value between -1 and 1.
     func noise() -> Float { noiseSource.next() }
 
     private func sine(_ phase: Float) -> Float {

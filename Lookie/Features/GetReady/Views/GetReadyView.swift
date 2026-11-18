@@ -86,7 +86,6 @@ struct GetReadyView: View {
 
     // MARK: Camera
 
-    // Where the two buckets stand on the camera picture, with the same free space left of them, between them and right of them: the same 28-point gap from the screen's bottom edge that the body figure keeps.
     private var bucketBases: [SIMD2<Float>] {
         let size = screenSize
         let fill = ImageFill.rect(imageAspect: stage.aspect, in: size)
@@ -106,7 +105,6 @@ struct GetReadyView: View {
                        bucketBases: bucketBases)
     }
 
-    // The small upper-body figure at the bottom middle stays on screen and keeps showing what the iPad sees.
     private func bodyGuide(scale: CGFloat, size: CGSize) -> some View {
         let width = 140 * scale
         return UpperBodyOverlay(seen: stage.seenParts, shoulderWidth: width,
@@ -121,14 +119,12 @@ struct GetReadyView: View {
                 .frame(width: size.width, height: size.height)
                 .accessibilityHidden(true)
             Color.black.opacity(0.25)
-            // The beret goes under the hand dots; the animals, bucket and paint go over them (see below).
             CalibrationSceneView(scene: hat3D.scene, cameraNode: hat3D.cameraNode)
                 .frame(width: fill.width, height: fill.height)
                 .position(x: size.width / 2, y: size.height / 2)
             HandDots(frame: stage.handFrame, size: size, opacity: 0.9)
                 .accessibilityHidden(true)
             if step.showsBodyGuide { bodyGuide(scale: scale, size: size).transition(.opacity) }
-            // The animals, bucket and paint come after the hand dots and the body figure, so nothing hides them.
             CalibrationSceneView(scene: scene3D.scene, cameraNode: scene3D.cameraNode)
                 .frame(width: fill.width, height: fill.height)
                 .position(x: size.width / 2, y: size.height / 2)
@@ -140,7 +136,6 @@ struct GetReadyView: View {
         .allowsHitTesting(false)
     }
 
-    // The camera picture shows through an eye that opens, so the child sees the iPad wake up and look.
     private func eyeMask(size: CGSize) -> some View {
         Ellipse()
             .frame(width: size.width * (eyeOpen ? 2.2 : 1.1), height: eyeOpen ? size.height * 2.6 : 6)

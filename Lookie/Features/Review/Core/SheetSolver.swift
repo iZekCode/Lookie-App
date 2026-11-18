@@ -81,7 +81,6 @@ nonisolated final class SheetSolver {
 
     // MARK: - Inputs (valid for the next `step` only)
 
-    // Forgets last frame's pulls and pushes; a gesture adds them again every frame it still holds.
     func clearInputs() {
         guard hasInput else { return }
         for i in 0..<count {
@@ -91,7 +90,6 @@ nonisolated final class SheetSolver {
         hasInput = false
     }
 
-    // Pulls one grid point toward a spot for the next step only; a bigger weight pulls harder.
     func pin(_ i: Int, to target: SIMD2<Float>, weight: Float) {
         guard i >= 0, i < count, weight > 0 else { return }
         if weight >= pinWeight[i] {
@@ -102,7 +100,6 @@ nonisolated final class SheetSolver {
         isSleeping = false
     }
 
-    // Gives one grid point a shove for the next step only.
     func push(_ i: Int, acceleration: SIMD2<Float>) {
         guard i >= 0, i < count else { return }
         force[i] += acceleration
@@ -110,7 +107,6 @@ nonisolated final class SheetSolver {
         isSleeping = false
     }
 
-    // Says the sheet was just let go; a heavy let-go (a fist) swings back slower and rounder.
     func release(heaviness: Float) {
         self.heaviness = max(self.heaviness, min(max(heaviness, 0), 1))
     }

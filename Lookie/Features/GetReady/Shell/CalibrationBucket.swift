@@ -11,10 +11,8 @@ import simd
 
 // One paint bucket in the calibration scene: the glass, the liquid that rises in it, and the oil paint on the liquid that the animals' colours are stirred into.
 final class CalibrationBucket {
-    // About as tall as the body figure was (a bit under a third of the picture, handle included).
     static let scale: Float = 0.195
     static let rimHeight: Float = 0.9 * scale * 0.94
-    // How far the bucket reaches from its base on a side and below it, in picture heights; the page uses these to keep it off the screen edge.
     static let halfWidth: Float = 0.63 * scale
     static let footDrop: Float = 0.435 * 0.35 * scale
     private static let liquidBase: Float = 0.03
@@ -27,7 +25,6 @@ final class CalibrationBucket {
     private let liquidNode = SCNNode()
     private let liquid = SCNCone(topRadius: 0.4, bottomRadius: 0.4, height: 0.01)
     private let liquidMaterial = Toybox.balloon(.zero, wobble: 0.004, speed: 4)
-    // The paint in the bucket: a small canvas of the same oil paint, which a pouring animal stirs its colour into.
     private var paint: PaintLayer?
     private var stirClock: Float = 0
     private var stirPoints: [SIMD2<Float>?] = []
@@ -49,7 +46,6 @@ final class CalibrationBucket {
         liquid.firstMaterial = liquidMaterial
         liquid.radialSegmentCount = 48
         liquidNode.geometry = liquid
-        // Drawn after the milky glass so the paint inside keeps its own colour.
         liquidNode.renderingOrder = 10
         liquidNode.isHidden = true
         node.addChildNode(liquidNode)
@@ -58,7 +54,6 @@ final class CalibrationBucket {
         node.isHidden = true
     }
 
-    // Where the paint stream comes in (the rim) and where it lands (the liquid's top), in picture terms (0 to 1, y down).
     static func mouth(base: SIMD2<Float>) -> SIMD2<Float> { base - SIMD2(0, rimHeight) }
 
     static func surface(base: SIMD2<Float>, level: Float) -> SIMD2<Float> {
@@ -83,7 +78,6 @@ final class CalibrationBucket {
         liquidMaterial.emission.intensity = 0.5
     }
 
-    // The bucket's paint lives as long as the bucket shows (through the countdown too), apart from the streams' paint layer.
     func keepPaint(while step: CalibrationStep) {
         if !step.showsBucket {
             if paint != nil { releasePaint() }
@@ -97,8 +91,7 @@ final class CalibrationBucket {
         paint?.update(dt: dt)
     }
 
-    // While an animal pours here, the bucket's paint is stirred in a slow swirl with the colour of the animal that poured
-    // (`PaintBucketFill.pigment`), so the bucket holds one colour with the same oil texture as the stream.
+    // While an animal pours, the bucket's paint swirls in that animal's colour.
     func stir(animal index: Int, count: Int, pouring: Bool, fill: PaintBucketFill) {
         guard let paint else { return }
         if stirPoints.count != count { stirPoints = Array(repeating: nil, count: count) }
@@ -111,9 +104,7 @@ final class CalibrationBucket {
             return
         }
         let color = fill.pigment
-        // The whole surface takes the newest colour every frame, keeping its texture, so the bucket is always one colour.
         paint.recolor(at: .zero, radius: 0.9, color: color)
-        // The first paint in covers the whole surface, so no bare canvas ever shows.
         if !hasStirred {
             var coat = BrushStyle.oil
             coat.amount = 1
@@ -122,7 +113,6 @@ final class CalibrationBucket {
             hasStirred = true
         }
         let turn = stirClock * Self.stirTurnsPerSecond * 2 * .pi + Float(index) * .pi
-        // The swirl reaches from the middle out to the rim and back, so within a few turns every part takes the newest colour.
         let reach = 0.05 + 0.62 * (0.5 + 0.5 * sin(stirClock * 1.3 + Float(index) * 2.1))
         let point = SIMD2(cos(turn), sin(turn)) * reach
         let from = stirPoints[index] ?? point
@@ -131,7 +121,6 @@ final class CalibrationBucket {
         stirPoints[index] = point
     }
 
-    // The bucket's paint is laid on a small square canvas of oil paint, and its lit surface covers the liquid (top and sides).
     private func preparePaint() {
         let layer = PaintLayer(center: .zero, size: SIMD2(1, 1), z: 0, pixelsAcross: Self.paintResolution)
         guard layer.isAvailable, let surface = layer.surfaceMaterial else { return }

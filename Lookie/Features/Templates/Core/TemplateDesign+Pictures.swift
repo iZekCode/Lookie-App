@@ -8,7 +8,6 @@
 import simd
 
 extension TemplateDesign {
-    // The twenty newer pictures, five per level.
     static let pictures: [TemplateDesign] = [
         TemplateDesign(id: "tpl-hati", title: "Hati", level: 1,
                        art: OutlineArt(paths: ["M150 200 C60 140 40 85 75 55 C105 30 140 45 150 75 C160 45 195 30 225 55 C260 85 240 140 150 200 Z"], eyes: [], color: Paint.colors[0], spread: 1.0)),

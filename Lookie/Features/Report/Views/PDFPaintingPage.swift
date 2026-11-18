@@ -11,12 +11,10 @@ import SwiftUI
 struct PDFPaintingPage: View {
     typealias Item = (painting: Painting, image: CGImage?, session: PaintingSession?)
 
-    // In the order they are shown; never empty.
     let items: [Item]
     let calendar: Calendar
     let now: Date
 
-    // The paintings that have movement stats; those made by touch have none.
     private var sessions: [PaintingSession] { items.compactMap(\.session) }
     private var several: Bool { items.count > 1 }
 
@@ -24,7 +22,6 @@ struct PDFPaintingPage: View {
         PDFPage(now: now, calendar: calendar) { pageContent }
     }
 
-    // Everything under the letterhead, apart so a test can measure that it fits the sheet.
     var pageContent: some View {
         VStack(alignment: .leading, spacing: 10) {
             titleBlock
@@ -35,7 +32,6 @@ struct PDFPaintingPage: View {
             .frame(minHeight: 200)
             if !sessions.isEmpty {
                 let summary = ActivitySummary(sessions: sessions)
-                // The play time and the arm lift share a row; the hand dominance has a row of its own, so none of them is squeezed small.
                 HStack(alignment: .top, spacing: 10) {
                     PDFStatBox(icon: "reportController32", title: several ? "Rata-rata waktu bermain" : "Total waktu bermain", value: duration(summary.duration))
                         .frame(width: 170)

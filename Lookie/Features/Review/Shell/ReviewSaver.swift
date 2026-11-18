@@ -33,7 +33,6 @@ struct ReviewSaver {
         let painting = draft.painting
         try await gallery.save(painting, png: wholePNG)
         if let stats = draft.stats { try await self.stats.save(stats, for: painting.id) }
-        // The two extra pictures only feed the springy sheet on the review page; a painting without them is still complete.
         if let paintPNG = png.1, let canvasPNG = png.2 {
             try? await layers.saveLayers(PaintingLayers(paint: paintPNG, canvas: canvasPNG), for: painting.id)
         }

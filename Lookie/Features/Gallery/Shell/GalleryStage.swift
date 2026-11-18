@@ -24,7 +24,6 @@ final class GalleryStage {
 
     var tiles: [GalleryTile] { paintings.map(GalleryTile.init) }
 
-    // The painting the question is about, for showing its picture in the question.
     var asked: Painting? { removal.pending.flatMap { id in paintings.first { $0.id == id } } }
 
     func load() async {

@@ -27,7 +27,6 @@ final class RoomLightRig {
         root.addChildNode(glowNode)
     }
 
-    // Sets the lights for a look; call it inside an `SCNTransaction` to fade.
     func apply(_ look: RoomLook) {
         set(lightNode, direction: look.light.direction, color: look.light.color, intensity: look.light.strength * lightScale)
         set(ambientNode, direction: nil, color: look.ambient.color, intensity: look.ambient.strength * ambientScale)

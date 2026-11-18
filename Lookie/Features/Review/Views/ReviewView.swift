@@ -132,7 +132,6 @@ struct ReviewView: View {
                                       width: picture.width / size.width, height: picture.height / size.height))
     }
 
-    // Lets an open hand press the button by resting on it: remembers where it is and shows its filling ring.
     private func tracked(_ choice: ReviewChoice, @ViewBuilder _ content: () -> some View) -> some View {
         let progress = stage.dwell?.id == choice.rawValue ? stage.dwell?.progress ?? 0 : 0
         return content()

@@ -30,7 +30,6 @@ struct SyncIntegrationTests {
         return Device(store: store, engine: engine, folder: folder)
     }
 
-    // Keeps backing up until the check passes, or fails after about 30 seconds.
     private func syncUntil(_ device: Device, _ what: String, _ condition: () async throws -> Bool) async throws {
         for _ in 0..<30 {
             await device.engine.run()

@@ -23,7 +23,6 @@ struct CalibrationFlowTests {
 
     private func positions(_ flow: CalibrationFlow) -> [SIMD2<Float>] { flow.critters.map(\.position) }
 
-    // Hands exactly where each animal is; one flag per animal says whether that hand is a fist.
     private func holding(_ flow: CalibrationFlow, _ fists: Bool...) -> CalibrationReading {
         reading(hands: zip(positions(flow), fists).map { hand($0, fist: $1) })
     }
@@ -36,14 +35,12 @@ struct CalibrationFlowTests {
         return flow
     }
 
-    // Both animals caught at 2.4, so the buckets are out.
     private func caught() -> (flow: CalibrationFlow, time: TimeInterval) {
         var flow = found()
         flow.update(reading(hands: positions(flow).map { hand($0) }), at: 2.4)
         return (flow, 2.4)
     }
 
-    // Both fists on until both buckets are full.
     private func filled() -> (flow: CalibrationFlow, time: TimeInterval) {
         var (flow, time) = caught()
         while flow.step == .filling && time < 20 {
@@ -53,7 +50,6 @@ struct CalibrationFlowTests {
         return (flow, time)
     }
 
-    // Open hands for half a second after both buckets are full, so the countdown has just begun.
     private func released() -> (flow: CalibrationFlow, time: TimeInterval) {
         var (flow, time) = filled()
         time += 0.1

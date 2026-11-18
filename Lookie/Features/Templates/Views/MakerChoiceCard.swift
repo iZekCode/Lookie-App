@@ -63,7 +63,6 @@ struct MakerChoiceCard<Icon: View>: View {
         .buttonStyle(.tapSound)
     }
 
-    // The card grows wider with Larger Text so the bigger words fit inside it.
     private var cardWidth: CGFloat { max(Self.width, 240 * Theme.grown(growth) + 90) }
 
     private var iconTile: some View {

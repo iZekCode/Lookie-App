@@ -28,7 +28,6 @@ nonisolated struct SupabaseTemplateGenerator: TemplateGenerator {
         request.setValue(apiKey, forHTTPHeaderField: "apikey")
         request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
         request.httpBody = try JSONEncoder().encode(Body(photo: photoJPEG?.base64EncodedString(), words: words))
-        // Drawing from a photo can take a while; the server gives up on Gemini after 120 s.
         request.timeoutInterval = 150
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0

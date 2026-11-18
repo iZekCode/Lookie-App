@@ -12,17 +12,16 @@ nonisolated struct BeatClock {
     static let bpm: Double = 104
 
     let samplesPerStep: Double
-    private(set) var step = 0            // sixteenth within the bar, 0 to 15
+    private(set) var step = 0
     private(set) var bar = 0
     private(set) var totalSteps: Double = 0
     private var stepClock: Double
 
     init(sampleRate: Float) {
         samplesPerStep = Double(sampleRate) * 60 / Self.bpm / 4
-        stepClock = samplesPerStep   // first downbeat right away
+        stepClock = samplesPerStep
     }
 
-    // Musical time in beats (quarter notes) since the start, with the part of the beat that has passed.
     var beat: Double { (totalSteps - 1 + stepClock / samplesPerStep) / 4 }
 
     // Moves on by `frames` samples and calls `onStep` with the sample offset, step and bar of each sixteenth that begins.

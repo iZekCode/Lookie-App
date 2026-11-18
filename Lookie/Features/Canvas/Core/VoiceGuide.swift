@@ -8,9 +8,7 @@
 import Foundation
 import simd
 
-// Decides, frame by frame, what the spoken guide should say next from what the child's hands really do on the outline, not from a fixed script.
-// It first says what to do (follow the dashes, lift a hand, aim at the start, make a fist), then cheers only when paint has landed on the line, and names the hand it talks to.
-// The hand that first paints on the line becomes the one the guide talks to; the other hand is still allowed to paint.
+// Decides what the spoken guide says next from what the child's hands really do on the outline.
 nonisolated struct VoiceGuide: Sendable {
     let route: GuideRoute
     private(set) var covered: [Bool]
@@ -48,7 +46,6 @@ nonisolated struct VoiceGuide: Sendable {
         partFinished = Array(repeating: false, count: route.parts.count)
     }
 
-    // The share of the outline the hands have painted over, 0 to 1.
     var progress: Float { Float(coveredCount) / Float(route.count) }
 
     var isFinished: Bool { announcedFinished }
@@ -180,7 +177,6 @@ nonisolated struct VoiceGuide: Sendable {
         return busiest
     }
 
-    // Slowly learns how far this child strays and how fast they move, so the path widens and the pauses stretch when they need it.
     private mutating func learn(from lead: GuideHandTrack, dt: Float) {
         guard lead.painting, lead.activity > 0.25, let near = route.nearest(to: lead.position) else { return }
         let off: Float = near.distance > GuidePacing.hitRadius ? 1 : 0
@@ -225,14 +221,12 @@ nonisolated struct VoiceGuide: Sendable {
         return GuideCue(clips: out, pan: pan)
     }
 
-    // No hand in view: ask for one, naming the hand that has been talked to (the right one before any hand has painted).
     private mutating func reminder(raising gone: Float) -> GuideCue? {
         guard gone >= (coveredCount == 0 ? 2 : 6) else { return nil }
         let side = leadSlot.map { GuideSide(slot: $0) } ?? .right
         return opening(.raiseHand(side), lead: nil)
     }
 
-    // A hand is up but not yet painting on the line: ask to aim at the start, or to close the hand once it is there.
     private mutating func reminder(guiding lead: GuideHandTrack) -> GuideCue? {
         let far = simd_distance(lead.position, route.samples[0]) > GuidePacing.aimRadius
         return opening(far ? .aimAtStart : .makeFist, lead: lead)

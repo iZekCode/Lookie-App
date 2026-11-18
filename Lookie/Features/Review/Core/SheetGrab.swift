@@ -22,7 +22,6 @@ nonisolated struct SheetGrab {
     static let stiffness: Float = 0.3
     static let followRate: Float = 9
 
-    // Catches the sheet near a point, or gives nothing when the fist is too far off the sheet.
     static func make(slot: Int, at point: SIMD2<Float>, solver: SheetSolver) -> SheetGrab? {
         let grabNode = solver.nearestNode(to: point)
         guard simd_distance(solver.position(grabNode), point) <= reach else { return nil }
@@ -30,7 +29,6 @@ nonisolated struct SheetGrab {
                          targets: (0..<solver.count).map(solver.position))
     }
 
-    // Lets the held point catch up with the hand a little late, so the paint feels heavy.
     mutating func follow(_ hand: SIMD2<Float>, dt: Float) {
         anchor += (hand - anchor) * (1 - exp(-dt * Self.followRate))
     }

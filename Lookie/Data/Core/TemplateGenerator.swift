@@ -15,7 +15,6 @@ nonisolated struct GeneratedTemplate: Codable, Equatable, Sendable {
 }
 
 nonisolated enum TemplateGeneratorError: Error, Equatable {
-    // This account asked for too many pictures today.
     case limitReached
     case failed(String)
 }

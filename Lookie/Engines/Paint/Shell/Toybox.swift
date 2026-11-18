@@ -10,7 +10,6 @@ import CoreGraphics
 import UIKit
 import simd
 
-
 // A kit for building 3D toys: glossy balloon materials, googly eyes, lips and bursts of confetti.
 enum Toybox {
     static let wobbleShader = """

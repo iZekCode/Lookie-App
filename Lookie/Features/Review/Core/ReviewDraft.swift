@@ -26,7 +26,6 @@ nonisolated struct ReviewDraft {
         self.endedAt = endedAt
     }
 
-    // The gallery record this draft becomes when it is saved; the painting is dated by when it ended.
     var painting: Painting {
         Painting(id: id, templateID: templateID, paintedAt: endedAt)
     }

@@ -22,7 +22,6 @@ nonisolated struct DailyQuestSource: QuestSource {
         return Quest(id: id, title: TemplateCatalog.design(id: id)?.title ?? id)
     }
 
-    // Even days draw from the even slots of the pool and odd days from the odd ones, so two days in a row can never match.
     func questID(on day: QuestDay) -> String {
         let size = pool.size(on: day)
         let parity = ((day.ordinal % 2) + 2) % 2
@@ -31,7 +30,6 @@ nonisolated struct DailyQuestSource: QuestSource {
         return pool.ids[slot * 2 + parity]
     }
 
-    // SplitMix64 finishing steps: the same answer on every device and every launch, unlike Swift's randomly seeded Hasher.
     private static func mix(_ value: Int) -> UInt64 {
         var z = UInt64(bitPattern: Int64(value)) &+ 0x9E37_79B9_7F4A_7C15
         z = (z ^ (z >> 30)) &* 0xBF58_476D_1CE4_E5B9

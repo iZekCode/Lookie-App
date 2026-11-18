@@ -134,7 +134,6 @@ struct CanvasView: View {
         .overlay(alignment: .bottom) { cameraNote }
     }
 
-    // Flips between the plain fabric and the see-through camera picture over it; the sign shows which one is on.
     private func cameraButton(scale: CGFloat) -> some View {
         let on = playground.settings.cameraMode == .overlay
         return GlassIconButton(symbol: on ? "video.fill" : "video.slash.fill", label: "Kamera", size: 86 * scale) {
@@ -214,7 +213,6 @@ struct CanvasView: View {
         playground.isAway = showingSettings || celebrating
     }
 
-    // The picture is finished: hands rest and the reward pops up (it never covers the break panel or the settings).
     private func startCelebration() {
         playground.celebrationSeen()
         guard !onBreak, !showingSettings else { return }
@@ -233,7 +231,6 @@ struct CanvasView: View {
         saveImage()
     }
 
-    // Photographs the painting and takes it to the review page; the camera stays on for the hands there.
     private func saveImage() {
         guard let draft = playground.finishPainting() else { return }
         ReviewDraftShelf.shared.put(draft)

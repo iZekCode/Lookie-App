@@ -8,7 +8,6 @@
 import simd
 
 extension TemplateDesign {
-    // The first ten pictures, once the daily quest pool; their ids keep the "quest-" prefix so older paintings still find their outline.
     static let firstPictures: [TemplateDesign] = [
         TemplateDesign(id: "quest-rocket", title: "Roket", level: 2,
               art: OutlineArt(paths: ["M150 20 C185 55 190 110 180 150 L120 150 C110 110 115 55 150 20 Z",

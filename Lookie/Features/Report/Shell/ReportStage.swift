@@ -56,19 +56,16 @@ final class ReportStage {
     var isDayReady: Bool { loadedDay == day }
     var isRangeReady: Bool { overall?.range == range }
 
-    // The chosen painting with its stats; nil when none is chosen or it was made by touch.
     var selectedSession: PaintingSession? {
         guard let id = selectedPaintingID, let painting = dayPaintings.first(where: { $0.id == id }),
               let stats = sessions[id] else { return nil }
         return PaintingSession(painting: painting, stats: stats)
     }
 
-    // All of the day's paintings, oldest first, each with its stats; a painting made by touch has none.
     var dayEntries: [(painting: Painting, stats: SessionStats?)] {
         dayPaintings.reversed().map { (painting: $0, stats: sessions[$0.id]) }
     }
 
-    // The day's paintings with the ids given, oldest first, each with its stats when it has any; what the PDF of several paintings is made from.
     func pdfItems(for ids: Set<Painting.ID>) -> [(painting: Painting, session: PaintingSession?)] {
         dayEntries.filter { ids.contains($0.painting.id) }.map { entry in
             (painting: entry.painting, session: entry.stats.map { PaintingSession(painting: entry.painting, stats: $0) })
@@ -136,7 +133,6 @@ final class ReportStage {
 
     // MARK: Stats and pictures
 
-    // Reads the stats of some paintings once; a painting made by touch has none.
     private func loadStats(for list: [Painting]) async {
         for painting in list where !statsChecked.contains(painting.id) {
             if let stats = try? await statsStore.stats(for: painting.id) { sessions[painting.id] = stats }
@@ -144,7 +140,6 @@ final class ReportStage {
         }
     }
 
-    // A small picture of a painting for the day's strip; nil if the file is gone.
     func thumbnail(for id: Painting.ID) async -> CGImage? {
         if let cached = thumbnails[id] { return cached }
         guard let data = try? await gallery.imageData(for: id) else { return nil }
@@ -153,7 +148,6 @@ final class ReportStage {
         return image
     }
 
-    // A painting big enough to print; nil if the file is gone. Not kept, since it is only needed once.
     func printImage(for id: Painting.ID, maxPixels: Int = 2000) async -> CGImage? {
         guard let data = try? await gallery.imageData(for: id) else { return nil }
         return await Task.detached(priority: .userInitiated) { Self.decode(data, maxPixels: maxPixels) }.value

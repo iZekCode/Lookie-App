@@ -42,14 +42,12 @@ final class CameraStage {
         status = .starting
     }
 
-    // The newest page to ask gets the body frames; body tracking is on only while someone listens.
     func listenToBody(owner: AnyObject, _ listener: @escaping @MainActor @Sendable (BodyFrame) -> Void) {
         bodyOwner = owner
         source.onBody = listener
         source.bodyPoseEnabled = true
     }
 
-    // A fading page may leave after the next one arrived, so only the current listener can stop it.
     func stopListeningToBody(owner: AnyObject) {
         guard bodyOwner === owner else { return }
         bodyOwner = nil

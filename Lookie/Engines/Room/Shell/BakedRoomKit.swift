@@ -26,7 +26,6 @@ enum BakedRoomKit {
         return scene
     }
 
-    // A baked picture is the whole light, so the material ignores every SceneKit light and shows the picture as it is.
     static func makeFlat(_ material: SCNMaterial) {
         material.lightingModel = .constant
         material.diffuse.mipFilter = .linear
@@ -34,7 +33,6 @@ enum BakedRoomKit {
         material.diffuse.magnificationFilter = .linear
     }
 
-    // A camera imported from a room file draws with a wrong lens (the room looks torn into a fan), so copy its view angle and depth range into a new camera.
     static func freshCamera(like imported: SCNCamera) -> SCNCamera {
         let camera = SCNCamera()
         camera.projectionDirection = .vertical
@@ -75,7 +73,6 @@ enum BakedRoomKit {
         return loaded
     }
 
-    // A room's files sit in one bundle folder; a path like "lightmaps/x.png" keeps its own folder inside it.
     static func url(for path: String, folder: String) -> URL? {
         let file = (path as NSString).lastPathComponent
         let name = (file as NSString).deletingPathExtension, ext = (file as NSString).pathExtension

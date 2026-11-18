@@ -37,7 +37,6 @@ nonisolated struct SupabaseGalleryRepository: GalleryRepository {
             .download(path: StoragePath.image(userID: userID, paintingID: id))
     }
 
-    // Every painting online, deleted ones included, newest first.
     func allPaintings() async throws -> [Painting] {
         let rows: [PaintingRow] = try await client.from("paintings")
             .select()
@@ -47,7 +46,6 @@ nonisolated struct SupabaseGalleryRepository: GalleryRepository {
         return rows.map(\.painting)
     }
 
-    // Sends the picture first and then the row, so a row never points at a missing picture; safe to retry.
     func save(_ painting: Painting, png: Data) async throws {
         let userID = try await currentUserID()
         let path = StoragePath.image(userID: userID, paintingID: painting.id)
@@ -56,7 +54,6 @@ nonisolated struct SupabaseGalleryRepository: GalleryRepository {
         try await pushRow(painting)
     }
 
-    // Sends only the row, for a picture that was already uploaded in the background.
     func pushRow(_ painting: Painting) async throws {
         let row = PaintingRow(painting, userID: try await currentUserID())
         try await client.from("paintings")
@@ -64,7 +61,6 @@ nonisolated struct SupabaseGalleryRepository: GalleryRepository {
             .execute()
     }
 
-    // Marks the painting deleted online; a cleanup job erases it for good later.
     func delete(id: Painting.ID) async throws {
         let rows: [PaintingRow] = try await client.from("paintings")
             .update(Tombstone(deletedAt: now()))

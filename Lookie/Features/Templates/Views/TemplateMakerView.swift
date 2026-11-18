@@ -116,7 +116,6 @@ struct TemplateMakerView: View {
         return CGPoint(x: uv.x * size.width, y: uv.y * size.height)
     }
 
-    // Where the buttons under the big centred frame sit, a little below its bottom edge.
     private func underFrame(_ x: Float, _ size: CGSize) -> CGPoint {
         let frame = TemplateMakerLayout.centered
         return at(x, frame.center.y - frame.size.y / 2 - 0.55, size)
@@ -257,7 +256,6 @@ struct TemplateMakerView: View {
         }
     }
 
-    // Keeps the picture, then opens it on the easel; if keeping fails the child can still paint it now.
     private func start(_ template: CustomTemplate) {
         Task {
             try? await library.add(template)
@@ -265,7 +263,6 @@ struct TemplateMakerView: View {
         }
     }
 
-    // A photo turned the right way up and shrunk to at most 768 pixels on its long side, which is plenty for an outline.
     private static func upright(_ image: UIImage) -> CGImage? {
         let factor = min(1, 768 / max(image.size.width, image.size.height))
         let size = CGSize(width: image.size.width * factor, height: image.size.height * factor)

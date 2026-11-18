@@ -15,8 +15,7 @@ nonisolated final class GrooveDSP: @unchecked Sendable {
     private let synth: GrooveSynth
     private let lock = UnsafeMutablePointer<os_unfair_lock>.allocate(capacity: 1)
     private let queue = UnsafeMutablePointer<SfxEvent>.allocate(capacity: GrooveDSP.queueCapacity)
-    private var queueCount = 0                     // guarded by `lock`
-    // Plain numbers the audio thread reads without waiting: [beat, energy, music on, tune, effects on]
+    private var queueCount = 0
     private let shared = UnsafeMutablePointer<Double>.allocate(capacity: 5)
 
     init(sampleRate: Float) {
@@ -46,12 +45,9 @@ nonisolated final class GrooveDSP: @unchecked Sendable {
     }
 
     func setEnergy(_ value: Float) { shared[1] = Double(value) }
-    // Mutes only the background music. Sound effects keep playing.
     func setMuted(_ muted: Bool) { shared[2] = muted ? 0 : 1 }
     func setTune(_ tune: Tune) { shared[3] = Double(tune.rawValue) }
-    // Silences the sound effects. The music has its own switch.
     func setEffectsMuted(_ muted: Bool) { shared[4] = muted ? 0 : 1 }
-    // Musical time in beats (quarter notes) since the start.
     var beat: Double { shared[0] }
 
     func makeRenderBlock() -> AVAudioSourceNodeRenderBlock {

@@ -41,7 +41,6 @@ enum SketchTexture {
         return image
     }
 
-    // A photo a child picked, as big as it fits on a white card, so it keeps its shape on the paper; not kept.
     static func photoCard(_ photo: CGImage, side: CGFloat = 400) -> UIImage? {
         let card = ZStack {
             Color.white

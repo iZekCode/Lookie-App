@@ -23,7 +23,6 @@ actor LocalGalleryStore: GalleryRepository, StatsRepository, PaintingLayerStore,
         try await allPaintings().filter { !$0.isDeleted }
     }
 
-    // Every painting, deleted ones included, newest first.
     func allPaintings() async throws -> [Painting] {
         let entries = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
         return entries
@@ -139,7 +138,6 @@ actor LocalGalleryStore: GalleryRepository, StatsRepository, PaintingLayerStore,
         try await delete(id: id)
     }
 
-    // Erases every painting on this iPad; used when the account is deleted.
     func deleteAll() throws {
         guard FileManager.default.fileExists(atPath: folder.path) else { return }
         try FileManager.default.removeItem(at: folder)
@@ -154,7 +152,6 @@ actor LocalGalleryStore: GalleryRepository, StatsRepository, PaintingLayerStore,
     private func paintLayerURL(_ id: UUID) -> URL { directory(id).appending(path: "paint.png") }
     private func canvasLayerURL(_ id: UUID) -> URL { directory(id).appending(path: "canvas.png") }
 
-    // Replay files an older version of the app kept; a delete still clears them.
     private func oldReplayURL(_ id: UUID) -> URL { directory(id).appending(path: "recording.rec") }
     private func oldCameraReplayURL(_ id: UUID) -> URL { directory(id).appending(path: "recording.camera") }
 

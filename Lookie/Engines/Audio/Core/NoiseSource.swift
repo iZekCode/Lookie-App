@@ -9,7 +9,6 @@
 nonisolated struct NoiseSource {
     private var seed: UInt32 = 0x9E37_79B9
 
-    // The next value between -1 and 1.
     mutating func next() -> Float {
         seed ^= seed << 13
         seed ^= seed >> 17

@@ -47,7 +47,6 @@ struct PlayTimeCard: View {
         .accessibilityValue(minutes == "—" ? "Belum ada" : "\(minutes) menit")
     }
 
-    // Under a minute still shows 1, so a short picture never reads as nothing.
     private var minutes: String {
         guard let seconds, seconds > 0 else { return "—" }
         return "\(max(1, Int((seconds / 60).rounded())))"

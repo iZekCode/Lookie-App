@@ -27,7 +27,6 @@ struct BeatClockTests {
     @Test func stepsFollowEachOtherAtTheTempo() {
         var clock = BeatClock(sampleRate: Self.rate)
         let found = steps(frames: Int(Self.rate * 60 / Float(BeatClock.bpm)), clock: &clock)
-        // One beat holds four sixteenths.
         #expect(found.count == 4 || found.count == 5)
         #expect(found.map(\.step) == Array(0..<found.count))
     }

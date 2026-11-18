@@ -70,7 +70,6 @@ actor LocalTemplateStore: CustomTemplateRepository, LocalTemplateSyncStore {
         }
     }
 
-    // Erases every template on this iPad; used when the account is deleted.
     func deleteAll() throws {
         guard FileManager.default.fileExists(atPath: folder.path) else { return }
         try FileManager.default.removeItem(at: folder)

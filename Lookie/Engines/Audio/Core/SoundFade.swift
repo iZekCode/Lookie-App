@@ -13,7 +13,6 @@ nonisolated struct SoundFade: Sendable, Equatable {
 
     var isSilent: Bool { level <= 0 }
 
-    // Moves the level toward full (while `active`) or silence, and returns the new level.
     @discardableResult
     mutating func step(active: Bool, dt: Float) -> Float {
         if active {

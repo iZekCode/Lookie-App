@@ -56,7 +56,6 @@ nonisolated struct StrokeBook: Sendable {
         return .started
     }
 
-    // Ends the hand's stroke. True when one was in progress.
     @discardableResult
     mutating func finish(slot: Int) -> Bool {
         let wasPainting = active[slot] != nil

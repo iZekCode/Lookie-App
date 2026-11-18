@@ -17,7 +17,6 @@ struct SwipeDetectorTests {
         HandState(slot: slot, pose: pose, position: p, velocity: .zero, tracking: tracking)
     }
 
-    // Moves one hand from `from` to `to` and collects the swipes it makes.
     private func sweep(_ detector: inout SwipeDetector, slot: Int = 1, pose: HandPose = .open,
                        from: SIMD2<Float>, to: SIMD2<Float>, seconds: Double, start: Double = 0) -> [SwipeDetector.Swipe] {
         let frames = Int(seconds / dt)

@@ -11,7 +11,6 @@ import Foundation
 nonisolated enum TimeOfDay: String, CaseIterable, Equatable, Sendable {
     case morning = "Morning", day = "Day", sunset = "Sunset", night = "Night"
 
-    // 5 to 9 is morning, 10 to 16 is day, 17 and 18 is sunset, the rest is night.
     init(hour: Int) {
         switch hour {
         case 5..<10: self = .morning

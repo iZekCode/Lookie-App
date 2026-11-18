@@ -16,7 +16,6 @@ final class PlaygroundShelf {
 
     func put(_ playground: Playground) { self.playground = playground }
 
-    // Hands the kept painting back once, only when it is of the same picture; anything else is a fresh start.
     func take(templateID: String?) -> Playground? {
         guard let kept = playground, kept.templateID == templateID else { return nil }
         playground = nil

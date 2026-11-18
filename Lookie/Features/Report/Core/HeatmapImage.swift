@@ -32,7 +32,6 @@ nonisolated enum HeatmapImage {
         return pixels
     }
 
-    // Nil when nothing was painted, so the page can say so instead of showing a blank frame.
     static func make(cells: [Double], tint: Side?) -> CGImage? {
         guard var pixels = rgba(cells: cells, tint: tint) else { return nil }
         let columns = SessionStats.heatmapColumns, rows = SessionStats.heatmapRows

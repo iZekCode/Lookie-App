@@ -32,9 +32,7 @@ nonisolated enum GuidePacing {
     static let sameDirectionWithin: Float = 9
     static let sidePan: Float = 0.8
 
-    // A hand that often strays gets a somewhat wider path to count as "on the line", never more than 1.4 times the normal one.
     static func tolerance(strayRatio: Float) -> Float { 0.9 + 0.5 * min(max(strayRatio, 0), 1) }
 
-    // A slow hand gets longer pauses between sentences; a quick one gets slightly shorter.
     static func patience(movingSpeed: Float) -> Float { min(1.7, max(0.9, 0.55 / max(movingSpeed, 0.1))) }
 }

@@ -9,10 +9,8 @@ import Foundation
 
 // The boxes of one calendar month: empty ones before the first day so it sits under the right weekday, then every day.
 nonisolated struct MonthGrid: Equatable, Sendable {
-    // The first moment of the month.
     let start: Date
     let cells: [Date?]
-    // Short weekday names, starting with the calendar's first weekday.
     let weekdays: [String]
 
     init(month: Date, calendar: Calendar) {
@@ -30,7 +28,6 @@ nonisolated struct MonthGrid: Equatable, Sendable {
 }
 
 extension Calendar {
-    // Indonesian names, weeks starting on Monday, on the iPad's own time zone.
     nonisolated static var indonesian: Calendar {
         var calendar = Calendar(identifier: .gregorian)
         calendar.locale = Locale(identifier: "id_ID")

@@ -30,7 +30,6 @@ nonisolated struct SessionRecorder: Sendable {
 
     private var abduction = PeakTracker()
 
-    // `mirrored` is true when the camera picture is shown flipped like a mirror, so the screen's right is the child's right.
     init(mirrored: Bool) {
         self.mirrored = mirrored
     }
@@ -69,7 +68,6 @@ nonisolated struct SessionRecorder: Sendable {
         guard width > 1e-3 else { return }
         sawBody = true
 
-        // Vision's labels flip on a mirrored picture, so each arm is named by where its shoulder sits.
         let chains: [(shoulder: SIMD2<Double>, other: SIMD2<Double>, elbow: BodyJoint, hip: BodyJoint)] = [
             (shoulderA, shoulderB, .leftElbow, .leftHip),
             (shoulderB, shoulderA, .rightElbow, .rightHip),

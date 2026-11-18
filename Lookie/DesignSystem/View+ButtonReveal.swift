@@ -8,7 +8,6 @@
 import SwiftUI
 
 extension View {
-    // Hides the page's buttons by themselves once their few seconds are up, and fades them in and out.
     func hidesButtonsInTime(_ reveal: Binding<ButtonReveal>) -> some View {
         animation(.easeInOut(duration: 0.25), value: reveal.wrappedValue.hidesAt == nil)
             .task(id: reveal.wrappedValue.hidesAt) {
@@ -19,7 +18,6 @@ extension View {
             }
     }
 
-    // Shows a group of buttons only while revealed; hidden ones take no touches and VoiceOver skips them. With VoiceOver or Switch Control on, the buttons always stay.
     func revealed(_ shown: Bool) -> some View {
         modifier(Revealed(shown: shown))
     }

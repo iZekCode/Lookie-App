@@ -11,7 +11,6 @@ import Foundation
 nonisolated struct TemplateSync: Sendable {
     let local: any LocalTemplateSyncStore
     let remote: any RemoteTemplates
-    // Told when templates arrived or were deleted from another device, so the picker can refresh.
     var onChange: @Sendable () async -> Void = {}
 
     // True when everything went through.
@@ -47,7 +46,6 @@ nonisolated struct TemplateSync: Sendable {
         }
     }
 
-    // True when nothing is left to send or fetch, false when something waits, nil when the server cannot be reached.
     func isBackedUp() async -> Bool? {
         guard let theirs = try? await remote.allTemplates(), let snapshot = try? await local.templateSnapshot() else { return nil }
         return TemplateSyncPlan.actions(local: snapshot, remote: theirs).isEmpty

@@ -50,7 +50,6 @@ struct GuideClipTests {
         #expect(GuideCue(clips: [.praise]).namedSide == nil)
     }
 
-    // Looks in the app itself, as the player does, so it also works on Xcode Cloud where the source files are missing.
     @Test func everyClipHasARecordingInTheApp() {
         for clip in everyClip {
             let url = [nil, "voice-command"].lazy

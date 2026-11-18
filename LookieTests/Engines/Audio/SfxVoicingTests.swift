@@ -11,7 +11,6 @@ import Testing
 struct SfxVoicingTests {
     private static let rate: Float = 48_000
 
-    // Peak of the difference between a render with `kind` queued and one without, over one second.
     private func effectPeak(_ kind: Sfx, repeats: Int = 1, c: Float = 0) -> (peak: Float, finite: Bool) {
         let plain = GrooveSynth(sampleRate: Self.rate)
         let withEffect = GrooveSynth(sampleRate: Self.rate)

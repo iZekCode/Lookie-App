@@ -63,7 +63,6 @@ final class HandInput {
         tracked.removeAll { now - $0.lastSample > 0.6 }
     }
 
-    // Where a followed hand should be by now, judged from how it was moving, so two hands passing each other are not mixed up.
     private func expectedPalm(of hand: Tracked, now: Double) -> SIMD2<Float> {
         let ahead = Float(min(max(now - hand.lastSample, 0), 0.15))
         return hand.palmImage + hand.palmVelocity * ahead
@@ -89,7 +88,6 @@ final class HandInput {
         hand.lastSample = now
     }
 
-    // Forgets all hands, so nothing keeps painting from an old position.
     func reset() { tracked.removeAll() }
 
     // Moves each hand smoothly every frame and guesses ahead a little to hide camera delay.

@@ -22,7 +22,6 @@ nonisolated enum CritterClip: String, Sendable, CaseIterable {
         }
     }
 
-    // The short hello when a stroke starts.
     static func hello(for tool: PaintTool) -> CritterClip {
         switch tool {
         case .ladybug: .wii2
@@ -32,7 +31,6 @@ nonisolated enum CritterClip: String, Sendable, CaseIterable {
         }
     }
 
-    // The long voice that follows the hand when it is pulled fast.
     static func pull(for tool: PaintTool) -> CritterClip {
         switch tool {
         case .ladybug: .wihi2
@@ -42,7 +40,6 @@ nonisolated enum CritterClip: String, Sendable, CaseIterable {
         }
     }
 
-    // A small animal talks higher and quicker, a snail deeper and slower.
     static func baseRate(for tool: PaintTool) -> Float {
         switch tool {
         case .ladybug: 0.97

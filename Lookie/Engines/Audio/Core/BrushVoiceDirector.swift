@@ -55,7 +55,6 @@ nonisolated struct BrushVoiceDirector: Sendable {
         return plan
     }
 
-    // Forgets every stroke straight away (leaving the canvas).
     mutating func silence() {
         hands = [Hand](repeating: Hand(), count: Self.slotCount)
     }
@@ -146,12 +145,10 @@ nonisolated struct BrushVoiceDirector: Sendable {
         }
     }
 
-    // The mapping from how fast the hand goes to how fast and high the voice plays: a slow hand drawls, a fast one squeals.
     static func voiceRate(level: Float, tool: PaintTool) -> Float {
         CritterClip.baseRate(for: tool) * (0.75 + level)
     }
 
-    // The calm speed the hand has been going at lately; a jump away from it, up or down, is what wakes the animal's voice.
     private mutating func followBaseline(_ slot: Int, to level: Float, dt: Float) {
         hands[slot].baseline += (level - hands[slot].baseline) * (1 - exp(-dt / Self.baselineSeconds))
     }

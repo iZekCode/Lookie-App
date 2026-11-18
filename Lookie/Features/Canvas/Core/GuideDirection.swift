@@ -28,7 +28,6 @@ nonisolated enum GuideDirection: Int, CaseIterable, Sendable {
         }
     }
 
-    // The action word in the clip name: right and left slide, the rest climb or fall.
     var verb: String {
         switch group {
         case .up: "naik"
