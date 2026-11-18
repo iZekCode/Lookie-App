@@ -6,7 +6,7 @@ import { DRAW_RULES, drawFromIdea, drawFromPhoto } from "./prompts.ts";
 // One Gemini call: the photo (or the words) goes in, the outline comes out.
 
 const MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-4-hydrogen";
-const DAILY_LIMIT = Number(Deno.env.get("TEMPLATE_DAILY_LIMIT") ?? "20");
+const DAILY_LIMIT = Number(Deno.env.get("TEMPLATE_DAILY_LIMIT") ?? "100");
 const MAX_PHOTO_BASE64 = 3_000_000;
 const MAX_WORDS = 200;
 // Free-plan functions are stopped after about 150 s, so give up on Gemini first and answer cleanly.
