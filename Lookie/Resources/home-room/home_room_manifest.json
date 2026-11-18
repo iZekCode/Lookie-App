@@ -159,12 +159,12 @@
     "note": "Flat plane 4 mm in front of the easel canvas (portrait, about 1.87 x 2.45 m). UV 0-1, v=1 is the top. Replace the material's diffuse texture with the user's drawing at runtime; use lightingModel = .constant and multiply by the preset tint.",
     "texture": "easel_art/easel_canvas_art.png",
     "textureSize": [
-      1536,
-      2013
+      1024,
+      1342
     ],
     "layout": {
       "drawingRegion": "bottom 50% (v 0.0-0.5)",
-      "appNameRegion": "top 50% (v 0.5-1.0), left empty for the app title"
+      "appNameRegion": "top 50% (v 0.5-1.0), the Lookie logo is drawn in the picture itself since 2026-11-18"
     },
     "tintLinearMultiplier": {
       "MORNING": [
