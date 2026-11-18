@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The first screen: the app's name and what it does on one liquid glass pane over the wall, and a "Mulai" button; pressing it means a parent or guardian agrees to the privacy policy and terms on the website. Sizes follow the Figma frame, 1561 points wide.
+// The first screen: the app's logo on one pale white card over the wall, the line about the privacy policy and terms, and an "Ayo Mulai" button under it; pressing it means a parent or guardian agrees to the privacy policy and terms on the website. Sizes follow the Figma frame, 1561 points wide.
 struct ConsentView: View {
     let consent: ConsentStore
     let clock: RoomClock
@@ -32,47 +32,32 @@ struct ConsentView: View {
 
     private func pane(scale: CGFloat) -> some View {
         let grown = Theme.grown(growth)
+        let shape = RoundedRectangle(cornerRadius: 72 * scale, style: .continuous)
         return VStack(spacing: 0) {
-            VStack(spacing: 14 * scale) {
-                Text("Lookie")
-                    .font(Theme.signFont(size: 150 * scale))
-                    .foregroundStyle(Self.ink)
-                    .boldened(Self.ink, by: 2.4 * scale)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .accessibilityAddTraits(.isHeader)
-                Text("Melukis di udara")
-                    .font(Theme.signFont(size: Theme.FontSize.title * scale))
-                    .foregroundStyle(Self.ink)
-                    .multilineTextAlignment(.center)
-                Text("Lukis dengan gerakan tangan di depan kamera iPad.")
-                    .font(Theme.signFont(size: 30 * scale))
-                    .foregroundStyle(Self.mutedInk)
-                    .multilineTextAlignment(.center)
-                    .padding(.top, 4 * scale)
-            }
-            .accessibilityElement(children: .combine)
+            LookieLogo(width: 560 * scale * grown)
+                .accessibilityAddTraits(.isHeader)
 
-            GlassButton(title: "Mulai", width: 420 * scale) { consent.accept() }
-                .accessibilityHint("Berarti orang tua atau wali setuju dengan kebijakan privasi dan syarat penggunaan")
-                .padding(.top, 56 * scale * grown)
-
-            Text("Dengan menekan Mulai, orang tua atau wali menyetujui [Kebijakan Privasi](lookie-link://privacy) dan [Syarat Penggunaan](lookie-link://terms).")
-                .font(Theme.signFont(size: 24 * scale))
+            Text("Dengan menekan Ayo Mulai, orang tua atau wali menyetujui [Kebijakan Privasi](lookie-link://privacy) dan [Syarat Penggunaan](lookie-link://terms).")
+                .font(Theme.signFont(size: 28 * scale))
                 .foregroundStyle(Self.mutedInk)
                 .tint(Self.link)
                 .multilineTextAlignment(.center)
-                .padding(.top, 36 * scale * grown)
+                .padding(.top, 56 * scale * grown)
                 .environment(\.openURL, OpenURLAction { link in
                     guard let destination = LegalLinks.destination(of: link) else { return .systemAction }
                     openURL(destination)
                     return .handled
                 })
+
+            GlassButton(title: "Ayo Mulai", width: 280 * scale) { consent.accept() }
+                .accessibilityHint("Berarti orang tua atau wali setuju dengan kebijakan privasi dan syarat penggunaan")
+                .padding(.top, 28 * scale * grown)
         }
         .padding(.horizontal, 72 * scale * grown)
         .padding(.vertical, 64 * scale * grown)
         .frame(maxWidth: 1000 * scale * grown)
-        .glassPanel(cornerRadius: 72 * scale)
+        .background(.white.opacity(0.35), in: shape)
+        .overlay(shape.stroke(.white.opacity(0.5), lineWidth: 1))
         .padding(24 * scale)
     }
 }

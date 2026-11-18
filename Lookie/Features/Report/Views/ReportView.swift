@@ -53,20 +53,12 @@ struct ReportView: View {
                 .foregroundStyle(ReportColors.ink)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.6)
-                .padding(.horizontal, 96 * scale)
+                .padding(.horizontal, Theme.minTap + 12 * scale)
                 .accessibilityAddTraits(.isHeader)
             HStack {
-                Button(action: router.home) {
-                    Image(systemName: "chevron.left")
-                        .scaledFont(size: 30 * scale, weight: .semibold)
-                        .foregroundStyle(ReportColors.ink)
-                        .frame(width: 72 * scale, height: 72 * scale)
-                        .background(.white, in: Circle())
-                        .overlay(Circle().stroke(ReportColors.line, lineWidth: 1))
-                        .shadow(color: .black.opacity(0.08), radius: 4 * scale, y: 2 * scale)
-                }
-                .buttonStyle(.tapSound)
-                .accessibilityLabel("Beranda")
+                GlassIconButton(symbol: "chevron.backward", label: "Beranda", action: router.home)
+                    .padding(.leading, 4 * scale)
+                    .offset(y: -4 * scale)
                 Spacer()
             }
         }

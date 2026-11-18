@@ -199,7 +199,7 @@ final class Playground {
             return nil
         }
         for slot in strokeBook.activeSlots { finishStroke(slot: slot) }
-        guard let photos = easel.photoBooth(paint: paintLayer.node)?.photos() else {
+        guard let photos = paintLayer.withStudioLook({ easel.photoBooth(paint: paintLayer.node)?.photos() }) else {
             audio.play(.fizzle)
             return nil
         }

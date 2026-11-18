@@ -764,6 +764,23 @@
         }
       }
     },
+    "Ayo Mulai" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Get Started"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ayo Mulai"
+          }
+        }
+      }
+    },
     "Badan condong untuk menjangkau (%lld°)" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3921,23 +3938,6 @@
         }
       }
     },
-    "Melukis di udara" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Paint in the air"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Melukis di udara"
-          }
-        }
-      }
-    },
     "Membangunkan kamera…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6078,36 +6078,19 @@
         }
       }
     },
-    "Lukis dengan gerakan tangan di depan kamera iPad." : {
+    "Dengan menekan Ayo Mulai, orang tua atau wali menyetujui [Kebijakan Privasi](lookie-link://privacy) dan [Syarat Penggunaan](lookie-link://terms)." : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paint with your hand movements in front of the iPad camera."
+            "value" : "By tapping Get Started, a parent or guardian agrees to\nthe [Privacy Policy](lookie-link://privacy) and [Terms of Use](lookie-link://terms)."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lukis dengan gerakan tangan di depan kamera iPad."
-          }
-        }
-      }
-    },
-    "Dengan menekan Mulai, orang tua atau wali menyetujui [Kebijakan Privasi](lookie-link://privacy) dan [Syarat Penggunaan](lookie-link://terms)." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "By tapping Start, a parent or guardian agrees to the [Privacy Policy](lookie-link://privacy) and [Terms of Use](lookie-link://terms)."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dengan menekan Mulai, orang tua atau wali menyetujui [Kebijakan Privasi](lookie-link://privacy) dan [Syarat Penggunaan](lookie-link://terms)."
+            "value" : "Dengan menekan Ayo Mulai, orang tua atau wali menyetujui\n[Kebijakan Privasi](lookie-link://privacy) dan [Syarat Penggunaan](lookie-link://terms)."
           }
         }
       }

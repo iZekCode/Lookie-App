@@ -151,7 +151,7 @@ struct ProfileView: View {
                 accountText(symbol: "checkmark.icloud", title: "Tersimpan di akun Apple",
                             detail: "Kalau kamu keluar, lukisan di iPad ini dihapus. Lukisan di akunmu tetap aman dan muncul lagi saat kamu masuk.",
                             scale: scale)
-                GlassButton(title: "Keluar", width: 280 * scale) {
+                GlassButton(title: "Keluar", width: 240 * scale) {
                     guard !auth.isBusy else { return }
                     confirmSignOut = true
                 }
