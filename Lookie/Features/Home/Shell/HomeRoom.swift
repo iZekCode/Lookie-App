@@ -104,7 +104,7 @@ final class HomeRoom {
         }
     }
 
-    // The drawing on the easel is shown without light too; its brightness comes from a colour that multiplies the picture.
+    // The drawing on the easel is shown without light too; its brightness comes from a colour that multiplies the picture. The room file also glows the picture and gives it a bump map, which are dropped so the colour is the only thing that sets how bright it is.
     private func prepareEaselArt() {
         guard let name = manifest.easelArtNode,
               let node = scene.rootNode.childNode(withName: name, recursively: true) else {
@@ -115,6 +115,8 @@ final class HomeRoom {
         node.enumerateHierarchy { child, _ in
             for material in child.geometry?.materials ?? [] {
                 BakedRoomKit.makeFlat(material)
+                material.emission.contents = UIColor.black
+                material.normal.contents = nil
                 material.diffuse.wrapS = .clamp
                 material.diffuse.wrapT = .clamp
                 self.easelArtMaterials.append(material)
