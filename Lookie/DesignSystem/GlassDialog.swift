@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// A glass panel over a dimmed page that asks a yes or no question: a short title, "Batal" and "Ya".
+// A glass panel over a dimmed page that asks a yes or no question: a short title, "Batal" and "Ya"; a tap on the dimmed page outside the panel is "Batal".
 struct GlassDialog: View {
     let title: LocalizedStringKey
     let confirm: () -> Void
@@ -21,7 +21,7 @@ struct GlassDialog: View {
             ZStack {
                 Color.black.opacity(0.5)
                     .contentShape(Rectangle())
-                    .onTapGesture {}
+                    .onTapGesture(perform: cancel)
                 VStack(spacing: 40 * scale * Theme.grown(growth)) {
                     Text(title)
                         .font(Theme.signFont(size: Theme.FontSize.title * scale))
@@ -40,6 +40,8 @@ struct GlassDialog: View {
                 .padding(.vertical, 52 * scale * Theme.grown(growth))
                 .frame(maxWidth: 900 * scale * Theme.grown(growth))
                 .glassPanel(cornerRadius: 52 * scale)
+                .contentShape(RoundedRectangle(cornerRadius: 52 * scale, style: .continuous))
+                .onTapGesture {}
             }
         }
         .ignoresSafeArea()
