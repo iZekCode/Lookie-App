@@ -5,9 +5,9 @@
 //  Created by Filbert Naldo Wijaya on 05/11/26.
 //
 
-#if DEBUG
 import Foundation
 
+// A signed-out stage for the SwiftUI previews. It is not behind DEBUG because the previews are also compiled for a Release archive.
 extension AuthStage {
     static var preview: AuthStage {
         AuthStage(service: PreviewAuth(), profiles: PreviewProfiles())
@@ -26,4 +26,3 @@ private struct PreviewProfiles: ProfileRepository {
     func nickname(for userID: UUID) async throws -> String? { nil }
     func setNickname(_ nickname: String?, for userID: UUID) async throws {}
 }
-#endif
