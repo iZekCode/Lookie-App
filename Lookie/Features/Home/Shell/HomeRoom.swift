@@ -22,7 +22,6 @@ final class HomeRoom {
     private var shown: TimeOfDay?
 
     private static let folder = "home-room"
-    private static let easelTitle = "Lookie"
     private static let log = Logger(subsystem: "LittleCrew.Lookie", category: "HomeRoom")
 
     // Reads the manifest and the room file away from the main thread, which takes a moment.
@@ -81,23 +80,6 @@ final class HomeRoom {
         SCNTransaction.commit()
     }
 
-    // A material picture can be a UIImage, a file, or a piece of the room file itself (its address ends in ?offset=…&size=…).
-    private static func image(of contents: Any?) -> UIImage? {
-        switch contents {
-        case let image as UIImage: return image
-        case let path as String: return UIImage(contentsOfFile: path)
-        case let url as URL:
-            let query = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
-            guard let offset = query.first(where: { $0.name == "offset" })?.value.flatMap(UInt64.init),
-                  let size = query.first(where: { $0.name == "size" })?.value.flatMap(Int.init),
-                  let file = try? FileHandle(forReadingFrom: url) else { return UIImage(contentsOfFile: url.path) }
-            defer { try? file.close() }
-            try? file.seek(toOffset: offset)
-            return (try? file.read(upToCount: size)).flatMap { UIImage(data: $0) }
-        default: return nil
-        }
-    }
-
     // The tint in the manifest is a linear brightness factor; SceneKit reads a colour as sRGB, so convert it first.
     private static func color(linear: SIMD3<Double>) -> UIColor {
         func encode(_ v: Double) -> CGFloat {
@@ -136,9 +118,6 @@ final class HomeRoom {
                 BakedRoomKit.makeFlat(material)
                 material.diffuse.wrapS = .clamp
                 material.diffuse.wrapT = .clamp
-                if let picture = Self.image(of: material.diffuse.contents) {
-                    material.diffuse.contents = EaselTitle.drawing(picture, title: Self.easelTitle)
-                }
                 self.easelArtMaterials.append(material)
             }
         }
