@@ -223,7 +223,6 @@ class Critter {
     var followStiffness: Float { 95 }
     var followDamping: Float { 19.5 }
     var leanAmount: Float { 1 }
-    var holdProgress: Float? { nil }
     var bob: Float { sin(clock * 2.2) * 0.02 }
 
     func flare(_ amount: Float) {}

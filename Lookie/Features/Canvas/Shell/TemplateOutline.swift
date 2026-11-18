@@ -65,10 +65,6 @@ final class TemplateOutline {
         render()
     }
 
-    func fadeAway() {
-        node.runAction(.sequence([.fadeOut(duration: 0.35), .removeFromParentNode()]))
-    }
-
     private func render() {
         let s = Self.pixelsPerUnit
         let image = Toybox.image(width: Int(size.x * s), height: Int(size.y * s)) { ctx in

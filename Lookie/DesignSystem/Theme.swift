@@ -18,12 +18,6 @@ enum Theme {
     static let gallery = Color.orange
     static let report = Color.indigo
 
-    static let titleGradient = LinearGradient(
-        colors: [Color(red: 1, green: 0.45, blue: 0.3),
-                 Color(red: 0.95, green: 0.35, blue: 0.65),
-                 Color(red: 0.4, green: 0.55, blue: 1)],
-        startPoint: .leading, endPoint: .trailing)
-
     static let glassTint = Color.white
 
     static let signInk = Color(red: 0.325, green: 0.165, blue: 0.075)

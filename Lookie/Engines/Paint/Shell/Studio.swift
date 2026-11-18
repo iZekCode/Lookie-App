@@ -14,7 +14,6 @@ import simd
 enum Studio {
     // MARK: Weave pitch of the paint shader
 
-    static let weaveTile = 512
     static let threadsPerTile = 32
     static let weaveTileSize: Float = 0.2
 

@@ -79,18 +79,10 @@ nonisolated struct CanvasLayout: Sendable {
         return simd_clamp(p, canvasCenter - half, canvasCenter + half)
     }
 
-    static func isOnCanvas(_ p: SIMD2<Float>) -> Bool {
-        abs(p.x - canvasCenter.x) <= canvasSize.x / 2 && abs(p.y - canvasCenter.y) <= canvasSize.y / 2
-    }
-
     static func canvasUV(_ p: SIMD3<Float>) -> SIMD2<Float>? {
         let uv = SIMD2((p.x - canvasCenter.x + canvasSize.x * 0.5) / canvasSize.x,
                        (canvasCenter.y + canvasSize.y * 0.5 - p.y) / canvasSize.y)
         guard uv.x >= 0, uv.x <= 1, uv.y >= 0, uv.y <= 1 else { return nil }
         return uv
-    }
-
-    static func blipHeight(_ p: SIMD2<Float>) -> Float {
-        (p.y - canvasCenter.y) / canvasSize.y + 0.5
     }
 }

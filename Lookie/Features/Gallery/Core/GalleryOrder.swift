@@ -7,7 +7,7 @@
 
 import Foundation
 
-// Decides which paintings the gallery shows and in what order, and where to stand after one is removed.
+// Decides which paintings the gallery shows and in what order.
 nonisolated enum GalleryOrder {
     static func shown(_ paintings: [Painting]) -> [Painting] {
         paintings
@@ -17,12 +17,6 @@ nonisolated enum GalleryOrder {
 
     static func removing(_ id: Painting.ID, from paintings: [Painting]) -> [Painting] {
         paintings.filter { $0.id != id }
-    }
-
-    static func indexAfterRemoving(at index: Int, countBefore: Int) -> Int? {
-        let remaining = countBefore - 1
-        guard remaining > 0 else { return nil }
-        return min(max(index, 0), remaining - 1)
     }
 
     static func stepped(from index: Int, by steps: Int, count: Int) -> Int {
