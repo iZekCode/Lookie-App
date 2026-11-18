@@ -20,8 +20,6 @@ enum Theme {
 
     static let glassTint = Color.white
 
-    static let signInk = Color(red: 0.325, green: 0.165, blue: 0.075)
-
     // The five text sizes of the font design system, in Figma points; multiply by the page scale to use them.
     enum FontSize {
         static let display: CGFloat = 64

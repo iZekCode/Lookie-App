@@ -70,10 +70,11 @@ struct TemplateChooseView: View {
     }
 
     private static let startHeight: CGFloat = 110
+    private static let signHeight: CGFloat = 96
 
     private func startButton(size: CGSize, scale: CGFloat) -> CGPoint {
         CGPoint(x: at(layout.heroButtonRightX, 0, size: size).x - 280 * scale / 2,
-                y: at(0, layout.heroLabelY, size: size).y + (Self.startHeight - PaperButton.wideSize.height) * scale / 2)
+                y: at(0, layout.heroLabelY, size: size).y + (Self.startHeight - Self.signHeight) * scale / 2)
     }
 
     private func pixels(_ id: String, size: CGSize) -> CGRect {
