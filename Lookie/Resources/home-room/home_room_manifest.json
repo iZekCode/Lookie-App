@@ -157,7 +157,7 @@
     "mesh": "Easel_Art_Mesh",
     "material": "Easel_Art_Mat",
     "note": "Flat plane 4 mm in front of the easel canvas (portrait, about 1.87 x 2.45 m). UV 0-1, v=1 is the top. Replace the material's diffuse texture with the user's drawing at runtime; use lightingModel = .constant and multiply by the preset tint.",
-    "texture": "easel_art/easel_canvas_art.png",
+    "texture": "easel_art/easel_canvas_art_small11.png",
     "textureSize": [
       1024,
       1342
@@ -168,46 +168,46 @@
     },
     "tintLinearMultiplier": {
       "MORNING": [
-        0.588,
-        0.4924,
-        0.3611
+        0.782,
+        0.7504,
+        0.6763
       ],
       "AFTERNOON": [
-        0.7589,
-        0.6908,
-        0.5542
+        0.8622,
+        0.8209,
+        0.7352
       ],
       "EVENING": [
-        0.4999,
-        0.332,
-        0.2293
+        0.7743,
+        0.7054,
+        0.634
       ],
       "NIGHT": [
-        0.6422,
-        0.5415,
-        0.4023
+        0.6352,
+        0.648,
+        0.6763
       ]
     },
     "targetPaperSRGB": {
       "MORNING": [
-        200,
-        184,
-        160
+        227,
+        222,
+        212
       ],
       "AFTERNOON": [
-        224,
-        214,
-        194
+        237,
+        231,
+        220
       ],
       "EVENING": [
-        186,
-        154,
-        130
+        226,
+        216,
+        206
       ],
       "NIGHT": [
+        207,
         208,
-        192,
-        168
+        212
       ]
     },
     "paperSRGB": [
