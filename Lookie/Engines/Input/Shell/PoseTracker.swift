@@ -65,11 +65,16 @@ nonisolated final class PoseTracker: NSObject, AVCaptureVideoDataOutputSampleBuf
         get { bodyPoseFlag.withLock { $0 } }
         set { bodyPoseFlag.withLock { $0 = newValue } }
     }
+    var handFilter: HandFilterMode {
+        get { handFilterFlag.withLock { $0 } }
+        set { handFilterFlag.withLock { $0 = newValue } }
+    }
 
     private let sessionQueue = DispatchQueue(label: "lookie.camera.session")
     private let videoQueue = DispatchQueue(label: "lookie.camera.video", qos: .userInteractive)
     private var configured = false
     private let bodyPoseFlag = OSAllocatedUnfairLock(initialState: false)
+    private let handFilterFlag = OSAllocatedUnfairLock(initialState: HandFilterMode.bodyLock)
     private var rotation: AVCaptureDevice.RotationCoordinator?
     private var rotationObserver: NSKeyValueObservation?
     private let request: VNDetectHumanHandPoseRequest = {
@@ -79,7 +84,8 @@ nonisolated final class PoseTracker: NSObject, AVCaptureVideoDataOutputSampleBuf
     }()
 
     private let bodyRequest = VNDetectHumanBodyPoseRequest()
-    private var personLock = PersonLock()
+    private var filter = HandFilter()
+    private let peopleMasks = PeopleMaskReader()
 
     override init() {
         super.init()
@@ -108,7 +114,10 @@ nonisolated final class PoseTracker: NSObject, AVCaptureVideoDataOutputSampleBuf
         sessionQueue.async {
             if self.session.isRunning { self.session.stopRunning() }
         }
-        videoQueue.async { self.personLock.reset() }
+        videoQueue.async {
+            self.filter.reset()
+            self.peopleMasks.clear()
+        }
     }
 
     private func run(_ completion: @escaping @MainActor @Sendable (Status) -> Void) {
@@ -206,6 +215,8 @@ nonisolated final class PoseTracker: NSObject, AVCaptureVideoDataOutputSampleBuf
         let handler = VNImageRequestHandler(cvPixelBuffer: pixelBuffer, orientation: .up, options: [:])
 
         let wantsBody = bodyPoseEnabled
+        filter.mode = handFilter
+        request.maximumHandCount = filter.mode.maximumHandCount
         var hands: [HandObservation] = []
         var bodies: [BodyFrame] = []
         do {
@@ -223,11 +234,10 @@ nonisolated final class PoseTracker: NSObject, AVCaptureVideoDataOutputSampleBuf
         } catch {
         }
 
-        let child = personLock.update(bodies: bodies, at: CMSampleBufferGetPresentationTimeStamp(sampleBuffer).seconds)
-        hands = HandPicker.pick(hands, body: child, aspect: aspect)
-        let body = personLock.isLocked ? child : bodies.max { ($0.shoulders?.width ?? 0) < ($1.shoulders?.width ?? 0) }
+        if filter.mode == .personMask { peopleMasks.read(pixelBuffer) }
+        let (frame, body) = filter.filter(hands: hands, bodies: bodies, mask: peopleMasks.latest, aspect: aspect,
+                                          at: CMSampleBufferGetPresentationTimeStamp(sampleBuffer).seconds)
 
-        let frame = HandFrame(hands: hands, imageAspect: aspect)
         let callback = onFrame
         let bodyCallback = onBody
         let bodyFrame = body ?? BodyFrame(points: Self.noBody, imageAspect: aspect)

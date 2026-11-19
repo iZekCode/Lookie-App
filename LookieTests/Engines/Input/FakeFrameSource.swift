@@ -14,6 +14,7 @@ nonisolated final class FakeFrameSource: FrameSource, @unchecked Sendable {
     var onFrame: (@MainActor @Sendable (HandFrame) -> Void)?
     var onBody: (@MainActor @Sendable (BodyFrame) -> Void)?
     var bodyPoseEnabled = false
+    var handFilter = HandFilterMode.bodyLock
 
     private(set) var startCalls = 0
     private(set) var stopCalls = 0
