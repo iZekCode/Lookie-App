@@ -51,7 +51,7 @@ extension BodyJoint {
     }
 }
 
-// Runs the front camera and finds hands and body on the iPad; the camera picture never leaves it.
+// Runs the front camera and finds the child's hands and body on the iPad, ignoring people behind; the camera picture never leaves it.
 nonisolated final class PoseTracker: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, @unchecked Sendable {
     enum Status: Sendable { case running, denied, unavailable }
 
@@ -74,11 +74,12 @@ nonisolated final class PoseTracker: NSObject, AVCaptureVideoDataOutputSampleBuf
     private var rotationObserver: NSKeyValueObservation?
     private let request: VNDetectHumanHandPoseRequest = {
         let request = VNDetectHumanHandPoseRequest()
-        request.maximumHandCount = 2
+        request.maximumHandCount = 4
         return request
     }()
 
     private let bodyRequest = VNDetectHumanBodyPoseRequest()
+    private var personLock = PersonLock()
 
     override init() {
         super.init()
@@ -107,6 +108,7 @@ nonisolated final class PoseTracker: NSObject, AVCaptureVideoDataOutputSampleBuf
         sessionQueue.async {
             if self.session.isRunning { self.session.stopRunning() }
         }
+        videoQueue.async { self.personLock.reset() }
     }
 
     private func run(_ completion: @escaping @MainActor @Sendable (Status) -> Void) {
@@ -205,9 +207,9 @@ nonisolated final class PoseTracker: NSObject, AVCaptureVideoDataOutputSampleBuf
 
         let wantsBody = bodyPoseEnabled
         var hands: [HandObservation] = []
-        var body: BodyFrame?
+        var bodies: [BodyFrame] = []
         do {
-            try handler.perform(wantsBody ? [request, bodyRequest] : [request])
+            try handler.perform([request, bodyRequest])
             for observation in request.results ?? [] {
                 guard let points = try? observation.recognizedPoints(.all) else { continue }
                 var joints = [SIMD2<Float>?](repeating: nil, count: HandJoint.allCases.count)
@@ -217,9 +219,13 @@ nonisolated final class PoseTracker: NSObject, AVCaptureVideoDataOutputSampleBuf
                 }
                 hands.append(HandObservation(joints: joints, confidence: observation.confidence))
             }
-            if wantsBody { body = bodyFrame(from: bodyRequest.results?.first, aspect: aspect) }
+            bodies = (bodyRequest.results ?? []).map { bodyFrame(from: $0, aspect: aspect) }
         } catch {
         }
+
+        let child = personLock.update(bodies: bodies, at: CMSampleBufferGetPresentationTimeStamp(sampleBuffer).seconds)
+        hands = HandPicker.pick(hands, body: child, aspect: aspect)
+        let body = personLock.isLocked ? child : bodies.max { ($0.shoulders?.width ?? 0) < ($1.shoulders?.width ?? 0) }
 
         let frame = HandFrame(hands: hands, imageAspect: aspect)
         let callback = onFrame
@@ -233,9 +239,9 @@ nonisolated final class PoseTracker: NSObject, AVCaptureVideoDataOutputSampleBuf
 
     private static let noBody = [BodyPoint?](repeating: nil, count: BodyJoint.allCases.count)
 
-    private func bodyFrame(from observation: VNHumanBodyPoseObservation?, aspect: Float) -> BodyFrame {
+    private func bodyFrame(from observation: VNHumanBodyPoseObservation, aspect: Float) -> BodyFrame {
         var points = Self.noBody
-        if let observation, let recognized = try? observation.recognizedPoints(.all) {
+        if let recognized = try? observation.recognizedPoints(.all) {
             for joint in BodyJoint.allCases {
                 guard let point = recognized[joint.visionName], point.confidence > 0.3 else { continue }
                 points[joint.rawValue] = BodyPoint(location: SIMD2(Float(point.location.x), Float(1 - point.location.y)),
