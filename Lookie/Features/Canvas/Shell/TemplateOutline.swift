@@ -15,6 +15,7 @@ import simd
 final class TemplateOutline {
     let entity = ModelEntity()
     private var texture: TextureResource?
+    private var cover: TextureResource?
     private var fade: Float = 0
     private let origin: SIMD2<Float>
     private let size: SIMD2<Float>
@@ -27,8 +28,8 @@ final class TemplateOutline {
     private static let pixelsPerUnit: Float = 200
     private static let lineWidth: Float = 0.06
     private static let eyeRadius: Float = 0.07
-    private static let ink = CGColor(red: 0.42, green: 0.36, blue: 0.3, alpha: 0.5)
-    private static let inkDone = CGColor(red: 0.2, green: 0.62, blue: 0.36, alpha: 0.9)
+    private static let ink = (color: CGColor(red: 0.51, green: 0.49, blue: 0.48, alpha: 1), cover: CGFloat(0.5))
+    private static let inkDone = (color: CGColor(red: 0.17, green: 0.67, blue: 0.40, alpha: 1), cover: CGFloat(0.9))
 
     init(art: OutlineArt, canvasCenter: SIMD2<Float>, canvasSize: SIMD2<Float>, z: Float) {
         origin = canvasCenter - canvasSize * 0.5
@@ -42,13 +43,14 @@ final class TemplateOutline {
 
         entity.position = SIMD3(canvasCenter.x, canvasCenter.y, z)
         entity.components.set(OpacityComponent(opacity: 0))
-        guard let picture = picture(), let texture = try? TextureResource(image: picture, options: .init(semantic: .color)) else { return }
+        guard let colors = picture(covers: false), let covers = picture(covers: true),
+              let texture = try? TextureResource(image: colors, options: .init(semantic: .color)),
+              let cover = try? TextureResource(image: covers, options: .init(semantic: .raw)) else { return }
         self.texture = texture
+        self.cover = cover
         var material = UnlitMaterial(applyPostProcessToneMap: false)
         material.color = .init(tint: .white, texture: .init(texture))
-        var alpha = MaterialParameters.Texture(texture)
-        alpha.swizzle = MTLTextureSwizzleChannels(red: .alpha, green: .alpha, blue: .alpha, alpha: .alpha)
-        material.blending = .transparent(opacity: .init(scale: 1, texture: alpha))
+        material.blending = .transparent(opacity: .init(scale: 1, texture: .init(cover)))
         material.writesDepth = false
         entity.model = ModelComponent(mesh: .generatePlane(width: canvasSize.x, height: canvasSize.y), materials: [material])
     }
@@ -71,24 +73,32 @@ final class TemplateOutline {
         guard now - lastRender >= 0.2 else { return }
         lastRender = now
         shownDone = done
-        if let picture = picture() { try? texture?.replace(withImage: picture, options: .init(semantic: .color)) }
+        if let colors = picture(covers: false) { try? texture?.replace(withImage: colors, options: .init(semantic: .color)) }
+        if let covers = picture(covers: true) { try? cover?.replace(withImage: covers, options: .init(semantic: .raw)) }
     }
 
-    private func picture() -> CGImage? {
+    // The dashes drawn twice: once in their colours, solid, and once as how much each covers the canvas, white for solid. RealityKit reads how see-through the picture is from the red of a picture of its own, and shows it thinner than asked (1 - (1 - a)^0.75), so the amount is raised first.
+    private func picture(covers: Bool) -> CGImage? {
         let s = Self.pixelsPerUnit
+        func paint(_ ink: (color: CGColor, cover: CGFloat)) -> CGColor {
+            guard covers else { return ink.color }
+            let amount = 1 - pow(1 - ink.cover, 1 / 0.75)
+            return CGColor(red: amount, green: amount, blue: amount, alpha: 1)
+        }
         return Toybox.image(width: Int(size.x * s), height: Int(size.y * s)) { ctx in
+            ctx.setFillColor(covers ? CGColor(red: 0, green: 0, blue: 0, alpha: 1) : CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+            ctx.fill(CGRect(x: 0, y: 0, width: ctx.width, height: ctx.height))
             func px(_ p: SIMD2<Float>) -> CGPoint {
                 CGPoint(x: CGFloat((p.x - origin.x) * s), y: CGFloat((p.y - origin.y) * s))
             }
-            ctx.setStrokeColor(Self.ink)
-            ctx.setFillColor(Self.ink)
             ctx.setLineWidth(CGFloat(Self.lineWidth * s))
             ctx.setLineCap(.round)
             ctx.setLineJoin(.round)
             for (index, mark) in marks.enumerated() {
                 let done = shownDone[index]
-                ctx.setStrokeColor(done ? Self.inkDone : Self.ink)
-                ctx.setFillColor(done ? Self.inkDone : Self.ink)
+                let ink = paint(done ? Self.inkDone : Self.ink)
+                ctx.setStrokeColor(ink)
+                ctx.setFillColor(ink)
                 if mark.count == 1 {
                     let c = px(mark[0])
                     let r = CGFloat(Self.eyeRadius * s)
