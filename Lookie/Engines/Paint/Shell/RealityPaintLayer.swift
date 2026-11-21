@@ -18,6 +18,7 @@ final class RealityPaintLayer {
     var look: PaintLook {
         didSet { if look != oldValue { simulation.redraw() } }
     }
+    private let z: Float
     private var place = SIMD4<Float>.zero
     private var pictures: PaintPictures?
     private var shown: LowLevelTexture?
@@ -35,6 +36,7 @@ final class RealityPaintLayer {
         simulation = PaintSimulation(center: center, size: size, pixelsAcross: pixelsAcross,
                                      weaveThreadPitch: PaintSimulation.defaultWeaveThreadPitch * pixel / canvasPixel)
         self.look = look
+        self.z = z
         entity.position = SIMD3(center.x, center.y, z)
         guard simulation.isAvailable,
               let albedo = simulation.makeTexture(.rgba8Unorm), let glow = simulation.makeTexture(.rgba8Unorm),
@@ -95,7 +97,15 @@ final class RealityPaintLayer {
     func update(dt: Float) {
         guard let pictures else { return }
         simulation.update(dt: dt, into: { _ in pictures }, then: show)
+        redraw()
     }
+
+    // Asks the 3D view to draw again. It only draws when something in the scene changes, and a new paint picture does not count, so a view that first drew while still fading in stayed empty and fresh strokes did not show; the paint is moved a hair (too little to see) on every frame.
+    private func redraw() {
+        entity.position.z = entity.position.z == z ? z + Self.redrawNudge : z
+    }
+
+    private static let redrawNudge: Float = 0.00001
 
     // Paint over the camera picture keeps the canvas colours and texture; only the paint's shadow on the bare canvas is left out, since there is no canvas to fall on.
     func setOverCamera(_ over: Bool) {

@@ -7,11 +7,12 @@
 
 import SwiftUI
 
-// The painting page: the canvas fills the window; a tap on it shows wooden slices at the top left (leave, settings, camera picture, undo and, on a template, the spoken guide) and the "Selesai" sign at the top right, which hide again on the next tap or after 5 seconds.
+// The painting page: the canvas fills the window; a tap on it shows wooden slices at the top left (leave, settings, camera picture, undo and, on a template, the spoken guide) and the "Selesai" sign at the top right, which hide again on the next tap or after 5 seconds. While the review page is up (`covered`) the page stays in place, hidden and paused, so going back to paint shows the same 3D view: a scene moved into a new 3D view draws nothing.
 struct CanvasView: View {
     let router: AppRouter
     let camera: CameraStage
-    @State private var playground: Playground
+    let playground: Playground
+    var covered = false
     @Environment(\.scenePhase) private var scenePhase
     @State private var showingSettings = false
     @State private var confirmingRestart = false
@@ -20,14 +21,6 @@ struct CanvasView: View {
     @State private var reveal = ButtonReveal()
     @State private var onBreak = false
     @State private var celebrating = false
-
-    init(router: AppRouter, camera: CameraStage, sound: SoundBoard? = nil, templateID: String?,
-         lookup: (String) -> TemplateDesign? = TemplateCatalog.design(id:)) {
-        self.router = router
-        self.camera = camera
-        _playground = State(initialValue: PlaygroundShelf.shared.take(templateID: templateID)
-            ?? Playground(templateID: templateID, sound: sound, lookup: lookup))
-    }
 
     var body: some View {
         GeometryReader { proxy in
@@ -69,21 +62,18 @@ struct CanvasView: View {
             }
         }
         .ignoresSafeArea()
+        .opacity(covered ? 0 : 1)
+        .allowsHitTesting(!covered)
+        .accessibilityHidden(covered)
         .animation(.easeInOut(duration: 0.2), value: showingSettings)
         .hidesButtonsInTime($reveal)
         .onChange(of: cameraOverFabric, initial: true) { _, over in playground.setBoardVisible(!over) }
-        .onAppear {
-            playground.start()
-            camera.hands.listen(owner: playground) { [playground] frame in playground.ingest(frame) }
-            camera.listenToBody(owner: playground) { [playground] frame in playground.ingest(frame) }
-            camera.start()
-        }
+        .onAppear { if !covered { resume() } }
         .onDisappear {
-            playground.stop()
-            camera.hands.stopListening(owner: playground)
-            camera.stopListeningToBody(owner: playground)
+            pause()
             if !keepsCamera { camera.stop() }
         }
+        .onChange(of: covered) { _, covered in covered ? pause() : resume() }
         .animation(.easeInOut(duration: 0.6), value: onBreak)
         .animation(.easeInOut(duration: 0.4), value: celebrating)
         .onChange(of: showingSettings) { _, showing in playground.isAway = showing || onBreak || celebrating }
@@ -233,10 +223,27 @@ struct CanvasView: View {
         saveImage()
     }
 
+    // Starts the frame loop and listens to the camera; the page is on screen.
+    private func resume() {
+        keepsCamera = false
+        playground.isAway = showingSettings || onBreak || celebrating
+        playground.start()
+        camera.hands.listen(owner: playground) { [playground] frame in playground.ingest(frame) }
+        camera.listenToBody(owner: playground) { [playground] frame in playground.ingest(frame) }
+        camera.start()
+    }
+
+    // Stops the frame loop and stops listening; the painting stays as it is.
+    private func pause() {
+        playground.isAway = true
+        playground.stop()
+        camera.hands.stopListening(owner: playground)
+        camera.stopListeningToBody(owner: playground)
+    }
+
     private func saveImage() {
         guard let draft = playground.finishPainting() else { return }
         ReviewDraftShelf.shared.put(draft)
-        PlaygroundShelf.shared.put(playground)
         playground.draftID = UUID()
         playground.endBreak()
         keepsCamera = true
@@ -256,5 +263,5 @@ private struct HandDotsLayer: View {
 
 #Preview(traits: .landscapeLeft) {
     CanvasView(router: AppRouter(route: .canvas(templateID: nil)), camera: CameraStage(source: PoseTracker()),
-               templateID: nil)
+               playground: Playground(templateID: nil))
 }

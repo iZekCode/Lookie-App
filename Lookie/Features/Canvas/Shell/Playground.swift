@@ -17,7 +17,6 @@ import simd
 final class Playground {
     var hasDrawing = false
     private(set) var canUndo = false
-    var comesBack = false
     private(set) var breakIsDue = false
     private(set) var celebrationIsDue = false
     var settings = CanvasSettings() {

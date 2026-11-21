@@ -14,6 +14,7 @@ struct ContentView: View {
     @State private var router = AppRouter()
     @State private var consent = ConsentStore()
     @State private var loaded = false
+    @State private var canvas: CanvasSession?
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -53,8 +54,8 @@ struct ContentView: View {
         }
         .onChange(of: router.route) { _, route in
             if !route.usesCamera { AppServices.shared.camera.stop() }
-            if !route.isCanvas, !route.isReview { PlaygroundShelf.shared.clear() }
         }
+        .onChange(of: router.route, initial: true) { old, route in keepCanvas(from: old, to: route) }
         .onChange(of: auth.accountsDeleted) { _, _ in consent.reset() }
         .onChange(of: scenePhase) { _, phase in
             AppServices.shared.sound.setActive(phase == .active)
@@ -83,14 +84,11 @@ struct ContentView: View {
             GetReadyView(router: router, camera: AppServices.shared.camera, sound: AppServices.shared.sound,
                          templateID: templateID, clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom)
                 .transition(.opacity)
-        case .canvas(let templateID):
-            CanvasView(router: router, camera: AppServices.shared.camera, sound: AppServices.shared.sound, templateID: templateID,
-                       lookup: AppServices.shared.templates.design(id:)).transition(.opacity)
+        case .canvas, .review:
+            canvasAndReview.transition(.opacity)
         case .report:
             ReportView(router: router, gallery: AppServices.shared.localStore, stats: AppServices.shared.localStore)
                 .transition(.opacity)
-        case .review(let draftID):
-            ReviewHost(router: router, draftID: draftID, clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom, sync: sync, relay: AppServices.shared.camera.hands).transition(.opacity)
         case .viewPainting(let id, let origin):
             PaintingView(router: router, repository: AppServices.shared.localStore, layers: AppServices.shared.localStore,
                          camera: AppServices.shared.camera, clock: AppServices.shared.roomClock,
@@ -99,6 +97,43 @@ struct ContentView: View {
                 .transition(.opacity)
         }
     }
+
+    // The painting page and the review page share one place, so the painting page stays (hidden) under the review page and comes back with the same 3D view.
+    private var canvasAndReview: some View {
+        ZStack {
+            if let canvas {
+                CanvasView(router: router, camera: AppServices.shared.camera, playground: canvas.playground,
+                           covered: router.route.isReview)
+                    .id(canvas.id)
+            }
+            if case .review(let draftID) = router.route {
+                ReviewHost(router: router, draftID: draftID, clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom,
+                           sync: sync, relay: AppServices.shared.camera.hands)
+                    .transition(.opacity)
+            }
+        }
+    }
+
+    // A new painting starts when the painting page opens from anywhere but the review page; the one in progress is kept while the review page is up.
+    private func keepCanvas(from old: Route, to route: Route) {
+        switch route {
+        case .canvas(let templateID):
+            if old.isReview, let canvas, canvas.templateID == templateID { return }
+            canvas = CanvasSession(templateID: templateID, playground: Playground(
+                templateID: templateID, sound: AppServices.shared.sound, lookup: AppServices.shared.templates.design(id:)))
+        case .review:
+            break
+        default:
+            canvas = nil
+        }
+    }
+}
+
+// The painting in progress while the painting and review pages are up.
+private struct CanvasSession {
+    let id = UUID()
+    let templateID: String?
+    let playground: Playground
 }
 
 #Preview(traits: .landscapeLeft) {
