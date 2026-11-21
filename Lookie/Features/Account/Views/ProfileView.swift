@@ -62,7 +62,7 @@ struct ProfileView: View {
             PageTitle(title: "Profil", scale: scale)
                 .padding(.top, 24 * scale)
                 .frame(width: size.width, alignment: .top)
-            GlassIconButton(symbol: "chevron.backward", label: "Kembali") { dismiss() }
+            GlassIconButton(symbol: "chevron.backward", label: "Kembali") { close() }
                 .padding(.leading, 28 * scale)
                 .padding(.top, 24 * scale)
 
@@ -292,6 +292,13 @@ struct ProfileView: View {
         }
     }
 
+    // Closes the page at once: sliding it away kept the gallery wall behind the home page until the slide ended, since the wall is let go only when the page is gone.
+    private func close() {
+        var instant = Transaction()
+        instant.disablesAnimations = true
+        withTransaction(instant) { dismiss() }
+    }
+
     // Deletes the account after the parent confirms; shows a message if the server says no.
     private func deleteAccount() {
         message = nil
@@ -299,7 +306,7 @@ struct ProfileView: View {
         Task {
             do {
                 try await auth.deleteAccount()
-                dismiss()
+                close()
             } catch {
                 message = "Akun belum terhapus. Coba lagi nanti."
             }
