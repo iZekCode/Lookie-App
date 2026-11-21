@@ -8,7 +8,7 @@
 import SceneKit
 import simd
 
-// The shared body of every character: it follows its target with a spring, leans and squashes, shows a mood on its face and can fall asleep. The four animals subclass it, build their own body, add their own motion in `animate` and paint in `dabs`.
+// The shared SceneKit body of every character: `CritterMotion` moves it (follow, lean, squash, mood, sleep) and this class places the nodes and draws the face. The four animals subclass it, build their own body, add their own motion in `animate` and paint in `dabs`.
 class Critter {
     let kind: CritterKind
     let root = SCNNode()
@@ -20,22 +20,11 @@ class Critter {
 
     let color: SIMD3<Float>
     private(set) var displayedColor: SIMD3<Float>
-    var position: Spring3
-    var sizeScale: Float = 1
-    var sleepiness: Float = 0
-    var lean = SIMD3<Float>.zero
-    var squash = Spring3(SIMD3(1, 1, 1))
-    private(set) var presence = Spring1(0)
-    private(set) var clock: Float = 0
+    var motion: CritterMotion
     var gazeBias = SIMD2<Float>.zero
-    private(set) var side: Float = 0
-    private var travelDirection: Float = 1
     private var blinkStart: Float = -10
     private var nextBlink: Float = 2
 
-    private(set) var mood: Mood = .calm
-    private var reaction: (mood: Mood, until: Float)?
-    private(set) var face = Face.target(for: .calm)
     private(set) var eyes: [Toybox.Eye] = []
     private var browSigns: [Float] = []
     private var brows: [SCNNode] = []
@@ -43,15 +32,36 @@ class Critter {
     private var mouthNode: SCNNode?
     private let accentLift: Float
 
-    var speed: Float { simd_length(position.velocity) }
-    var currentScale: Float { max(presence.value, 0.001) * sizeScale }
+    var position: Spring3 {
+        get { motion.position }
+        set { motion.position = newValue }
+    }
+    var sizeScale: Float {
+        get { motion.sizeScale }
+        set { motion.sizeScale = newValue }
+    }
+    var sleepiness: Float {
+        get { motion.sleepiness }
+        set { motion.sleepiness = newValue }
+    }
+    var lean: SIMD3<Float> { motion.lean }
+    var squash: Spring3 {
+        get { motion.squash }
+        set { motion.squash = newValue }
+    }
+    var clock: Float { motion.clock }
+    var side: Float { motion.side }
+    var mood: Mood { motion.mood }
+    var face: Face { motion.face }
+    var speed: Float { motion.speed }
+    var currentScale: Float { motion.currentScale }
 
     init(kind: CritterKind, color: SIMD3<Float>, at start: SIMD3<Float>, accentLift: Float = 0.1) {
         self.kind = kind
         self.color = color
         self.accentLift = accentLift
         displayedColor = color
-        position = Spring3(start)
+        motion = CritterMotion(at: start)
         bodyMaterial = Toybox.balloon(color, wobble: 0.004, speed: 6)
         accentMaterial = Toybox.balloon(color, wobble: 0.003, speed: 8)
         root.addChildNode(bodyNode)
@@ -113,7 +123,7 @@ class Critter {
     }
 
     func react(_ mood: Mood, for seconds: Float) {
-        reaction = (mood, clock + seconds)
+        motion.react(mood, for: seconds)
         if mood == .surprised { flare(0.8) }
     }
 
@@ -121,30 +131,15 @@ class Critter {
 
     // Moves the whole character one frame; asleep, everything small slows to a crawl and the beat does not reach it.
     func update(dt rawDT: Float, target: SIMD3<Float>, visible: Bool, painting: Bool, beatPulse rawBeat: Float) {
-        let pace = 1 - 0.95 * sleepiness
-        let dt = rawDT * pace
-        let beatPulse = rawBeat * (1 - sleepiness)
-        clock += dt
-        presence.step(to: visible ? 1 : 0, stiffness: 160, damping: 14, dt: dt)
-        position.step(to: target, stiffness: followStiffness, damping: followDamping, dt: rawDT)
+        let tuning = CritterMotion.Tuning(followStiffness: followStiffness, followDamping: followDamping, leanAmount: leanAmount,
+                                          bobRate: bobRate, bobHeight: bobHeight, facesMotion: facesMotion, heading: heading)
+        let pose = motion.update(dt: rawDT, target: target, visible: visible, painting: painting, beatPulse: rawBeat, tuning: tuning)
+        let dt = pose.dt
         let v = position.velocity
-
-        let leanGoal = SIMD3(max(-0.45, min(0.45, -v.y * 0.1)),
-                             max(-0.35, min(0.35, v.x * 0.1)),
-                             max(-0.5, min(0.5, -v.x * 0.13))) * leanAmount
-        lean += (leanGoal - lean) * min(1, dt * 8)
-        if facesMotion { turnToTravel(velocity: v, dt: dt) }
-
-        if let r = reaction, clock > r.until { reaction = nil }
-        let activityMood: Mood = painting ? (speed > 1.8 ? .excited : .blowing) : .calm
-        mood = reaction?.mood ?? activityMood
-        face = Face.mix(face, Face.target(for: mood), min(1, dt * 12))
-
-        let stretch = 1 + smoothStep(0.05, 3, speed) * 0.1
-        let beat = beatPulse * 0.07
-        let puff = face.cheeks * (0.08 + 0.04 * sin(clock * 16))
-        squash.step(to: SIMD3(1 / stretch + beat + puff * 0.5, stretch - beat * 0.8, 1 + puff),
-                    stiffness: 220, damping: 9, dt: dt)
+        let face = motion.face
+        let mood = motion.mood
+        let clock = motion.clock
+        let sleepiness = motion.sleepiness
 
         bodyMaterial.diffuse.contents = Paint.platform(displayedColor)
         accentMaterial.diffuse.contents = Paint.platform(displayedColor * (1 - accentLift) + SIMD3(repeating: accentLift))
@@ -171,59 +166,32 @@ class Critter {
             mouthNode.simdScale = SIMD3(m, m, 1)
         }
 
-        let scale = currentScale * (painting ? 1.08 : 1)
-        bodyNode.simdPosition = position.value + SIMD3(0, bob * (1 - sleepiness), 0)
-        bodyNode.simdScale = SIMD3(repeating: scale)
-        if facesMotion {
-            leanNode.simdOrientation = headingOrientation * Self.orientation(euler: lean)
+        bodyNode.simdPosition = pose.bodyPosition
+        bodyNode.simdScale = SIMD3(repeating: pose.bodyScale)
+        if let heading = pose.heading {
+            leanNode.simdOrientation = heading * CritterMotion.orientation(euler: pose.lean)
         } else {
-            leanNode.simdEulerAngles = lean
+            leanNode.simdEulerAngles = pose.lean
         }
-        squashNode.simdScale = squash.value
-        let hidden = presence.value < 0.01 && !visible
-        root.isHidden = hidden
-        animate(dt: dt, painting: painting, beatPulse: beatPulse, scale: scale, hidden: hidden)
+        squashNode.simdScale = pose.squashScale
+        root.isHidden = pose.hidden
+        animate(dt: dt, painting: painting, beatPulse: pose.beatPulse, scale: pose.bodyScale, hidden: pose.hidden)
     }
 
     // MARK: Heading
 
-    // How a character that faces its travel stands at rest and turns when it moves left or right.
-    struct Heading {
-        var idle: Float = 0
-        var right: Float = 1.1
-        var left: Float = -1.1
-        var axis: SIMD3<Float> = SIMD3(0, 1, 0)
-        var restPitch: Float = 0.3
-        var pitch: Float = 0.55
-    }
+    typealias Heading = CritterMotion.Heading
 
     var facesMotion: Bool { false }
     var heading: Heading { Heading() }
-
-    private var headingOrientation: simd_quatf {
-        let h = heading
-        let angle = side >= 0 ? h.idle + (h.right - h.idle) * side : h.idle + (h.left - h.idle) * -side
-        let tip = h.restPitch + (h.pitch - h.restPitch) * abs(side)
-        return simd_quatf(angle: tip, axis: SIMD3(1, 0, 0)) * simd_quatf(angle: angle, axis: h.axis)
-    }
-
-    private func turnToTravel(velocity v: SIMD3<Float>, dt: Float) {
-        if abs(v.x) > 0.2 { travelDirection = v.x > 0 ? 1 : -1 }
-        let moving = smoothStep(0.15, 0.6, simd_length(SIMD2(v.x, v.y)))
-        side += (travelDirection * moving - side) * min(1, dt * 6)
-    }
-
-    private static func orientation(euler e: SIMD3<Float>) -> simd_quatf {
-        simd_quatf(angle: e.z, axis: SIMD3(0, 0, 1)) * simd_quatf(angle: e.y, axis: SIMD3(0, 1, 0))
-            * simd_quatf(angle: e.x, axis: SIMD3(1, 0, 0))
-    }
 
     // MARK: Hooks for the four animals
 
     var followStiffness: Float { 95 }
     var followDamping: Float { 19.5 }
     var leanAmount: Float { 1 }
-    var bob: Float { sin(clock * 2.2) * 0.02 }
+    var bobRate: Float { 2.2 }
+    var bobHeight: Float { 0.02 }
 
     func flare(_ amount: Float) {}
 
