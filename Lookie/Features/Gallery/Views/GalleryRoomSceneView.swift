@@ -5,25 +5,25 @@
 //  Created by Filbert Naldo Wijaya on 15/11/26.
 //
 
-import SceneKit
+import RealityKit
 import SwiftUI
 
-// Draws the gallery rooms full screen; touches pass through to the page on top.
-struct GalleryRoomSceneView: UIViewRepresentable {
+// Draws the gallery rooms full screen; touches pass through to the page on top. The rooms can only show in one view at a time, so the newest view takes them and gives them back when it goes.
+struct GalleryRoomSceneView: View {
     let room: GalleryRoom
 
-    func makeUIView(context: Context) -> SCNView {
-        let view = SCNView(frame: .zero, options: nil)
-        view.scene = room.scene
-        view.pointOfView = room.cameraNode
-        view.antialiasingMode = .multisampling4X
-        view.preferredFramesPerSecond = 60
-        view.rendersContinuously = true
-        view.isPlaying = true
-        view.allowsCameraControl = false
-        view.isUserInteractionEnabled = false
-        return view
-    }
+    @State private var holder = Entity()
 
-    func updateUIView(_ view: SCNView, context: Context) {}
+    var body: some View {
+        RealityView { content in
+            content.camera = .virtual
+            content.renderingEffects.antialiasing = .multisample4X
+            room.claim(holder)
+            content.add(holder)
+        }
+        .background(Color.black)
+        .allowsHitTesting(false)
+        .onAppear { room.claim(holder) }
+        .onDisappear { room.release(holder) }
+    }
 }
