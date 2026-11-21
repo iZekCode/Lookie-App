@@ -15,7 +15,7 @@ import simd
 struct CanvasPhotoBoothTests {
     @Test func photographsAPaintedCanvasThreeWays() throws {
         let paint = RealityPaintLayer(center: CanvasLayout.canvasCenter, size: CanvasLayout.canvasSize,
-                                      z: CanvasLayout.canvasZ, pixelsAcross: 256, showing: .look(.canvas))
+                                      z: CanvasLayout.canvasZ, pixelsAcross: 256)
         paint.stamp(from: SIMD2(-1, 0), to: SIMD2(1, 0.3), radius: 0.2, color: PaintTool.ladybug.color,
                     speed: 1, seed: 0.5)
         for _ in 0..<10 { paint.update(dt: 1.0 / 60) }
@@ -30,7 +30,7 @@ struct CanvasPhotoBoothTests {
 
     @Test func aHiddenBoardIsStillPhotographedAsWhiteFabric() throws {
         let paint = RealityPaintLayer(center: CanvasLayout.canvasCenter, size: CanvasLayout.canvasSize,
-                                      z: CanvasLayout.canvasZ, pixelsAcross: 256, showing: .look(.canvas))
+                                      z: CanvasLayout.canvasZ, pixelsAcross: 256)
         paint.stamp(from: SIMD2(-1, 0), to: SIMD2(1, 0.3), radius: 0.2, color: PaintTool.ladybug.color,
                     speed: 1, seed: 0.5)
         for _ in 0..<10 { paint.update(dt: 1.0 / 60) }

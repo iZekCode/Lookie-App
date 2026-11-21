@@ -74,7 +74,7 @@ final class Playground {
         self.templateID = templateID
         self.sound = sound
         let paintLayer = RealityPaintLayer(center: CanvasLayout.canvasCenter, size: CanvasLayout.canvasSize,
-                                           z: CanvasLayout.canvasZ + 0.0015, pixelsAcross: pixelsAcross, showing: .look(.canvas))
+                                           z: CanvasLayout.canvasZ + 0.0015, pixelsAcross: pixelsAcross)
         let easel = RealityEasel(paint: paintLayer.entity)
         let effects = Effects { [studio = easel.studio] in studio.light($0) }
         easel.root.addChild(effects.root)

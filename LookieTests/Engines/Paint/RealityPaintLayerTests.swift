@@ -35,7 +35,7 @@ struct RealityPaintLayerTests {
 
     private func canvas() -> RealityPaintLayer {
         RealityPaintLayer(center: CanvasLayout.canvasCenter, size: CanvasLayout.canvasSize, z: CanvasLayout.canvasZ,
-                          pixelsAcross: 256, showing: .look(.canvas))
+                          pixelsAcross: 256)
     }
 
     @Test func undoGoesBackOneStrokeAtATimeWithNoLimit() async throws {
@@ -71,18 +71,18 @@ struct RealityPaintLayerTests {
     @Test func overTheCameraItShowsTheCameraLookAndComesBack() {
         let paint = canvas()
         paint.setOverCamera(true)
-        #expect(paint.showing == .look(.overCamera))
+        #expect(paint.look == .overCamera)
         #expect(paint.simulation.overCamera)
-        let shownDuringPhoto = paint.withStudioLook { paint.showing }
-        #expect(shownDuringPhoto == .look(.canvas))
-        #expect(paint.showing == .look(.overCamera))
+        let shownDuringPhoto = paint.withStudioLook { paint.look }
+        #expect(shownDuringPhoto == .canvas)
+        #expect(paint.look == .overCamera)
         paint.setOverCamera(false)
-        #expect(paint.showing == .look(.canvas))
+        #expect(paint.look == .canvas)
     }
 
     @Test func bundleCarriesTheShaders() {
         let library = MTLCreateSystemDefaultDevice()?.makeDefaultLibrary()
-        for name in ["paintStep", "paintShade", "paintShow", "paintLook"] {
+        for name in ["paintStep", "paintShade", "paintLook"] {
             #expect(library?.makeFunction(name: name) != nil)
         }
     }
