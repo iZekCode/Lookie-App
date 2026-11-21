@@ -21,7 +21,7 @@ struct WallBackground<Content: View>: View {
             ZStack {
                 Color.black
                 if let stage {
-                    GalleryRoomSceneView(room: stage.room)
+                    RealityRoomView(room: stage.room)
                     content(stage)
                     ticker(stage)
                 }

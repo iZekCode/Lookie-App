@@ -11,8 +11,9 @@ import UIKit
 
 // The gallery as one row of baked 3D rooms, the same world as the home room: the first room has the window and the animals (and two frames), every room after it is the same room with four frames, side by side. The frames are part of the designer's room files, one for each named slot (Slot_R1_00, Slot_R2_00 and so on); a frame shows only when a painting hangs in it, and the camera slides from room to room. The light is baked into pictures, so the rooms only swap those pictures and the sky for the time of day.
 @MainActor
-final class GalleryRoom {
+final class GalleryRoom: RealityRoom {
     let root = Entity()
+    let views: RoomViewHolders
     let camera = Entity()
 
     private struct Slot {
@@ -30,11 +31,6 @@ final class GalleryRoom {
         let paper: GalleryPaper
     }
 
-    // Marks a mesh that shows a baked picture, so a new time of day can swap it: the picture's name and which of the mesh's materials show it.
-    struct BakedAtlasComponent: Component {
-        var atlas: String
-        var indices: [Int]
-    }
 
     private let manifest: GalleryRoomManifest
     private var thumbnails: GalleryThumbnails?
@@ -50,13 +46,11 @@ final class GalleryRoom {
     private var wallPaperSizes: [String: SIMD2<Float>] = [:]
     private var wallOrder: [String] = []
     private var popupPaper: GalleryPaper?
-    private var atlasTextures: [String: TextureResource] = [:]
     private var slots: [Slot] = []
     private var bakedFrames: [Int: [BakedFrame]] = [:]
     private var lightmapsOf: TimeOfDay? = GalleryRoomManifest.embeddedTime
     private var shown: TimeOfDay?
     private var room = 0
-    private var holders: [Entity] = []
 
     private static let folder = "gallery-room"
     private static let floatGroup = ModelSortGroup(depthPass: nil)
@@ -81,7 +75,6 @@ final class GalleryRoom {
 
     // The three room files, the shadow picture and the manifest; nil when one is missing or cannot be read.
     static func load() async -> GalleryRoom? {
-        BakedAtlasComponent.registerComponent()
         guard let manifestURL = BakedRoomKit.url(for: "gallery_manifest.json", folder: folder),
               let data = try? Data(contentsOf: manifestURL),
               let manifest = try? GalleryRoomManifest.decoder.decode(GalleryRoomManifest.self, from: data) else {
@@ -113,6 +106,7 @@ final class GalleryRoom {
     private init(first: Entity, moduleRoot: Entity, frameTemplate: Entity, frameShadow: TextureResource?, manifest: GalleryRoomManifest) {
         self.manifest = manifest
         self.frameTemplate = frameTemplate
+        views = RoomViewHolders(root: root)
         firstRoom = first
         furtherRoom = moduleRoot
         moduleRoot.removeFromParent()
@@ -120,15 +114,16 @@ final class GalleryRoom {
         slotShadow = frameShadow.map { Self.shadowMaterial($0, opacity: Self.slotShadowOpacity) }
         root.addChild(first)
         rig = RealityLightRig(in: root)
-        for room in [first, moduleRoot] { Self.removeCameras(in: room) }
-        prepareBakedMaterials(in: first)
-        prepareBakedMaterials(in: moduleRoot)
+        for room in [first, moduleRoot] { RealityRoomKit.removeCameras(in: room) }
+        for room in [first, moduleRoot] {
+            RealityRoomKit.prepareBaked(in: room) { $0.hasPrefix("LM_") ? String($0.dropFirst(3)) : nil }
+        }
         prepareBackdrops()
         prepareAquarium()
         liftBee()
         prepareFrame()
         bakedFrames[0] = prepareBakedFrames(in: first)
-        rig.light(RealityRoomKit.models(in: first).filter(Self.isLit))
+        rig.light(RealityRoomKit.litModels(in: first))
         RealityRoomKit.loopAnimations(in: first)
         if let bee = firstRoom.findEntity(named: "bee-lift")?.children.first { RealityRoomKit.loopAnimations(in: bee) }
         buildCamera()
@@ -140,16 +135,12 @@ final class GalleryRoom {
 
     // MARK: Views
 
-    // A view that draws the rooms hands them this holder; the rooms move into the newest holder, and back to the one before when it is let go.
     func claim(_ holder: Entity) {
-        holders.removeAll { $0 === holder }
-        holders.append(holder)
-        holder.addChild(root)
+        views.claim(holder)
     }
 
     func release(_ holder: Entity) {
-        holders.removeAll { $0 === holder }
-        if root.parent === holder, let last = holders.last { last.addChild(root) }
+        views.release(holder)
     }
 
     // MARK: Paintings
@@ -210,13 +201,8 @@ final class GalleryRoom {
         if time != lightmapsOf, Self.hasLightmaps(look) {
             guard let pictures = await BakedRoomKit.pictures(look.lightmaps, folder: Self.folder, log: Self.log) else { return }
             guard !Task.isCancelled else { return }
-            var textures: [String: TextureResource] = [:]
-            for (atlas, image) in pictures {
-                guard let texture = RealityRoomKit.texture(of: image) else { return }
-                textures[atlas] = texture
-            }
-            atlasTextures = textures
-            for entity in [root, furtherRoom] { applyAtlases(in: entity) }
+            guard let textures = RealityRoomKit.textures(pictures) else { return }
+            for entity in [root, furtherRoom] { RealityRoomKit.swapBaked(textures, in: entity) }
             lightmapsOf = time
         }
         guard !Task.isCancelled else { return }
@@ -555,35 +541,6 @@ final class GalleryRoom {
 
     // MARK: Scene
 
-    // The baked room meshes show their pictures flat, with no light; each is marked with its picture's name so a new time of day can swap it.
-    private func prepareBakedMaterials(in room: Entity) {
-        for model in RealityRoomKit.models(in: room) {
-            guard var materials = model.model?.materials else { continue }
-            var atlas: String?
-            var indices: [Int] = []
-            for (index, material) in materials.enumerated() {
-                guard let name = material.name, name.hasPrefix("LM_") else { continue }
-                materials[index] = RealityRoomKit.flat(from: material, clamp: true)
-                atlas = String(name.dropFirst(3))
-                indices.append(index)
-            }
-            guard let atlas else { continue }
-            model.model?.materials = materials
-            model.components.set(BakedAtlasComponent(atlas: atlas, indices: indices))
-        }
-    }
-
-    private func applyAtlases(in entity: Entity) {
-        for model in RealityRoomKit.models(in: entity) {
-            guard let mark = model.components[BakedAtlasComponent.self], let texture = atlasTextures[mark.atlas],
-                  var materials = model.model?.materials else { continue }
-            for index in mark.indices where materials.indices.contains(index) {
-                materials[index] = RealityRoomKit.flat(texture: RealityRoomKit.texture(texture, clamp: true))
-            }
-            model.model?.materials = materials
-        }
-    }
-
     // The sky pictures sit behind the window wall, and from the camera's side the window shows more sky to the left than the picture reaches (a black strip), so each picture is made bigger around its middle.
     private func prepareBackdrops() {
         for name in GalleryRoomManifest.backdrops {
@@ -596,17 +553,6 @@ final class GalleryRoom {
             backdrop.position = middle + (backdrop.position - middle) * Self.backdropGrowth
             backdrop.scale *= Self.backdropGrowth
         }
-    }
-
-    // Meshes that keep the room file's own lit material (the animals, the water), as opposed to the flat baked and paper ones.
-    private static func isLit(_ model: ModelEntity) -> Bool {
-        model.model?.materials.contains { $0 is PhysicallyBasedMaterial } == true
-    }
-
-    private static func removeCameras(in room: Entity) {
-        var cameras: [Entity] = []
-        RealityRoomKit.visit(room) { if $0.components[PerspectiveCameraComponent.self] != nil { cameras.append($0) } }
-        cameras.forEach { $0.removeFromParent() }
     }
 
     // The same pose in every room, seeing the whole width of the room whatever the shape of the iPad.

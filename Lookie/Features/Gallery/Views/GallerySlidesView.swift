@@ -58,7 +58,7 @@ struct GallerySlidesView: View {
             ZStack {
                 Color.black
                 if let room {
-                    GalleryRoomSceneView(room: room)
+                    RealityRoomView(room: room)
                         .accessibilityHidden(true)
                     pager
                     paintingElements
