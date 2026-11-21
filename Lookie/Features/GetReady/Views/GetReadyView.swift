@@ -45,9 +45,6 @@ struct GetReadyView: View {
                 Color.black
                 content(scale: scale, size: proxy.size)
                 topBar(scale: scale)
-                #if DEBUG
-                handFilterPicker(scale: scale)
-                #endif
             }
             .onChange(of: proxy.size, initial: true) { _, size in screenSize = size }
         }
@@ -127,9 +124,6 @@ struct GetReadyView: View {
                 .position(x: size.width / 2, y: size.height / 2)
             HandDots(frame: stage.handFrame, size: size, opacity: 0.9)
                 .accessibilityHidden(true)
-            #if DEBUG
-            HandFilterDebugView(frame: stage.handFrame, size: size)
-            #endif
             if step.showsBodyGuide { bodyGuide(scale: scale, size: size).transition(.opacity) }
             CalibrationSceneView(scene: scene3D.scene, cameraNode: scene3D.cameraNode)
                 .frame(width: fill.width, height: fill.height)
@@ -141,21 +135,6 @@ struct GetReadyView: View {
         .mask(eyeMask(size: size))
         .allowsHitTesting(false)
     }
-
-    #if DEBUG
-    // For grown-ups testing: switches how the child's hands are told apart from people behind, to compare the three ways.
-    private func handFilterPicker(scale: CGFloat) -> some View {
-        Picker("Hand filter", selection: $stage.handFilter) {
-            ForEach(HandFilterMode.allCases, id: \.self) { Text(verbatim: $0.title).tag($0) }
-        }
-        .pickerStyle(.segmented)
-        .frame(width: 480)
-        .padding(8)
-        .background(.black.opacity(0.5), in: RoundedRectangle(cornerRadius: 12))
-        .padding(.leading, 28 * scale)
-        .padding(.top, 200 * scale)
-    }
-    #endif
 
     private func eyeMask(size: CGSize) -> some View {
         Ellipse()

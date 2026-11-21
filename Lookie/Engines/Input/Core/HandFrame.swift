@@ -29,5 +29,4 @@ nonisolated struct HandObservation: Sendable {
 nonisolated struct HandFrame: Sendable {
     var hands: [HandObservation]
     var imageAspect: Float
-    var debug: HandFilterDebug?
 }

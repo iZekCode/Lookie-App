@@ -20,13 +20,8 @@ final class CameraStage {
 
     var previewLayer: CameraPreviewLayer { source.previewLayer }
 
-    var handFilter: HandFilterMode = .bodyLock {
-        didSet { source.handFilter = handFilter }
-    }
-
     init(source: FrameSource) {
         self.source = source
-        source.handFilter = handFilter
     }
 
     // Safe to call from every page: it does nothing while the camera runs or is being asked.

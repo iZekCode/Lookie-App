@@ -38,11 +38,6 @@ final class GetReadyStage {
     var hint: DistanceHint { DistanceHint(distance) }
     var previewLayer: CameraPreviewLayer { camera.previewLayer }
 
-    var handFilter: HandFilterMode {
-        get { camera.handFilter }
-        set { camera.handFilter = newValue }
-    }
-
     var line: CalibrationLine? {
         CalibrationNote.line(step: step, hint: hint, allPartsSeen: seenParts.count == UpperBodyPart.allCases.count,
                              animalsHeld: critters.allSatisfy(\.isHeld))
