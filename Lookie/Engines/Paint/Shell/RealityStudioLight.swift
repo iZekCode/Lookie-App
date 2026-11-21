@@ -18,7 +18,8 @@ final class RealityStudioLight {
     private static let luxPerSceneKitUnit: Float = 3.2
     private let soft = Entity()
 
-    init(in root: Entity, keyFrom: SIMD3<Float>, keyStrength: Float, ambient: Float = 0.22, studio: Float = 0.7) {
+    // `softStrength` scales the whole soft light (studio picture and fill together).
+    init(in root: Entity, keyFrom: SIMD3<Float>, keyStrength: Float, softStrength: Float = 1, ambient: Float = 0.22, studio: Float = 0.7) {
         let key = DirectionalLight()
         key.light.intensity = keyStrength * Self.luxPerSceneKitUnit * Self.exposure
         key.look(at: .zero, from: keyFrom, relativeTo: nil)
@@ -26,7 +27,7 @@ final class RealityStudioLight {
         root.addChild(soft)
         if let image = Self.environment(studio: studio, ambient: ambient),
            let resource = try? EnvironmentResource(equirectangular: image, withName: nil) {
-            soft.components.set(ImageBasedLightComponent(source: .single(resource), intensityExponent: log2(Self.exposure)))
+            soft.components.set(ImageBasedLightComponent(source: .single(resource), intensityExponent: log2(Self.exposure * softStrength)))
         }
     }
 

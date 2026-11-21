@@ -180,7 +180,10 @@ final class Playground {
     // Hangs a character in the scene, lit by the studio once its model is in.
     private func show(_ critter: RealityCritter) {
         root.addChild(critter.root)
-        critter.whenHung = { [studio = easel.studio] in studio.light($0) }
+        critter.whenHung = { [studio = easel.studio] model in
+            studio.light(model)
+            RealityCritter.saturate(model, by: RealityEasel.characterSaturation)
+        }
     }
 
     private func placePerches() {

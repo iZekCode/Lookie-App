@@ -7,6 +7,7 @@
 
 import Foundation
 import RealityKit
+import UIKit
 import simd
 
 // One of the four Blender characters drawn with RealityKit: `CritterMotion` moves it (follow, lean, squash, sleep) and `CastMotion` says when its travel clip takes over from its calm clip and turns it towards the way it goes. The model hangs in as soon as the files are read.
@@ -101,6 +102,27 @@ final class RealityCritter {
 
     func holdDabs(at point: SIMD2<Float>, radius: Float) -> [BrushDab] {
         cast.holdDabs(at: point, radius: radius)
+    }
+
+    // Makes every colour of a hung model more vivid by `amount` (1 leaves it), moving it away from its own grey.
+    static func saturate(_ entity: Entity, by amount: Float) {
+        guard amount != 1 else { return }
+        var stack = [entity]
+        while let next = stack.popLast() {
+            stack.append(contentsOf: next.children)
+            guard var model = next.components[ModelComponent.self] else { continue }
+            model.materials = model.materials.map { material in
+                guard var lit = material as? PhysicallyBasedMaterial else { return material }
+                var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+                lit.baseColor.tint.getRed(&r, green: &g, blue: &b, alpha: &a)
+                let colour = SIMD3(Float(r), Float(g), Float(b))
+                let grey = simd_dot(colour, SIMD3(0.2126, 0.7152, 0.0722))
+                let vivid = simd_clamp(SIMD3(repeating: grey) + (colour - SIMD3(repeating: grey)) * amount, SIMD3(repeating: 0), SIMD3(repeating: 1))
+                lit.baseColor.tint = UIColor(red: CGFloat(vivid.x), green: CGFloat(vivid.y), blue: CGFloat(vivid.z), alpha: a)
+                return lit
+            }
+            next.components.set(model)
+        }
     }
 
     private func hangAnimal() {

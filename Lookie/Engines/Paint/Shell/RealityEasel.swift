@@ -13,6 +13,11 @@ import simd
 @MainActor
 final class RealityEasel {
     static let roomColor = UIColor(red: 0.93, green: 0.92, blue: 0.9, alpha: 1)
+    // SceneKit's key was a spot of 300 with the soft light at 0.7 and fill 0.22; to show the characters as bright as SceneKit did (measured on the same canvas picture: within 5 levels on average), RealityKit needs the key twice as strong and the soft light half again.
+    static let keyStrength: Float = 600
+    static let softStrength: Float = 1.5
+    // RealityKit's tone step leaves the lit characters greyer than SceneKit did; their colours are made this much more vivid to match (measured over the characters' pixels: saturation 0.586 against SceneKit's 0.587, brightness 0.717 against 0.726).
+    static let characterSaturation: Float = 1.6
 
     let root = Entity()
     let camera = Entity()
@@ -28,7 +33,7 @@ final class RealityEasel {
         lens.far = 50
         camera.components.set(lens)
         root.addChild(camera)
-        studio = RealityStudioLight(in: root, keyFrom: SIMD3(0, 7, 6), keyStrength: 300)
+        studio = RealityStudioLight(in: root, keyFrom: SIMD3(0, 7, 6), keyStrength: Self.keyStrength, softStrength: Self.softStrength)
 
         let size = CanvasLayout.canvasSize
         board.model = ModelComponent(mesh: .generatePlane(width: size.x, height: size.y), materials: [Self.fabric()])
