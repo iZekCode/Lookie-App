@@ -228,7 +228,6 @@ kernel void paintStep(texture2d<float, access::sample> paintIn [[texture(0)]],
 }
 
 constant float kPaintLift = 0.9;
-constant float kCameraMinOpacity = 0.45;
 constant float kCanvasShadow = 0.55;
 constant float3 kShadowColor = float3(0.16, 0.13, 0.12);
 constant float kOilSaturation = 1.8;
@@ -327,11 +326,7 @@ kernel void paintShade(texture2d<float, access::read> paint [[texture(0)]],
     float3 shaded = oil * cavity * (1.0 - shade * (1.0 - 0.35 * base));
     float3 shown = pow(saturate(shaded), kPaintLift);
     float opacity = coverage * mix(kThinFilm, 1.0, smoothstep(0.03, 0.2, p.a));
-    if (overCamera) {
-        float see = max(1.0 - min(min(shown.r, shown.g), shown.b), kCameraMinOpacity);
-        shown = saturate((shown - (1.0 - see)) / see);
-        opacity *= see;
-    } else if (coverage < 1.0 && shade > 0.0) {
+    if (!overCamera && coverage < 1.0 && shade > 0.0) {
         float onCanvas = shade * kCanvasShadow * (1.0 - coverage);
         float total = coverage + onCanvas;
         shown = (shown * coverage + kShadowColor * onCanvas) / max(total, 1e-4);

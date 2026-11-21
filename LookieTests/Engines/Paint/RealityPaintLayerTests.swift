@@ -68,15 +68,15 @@ struct RealityPaintLayerTests {
         #expect(paint.undoCount == 0)
     }
 
-    @Test func overTheCameraItShowsTheCameraLookAndComesBack() {
+    @Test func overTheCameraItKeepsTheCanvasLook() {
         let paint = canvas()
         paint.setOverCamera(true)
-        #expect(paint.look == .overCamera)
+        #expect(paint.look == .canvas)
         #expect(paint.simulation.overCamera)
-        let shownDuringPhoto = paint.withStudioLook { paint.look }
-        #expect(shownDuringPhoto == .canvas)
-        #expect(paint.look == .overCamera)
+        _ = paint.withStudioLook { paint.look }
+        #expect(paint.simulation.overCamera)
         paint.setOverCamera(false)
+        #expect(!paint.simulation.overCamera)
         #expect(paint.look == .canvas)
     }
 

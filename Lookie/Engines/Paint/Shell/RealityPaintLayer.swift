@@ -97,21 +97,15 @@ final class RealityPaintLayer {
         simulation.update(dt: dt, into: { _ in pictures }, then: show)
     }
 
-    // Paint over the camera picture is thinner and flatter (`PaintLook.overCamera`); on the canvas it has the canvas look.
+    // Paint over the camera picture keeps the canvas colours and texture; only the paint's shadow on the bare canvas is left out, since there is no canvas to fall on.
     func setOverCamera(_ over: Bool) {
-        guard over != simulation.overCamera else { return }
         simulation.setOverCamera(over)
-        look = over ? .overCamera : .canvas
     }
 
-    // Runs a photo once the paint is shaded the canvas way and the GPU has caught up, even while the camera shows through the canvas, then puts the camera look back.
+    // Runs a photo once the paint is shaded the canvas way and the GPU has caught up, even while the camera shows through the canvas.
     func withStudioLook<T>(_ photo: () -> T) -> T {
-        let lookBefore = look
-        look = .canvas
         if let pictures { simulation.shadeForPhoto(into: pictures, then: show) }
-        let result = photo()
-        look = lookBefore
-        return result
+        return photo()
     }
 
     // Lights the shaded paint the canvas way into the picture the plane shows, on the same GPU commands.
