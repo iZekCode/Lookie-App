@@ -5,7 +5,9 @@
 //  Created by Filbert Naldo Wijaya on 08/11/26.
 //
 
-import SceneKit
+import CoreGraphics
+import Foundation
+import RealityKit
 import Testing
 import simd
 @testable import Lookie
@@ -36,19 +38,19 @@ struct PlaygroundTests {
         #expect(playground.perches.allSatisfy { $0.isAsleep })
         let slots = playground.easel.layout.characterSlots(count: 4)
         for (perch, slot) in zip(playground.perches, slots) {
-            #expect(perch.root.simdPosition == SIMD3(slot.x, slot.y, CanvasLayout.characterZ))
+            #expect(perch.position == SIMD3(slot.x, slot.y, CanvasLayout.characterZ))
         }
-        let xs = playground.perches.map { $0.root.simdPosition.x }
+        let xs = playground.perches.map { $0.position.x }
         #expect(xs == xs.sorted())
     }
 
     @Test func theRowFollowsTheWindowShape() {
         let playground = playground()
-        let before = playground.perches[0].root.simdPosition
+        let before = playground.perches[0].position
         playground.layout(size: CGSize(width: 1000, height: 1000))
-        #expect(playground.perches[0].root.simdPosition != before)
+        #expect(playground.perches[0].position != before)
         let slots = playground.easel.layout.characterSlots(count: 4)
-        #expect(playground.perches[3].root.simdPosition.x == slots[3].x)
+        #expect(playground.perches[3].position.x == slots[3].x)
     }
 
     @Test func aTemplateGuideFollowsTheHandAcrossTheCanvasAndAFreeCanvasHasNone() {
@@ -68,7 +70,7 @@ struct PlaygroundTests {
         let plain = playground()
         let id = TemplateCatalog.authored[0].id
         let traced = playground(id)
-        #expect(traced.scene.rootNode.childNodes.count == plain.scene.rootNode.childNodes.count + 1)
+        #expect(traced.root.children.count == plain.root.children.count + 1)
     }
 
     @Test func aTouchPaintsAndMakesADrawing() {
@@ -99,7 +101,7 @@ struct PlaygroundTests {
         let playground = playground()
         let target = playground.perches[1]
         let z = CanvasLayout.buddyZ(painting: true, brushSize: 1)
-        playground.pointer.touch(at: uv(of: target.root.simdPosition, in: playground, atZ: z))
+        playground.pointer.touch(at: uv(of: target.position, in: playground, atZ: z))
         run(playground, seconds: 6)
         #expect(playground.buddies[0].tool == target.tool)
         #expect(!target.isAsleep)

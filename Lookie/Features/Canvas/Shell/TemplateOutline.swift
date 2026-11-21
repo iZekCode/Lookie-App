@@ -5,13 +5,17 @@
 //  Created by Filbert Naldo Wijaya on 08/11/26.
 //
 
-import SceneKit
+import QuartzCore
+import RealityKit
+import UIKit
 import simd
 
-// The dotted picture lying on the canvas just under the paint, for the child to trace. It never goes into the saved image.
+// The dotted picture lying on the canvas just under the paint, for the child to trace. It never goes into the saved image. It shows its picture as it is: on the SceneKit canvas the studio light and the camera's exposure cancelled out on it (within 2 percent).
+@MainActor
 final class TemplateOutline {
-    let node = SCNNode()
-    private let material = SCNMaterial()
+    let entity = ModelEntity()
+    private var texture: TextureResource?
+    private var fade: Float = 0
     private let origin: SIMD2<Float>
     private let size: SIMD2<Float>
     private let marks: [[SIMD2<Float>]]
@@ -36,19 +40,24 @@ final class TemplateOutline {
         progress = GuideRoute(lines: shape.lines).map { OutlineProgress(dashes: dashes, route: $0) }
         shownDone = Array(repeating: false, count: marks.count)
 
-        let plane = SCNPlane(width: CGFloat(canvasSize.x), height: CGFloat(canvasSize.y))
-        material.lightingModel = .physicallyBased
-        material.roughness.contents = NSNumber(value: 1.0)
-        material.metalness.contents = NSNumber(value: 0.0)
-        material.transparencyMode = .aOne
-        material.writesToDepthBuffer = false
-        plane.materials = [material]
-        node.geometry = plane
-        node.castsShadow = false
-        node.simdPosition = SIMD3(canvasCenter.x, canvasCenter.y, z)
-        node.opacity = 0
-        node.runAction(.fadeIn(duration: 0.4))
-        render()
+        entity.position = SIMD3(canvasCenter.x, canvasCenter.y, z)
+        entity.components.set(OpacityComponent(opacity: 0))
+        guard let picture = picture(), let texture = try? TextureResource(image: picture, options: .init(semantic: .color)) else { return }
+        self.texture = texture
+        var material = UnlitMaterial(applyPostProcessToneMap: false)
+        material.color = .init(tint: .white, texture: .init(texture))
+        var alpha = MaterialParameters.Texture(texture)
+        alpha.swizzle = MTLTextureSwizzleChannels(red: .alpha, green: .alpha, blue: .alpha, alpha: .alpha)
+        material.blending = .transparent(opacity: .init(scale: 1, texture: alpha))
+        material.writesDepth = false
+        entity.model = ModelComponent(mesh: .generatePlane(width: canvasSize.x, height: canvasSize.y), materials: [material])
+    }
+
+    // Fades the picture in over its first 0.4 seconds.
+    func update(dt: Float) {
+        guard fade < 1 else { return }
+        fade = min(fade + dt / 0.4, 1)
+        entity.components.set(OpacityComponent(opacity: fade))
     }
 
     // Lights up the dashes the paint has covered, or all of them once the picture is finished; redraws at most a few times a second.
@@ -62,12 +71,12 @@ final class TemplateOutline {
         guard now - lastRender >= 0.2 else { return }
         lastRender = now
         shownDone = done
-        render()
+        if let picture = picture() { try? texture?.replace(withImage: picture, options: .init(semantic: .color)) }
     }
 
-    private func render() {
+    private func picture() -> CGImage? {
         let s = Self.pixelsPerUnit
-        let image = Toybox.image(width: Int(size.x * s), height: Int(size.y * s)) { ctx in
+        return Toybox.image(width: Int(size.x * s), height: Int(size.y * s)) { ctx in
             func px(_ p: SIMD2<Float>) -> CGPoint {
                 CGPoint(x: CGFloat((p.x - origin.x) * s), y: CGFloat((p.y - origin.y) * s))
             }
@@ -91,6 +100,5 @@ final class TemplateOutline {
                 }
             }
         }
-        material.diffuse.contents = Toybox.platformImage(image)
     }
 }

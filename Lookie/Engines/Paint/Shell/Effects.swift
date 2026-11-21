@@ -5,249 +5,136 @@
 //  Created by Filbert Naldo Wijaya on 07/11/26.
 //
 
-import SceneKit
 import CoreGraphics
-import simd
+import RealityKit
 import UIKit
+import simd
 
-// Short-lived flying things: balloon shards, popped googly eyes, shockwave rings, the DOR! text, sparkles and fireflies.
+// Short-lived flying things on the canvas: the splash of paint drops, sparkles and dots when a buddy picks up a new colour.
+@MainActor
 final class Effects {
-    private enum Kind { case shard, eye, ring, text }
-
-    private struct Flyer {
-        let node: SCNNode
-        let kind: Kind
+    private struct Drop {
+        let entity: ModelEntity
         var velocity: SIMD3<Float>
-        var spin: SIMD3<Float>
         var age: Float = 0
         let life: Float
         let gravity: Float
-        let baseScale: SIMD3<Float>
     }
 
-    let scene: SCNScene
-    private var flyers: [Flyer] = []
-    private static let starImage = Toybox.platformImage(makeStar())
-    private static let glowImage = Toybox.platformImage(makeGlow())
-
-    init(scene: SCNScene) {
-        self.scene = scene
+    private struct Burst {
+        let entity: Entity
+        var age: Float = 0
     }
 
-    // MARK: Pop!
+    let root = Entity()
+    private var drops: [Drop] = []
+    private var bursts: [Burst] = []
+    private let light: (Entity) -> Void
+    private static let starImage = Toybox.image(width: 64, height: 64, draw: drawStar).flatMap(texture)
+    private static let dotImage = Toybox.dot().flatMap { $0.cgImage }.flatMap(texture)
 
-    func pop(at center: SIMD3<Float>, radius: Float, colors: [SIMD3<Float>], eyeRadius: Float, eyes: [SIMD3<Float>]) {
-        let palette = colors.isEmpty ? Paint.colors : colors
-
-        let shardCount = 16
-        for k in 0..<shardCount {
-            let color = palette[k % palette.count]
-            let size = Float.random(in: 0.035...0.07) * max(radius * 1.6, 0.6)
-            let shard = Toybox.node(SCNSphere(radius: CGFloat(size)), Toybox.balloon(color, wobble: 0, roughness: 0.3))
-            let base = SIMD3<Float>(1, Float.random(in: 0.4...0.7), 0.18)
-            shard.simdScale = base
-            let dir = simd_normalize(SIMD3<Float>(Float.random(in: -1...1), Float.random(in: -0.4...1.2), Float.random(in: -0.3...1)))
-            shard.simdPosition = center + dir * radius * 0.5
-            shard.simdEulerAngles = SIMD3(Float.random(in: 0...6), Float.random(in: 0...6), Float.random(in: 0...6))
-            scene.rootNode.addChildNode(shard)
-            flyers.append(Flyer(node: shard, kind: .shard, velocity: dir * Float.random(in: 2.2...4.2),
-                                spin: SIMD3(Float.random(in: -14...14), Float.random(in: -14...14), Float.random(in: -14...14)),
-                                life: Float.random(in: 0.9...1.4), gravity: -7, baseScale: base))
-        }
-
-        for (i, p) in eyes.enumerated() {
-            let eye = Toybox.eye(radius: eyeRadius)
-            eye.root.simdPosition = p
-            scene.rootNode.addChildNode(eye.root)
-            let side: Float = i == 0 ? -1 : 1
-            flyers.append(Flyer(node: eye.root, kind: .eye,
-                                velocity: SIMD3(side * Float.random(in: 0.8...1.6), Float.random(in: 2.5...3.5), 1.2),
-                                spin: SIMD3(0, 0, -side * Float.random(in: 6...10)),
-                                life: 1.3, gravity: -6.5, baseScale: SIMD3(repeating: 1)))
-        }
-
-        let ringMaterial = SCNMaterial()
-        ringMaterial.lightingModel = .constant
-        ringMaterial.diffuse.contents = UIColor.white
-        ringMaterial.writesToDepthBuffer = false
-        let ring = SCNNode(geometry: SCNTorus(ringRadius: CGFloat(max(radius * 0.6, 0.15)), pipeRadius: 0.03))
-        ring.geometry?.materials = [ringMaterial]
-        ring.simdPosition = center
-        ring.simdEulerAngles = SIMD3(Float.pi / 2, 0, 0)
-        scene.rootNode.addChildNode(ring)
-        flyers.append(Flyer(node: ring, kind: .ring, velocity: .zero, spin: .zero, life: 0.4, gravity: 0,
-                            baseScale: SIMD3(repeating: 1)))
-
-        let text = popText(color: palette[0])
-        text.simdPosition = center + SIMD3(0, radius * 0.4 + 0.15, 0.35)
-        scene.rootNode.addChildNode(text)
-        flyers.append(Flyer(node: text, kind: .text, velocity: SIMD3(0, 0.45, 0), spin: .zero, life: 0.9, gravity: 0,
-                            baseScale: SIMD3(repeating: 1)))
-
-        for color in palette {
-            Toybox.burst(in: scene, at: center, color: color, count: 26, speed: 3.2, size: 0.055)
-        }
-        Self.sparkles(in: scene, at: center, color: SIMD3(1, 0.95, 0.6), count: 40, speed: 2.6)
+    // `light` lets the scene light the drops.
+    init(light: @escaping (Entity) -> Void = { _ in }) {
+        self.light = light
     }
 
+    var flyingCount: Int { drops.count }
+
+    // Paint drops fly up out of the character, with white sparkles and a puff of dots in its colour.
     func colorSplash(at point: SIMD3<Float>, color: SIMD3<Float>) {
+        var material = PhysicallyBasedMaterial()
+        material.baseColor = .init(tint: Paint.platform(color))
+        material.roughness = .init(floatLiteral: 0.2)
+        material.metallic = .init(floatLiteral: 0)
+        material.clearcoat = .init(floatLiteral: 1)
+        material.clearcoatRoughness = .init(floatLiteral: 0.08)
         for _ in 0..<8 {
-            let drop = Toybox.node(SCNSphere(radius: CGFloat(Float.random(in: 0.025...0.045))),
-                                   Toybox.balloon(color, wobble: 0, roughness: 0.2))
-            drop.simdPosition = point
-            scene.rootNode.addChildNode(drop)
+            let drop = ModelEntity(mesh: .generateSphere(radius: Float.random(in: 0.025...0.045)), materials: [material])
+            drop.position = point
+            drop.components.set(OpacityComponent(opacity: 1))
+            root.addChild(drop)
+            light(drop)
             let v = SIMD3<Float>(Float.random(in: -1.4...1.4), Float.random(in: 1.5...3.2), Float.random(in: 0...1))
-            flyers.append(Flyer(node: drop, kind: .shard, velocity: v, spin: .zero, life: 0.8, gravity: -8,
-                                baseScale: SIMD3(repeating: 1)))
+            drops.append(Drop(entity: drop, velocity: v, life: 0.8, gravity: -8))
         }
-        Self.sparkles(in: scene, at: point, color: SIMD3(1, 1, 1), count: 18, speed: 1.4)
-        Toybox.burst(in: scene, at: point, color: color, count: 24, speed: 1.8, size: 0.05, gravity: -2)
-    }
-
-    private func popText(color: SIMD3<Float>) -> SCNNode {
-        let text = SCNText(string: "DOR!", extrusionDepth: 0.4)
-        text.font = UIFont.systemFont(ofSize: 2, weight: .black)
-        text.flatness = 0.05
-        text.chamferRadius = 0.15
-        text.materials = [Toybox.balloon(simd_clamp(color + 0.25, SIMD3(repeating: 0), SIMD3(repeating: 1)),
-                                         wobble: 0, roughness: 0.2)]
-        let node = SCNNode(geometry: text)
-        let (lo, hi) = text.boundingBox
-        let cx = (Float(lo.x) + Float(hi.x)) * 0.5
-        let cy = (Float(lo.y) + Float(hi.y)) * 0.5
-        var pivot = matrix_identity_float4x4
-        pivot.columns.3 = SIMD4(cx, cy, 0, 1)
-        node.simdPivot = pivot
-        let holder = SCNNode()
-        let scale: Float = 0.16
-        node.simdScale = SIMD3(repeating: scale)
-        holder.addChildNode(node)
-        holder.simdScale = SIMD3(repeating: 0.001)
-        return holder
+        emit(at: point, image: Self.starImage, color: SIMD3(1, 1, 1), count: 18, speed: 1.4, size: 0.09, life: 0.6,
+             additive: true, gravity: 0, damping: 2, spin: true)
+        emit(at: point, image: Self.dotImage, color: color, count: 24, speed: 1.8, size: 0.05, life: 0.9,
+             additive: false, gravity: -2, damping: 1.2, spin: false)
     }
 
     // MARK: Per frame
 
     func update(dt: Float) {
-        for i in flyers.indices {
-            flyers[i].age += dt
-            let f = flyers[i]
-            let t = min(f.age / f.life, 1)
-            switch f.kind {
-            case .shard, .eye:
-                flyers[i].velocity.y += f.gravity * dt
-                flyers[i].velocity *= exp(-dt * 0.6)
-                f.node.simdPosition += flyers[i].velocity * dt
-                f.node.simdEulerAngles += f.spin * dt
-                let fade: Float = t < 0.65 ? 1 : 1 - (t - 0.65) / 0.35
-                f.node.opacity = CGFloat(fade)
-                if f.kind == .shard {
-                    f.node.simdScale = f.baseScale * (1 - t * 0.4)
-                }
-            case .ring:
-                f.node.simdScale = SIMD3(repeating: 1 + t * 6)
-                f.node.opacity = CGFloat(1 - t)
-            case .text:
-                let s: Float
-                if t < 0.2 {
-                    let x = t / 0.2
-                    let u = x - 1
-                    s = 1 + 3.2 * u * u * u + 2.2 * u * u
-                } else {
-                    s = 1 + sin(t * 20) * 0.03 * (1 - t)
-                }
-                f.node.simdScale = SIMD3(repeating: max(s, 0.001))
-                f.node.simdPosition += f.velocity * dt
-                let fade: Float = t < 0.6 ? 1 : 1 - (t - 0.6) / 0.4
-                f.node.opacity = CGFloat(fade)
-            }
+        for i in drops.indices {
+            drops[i].age += dt
+            drops[i].velocity.y += drops[i].gravity * dt
+            drops[i].velocity *= exp(-dt * 0.6)
+            let d = drops[i]
+            d.entity.position += d.velocity * dt
+            let t = min(d.age / d.life, 1)
+            d.entity.components.set(OpacityComponent(opacity: t < 0.65 ? 1 : 1 - (t - 0.65) / 0.35))
         }
-        for f in flyers where f.age >= f.life {
-            f.node.removeFromParentNode()
-        }
-        flyers.removeAll { $0.age >= $0.life }
+        for d in drops where d.age >= d.life { d.entity.removeFromParent() }
+        drops.removeAll { $0.age >= $0.life }
+        for i in bursts.indices { bursts[i].age += dt }
+        for b in bursts where b.age >= 2 { b.entity.removeFromParent() }
+        bursts.removeAll { $0.age >= 2 }
     }
 
     // MARK: Particles
 
-    static func sparkles(in scene: SCNScene, at position: SIMD3<Float>, color: SIMD3<Float>,
-                         count: CGFloat, speed: CGFloat) {
-        let p = SCNParticleSystem()
-        p.particleImage = starImage
-        p.birthRate = count / 0.05
-        p.emissionDuration = 0.05
-        p.loops = false
-        p.particleLifeSpan = 0.6
-        p.particleLifeSpanVariation = 0.3
-        p.particleVelocity = speed
-        p.particleVelocityVariation = speed * 0.7
-        p.spreadingAngle = 180
-        p.particleSize = 0.09
-        p.particleSizeVariation = 0.05
-        p.particleAngularVelocity = 400
-        p.particleAngularVelocityVariation = 300
-        p.particleColor = Paint.platform(color)
-        p.dampingFactor = 2
-        p.blendMode = .additive
-        p.isLightingEnabled = false
-        let fade = CAKeyframeAnimation()
-        fade.values = [0.0, 1.0, 1.0, 0.0]
-        fade.keyTimes = [0, 0.1, 0.6, 1]
-        p.propertyControllers = [.opacity: SCNParticlePropertyController(animation: fade)]
-        let emitter = SCNNode()
-        emitter.simdPosition = position
-        emitter.addParticleSystem(p)
-        scene.rootNode.addChildNode(emitter)
-        emitter.runAction(.sequence([.wait(duration: 1.5), .removeFromParentNode()]))
-    }
-
-    static func fireflies() -> SCNParticleSystem {
-        let p = SCNParticleSystem()
-        p.particleImage = glowImage
-        p.birthRate = 3
-        p.loops = true
-        p.particleLifeSpan = 5
-        p.particleLifeSpanVariation = 2
-        p.particleVelocity = 0.06
-        p.particleVelocityVariation = 0.05
-        p.spreadingAngle = 180
-        p.particleSize = 0.07
-        p.particleSizeVariation = 0.03
-        p.particleColor = UIColor(red: 1, green: 0.95, blue: 0.5, alpha: 1)
-        p.blendMode = .additive
-        p.isLightingEnabled = false
-        let twinkle = CAKeyframeAnimation()
-        twinkle.values = [0.0, 1.0, 0.3, 1.0, 0.0]
-        twinkle.keyTimes = [0, 0.2, 0.5, 0.8, 1]
-        p.propertyControllers = [.opacity: SCNParticlePropertyController(animation: twinkle)]
-        return p
+    private func emit(at position: SIMD3<Float>, image: TextureResource?, color: SIMD3<Float>, count: Float, speed: Float,
+                      size: Float, life: Float, additive: Bool, gravity: Float, damping: Float, spin: Bool) {
+        var particles = ParticleEmitterComponent()
+        particles.emitterShape = .point
+        particles.birthDirection = .world
+        particles.emissionDirection = SIMD3(0, 1, 0)
+        particles.speed = speed
+        particles.speedVariation = speed * 0.6
+        particles.timing = .once(warmUp: nil, emit: .init(duration: 0.06))
+        particles.mainEmitter.birthRate = count / 0.06
+        particles.mainEmitter.spreadingAngle = .pi
+        particles.mainEmitter.lifeSpan = Double(life)
+        particles.mainEmitter.lifeSpanVariation = Double(life * 0.4)
+        particles.mainEmitter.size = size
+        particles.mainEmitter.sizeVariation = size * 0.6
+        particles.mainEmitter.color = .constant(.single(Paint.platform(color)))
+        particles.mainEmitter.image = image
+        particles.mainEmitter.blendMode = additive ? .additive : .alpha
+        particles.mainEmitter.acceleration = SIMD3(0, gravity, 0)
+        particles.mainEmitter.dampingFactor = damping
+        particles.mainEmitter.opacityCurve = .quickFadeInOut
+        particles.mainEmitter.isLightingEnabled = false
+        if spin {
+            particles.mainEmitter.angularSpeed = 7
+            particles.mainEmitter.angularSpeedVariation = 5
+        }
+        let emitter = Entity()
+        emitter.position = position
+        emitter.components.set(particles)
+        root.addChild(emitter)
+        bursts.append(Burst(entity: emitter))
     }
 
     // MARK: Images
 
-    private static func makeStar() -> CGImage? {
-        Toybox.image(width: 64, height: 64) { ctx in
-            let c = CGPoint(x: 32, y: 32)
-            let path = CGMutablePath()
-            for k in 0..<8 {
-                let angle = CGFloat(k) * .pi / 4
-                let r: CGFloat = k % 2 == 0 ? 30 : 8
-                let p = CGPoint(x: c.x + cos(angle) * r, y: c.y + sin(angle) * r)
-                if k == 0 { path.move(to: p) } else { path.addLine(to: p) }
-            }
-            path.closeSubpath()
-            ctx.addPath(path)
-            ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
-            ctx.fillPath()
-        }
+    private static func texture(_ image: CGImage) -> TextureResource? {
+        try? TextureResource(image: image, options: .init(semantic: .color))
     }
 
-    private static func makeGlow() -> CGImage? {
-        Toybox.image(width: 64, height: 64) { ctx in
-            let colors = [CGColor(red: 1, green: 1, blue: 1, alpha: 1), CGColor(red: 1, green: 1, blue: 1, alpha: 0)] as CFArray
-            guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: [0, 1]) else { return }
-            ctx.drawRadialGradient(gradient, startCenter: CGPoint(x: 32, y: 32), startRadius: 0,
-                                   endCenter: CGPoint(x: 32, y: 32), endRadius: 32, options: [])
+    private static func drawStar(_ ctx: CGContext) {
+        let c = CGPoint(x: 32, y: 32)
+        let path = CGMutablePath()
+        for k in 0..<8 {
+            let angle = CGFloat(k) * .pi / 4
+            let r: CGFloat = k % 2 == 0 ? 30 : 8
+            let p = CGPoint(x: c.x + cos(angle) * r, y: c.y + sin(angle) * r)
+            if k == 0 { path.move(to: p) } else { path.addLine(to: p) }
         }
+        path.closeSubpath()
+        ctx.addPath(path)
+        ctx.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        ctx.fillPath()
     }
 }

@@ -6,52 +6,10 @@
 //
 
 import os
-import SceneKit
 import UIKit
 
-// The small jobs every baked room needs, shared by the home room and the gallery rooms: load the file, show baked pictures without light, loop the animals and find the pictures in the bundle.
+// Finding the baked rooms' files and pictures in the app bundle, shared by the home room and the gallery rooms.
 enum BakedRoomKit {
-    // Reads a room file away from the main thread, which takes a moment; nil when it cannot be read.
-    static func loadScene(_ url: URL, log: Logger) async -> SCNScene? {
-        let started = Date()
-        let scene = await Task.detached(priority: .userInitiated) { () -> SCNScene? in
-            do {
-                return try SCNScene(url: url, options: nil)
-            } catch {
-                log.error("\(url.lastPathComponent) did not load: \(error)")
-                return nil
-            }
-        }.value
-        if scene != nil { log.info("\(url.lastPathComponent) loaded in \(Date().timeIntervalSince(started)) s") }
-        return scene
-    }
-
-    static func makeFlat(_ material: SCNMaterial) {
-        material.lightingModel = .constant
-        material.diffuse.mipFilter = .linear
-        material.diffuse.minificationFilter = .linear
-        material.diffuse.magnificationFilter = .linear
-    }
-
-    static func freshCamera(like imported: SCNCamera) -> SCNCamera {
-        let camera = SCNCamera()
-        camera.projectionDirection = .vertical
-        camera.fieldOfView = imported.fieldOfView
-        camera.zNear = imported.zNear
-        camera.zFar = imported.zFar
-        return camera
-    }
-
-    static func loopAnimations(in root: SCNNode) {
-        root.enumerateHierarchy { node, _ in
-            for key in node.animationKeys {
-                guard let player = node.animationPlayer(forKey: key) else { continue }
-                player.animation.repeatCount = .infinity
-                player.play()
-            }
-        }
-    }
-
     // Loads every picture of a look, decoded ahead so the first frame with them does not stall; nil when one is missing.
     static func pictures(_ files: [String: String], folder: String, log: Logger) async -> [String: UIImage]? {
         var loaded: [String: UIImage] = [:]

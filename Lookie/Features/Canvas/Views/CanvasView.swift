@@ -36,6 +36,8 @@ struct CanvasView: View {
                 if cameraOverFabric {
                     backdropLayers(size: proxy.size)
                         .blur(radius: showingSettings ? 5 : 0)
+                } else {
+                    Color(uiColor: RealityEasel.roomColor)
                 }
                 CanvasSceneView(playground: playground)
                     .ignoresSafeArea()

@@ -77,7 +77,6 @@ final class AppServices {
         monitor.start(queue: DispatchQueue(label: "lookie.network"))
         launch.add { [homeRoom] in _ = await homeRoom.ready() }
         launch.add { [galleryRoom] in _ = await galleryRoom.ready() }
-        launch.add { CastModels.shared.preload() }
         launch.add { await CalibrationModels.shared.preload() }
         launch.add { await RealityCastModels.shared.preload() }
         Task { await bootstrap() }

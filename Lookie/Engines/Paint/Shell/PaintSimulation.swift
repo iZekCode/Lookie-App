@@ -89,6 +89,11 @@ final class PaintSimulation {
     private(set) var isAvailable = false
     private(set) var overCamera = false
 
+    // Shades the paint again on the next step even if nothing changed (after the way it is shown changed).
+    func redraw() {
+        settleTime = max(settleTime, 0.1)
+    }
+
     // Paint over the camera picture is shaded thinner and flat; the change shows on the next step.
     func setOverCamera(_ over: Bool) {
         guard over != overCamera else { return }
@@ -97,11 +102,11 @@ final class PaintSimulation {
     }
 
     // Shades the paint once more right now, the normal way (not thinned for the camera), and waits for the GPU, then puts the camera setting back.
-    func shadeForPhoto(into pictures: PaintPictures) {
+    func shadeForPhoto(into pictures: PaintPictures, then: (MTLCommandBuffer) -> Void = { _ in }) {
         let wasOverCamera = overCamera
         overCamera = false
         settleTime = max(settleTime, 0.1)
-        simulate(dt: 0, into: { _ in pictures }, waiting: true)
+        simulate(dt: 0, into: { _ in pictures }, then: then, waiting: true)
         overCamera = wasOverCamera
         settleTime = max(settleTime, 0.1)
     }

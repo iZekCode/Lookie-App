@@ -55,9 +55,25 @@ final class RealityCritter {
         hangAnimal()
     }
 
+    // Called with the model once it hangs in, so the scene can light it.
+    var whenHung: ((Entity) -> Void)? {
+        didSet { if isHung { whenHung?(holder) } }
+    }
+
     func react(_ mood: Mood, for seconds: Float) {
         motion.react(mood, for: seconds)
-        if mood == .surprised { motion.squash.velocity += SIMD3(0, 2, 0) * 0.8 }
+        if mood == .surprised { flare(0.8) }
+    }
+
+    // A big swallow of paint as a stroke starts: it squashes, puffs up and looks excited.
+    func gulp() {
+        motion.squash.velocity += SIMD3(-3, 4, 0)
+        flare(1)
+        react(.excited, for: 0.45)
+    }
+
+    private func flare(_ amount: Float) {
+        motion.squash.velocity += SIMD3(0, 2, 0) * amount
     }
 
     // Moves the whole character one frame; asleep, everything small slows to a crawl.
@@ -93,6 +109,7 @@ final class RealityCritter {
         self.animal = animal
         holder.addChild(animal.entity)
         play(fade: 0)
+        whenHung?(holder)
     }
 
     // Plays the calm clip or the travel clip, fading from the one before. (RealityKit's layer blend weights move the character away from its spot, so the clips take turns instead of mixing.)

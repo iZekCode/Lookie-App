@@ -5,36 +5,16 @@
 //  Created by Filbert Naldo Wijaya on 07/11/26.
 //
 
-import SceneKit
 import CoreGraphics
 import UIKit
 import simd
 
-// The look of the canvas: a photo of white fabric, and the soft light the studio sits in.
+// The look of the canvas: the weave pitch of the paint shader, and the soft light the studio sits in.
 enum Studio {
     // MARK: Weave pitch of the paint shader
 
     static let threadsPerTile = 32
     static let weaveTileSize: Float = 0.2
-
-    static let fabricBrightness: CGFloat = 1.43
-
-    // The canvas is one photo of white fabric (from the Figma design) laid over the whole board, cropped to fill it the way the design does; it is not lit; `fabricBrightness` cancels what the camera's exposure and tone mapping take away, so the pixels on screen equal the photo's, as in the design.
-    static func canvasMaterial(boardAspect: Float = CanvasLayout.canvasSize.x / CanvasLayout.canvasSize.y) -> SCNMaterial {
-        let image = UIImage(named: "canvasFabric")
-        let imageAspect = Float((image?.size.width ?? 3) / max(image?.size.height ?? 2, 1))
-        let fill = SIMD2<Float>(min(boardAspect / imageAspect, 1), min(imageAspect / boardAspect, 1))
-        let m = SCNMaterial()
-        m.lightingModel = .constant
-        m.diffuse.contents = image
-        m.diffuse.intensity = Self.fabricBrightness
-        m.diffuse.wrapS = .clamp
-        m.diffuse.wrapT = .clamp
-        m.diffuse.mipFilter = .linear
-        m.diffuse.contentsTransform = SCNMatrix4Mult(SCNMatrix4MakeScale(fill.x, fill.y, 1),
-                                                     SCNMatrix4MakeTranslation((1 - fill.x) / 2, (1 - fill.y) / 2, 0))
-        return m
-    }
 
     // MARK: Light
 

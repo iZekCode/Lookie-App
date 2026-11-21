@@ -5,17 +5,17 @@
 //  Created by Filbert Naldo Wijaya on 07/11/26.
 //
 
+import CoreImage
 import Metal
-import SceneKit
+import RealityKit
+import UIKit
 import simd
 
-// Photographs the finished canvas head-on in a little booth: whole, bare canvas, and the paint alone on a clear background.
+// Photographs the finished canvas head-on in a little booth: whole, bare canvas, and the paint alone on a clear background. It draws copies of the canvas and the paint offscreen, so the page keeps showing the easel.
+@MainActor
 struct CanvasPhotoBooth {
-    let board: SCNNode
-    let paint: SCNNode
-    let lights: [SCNNode]
-    let studio: SCNScene
-    let studioCamera: SCNCamera?
+    let board: Entity
+    let paint: Entity
 
     func photos(pixels width: CGFloat = 1920) -> CanvasPhotos? {
         guard let whole = photograph(board: true, paint: true, pixels: width),
@@ -32,43 +32,55 @@ struct CanvasPhotoBooth {
         photograph(board: false, paint: false, background: color, pixels: 16).flatMap(PaintMatte.level)
     }
 
-    private func photograph(board showBoard: Bool, paint showPaint: Bool, background: UIColor? = nil,
+    private func photograph(board showBoard: Bool, paint showPaint: Bool, background: UIColor = .black,
                             pixels width: CGFloat) -> CGImage? {
-        let booth = SCNScene()
-        if let background { booth.background.contents = background }
-        booth.lightingEnvironment.contents = studio.lightingEnvironment.contents
-        booth.lightingEnvironment.intensity = studio.lightingEnvironment.intensity
-        if showBoard {
-            let copy = board.clone()
-            copy.simdTransform = board.simdWorldTransform
-            copy.isHidden = false
-            booth.rootNode.addChildNode(copy)
-        }
-        if showPaint { booth.rootNode.addChildNode(paint.clone()) }
-        for light in lights { booth.rootNode.addChildNode(light.clone()) }
-
         let size = CanvasLayout.canvasSize
-        let camera = SCNCamera()
-        camera.usesOrthographicProjection = true
-        camera.orthographicScale = Double(size.y * 0.5 * 0.99)
-        camera.zNear = 0.1
-        camera.zFar = 20
-        if let studio = studioCamera {
-            camera.wantsHDR = studio.wantsHDR
-            camera.wantsExposureAdaptation = false
-            camera.exposureOffset = studio.exposureOffset
-            camera.minimumExposure = studio.minimumExposure
-            camera.maximumExposure = studio.maximumExposure
+        let pixels = (Int(width), Int((width * CGFloat(size.y / size.x)).rounded()))
+        guard let device = MTLCreateSystemDefaultDevice(), let renderer = try? RealityRenderer() else { return nil }
+        let booth = Entity()
+        if showBoard {
+            let copy = board.clone(recursive: true)
+            copy.transform = Transform(matrix: board.transformMatrix(relativeTo: nil))
+            copy.isEnabled = true
+            booth.addChild(copy)
         }
-        let lens = SCNNode()
-        lens.camera = camera
-        lens.simdPosition = SIMD3(0, 0.1, 5)
-        booth.rootNode.addChildNode(lens)
+        if showPaint {
+            let copy = paint.clone(recursive: true)
+            copy.transform = Transform(matrix: paint.transformMatrix(relativeTo: nil))
+            booth.addChild(copy)
+        }
+        let lens = Entity()
+        var camera = OrthographicCameraComponent()
+        camera.scale = size.y * 0.5 * 0.99
+        camera.near = 0.1
+        camera.far = 20
+        lens.components.set(camera)
+        lens.position = SIMD3(0, 0.1, 5)
+        booth.addChild(lens)
+        renderer.entities.append(booth)
+        renderer.activeCamera = lens
+        var red: CGFloat = 0, green: CGFloat = 0, blue: CGFloat = 0, alpha: CGFloat = 0
+        background.getRed(&red, green: &green, blue: &blue, alpha: &alpha)
+        renderer.cameraSettings.colorBackground = .color(.init(red: red, green: green, blue: blue, alpha: 1))
+        renderer.cameraSettings.antialiasing = .multisample4X
 
-        let renderer = SCNRenderer(device: MTLCreateSystemDefaultDevice(), options: nil)
-        renderer.scene = booth
-        renderer.pointOfView = lens
-        let pixels = CGSize(width: width, height: width * CGFloat(size.y / size.x))
-        return renderer.snapshot(atTime: 0, with: pixels, antialiasingMode: .multisampling4X).cgImage
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .rgba16Float, width: pixels.0, height: pixels.1, mipmapped: false)
+        d.usage = [.renderTarget, .shaderRead, .shaderWrite]
+        d.storageMode = .shared
+        guard let texture = device.makeTexture(descriptor: d) else { return nil }
+        var done = false
+        do {
+            try renderer.updateAndRender(deltaTime: 0, cameraOutput: .init(.singleProjection(colorTexture: texture)),
+                                         onComplete: { _ in done = true })
+        } catch {
+            return nil
+        }
+        let started = Date()
+        while !done && Date().timeIntervalSince(started) < 5 { RunLoop.main.run(until: Date().addingTimeInterval(0.005)) }
+        guard done, let space = CGColorSpace(name: CGColorSpace.extendedLinearDisplayP3),
+              let image = CIImage(mtlTexture: texture, options: [.colorSpace: space]) else { return nil }
+        let upright = image.transformed(by: CGAffineTransform(scaleX: 1, y: -1).translatedBy(x: 0, y: -CGFloat(pixels.1)))
+        return CIContext().createCGImage(upright, from: upright.extent, format: .RGBA8,
+                                         colorSpace: CGColorSpace(name: CGColorSpace.sRGB))
     }
 }
