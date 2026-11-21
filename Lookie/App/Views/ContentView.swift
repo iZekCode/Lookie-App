@@ -18,6 +18,7 @@ struct ContentView: View {
 
     var body: some View {
         ZStack {
+            RoomDisplayView(display: .shared)
             content
             if !loaded {
                 Color.black.ignoresSafeArea().transition(.opacity)
@@ -34,11 +35,12 @@ struct ContentView: View {
             if consent.needsConsent {
                 ConsentView(consent: consent, clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom)
             } else {
-                page
+                page.opacity(router.showsProfile ? 0 : 1)
             }
         }
         .immersive()
-        .fullScreenCover(isPresented: $router.showsProfile) { ProfileView(auth: auth, clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom) }
+        .fullScreenCover(isPresented: $router.showsProfile) { ProfileView(auth: auth, clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom)
+            .presentationBackground(.clear) }
         .environment(\.onButtonPress) { AppServices.shared.sound.tap() }
         .onChange(of: consent.needsConsent ? nil : router.route.music, initial: true) { _, track in
             AppServices.shared.sound.playMusic(track)

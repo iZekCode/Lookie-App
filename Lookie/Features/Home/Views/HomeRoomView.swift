@@ -22,9 +22,10 @@ struct HomeRoomView: View {
 
     var body: some View {
         ZStack {
-            Color(red: 0.93, green: 0.89, blue: 0.82)
             if let room {
                 RealityRoomView(room: room)
+            } else {
+                Color(red: 0.93, green: 0.89, blue: 0.82)
             }
         }
         .task(id: forcedTime) {

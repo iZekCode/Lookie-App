@@ -5,25 +5,20 @@
 //  Created by Filbert Naldo Wijaya on 21/11/26.
 //
 
-import RealityKit
 import SwiftUI
 
-// Draws a baked room full screen through the room's own camera; touches pass through to the page on top. The newest view takes the room and gives it back when it goes.
+// Marks where a page wants its baked room: the room itself is drawn by the app's one `RoomDisplayView` under the page, so this view is see-through and only asks for the room while the page is on screen.
 struct RealityRoomView: View {
     let room: any RealityRoom
+    var display = RoomDisplay.shared
 
-    @State private var holder = Entity()
+    @State private var token = UUID()
 
     var body: some View {
-        RealityView { content in
-            content.camera = .virtual
-            content.renderingEffects.antialiasing = .multisample4X
-            room.views.claim(holder)
-            content.add(holder)
-        }
-        .background(Color.black)
-        .allowsHitTesting(false)
-        .onAppear { room.views.claim(holder) }
-        .onDisappear { room.views.release(holder) }
+        Color.clear
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onAppear { display.show(room, token: token) }
+            .onDisappear { display.hide(token: token) }
     }
 }

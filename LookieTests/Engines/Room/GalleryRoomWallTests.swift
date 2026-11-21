@@ -98,7 +98,7 @@ struct GalleryRoomWallTests {
         room.release(second)
         #expect(room.root.parent === first)
         room.release(first)
-        #expect(room.root.parent === first)
+        #expect(room.root.parent == nil)
     }
 
     private func materials(of entity: Entity) -> [UnlitMaterial] {

@@ -29,6 +29,7 @@ final class ReviewSheetScene {
     private static let paintOrder: Int32 = 10
     private static let sortGroup = ModelSortGroup(depthPass: nil)
     private static let backdropDepth: Float = -15
+    private static let redrawNudge: Float = 0.00001
 
     init(canvas: CGImage?, paint: CGImage?) {
         mesh = Self.makeMesh()
@@ -52,6 +53,11 @@ final class ReviewSheetScene {
             let vertices = raw.bindMemory(to: Vertex.self)
             for i in vertices.indices { vertices[i].position = point(i) }
         }
+    }
+
+    // Asks the page's 3D view to draw again. It only draws when something in the scene changes, and neither new sheet points nor a sheet at rest count, so the sheet is moved a hair (too little to see) on every frame the page runs.
+    func redraw() {
+        sheet.position.z = sheet.position.z == 0 ? Self.redrawNudge : 0
     }
 
     // MARK: - Building

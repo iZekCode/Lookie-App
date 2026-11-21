@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The gallery's empty baked wall behind a page, lit for the time of day; the page draws on top of it with the stage, which says where each frame is. Black until the rooms are ready (they load at launch).
+// The gallery's empty baked wall behind a page, lit for the time of day; the page draws on top of it with the stage, which says where each frame is. The wall itself is drawn by the app's room view under the page (black until the rooms are ready; they load at launch).
 struct WallBackground<Content: View>: View {
     let clock: RoomClock
     let loader: GalleryRoomLoader
@@ -19,7 +19,7 @@ struct WallBackground<Content: View>: View {
     var body: some View {
         GeometryReader { proxy in
             ZStack {
-                Color.black
+                Color.clear
                 if let stage {
                     RealityRoomView(room: stage.room)
                     content(stage)

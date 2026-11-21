@@ -7,7 +7,7 @@
 
 import RealityKit
 
-// A RealityKit room can show in only one view at a time. Each view that draws it hands over a holder; the room moves into the newest holder, and back to the one before when that view goes.
+// A RealityKit room hangs from one holder at a time. Whoever draws it hands over a holder; the room moves into the newest holder, back to the one before when that one is let go, and off when none is left.
 @MainActor
 final class RoomViewHolders {
     let root: Entity
@@ -25,7 +25,8 @@ final class RoomViewHolders {
 
     func release(_ holder: Entity) {
         holders.removeAll { $0 === holder }
-        if root.parent === holder, let last = holders.last { last.addChild(root) }
+        guard root.parent === holder else { return }
+        if let last = holders.last { last.addChild(root) } else { root.removeFromParent() }
     }
 }
 

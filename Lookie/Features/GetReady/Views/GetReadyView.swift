@@ -42,7 +42,7 @@ struct GetReadyView: View {
         GeometryReader { proxy in
             let scale = proxy.size.width / 1561
             ZStack(alignment: .topLeading) {
-                Color.black
+                if !showsWall { Color.black }
                 content(scale: scale, size: proxy.size)
                 topBar(scale: scale)
             }
@@ -70,9 +70,11 @@ struct GetReadyView: View {
         }
     }
 
+    private var showsWall: Bool { stage.mode == .denied || stage.mode == .unavailable }
+
     @ViewBuilder private func content(scale: CGFloat, size: CGSize) -> some View {
         let mode = stage.mode
-        if mode == .denied || mode == .unavailable {
+        if showsWall {
             WallBackground(clock: clock, loader: loader) { wall in
                 CameraNoticeView(mode: mode, scale: scale, openSettings: openSettings, carryOn: stage.skip)
                     .frame(width: size.width, height: size.height)

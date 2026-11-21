@@ -153,6 +153,7 @@ final class ReviewStage {
         playElasticSounds(hands: sheetHands, dt: dt)
         ripples.advance(dt: dt)
         updateMesh()
+        sheetScene.redraw()
 
         let next = states.filter(\.tracking).map { Cursor(slot: $0.slot, position: $0.position, fist: $0.pose == .fist) }
         if next != cursors { cursors = next }
