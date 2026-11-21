@@ -353,12 +353,14 @@ final class PaintSimulation {
     // MARK: Per frame
 
     // Moves the paint one step and shades it into the pictures `target` hands over for this step's commands.
-    func update(dt: Float, into target: (MTLCommandBuffer) -> PaintPictures?) {
+    // `then` adds more work on the same commands once the pictures are shaded, only on a step that shaded them.
+    func update(dt: Float, into target: (MTLCommandBuffer) -> PaintPictures?, then: (MTLCommandBuffer) -> Void = { _ in }) {
         lastDT = dt
-        simulate(dt: dt, into: target)
+        simulate(dt: dt, into: target, then: then)
     }
 
-    private func simulate(dt: Float, into target: (MTLCommandBuffer) -> PaintPictures?, waiting: Bool = false) {
+    private func simulate(dt: Float, into target: (MTLCommandBuffer) -> PaintPictures?, then: (MTLCommandBuffer) -> Void = { _ in },
+                          waiting: Bool = false) {
         guard needsClear || !stamps.isEmpty || settleTime > 0 || !undoQueue.isEmpty else { return }
         settleTime -= dt
         guard let commandQueue, let stepPipeline, let shadePipeline, paint.count == 2, flow.count == 2,
@@ -407,6 +409,7 @@ final class PaintSimulation {
         encoder.dispatchThreadgroups(groups, threadsPerThreadgroup: groupSize)
 
         encoder.endEncoding()
+        then(buffer)
         buffer.commit()
         if waiting { buffer.waitUntilCompleted() }
         current = next

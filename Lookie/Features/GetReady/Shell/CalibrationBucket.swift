@@ -28,6 +28,7 @@ final class CalibrationBucket {
     private let liquid = ModelEntity()
     private var liquidShape: SIMD2<Float> = .zero
     private var liquidColor: SIMD3<Float>?
+    private var liquidMaterial: any Material = CalibrationBucket.balloon(.zero)
     private var paint: RealityPaintLayer?
     private var stirClock: Float = 0
     private var stirPoints: [SIMD2<Float>?] = []
@@ -35,6 +36,7 @@ final class CalibrationBucket {
     private var hasModel = false
 
     init() {
+        liquid.name = "liquid"
         liquid.isEnabled = false
         liquid.components.set(ModelSortGroupComponent(group: Self.sortGroup, order: 1))
         entity.addChild(liquid)
@@ -151,7 +153,9 @@ final class CalibrationBucket {
         liquidColor = nil
     }
 
+    // The liquid keeps its material even before it has a shape (the paint is ready before the first drop falls in).
     private func setLiquidMaterial(_ material: any Material) {
+        liquidMaterial = material
         guard var model = liquid.model else { return }
         model.materials = [material]
         liquid.model = model
@@ -177,8 +181,8 @@ final class CalibrationBucket {
         guard simd_distance(shape, liquidShape) > 0.0005 || liquid.model == nil,
               let mesh = try? MeshResource.generate(from: [Self.frustum(height: height, bottom: 0.4, top: top)]) else { return }
         liquidShape = shape
-        let materials = liquid.model?.materials ?? [Self.balloon(liquidColor ?? .zero)]
-        liquid.model = ModelComponent(mesh: mesh, materials: materials)
+        if liquid.model == nil { needsLight = true }
+        liquid.model = ModelComponent(mesh: mesh, materials: [liquidMaterial])
     }
 
     private static func frustum(height: Float, bottom: Float, top: Float) -> MeshDescriptor {

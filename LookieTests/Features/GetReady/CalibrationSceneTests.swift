@@ -43,6 +43,22 @@ struct CalibrationSceneTests {
         #expect(scene.root.findEntity(named: "PaintBucket")?.isEnabledInHierarchy == true)
     }
 
+    @Test func paintReadyBeforeTheFirstDropStillCoversTheLiquid() async throws {
+        await CalibrationModels.shared.preload()
+        await RealityCastModels.shared.preload()
+        let scene = CalibrationScene()
+        let bases = [SIMD2<Float>(0.3, 0.9), SIMD2<Float>(0.7, 0.9)]
+        for _ in 0..<10 {
+            scene.update(dt: 1.0 / 60, aspect: 1.43, step: .filling, critters: critters(), fills: [PaintBucketFill(), PaintBucketFill()],
+                         bucketBases: bases)
+        }
+        var fill = PaintBucketFill()
+        fill.pour(.ladybug, dt: 1)
+        scene.update(dt: 1.0 / 60, aspect: 1.43, step: .filling, critters: critters(), fills: [fill, PaintBucketFill()], bucketBases: bases)
+        let liquid = try #require(scene.root.findEntity(named: "liquid") as? ModelEntity)
+        #expect(liquid.model?.materials.first is UnlitMaterial)
+    }
+
     @Test func theHatShowsOnlyWithAHead() async {
         await CalibrationModels.shared.preload()
         let hat = CalibrationHatScene()

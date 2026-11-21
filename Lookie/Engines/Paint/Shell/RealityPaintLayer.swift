@@ -10,61 +10,50 @@ import RealityKit
 import simd
 import UIKit
 
-// Wet oil paint shown with RealityKit: a plane whose lit material reads the pictures the shared `PaintSimulation` shades into every step.
+// Wet oil paint shown with RealityKit: the shared `PaintSimulation` shades it, `paintShow` turns that into the colour the canvas shows, and a plane shows that picture as it is.
 @MainActor
 final class RealityPaintLayer {
     let entity = ModelEntity()
 
-    // RealityKit's glow is much stronger than SceneKit's for the same number, so this is lower than `PaintLayer.emission`.
-    static let emission: Float = 0.08
-    private static let clearCoat: Float = 0.04
+    // How far the colour is lifted towards white (in screen terms), tuned so the four colours land within about 10 levels of the SceneKit canvas (red shows 255 43 46 there, 255 50 56 here).
+    static let sheen: Float = 0.12
 
     let simulation: PaintSimulation
-    private var albedo: LowLevelTexture?
-    private var glow: LowLevelTexture?
-    private var normal: LowLevelTexture?
-    private var roughness: LowLevelTexture?
-    private(set) var material: PhysicallyBasedMaterial?
+    private var pictures: PaintPictures?
+    private var shown: LowLevelTexture?
+    private var showPipeline: MTLComputePipelineState?
+    private(set) var material: UnlitMaterial?
 
     var isAvailable: Bool { material != nil }
 
     init(center: SIMD2<Float>, size: SIMD2<Float>, z: Float, pixelsAcross: Int = PaintSimulation.defaultResolution) {
         simulation = PaintSimulation(center: center, size: size, pixelsAcross: pixelsAcross)
         entity.position = SIMD3(center.x, center.y, z)
-        guard simulation.isAvailable else { return }
-        let width = simulation.width, height = simulation.height
-        func picture() -> LowLevelTexture? {
-            try? LowLevelTexture(descriptor: .init(pixelFormat: .rgba8Unorm, width: width, height: height, depth: 1,
-                                                   mipmapLevelCount: 1, textureUsage: [.shaderRead, .shaderWrite]))
-        }
-        guard let albedo = picture(), let glow = picture(), let normal = picture(), let roughness = picture(),
-              let material = Self.material(albedo: albedo, glow: glow, normal: normal, roughness: roughness) else { return }
-        self.albedo = albedo
-        self.glow = glow
-        self.normal = normal
-        self.roughness = roughness
+        guard simulation.isAvailable,
+              let albedo = simulation.makeTexture(.rgba8Unorm), let glow = simulation.makeTexture(.rgba8Unorm),
+              let normal = simulation.makeTexture(.rgba8Unorm), let roughness = simulation.makeTexture(.rgba8Unorm),
+              let device = simulation.device,
+              let pipeline = device.makeDefaultLibrary()?.makeFunction(name: "paintShow")
+                  .flatMap({ try? device.makeComputePipelineState(function: $0) }),
+              let shown = try? LowLevelTexture(descriptor: .init(pixelFormat: .rgba16Float, width: simulation.width,
+                                                                 height: simulation.height, depth: 1, mipmapLevelCount: 1,
+                                                                 textureUsage: [.shaderRead, .shaderWrite])),
+              let material = Self.material(shown) else { return }
+        pictures = PaintPictures(albedo: albedo, glow: glow, normal: normal, roughness: roughness)
+        self.shown = shown
+        showPipeline = pipeline
         self.material = material
         entity.model = ModelComponent(mesh: .generatePlane(width: size.x, height: size.y), materials: [material])
     }
 
-    // The paint's lit look, the same as the SceneKit layer's: its colour, see-through where there is no paint, glowing a little, bumpy and shiny.
-    static func material(albedo: LowLevelTexture, glow: LowLevelTexture, normal: LowLevelTexture,
-                         roughness: LowLevelTexture) -> PhysicallyBasedMaterial? {
-        guard let albedoResource = try? TextureResource(from: albedo), let glowResource = try? TextureResource(from: glow),
-              let normalResource = try? TextureResource(from: normal),
-              let roughnessResource = try? TextureResource(from: roughness) else { return nil }
-        var material = PhysicallyBasedMaterial()
-        material.baseColor = .init(tint: .white, texture: .init(albedoResource))
-        var alpha = MaterialParameters.Texture(albedoResource)
+    // Shows the paint picture as it is, with no light or tone change, see-through where there is no paint.
+    private static func material(_ shown: LowLevelTexture) -> UnlitMaterial? {
+        guard let resource = try? TextureResource(from: shown) else { return nil }
+        var material = UnlitMaterial(applyPostProcessToneMap: false)
+        material.color = .init(tint: .white, texture: .init(resource))
+        var alpha = MaterialParameters.Texture(resource)
         alpha.swizzle = MTLTextureSwizzleChannels(red: .alpha, green: .alpha, blue: .alpha, alpha: .alpha)
         material.blending = .transparent(opacity: .init(scale: 1, texture: alpha))
-        material.emissiveColor = .init(color: .white, texture: .init(glowResource))
-        material.emissiveIntensity = emission
-        material.normal = .init(texture: .init(normalResource))
-        material.roughness = .init(scale: 1, texture: .init(roughnessResource))
-        material.metallic = .init(floatLiteral: 0)
-        material.clearcoat = .init(floatLiteral: clearCoat)
-        material.clearcoatRoughness = .init(floatLiteral: 0.45)
         material.writesDepth = false
         return material
     }
@@ -87,10 +76,19 @@ final class RealityPaintLayer {
     func clear() { simulation.clear() }
 
     func update(dt: Float) {
-        guard let albedo, let glow, let normal, let roughness else { return }
-        simulation.update(dt: dt) { commands in
-            PaintPictures(albedo: albedo.replace(using: commands), glow: glow.replace(using: commands),
-                          normal: normal.replace(using: commands), roughness: roughness.replace(using: commands))
-        }
+        guard let pictures, let shown, let showPipeline else { return }
+        simulation.update(dt: dt, into: { _ in pictures }, then: { commands in
+            guard let encoder = commands.makeComputeCommandEncoder() else { return }
+            var sheen = Self.sheen
+            encoder.setComputePipelineState(showPipeline)
+            encoder.setTexture(pictures.albedo, index: 0)
+            encoder.setTexture(pictures.normal, index: 1)
+            encoder.setTexture(shown.replace(using: commands), index: 2)
+            encoder.setBytes(&sheen, length: MemoryLayout<Float>.stride, index: 0)
+            let width = pictures.albedo.width, height = pictures.albedo.height
+            encoder.dispatchThreadgroups(MTLSize(width: (width + 15) / 16, height: (height + 15) / 16, depth: 1),
+                                         threadsPerThreadgroup: MTLSize(width: 16, height: 16, depth: 1))
+            encoder.endEncoding()
+        })
     }
 }
