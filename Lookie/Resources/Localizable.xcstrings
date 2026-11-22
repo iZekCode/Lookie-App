@@ -441,6 +441,23 @@
         }
       }
     },
+    "Akun belum terhapus. Coba lagi nanti." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The account was not deleted. Please try again later."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Akun belum terhapus. Coba lagi nanti."
+          }
+        }
+      }
+    },
     "Akun dan semua datanya bisa dihapus kapan saja." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1206,6 +1223,23 @@
         }
       }
     },
+    "Belum ada lukisan. Ayo buat!" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No paintings yet. Let's make one!"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum ada lukisan. Ayo buat!"
+          }
+        }
+      }
+    },
     "Belum ada waktu melukis yang tercatat." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1219,6 +1253,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Belum ada waktu melukis yang tercatat."
+          }
+        }
+      }
+    },
+    "Belum berhasil keluar. Coba lagi nanti." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't sign out. Please try again later."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum berhasil keluar. Coba lagi nanti."
+          }
+        }
+      }
+    },
+    "Belum berhasil masuk. Coba lagi nanti." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't sign in. Please try again later."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum berhasil masuk. Coba lagi nanti."
           }
         }
       }
@@ -1274,6 +1342,23 @@
         }
       }
     },
+    "Belum bisa masuk dengan Apple. Coba lagi." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Couldn't sign in with Apple. Please try again."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Belum bisa masuk dengan Apple. Coba lagi."
+          }
+        }
+      }
+    },
     "Benjol" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1304,6 +1389,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Beranda"
+          }
+        }
+      }
+    },
+    "Berarti orang tua atau wali setuju dengan kebijakan privasi dan syarat penggunaan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Means a parent or guardian agrees to the privacy policy and terms of use"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Berarti orang tua atau wali setuju dengan kebijakan privasi dan syarat penggunaan"
           }
         }
       }
@@ -1733,6 +1835,23 @@
         }
       }
     },
+    "Dengan menekan Ayo Mulai, orang tua atau wali menyetujui [Kebijakan Privasi](lookie-link://privacy) dan [Syarat Penggunaan](lookie-link://terms)." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "By tapping Get Started, a parent or guardian agrees to\nthe [Privacy Policy](lookie-link://privacy) and [Terms of Use](lookie-link://terms)."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dengan menekan Ayo Mulai, orang tua atau wali menyetujui\n[Kebijakan Privasi](lookie-link://privacy) dan [Syarat Penggunaan](lookie-link://terms)."
+          }
+        }
+      }
+    },
     "Derajat" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2128,6 +2247,23 @@
         }
       }
     },
+    "Hanya tersimpan di iPad ini" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved on this iPad only"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hanya tersimpan di iPad ini"
+          }
+        }
+      }
+    },
     "Hapus" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2158,6 +2294,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Hapus akun"
+          }
+        }
+      }
+    },
+    "Hapus akun dan semua lukisan? Ini tidak bisa dibatalkan." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the account and all paintings? This cannot be undone."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus akun dan semua lukisan? Ini tidak bisa dibatalkan."
           }
         }
       }
@@ -2595,6 +2748,23 @@
         }
       }
     },
+    "Kalau kamu keluar, lukisan di iPad ini dihapus. Lukisan di akunmu tetap aman dan muncul lagi saat kamu masuk." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "If you sign out, the paintings on this iPad are removed. The ones in your account stay safe and come back when you sign in."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kalau kamu keluar, lukisan di iPad ini dihapus. Lukisan di akunmu tetap aman dan muncul lagi saat kamu masuk."
+          }
+        }
+      }
+    },
     "Kalibrasi" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3007,6 +3177,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ketuk dua kali untuk memilih"
+          }
+        }
+      }
+    },
+    "Ketuk untuk mengisi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap to fill in"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ketuk untuk mengisi"
           }
         }
       }
@@ -3713,6 +3900,23 @@
       "comment" : "A label for a painting. The argument is the index of the painting, starting from 1.",
       "isCommentAutoGenerated" : true
     },
+    "Lukisan belum selesai disimpan. Tetap keluar?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your paintings are not fully saved yet. Sign out anyway?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lukisan belum selesai disimpan. Tetap keluar?"
+          }
+        }
+      }
+    },
     "Lukisan ini belum bisa dibuka" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3832,6 +4036,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Masuk dengan Apple dulu?"
+          }
+        }
+      }
+    },
+    "Masuk dengan Apple supaya lukisan tetap aman kalau iPad diganti." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sign in with Apple to keep your paintings safe if the iPad is replaced."
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Masuk dengan Apple supaya lukisan tetap aman kalau iPad diganti."
           }
         }
       }
@@ -4035,6 +4256,23 @@
       "comment" : "A hint for the user that deletes their account and all their paintings.",
       "isCommentAutoGenerated" : true
     },
+    "Menghapus akun…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deleting account…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menghapus akun…"
+          }
+        }
+      }
+    },
     "Menit" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4065,6 +4303,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Menyebar"
+          }
+        }
+      }
+    },
+    "Menyimpan lukisan…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saving paintings…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Menyimpan lukisan…"
           }
         }
       }
@@ -4991,6 +5246,23 @@
         }
       }
     },
+    "Sedang masuk…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Signing in…"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sedang masuk…"
+          }
+        }
+      }
+    },
     "Sedang menggambar…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -5564,6 +5836,23 @@
         }
       }
     },
+    "Tersimpan di akun Apple" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saved to your Apple account"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tersimpan di akun Apple"
+          }
+        }
+      }
+    },
     "Tertinggi saat lengan diangkat ke samping" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6074,278 +6363,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Zig-zag"
-          }
-        }
-      }
-    },
-    "Dengan menekan Ayo Mulai, orang tua atau wali menyetujui [Kebijakan Privasi](lookie-link://privacy) dan [Syarat Penggunaan](lookie-link://terms)." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "By tapping Get Started, a parent or guardian agrees to\nthe [Privacy Policy](lookie-link://privacy) and [Terms of Use](lookie-link://terms)."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dengan menekan Ayo Mulai, orang tua atau wali menyetujui\n[Kebijakan Privasi](lookie-link://privacy) dan [Syarat Penggunaan](lookie-link://terms)."
-          }
-        }
-      }
-    },
-    "Berarti orang tua atau wali setuju dengan kebijakan privasi dan syarat penggunaan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Means a parent or guardian agrees to the privacy policy and terms of use"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Berarti orang tua atau wali setuju dengan kebijakan privasi dan syarat penggunaan"
-          }
-        }
-      }
-    },
-    "Ketuk untuk mengisi" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tap to fill in"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ketuk untuk mengisi"
-          }
-        }
-      }
-    },
-    "Hanya tersimpan di iPad ini" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saved on this iPad only"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hanya tersimpan di iPad ini"
-          }
-        }
-      }
-    },
-    "Masuk dengan Apple supaya lukisan tetap aman kalau iPad diganti." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sign in with Apple to keep your paintings safe if the iPad is replaced."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Masuk dengan Apple supaya lukisan tetap aman kalau iPad diganti."
-          }
-        }
-      }
-    },
-    "Tersimpan di akun Apple" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saved to your Apple account"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tersimpan di akun Apple"
-          }
-        }
-      }
-    },
-    "Kalau kamu keluar, lukisan di iPad ini dihapus. Lukisan di akunmu tetap aman dan muncul lagi saat kamu masuk." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "If you sign out, the paintings on this iPad are removed. The ones in your account stay safe and come back when you sign in."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Kalau kamu keluar, lukisan di iPad ini dihapus. Lukisan di akunmu tetap aman dan muncul lagi saat kamu masuk."
-          }
-        }
-      }
-    },
-    "Lukisan belum selesai disimpan. Tetap keluar?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Your paintings are not fully saved yet. Sign out anyway?"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lukisan belum selesai disimpan. Tetap keluar?"
-          }
-        }
-      }
-    },
-    "Hapus akun dan semua lukisan? Ini tidak bisa dibatalkan." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Delete the account and all paintings? This cannot be undone."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hapus akun dan semua lukisan? Ini tidak bisa dibatalkan."
-          }
-        }
-      }
-    },
-    "Belum bisa masuk dengan Apple. Coba lagi." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't sign in with Apple. Please try again."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belum bisa masuk dengan Apple. Coba lagi."
-          }
-        }
-      }
-    },
-    "Belum berhasil masuk. Coba lagi nanti." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't sign in. Please try again later."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belum berhasil masuk. Coba lagi nanti."
-          }
-        }
-      }
-    },
-    "Sedang masuk…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Signing in…"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Sedang masuk…"
-          }
-        }
-      }
-    },
-    "Menyimpan lukisan…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saving paintings…"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menyimpan lukisan…"
-          }
-        }
-      }
-    },
-    "Belum berhasil keluar. Coba lagi nanti." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Couldn't sign out. Please try again later."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belum berhasil keluar. Coba lagi nanti."
-          }
-        }
-      }
-    },
-    "Menghapus akun…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Deleting account…"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Menghapus akun…"
-          }
-        }
-      }
-    },
-    "Akun belum terhapus. Coba lagi nanti." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The account was not deleted. Please try again later."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Akun belum terhapus. Coba lagi nanti."
           }
         }
       }

@@ -143,8 +143,17 @@ struct GallerySlidesView: View {
     }
 
     private func emptySign(width: CGFloat, in size: CGSize) -> some View {
-        GlassButton(title: "Mulai", width: width) { router.go(Flow.paint) }
-            .position(x: size.width / 2, y: size.height * 0.45)
+        VStack(spacing: width * 0.14) {
+            Text("Belum ada lukisan. Ayo buat!")
+                .font(Theme.signFont(size: width * 0.15))
+                .foregroundStyle(.black)
+                .multilineTextAlignment(.center)
+            GlassButton(title: "Mulai", width: width) { router.go(Flow.paint) }
+        }
+        .padding(.horizontal, width * 0.3)
+        .padding(.vertical, width * 0.22)
+        .glassPanel(cornerRadius: width * 0.2)
+        .position(x: size.width / 2, y: size.height * 0.45)
     }
 
     // MARK: Buttons and hands
