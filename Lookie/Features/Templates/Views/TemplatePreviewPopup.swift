@@ -7,11 +7,12 @@
 
 import SwiftUI
 
-// A big look at one picture from the grid: the wall goes dim and one frame comes close to the camera, with a glass "close" button and a glass "Mulai melukis" sign; touching the picture starts painting too. Sizes follow the 1561-point wide screen.
+// A big look at one picture from the grid: the wall goes dim and one frame comes close to the camera, with a glass "close" button, a glass "Mulai melukis" sign, and a "delete" button at the top left for pictures a child made; touching the picture starts painting too. Sizes follow the 1561-point wide screen.
 struct TemplatePreviewPopup: View {
     let stage: WallStage
     let design: TemplateDesign
     let scale: CGFloat
+    var onDelete: (() -> Void)?
     let onStart: () -> Void
     let onClose: () -> Void
 
@@ -43,6 +44,10 @@ struct TemplatePreviewPopup: View {
                     .accessibilityHidden(true)
                 GlassIconButton(symbol: "xmark", label: "Tutup", action: onClose)
                     .position(x: rect.maxX, y: rect.minY)
+                if let onDelete {
+                    GlassIconButton(symbol: "trash", label: "Hapus", action: onDelete)
+                        .position(x: rect.minX, y: rect.minY)
+                }
                 GlassButton(title: "Mulai melukis", width: 280 * scale, height: Self.startHeight * scale, action: onStart)
                     .accessibilityHint(Text(verbatim: design.title))
                     .position(x: rect.midX, y: rect.maxY + (Self.startGap + Self.startHeight / 2) * scale)

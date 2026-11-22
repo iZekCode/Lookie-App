@@ -54,6 +54,14 @@ final class WallStage {
         room.showWall(frames)
     }
 
+    // Hangs a new set of frames but keeps the wall where it was scrolled, as far as the new height allows.
+    func reshow(_ frames: [WallFrame], scrollLimit: Float) {
+        let keep = min(max(offset, 0), max(scrollLimit, 0))
+        show(frames, scrollLimit: scrollLimit)
+        scroll.drag(by: keep)
+        apply()
+    }
+
     func dragged(by points: CGFloat) {
         scroll.drag(by: Float(points) * metresPerPoint)
         apply()

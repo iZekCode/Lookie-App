@@ -54,6 +54,11 @@ struct TemplateChooseView: View {
             refreshPictures()
         }
         .onChange(of: stage.offset) { _, _ in refreshPictures() }
+        .onChange(of: made.map(\.id)) { _, _ in
+            stage.reshow(layout.cells.map(\.frame), scrollLimit: layout.scrollLimit(visibleHeight: stage.visibleHeight))
+            shown = []
+            refreshPictures()
+        }
     }
 
     private func at(_ x: Float, _ y: Float, size: CGSize) -> CGPoint {

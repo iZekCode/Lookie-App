@@ -24,6 +24,7 @@ struct TemplatePickerView: View {
     @State private var makerStage: TemplateMakerView.Stage = .source
     @State private var preview: TemplateDesign?
     @State private var askToSignIn = false
+    @State private var askToDelete = false
 
     init(router: AppRouter, quests: any QuestSource, library: TemplateLibrary, generator: any TemplateGenerator, auth: AuthStage,
          clock: RoomClock, loader: GalleryRoomLoader, now: Date = Date()) {
@@ -47,7 +48,9 @@ struct TemplatePickerView: View {
                         .opacity(preview == nil ? 1 : 0)
                         .allowsHitTesting(preview == nil)
                     if let preview {
-                        TemplatePreviewPopup(stage: stage, design: preview, scale: scale, onStart: { pick(.template(id: preview.id)) }, onClose: { self.preview = nil })
+                        TemplatePreviewPopup(stage: stage, design: preview, scale: scale,
+                                             onDelete: preview.id.hasPrefix(CustomTemplate.templateIDPrefix) ? { askToDelete = true } : nil,
+                                             onStart: { pick(.template(id: preview.id)) }, onClose: { self.preview = nil })
                             .transition(.opacity)
                     }
                 }
@@ -55,6 +58,13 @@ struct TemplatePickerView: View {
             }
         }
         .glassDialog("Masuk dengan Apple dulu?", isPresented: $askToSignIn) { router.openProfile() }
+        .glassDialog("Hapus gambar ini?", isPresented: $askToDelete, onConfirm: deletePreview)
+    }
+
+    private func deletePreview() {
+        guard let design = preview else { return }
+        preview = nil
+        Task { await library.remove(id: design.id) }
     }
 
     private func page(stage: WallStage, scale: CGFloat, size: CGSize) -> some View {
