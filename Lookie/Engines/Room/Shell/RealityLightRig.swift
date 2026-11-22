@@ -12,8 +12,8 @@ import UIKit
 // The small light for the things in a RealityKit baked room that move (the animals): one sun-like light, plus a soft light from everywhere that turns warm when the sun is weak.
 @MainActor
 final class RealityLightRig {
-    private let sunLux: Float = 3.2
-    private let lightScale = 800.0, ambientScale = 600.0
+    private let sunLux: Float = 6
+    private let lightScale = 800.0, ambientScale = 1500.0
     private let glowScale = 300.0, glowColor = SIMD3<Double>(1, 0.85, 0.65)
 
     private let sun = DirectionalLight()
