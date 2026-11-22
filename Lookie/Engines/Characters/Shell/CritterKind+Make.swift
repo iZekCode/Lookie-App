@@ -8,7 +8,8 @@
 import simd
 
 extension CritterKind {
-    func make(color: SIMD3<Float>? = nil, at start: SIMD3<Float>) -> Critter {
-        CastCritter(kind: self, color: color ?? signatureColor, at: start)
+    @MainActor
+    func make(color: SIMD3<Float>? = nil, at start: SIMD3<Float>) -> RealityCritter {
+        RealityCritter(kind: self, color: color ?? signatureColor, at: start)
     }
 }

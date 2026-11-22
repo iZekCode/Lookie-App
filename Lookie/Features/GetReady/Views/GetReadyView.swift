@@ -42,7 +42,7 @@ struct GetReadyView: View {
         GeometryReader { proxy in
             let scale = proxy.size.width / 1561
             ZStack(alignment: .topLeading) {
-                Color.black
+                if !showsWall { Color.black }
                 content(scale: scale, size: proxy.size)
                 topBar(scale: scale)
             }
@@ -70,9 +70,11 @@ struct GetReadyView: View {
         }
     }
 
+    private var showsWall: Bool { stage.mode == .denied || stage.mode == .unavailable }
+
     @ViewBuilder private func content(scale: CGFloat, size: CGSize) -> some View {
         let mode = stage.mode
-        if mode == .denied || mode == .unavailable {
+        if showsWall {
             WallBackground(clock: clock, loader: loader) { wall in
                 CameraNoticeView(mode: mode, scale: scale, openSettings: openSettings, carryOn: stage.skip)
                     .frame(width: size.width, height: size.height)
@@ -119,13 +121,13 @@ struct GetReadyView: View {
                 .frame(width: size.width, height: size.height)
                 .accessibilityHidden(true)
             Color.black.opacity(0.25)
-            CalibrationSceneView(scene: hat3D.scene, cameraNode: hat3D.cameraNode)
+            CalibrationSceneView(root: hat3D.root)
                 .frame(width: fill.width, height: fill.height)
                 .position(x: size.width / 2, y: size.height / 2)
             HandDots(frame: stage.handFrame, size: size, opacity: 0.9)
                 .accessibilityHidden(true)
             if step.showsBodyGuide { bodyGuide(scale: scale, size: size).transition(.opacity) }
-            CalibrationSceneView(scene: scene3D.scene, cameraNode: scene3D.cameraNode)
+            CalibrationSceneView(root: scene3D.root)
                 .frame(width: fill.width, height: fill.height)
                 .position(x: size.width / 2, y: size.height / 2)
             if case .countdown(let number) = step { countdown(number, scale: scale, size: size) }

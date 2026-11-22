@@ -5,15 +5,17 @@
 //  Created by Filbert Naldo Wijaya on 08/11/26.
 //
 
-import SceneKit
+import RealityKit
+import UIKit
 import simd
 
 // One of the four characters floating along the bottom edge: fast asleep until a buddy comes near, with a ring that fills while a buddy rubs over it.
+@MainActor
 final class CharacterPerch {
-    let root = SCNNode()
+    let root = Entity()
     let tool: PaintTool
-    let resident: Critter
-    private let progressRing: SCNNode
+    let resident: RealityCritter
+    private let progressRing = ModelEntity()
     private var ringScale = Spring1(0)
     private var awake = Spring1(0)
     private var squash = Spring3(SIMD3(1, 1, 1))
@@ -21,28 +23,27 @@ final class CharacterPerch {
 
     init(tool: PaintTool, at position: SIMD3<Float>) {
         self.tool = tool
-        root.simdPosition = position
-
-        let ringMaterial = SCNMaterial()
-        ringMaterial.lightingModel = .constant
-        ringMaterial.diffuse.contents = UIColor.white
-        progressRing = SCNNode(geometry: SCNTorus(ringRadius: CGFloat(CanvasLayout.characterRadius), pipeRadius: 0.024))
-        progressRing.geometry?.materials = [ringMaterial]
-        progressRing.simdEulerAngles = SIMD3(Float.pi / 2, 0, 0)
-        progressRing.simdScale = SIMD3(repeating: 0.001)
-        root.addChildNode(progressRing)
+        root.position = position
+        if let mesh = try? MeshResource.ring(radius: CanvasLayout.characterRadius, pipe: 0.024) {
+            progressRing.model = ModelComponent(mesh: mesh, materials: [UnlitMaterial(color: .white)])
+        }
+        progressRing.orientation = simd_quatf(angle: .pi / 2, axis: SIMD3(1, 0, 0))
+        progressRing.scale = SIMD3(repeating: 0.001)
+        root.addChild(progressRing)
 
         resident = tool.critterKind.make(color: tool.color, at: position)
         resident.sizeScale = CanvasLayout.characterScale
         resident.sleepiness = 1
     }
 
-    var residentRoot: SCNNode { resident.root }
+    var residentRoot: Entity { resident.root }
+
+    var position: SIMD3<Float> { root.position }
 
     var isAsleep: Bool { resident.sleepiness > 0.5 }
 
     func place(at position: SIMD3<Float>) {
-        root.simdPosition = position
+        root.position = position
     }
 
     func bounce(_ strength: Float = 1) {
@@ -57,11 +58,11 @@ final class CharacterPerch {
                    stiffness: 50, damping: 11, dt: dt)
         resident.sleepiness = PerchWake.sleepiness(awake: awake.value)
         ringScale.step(to: PerchWake.ringGoal(rubProgress: rubProgress), stiffness: 300, damping: 18, dt: dt)
-        progressRing.simdScale = SIMD3(repeating: max(ringScale.value, 0.001))
-        progressRing.simdEulerAngles = SIMD3(Float.pi / 2, clock * 3, 0)
+        progressRing.scale = SIMD3(repeating: max(ringScale.value, 0.001))
+        progressRing.orientation = CritterMotion.orientation(euler: SIMD3(.pi / 2, clock * 3, 0))
 
         squash.step(to: SIMD3(1, 1, 1), stiffness: 260, damping: 9, dt: dt)
         let drift = PerchWake.drift(clock: clock, index: tool.rawValue, wake: 1 - resident.sleepiness)
-        resident.update(dt: dt, target: root.simdPosition + drift, visible: true, painting: false, beatPulse: beatPulse)
+        resident.update(dt: dt, target: root.position + drift, visible: true, painting: false, beatPulse: beatPulse)
     }
 }

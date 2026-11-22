@@ -5,11 +5,12 @@
 //  Created by Filbert Naldo Wijaya on 17/11/26.
 //
 
-import SceneKit
+import RealityKit
 import UIKit
 import simd
 
 // One paint bucket in the calibration scene: the glass, the liquid that rises in it, and the oil paint on the liquid that the animals' colours are stirred into.
+@MainActor
 final class CalibrationBucket {
     static let scale: Float = 0.195
     static let rimHeight: Float = 0.9 * scale * 0.94
@@ -20,39 +21,53 @@ final class CalibrationBucket {
     private static let paintResolution = 512
     private static let stirRadius: Float = 0.12
     private static let stirTurnsPerSecond: Float = 0.45
+    private static let segments = 48
+    private static let sortGroup = ModelSortGroup(depthPass: nil)
 
-    let node = SCNNode()
-    private let liquidNode = SCNNode()
-    private let liquid = SCNCone(topRadius: 0.4, bottomRadius: 0.4, height: 0.01)
-    private let liquidMaterial = Toybox.balloon(.zero, wobble: 0.004, speed: 4)
-    private var paint: PaintLayer?
+    let entity = Entity()
+    private let liquid = ModelEntity()
+    private var liquidShape: SIMD2<Float> = .zero
+    private var liquidColor: SIMD3<Float>?
+    private var liquidMaterial: any Material = CalibrationBucket.balloon(.zero)
+    private var paint: RealityPaintLayer?
     private var stirClock: Float = 0
     private var stirPoints: [SIMD2<Float>?] = []
     private var hasStirred = false
+    private var hasModel = false
 
     init() {
-        if let bucket = CalibrationModels.shared.bucket() {
-            bucket.enumerateHierarchy { node, _ in
-                for material in node.geometry?.materials ?? [] where material.name?.contains("Glass") == true {
-                    material.lightingModel = .constant
-                    material.diffuse.contents = UIColor(white: 0.92, alpha: 0.5)
-                    material.transparency = 1
-                    material.transparencyMode = .aOne
-                    material.writesToDepthBuffer = false
-                }
-            }
-            node.addChildNode(bucket)
-        }
-        liquid.firstMaterial = liquidMaterial
-        liquid.radialSegmentCount = 48
-        liquidNode.geometry = liquid
-        liquidNode.renderingOrder = 10
-        liquidNode.isHidden = true
-        node.addChildNode(liquidNode)
-        node.simdScale = SIMD3(repeating: Self.scale)
-        node.eulerAngles = SCNVector3(0.35, 0, 0)
-        node.isHidden = true
+        liquid.name = "liquid"
+        liquid.isEnabled = false
+        liquid.components.set(ModelSortGroupComponent(group: Self.sortGroup, order: 1))
+        entity.addChild(liquid)
+        entity.scale = SIMD3(repeating: Self.scale)
+        entity.orientation = simd_quatf(angle: 0.35, axis: SIMD3(1, 0, 0))
+        entity.isEnabled = false
+        hangModel()
     }
+
+    // The bucket's own glass drawn as a pale see-through skin that hides nothing behind it.
+    private func hangModel() {
+        guard let bucket = CalibrationModels.shared.bucket() else { return }
+        hasModel = true
+        var stack = [bucket]
+        while let next = stack.popLast() {
+            stack.append(contentsOf: next.children)
+            guard var model = next.components[ModelComponent.self] else { continue }
+            model.materials = model.materials.map { material in
+                guard material.name?.contains("Glass") == true else { return material }
+                var glass = UnlitMaterial(color: UIColor(white: 0.92, alpha: 1))
+                glass.blending = .transparent(opacity: .init(floatLiteral: 0.5))
+                glass.writesDepth = false
+                return glass
+            }
+            next.components.set(model)
+            next.components.set(ModelSortGroupComponent(group: Self.sortGroup, order: 0))
+        }
+        entity.addChild(bucket)
+    }
+
+    var needsLight = true
 
     static func mouth(base: SIMD2<Float>) -> SIMD2<Float> { base - SIMD2(0, rimHeight) }
 
@@ -62,20 +77,23 @@ final class CalibrationBucket {
 
     // Puts the bucket on the picture and sets how high its liquid stands, in the colour of what was poured.
     func place(step: CalibrationStep, fill: PaintBucketFill, base uv: SIMD2<Float>, aspect: Float) {
-        node.isHidden = !step.showsBucket
+        if !hasModel {
+            hangModel()
+            needsLight = needsLight || hasModel
+        }
+        entity.isEnabled = step.showsBucket
         let base = CalibrationSpace.scenePoint(uv, aspect: aspect)
-        node.simdPosition = SIMD3(base.x, base.y, 0.2)
+        entity.position = SIMD3(base.x, base.y, 0.2)
         let height = fill.level * Self.liquidTop
-        liquidNode.isHidden = fill.level <= 0.001
-        guard !liquidNode.isHidden else { return }
+        liquid.isEnabled = fill.level > 0.001
+        guard liquid.isEnabled else { return }
         let rim = 0.40 + (0.57 - 0.40) * (height / 0.9)
-        liquid.height = CGFloat(height)
-        liquid.bottomRadius = 0.40
-        liquid.topRadius = CGFloat(rim)
-        liquidNode.simdPosition = SIMD3(0, Self.liquidBase + height / 2, 0)
-        liquidMaterial.diffuse.contents = Paint.platform(fill.color)
-        liquidMaterial.emission.contents = Paint.platform(fill.color)
-        liquidMaterial.emission.intensity = 0.5
+        shapeLiquid(height: height, top: rim)
+        liquid.position = SIMD3(0, Self.liquidBase + height / 2, 0)
+        if paint == nil, fill.color != liquidColor {
+            liquidColor = fill.color
+            setLiquidMaterial(Self.balloon(fill.color))
+        }
     }
 
     func keepPaint(while step: CalibrationStep) {
@@ -122,19 +140,88 @@ final class CalibrationBucket {
     }
 
     private func preparePaint() {
-        let layer = PaintLayer(center: .zero, size: SIMD2(1, 1), z: 0, pixelsAcross: Self.paintResolution)
-        guard layer.isAvailable, let surface = layer.surfaceMaterial else { return }
-        surface.shaderModifiers = [.geometry: Toybox.wobbleShader]
-        Toybox.setWobble(surface, 0.004)
-        surface.setValue(NSNumber(value: 4), forKey: "wobbleSpeed")
-        liquid.materials = [surface, surface, surface]
+        let layer = RealityPaintLayer(center: .zero, size: SIMD2(1, 1), z: 0, pixelsAcross: Self.paintResolution)
+        guard let surface = layer.material else { return }
         paint = layer
+        setLiquidMaterial(surface)
     }
 
     private func releasePaint() {
         paint = nil
         stirPoints = []
         hasStirred = false
-        liquid.materials = [liquidMaterial]
+        liquidColor = nil
+    }
+
+    // The liquid keeps its material even before it has a shape (the paint is ready before the first drop falls in).
+    private func setLiquidMaterial(_ material: any Material) {
+        liquidMaterial = material
+        guard var model = liquid.model else { return }
+        model.materials = [material]
+        liquid.model = model
+    }
+
+    // The glossy coloured liquid before any paint is stirred in.
+    private static func balloon(_ color: SIMD3<Float>) -> PhysicallyBasedMaterial {
+        let shown = Paint.platform(color)
+        var material = PhysicallyBasedMaterial()
+        material.baseColor = .init(tint: shown)
+        material.emissiveColor = .init(color: shown)
+        material.emissiveIntensity = 0.5 * CalibrationStudio.exposure
+        material.roughness = .init(floatLiteral: 0.28)
+        material.metallic = .init(floatLiteral: 0)
+        material.clearcoat = .init(floatLiteral: 1)
+        material.clearcoatRoughness = .init(floatLiteral: 0.08)
+        return material
+    }
+
+    // The liquid is a cone cut flat at both ends, `height` tall, 0.4 wide at the bottom and `top` wide at the top, with its middle at the origin; it is rebuilt only when its size changes.
+    private func shapeLiquid(height: Float, top: Float) {
+        let shape = SIMD2(height, top)
+        guard simd_distance(shape, liquidShape) > 0.0005 || liquid.model == nil,
+              let mesh = try? MeshResource.generate(from: [Self.frustum(height: height, bottom: 0.4, top: top)]) else { return }
+        liquidShape = shape
+        if liquid.model == nil { needsLight = true }
+        liquid.model = ModelComponent(mesh: mesh, materials: [liquidMaterial])
+    }
+
+    private static func frustum(height: Float, bottom: Float, top: Float) -> MeshDescriptor {
+        var positions: [SIMD3<Float>] = [], normals: [SIMD3<Float>] = [], uvs: [SIMD2<Float>] = [], indices: [UInt32] = []
+        let n = segments
+        let half = height / 2
+        let slope = (bottom - top) / max(height, 0.0001)
+        for i in 0...n {
+            let a = Float(i) / Float(n) * 2 * .pi
+            let dir = SIMD3(sin(a), 0, cos(a))
+            let normal = simd_normalize(SIMD3(dir.x, slope, dir.z))
+            positions += [dir * top + SIMD3(0, half, 0), dir * bottom - SIMD3(0, half, 0)]
+            normals += [normal, normal]
+            uvs += [SIMD2(Float(i) / Float(n), 1), SIMD2(Float(i) / Float(n), 0)]
+        }
+        for i in 0..<n {
+            let t0 = UInt32(i * 2), b0 = t0 + 1, t1 = t0 + 2, b1 = t0 + 3
+            indices += [t0, b0, t1, t1, b0, b1]
+        }
+        for (y, r, up) in [(half, top, Float(1)), (-half, bottom, Float(-1))] {
+            let centre = UInt32(positions.count)
+            positions.append(SIMD3(0, y, 0))
+            normals.append(SIMD3(0, up, 0))
+            uvs.append(SIMD2(0.5, 0.5))
+            for i in 0...n {
+                let a = Float(i) / Float(n) * 2 * .pi
+                positions.append(SIMD3(sin(a) * r, y, cos(a) * r))
+                normals.append(SIMD3(0, up, 0))
+                uvs.append(SIMD2(0.5 + sin(a) * 0.5, 0.5 - cos(a) * 0.5 * up))
+            }
+            for i in 0..<UInt32(n) {
+                indices += up > 0 ? [centre, centre + 1 + i, centre + 2 + i] : [centre, centre + 2 + i, centre + 1 + i]
+            }
+        }
+        var descriptor = MeshDescriptor(name: "liquid")
+        descriptor.positions = MeshBuffers.Positions(positions)
+        descriptor.normals = MeshBuffers.Normals(normals)
+        descriptor.textureCoordinates = MeshBuffers.TextureCoordinates(uvs)
+        descriptor.primitives = .triangles(indices)
+        return descriptor
     }
 }

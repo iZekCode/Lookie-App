@@ -5,7 +5,8 @@
 //  Created by Filbert Naldo Wijaya on 16/11/26.
 //
 
-import SceneKit
+import RealityKit
+import UIKit
 import Testing
 @testable import Lookie
 
@@ -16,11 +17,11 @@ struct GalleryRoomWallTests {
          WallFrame(id: "b", center: [2, 2], scale: 1, shape: .portrait)]
     }
 
-    @Test func showWallBuildsOneNodePerFrame() async throws {
+    @Test func showWallBuildsOneEntityPerFrame() async throws {
         let room = try #require(await GalleryRoom.load())
         room.showWall(frames())
         #expect(room.wallFrameIDs == ["a", "b"])
-        #expect(room.wallFrameNode("a") != nil)
+        #expect(room.wallFrame("a") != nil)
     }
 
     @Test func showWallAgainReplacesTheFrames() async throws {
@@ -67,43 +68,85 @@ struct GalleryRoomWallTests {
         #expect(!room.hasPopup)
     }
 
+    @Test func theDimComesAndGoes() async throws {
+        let room = try #require(await GalleryRoom.load())
+        room.addDim(opacity: 0.55)
+        #expect(room.hasDim)
+        room.removeDim()
+        #expect(!room.hasDim)
+    }
+
+    @Test func theDimIsDrawnThickerButStaysBetweenNoneAndFull() {
+        #expect(GalleryRoom.dimStrength(0) == 0)
+        #expect(abs(GalleryRoom.dimStrength(1) - 1) < 0.0001)
+        #expect(GalleryRoom.dimStrength(0.5) > 0.5)
+        #expect(GalleryRoom.dimStrength(0.5) < 0.7)
+    }
+
     @Test func theCameraStandsInTheEmptyRoomInWallMode() async throws {
         let room = try #require(await GalleryRoom.load())
         room.showWall(frames())
-        #expect(abs(room.cameraNode.position.x - GalleryRoomLayout.cameraX(room: 1)) < 0.0001)
+        #expect(abs(room.camera.position.x - GalleryRoomLayout.cameraX(room: 1)) < 0.0001)
     }
 
-    private func materials(of node: SCNNode) -> [SCNMaterial] {
-        var all: [SCNMaterial] = []
-        node.enumerateHierarchy { child, _ in if !child.isHidden { all += child.geometry?.materials ?? [] } }
+    @Test func theRoomsMoveToTheNewestViewAndBackWhenItGoes() async throws {
+        let room = try #require(await GalleryRoom.load())
+        let first = Entity(), second = Entity()
+        room.claim(first)
+        room.claim(second)
+        #expect(room.root.parent === second)
+        room.release(second)
+        #expect(room.root.parent === first)
+        room.release(first)
+        #expect(room.root.parent == nil)
+    }
+
+    private func materials(of entity: Entity) -> [UnlitMaterial] {
+        var all: [UnlitMaterial] = []
+        RealityRoomKit.visit(entity) { child in
+            guard child.isEnabled, let model = child.components[ModelComponent.self] else { return }
+            all += model.materials.compactMap { $0 as? UnlitMaterial }
+        }
         return all
     }
 
     @Test func wallFramesDrawOverTheFloor() async throws {
         let room = try #require(await GalleryRoom.load())
         room.showWall(frames())
-        let all = materials(of: try #require(room.wallFrameNode("a")))
+        let all = materials(of: try #require(room.wallFrame("a")))
         #expect(!all.isEmpty)
-        #expect(all.allSatisfy { !$0.readsFromDepthBuffer })
+        #expect(all.allSatisfy { !$0.readsDepth })
     }
 
     @Test func hungPaintingsStillUseTheDepthBuffer() async throws {
         let room = try #require(await GalleryRoom.load())
         room.showWall(frames())
         room.hang([UUID()])
-        let all = materials(of: try #require(room.hungFrameNode(0)))
+        let all = materials(of: try #require(room.hungFrame(0)))
         #expect(!all.isEmpty)
-        #expect(all.allSatisfy { $0.readsFromDepthBuffer })
+        #expect(all.allSatisfy { $0.readsDepth })
     }
 
-    private func shadowMiddle(of node: SCNNode) -> SIMD3<Float>? {
+    @Test func aPaperShowsAPictureAndGoesBlankAgain() async throws {
+        let room = try #require(await GalleryRoom.load())
+        room.hang([UUID()])
+        let paper = try #require(room.hungPaper(0))
+        let image = UIGraphicsImageRenderer(size: CGSize(width: 8, height: 5)).image { context in
+            UIColor.red.setFill()
+            context.fill(CGRect(x: 0, y: 0, width: 8, height: 5))
+        }
+        paper.show(image)
+        #expect(!paper.models.isEmpty)
+        #expect(paper.models.allSatisfy { ($0.model?.materials.first as? UnlitMaterial)?.color.texture != nil })
+        paper.show(nil)
+        #expect(paper.models.allSatisfy { ($0.model?.materials.first as? UnlitMaterial)?.color.texture == nil })
+    }
+
+    private func shadowMiddle(of entity: Entity) -> SIMD3<Float>? {
         var found: SIMD3<Float>?
-        node.enumerateHierarchy { child, _ in
-            guard child.name == "Painting_Shadow", child.geometry != nil, !child.isHidden else { return }
-            let (low, high) = child.boundingBox
-            let middle = SCNVector3((low.x + high.x) / 2, (low.y + high.y) / 2, (low.z + high.z) / 2)
-            let spot = child.convertPosition(middle, to: node)
-            found = SIMD3(spot.x, spot.y, spot.z)
+        RealityRoomKit.visit(entity) { child in
+            guard child.name == "Painting_Shadow", child.components[ModelComponent.self] != nil, child.isEnabled else { return }
+            found = child.visualBounds(relativeTo: entity).center
         }
         return found
     }
@@ -112,8 +155,8 @@ struct GalleryRoomWallTests {
     func theShadowFallsBelowTheFrameNotBesideIt(shape: WallFrame.Shape) async throws {
         let room = try #require(await GalleryRoom.load())
         room.showWall([WallFrame(id: "a", center: [0, 2], scale: 1, shape: shape)])
-        let node = try #require(room.wallFrameNode("a"))
-        let middle = try #require(shadowMiddle(of: node))
+        let entity = try #require(room.wallFrame("a"))
+        let middle = try #require(shadowMiddle(of: entity))
         #expect(abs(middle.x) < 0.001, "\(shape)")
         #expect(middle.y < -0.01, "\(shape)")
     }
@@ -122,12 +165,12 @@ struct GalleryRoomWallTests {
 
     private func visibleFrames(in room: GalleryRoom) -> [String] {
         var names: [String] = []
-        room.scene.rootNode.enumerateHierarchy { node, _ in
-            guard let name = node.name, name.hasPrefix("Frame_R"), !name.hasSuffix("_Artwork"), !name.hasSuffix("_Frame"),
-                  !name.hasSuffix("_Shadow") else { return }
+        RealityRoomKit.visit(room.root) { entity in
+            let name = entity.name
+            guard name.hasPrefix("Frame_R"), !name.hasSuffix("_Artwork"), !name.hasSuffix("_Frame"), !name.hasSuffix("_Shadow") else { return }
             var shown = true
-            var up: SCNNode? = node
-            while let current = up { shown = shown && !current.isHidden; up = current.parent }
+            var up: Entity? = entity
+            while let current = up { shown = shown && current.isEnabled; up = current.parent }
             if shown { names.append(name) }
         }
         return names.sorted()
@@ -153,11 +196,10 @@ struct GalleryRoomWallTests {
         room.hang((0..<6).map { _ in UUID() })
         var depths: [Float] = []
         for place in 0..<6 {
-            let node = try #require(room.hungFrameNode(place))
-            var shadow: SCNNode?
-            node.enumerateHierarchy { child, _ in if child.name?.hasPrefix("FrameShadow") == true { shadow = child } }
-            let spot = try #require(shadow).convertPosition(SCNVector3Zero, to: nil)
-            depths.append(spot.z)
+            let entity = try #require(room.hungFrame(place))
+            var shadow: Entity?
+            RealityRoomKit.visit(entity) { if $0.name.hasPrefix("FrameShadow") { shadow = $0 } }
+            depths.append(try #require(shadow).position(relativeTo: nil).z)
         }
         #expect(abs(depths[1] - depths[0] - 0.001) < 0.0002)
         #expect(abs(depths[3] - depths[2] - 0.001) < 0.0002)
@@ -170,22 +212,20 @@ struct GalleryRoomWallTests {
         room.hang((0..<10).map { _ in UUID() })
         #expect(room.hungCount == 10)
         #expect(visibleFrames(in: room).count == 10)
-        #expect(room.hungFrameNode(0)?.name == "Frame_R1_00")
-        #expect(room.hungFrameNode(1)?.name == "Frame_R1_01")
-        #expect(room.hungFrameNode(2)?.name == "Frame_R2_00")
-        #expect(room.hungFrameNode(5)?.name == "Frame_R2_03")
+        #expect(room.hungFrame(0)?.name == "Frame_R1_00")
+        #expect(room.hungFrame(1)?.name == "Frame_R1_01")
+        #expect(room.hungFrame(2)?.name == "Frame_R2_00")
+        #expect(room.hungFrame(5)?.name == "Frame_R2_03")
     }
 
     @Test func eachFrameIsCentredWhereTheLayoutSaysItHangs() async throws {
         let room = try #require(await GalleryRoom.load())
         room.hang((0..<6).map { _ in UUID() })
         for place in 0..<6 {
-            let node = try #require(room.hungFrameNode(place))
-            var wood: SCNNode?
-            node.enumerateHierarchy { child, _ in if child.name?.hasPrefix("FrameMesh") == true { wood = child } }
-            let mesh = try #require(wood)
-            let (low, high) = mesh.boundingBox
-            let spot = mesh.convertPosition(SCNVector3((low.x + high.x) / 2, (low.y + high.y) / 2, (low.z + high.z) / 2), to: nil)
+            let entity = try #require(room.hungFrame(place))
+            var wood: Entity?
+            RealityRoomKit.visit(entity) { if $0.name.hasPrefix("FrameMesh"), $0.components[ModelComponent.self] != nil { wood = $0 } }
+            let spot = try #require(wood).visualBounds(relativeTo: nil).center
             let expected = GalleryRoomLayout.hangPoint(place: place)
             #expect(abs(spot.x - expected.x) < 0.001, "\(place)")
             #expect(abs(spot.y - expected.y) < 0.001, "\(place)")
@@ -201,9 +241,9 @@ struct GalleryRoomWallTests {
 
     @Test func theBeeFliesInFrontOfTheWallAndHigherThanTheFile() async throws {
         let room = try #require(await GalleryRoom.load())
-        let lift = try #require(room.scene.rootNode.childNode(withName: "bee-lift", recursively: true))
-        let bee = try #require(lift.childNode(withName: "Bee_Armature", recursively: false))
-        let spot = bee.convertPosition(SCNVector3Zero, to: nil)
+        let lift = try #require(room.root.findEntity(named: "bee-lift"))
+        let bee = try #require(lift.children.first { $0.name == "Bee_Armature" })
+        let spot = bee.position(relativeTo: nil)
         #expect(abs(spot.x - 1.13) < 0.01)
         #expect(abs(spot.y - (1.2084 + 0.6)) < 0.01)
         #expect(abs(spot.z - (-(0.17 - 0.25))) < 0.01)
@@ -211,8 +251,8 @@ struct GalleryRoomWallTests {
 
     @Test func theAquariumWaterReachesUpToTheLid() async throws {
         let room = try #require(await GalleryRoom.load())
-        let tank = try #require(room.scene.rootNode.childNode(withName: "Aquarium_Root_Dyn", recursively: true))
-        let water = try #require(tank.childNode(withName: "Aquarium_Water", recursively: false))
+        let tank = try #require(room.root.findEntity(named: "Aquarium_Root_Dyn"))
+        let water = try #require(tank.children.first { $0.name == "Aquarium_Water" })
         #expect(abs(water.scale.z - 1.15) < 0.0001)
         #expect(abs(water.scale.x - 1) < 0.0001)
     }
@@ -224,11 +264,11 @@ struct GalleryRoomWallTests {
         room.showFirstRoom()
         #expect(visibleFrames(in: room).isEmpty)
         #expect(room.hungCount == 0)
-        #expect(abs(room.cameraNode.position.x - GalleryRoomLayout.cameraX(room: 0)) < 0.0001)
+        #expect(abs(room.camera.position.x - GalleryRoomLayout.cameraX(room: 0)) < 0.0001)
 
         room.showWall(frames())
         room.showFirstRoom()
         #expect(room.wallFrameIDs.isEmpty)
-        #expect(abs(room.cameraNode.position.x - GalleryRoomLayout.cameraX(room: 0)) < 0.0001)
+        #expect(abs(room.camera.position.x - GalleryRoomLayout.cameraX(room: 0)) < 0.0001)
     }
 }

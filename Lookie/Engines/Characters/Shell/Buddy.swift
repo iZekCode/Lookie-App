@@ -5,13 +5,13 @@
 //  Created by Filbert Naldo Wijaya on 08/11/26.
 //
 
-import SceneKit
 import simd
 
 // The character that follows one hand and paints with it; rubbing it over a sleeping character turns it into that one.
+@MainActor
 final class Buddy {
     let slot: Int
-    private(set) var critter: Critter
+    private(set) var critter: RealityCritter
     private(set) var mode: BuddyMode = .idle
     private(set) var tool: PaintTool
     var rubbingTool: PaintTool?
@@ -34,7 +34,7 @@ final class Buddy {
     var color: SIMD3<Float> { tool.color }
     var colorIndex: Int { tool.colorIndex }
 
-    func equip(_ newTool: PaintTool) -> Critter? {
+    func equip(_ newTool: PaintTool) -> RealityCritter? {
         guard newTool != tool else { return nil }
         tool = newTool
         let old = critter

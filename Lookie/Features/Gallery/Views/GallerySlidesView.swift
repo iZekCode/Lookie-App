@@ -56,9 +56,9 @@ struct GallerySlidesView: View {
         GeometryReader { proxy in
             let signWidth = proxy.size.width * 280 / 1561
             ZStack {
-                Color.black
+                Color.clear
                 if let room {
-                    GalleryRoomSceneView(room: room)
+                    RealityRoomView(room: room)
                         .accessibilityHidden(true)
                     pager
                     paintingElements

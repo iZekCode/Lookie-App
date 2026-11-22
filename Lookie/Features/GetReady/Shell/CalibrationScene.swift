@@ -5,13 +5,14 @@
 //  Created by Filbert Naldo Wijaya on 16/11/26.
 //
 
-import SceneKit
+import RealityKit
 import simd
 
 // The 3D layer over the camera picture in calibration: the two animals, two paint buckets (one for each hand) with their liquid, and the oil paint that streams into them, the same paint as on the canvas. One scene unit is one picture height.
+@MainActor
 final class CalibrationScene {
-    let scene = SCNScene()
-    let cameraNode: SCNNode
+    let root = Entity()
+    private let studio: CalibrationStudio
 
     // The stream of one animal: it leaves from `origin` and has been laid down as far as `painted` (0 at the animal to 1 at the liquid).
     private struct Stream {
@@ -41,7 +42,7 @@ final class CalibrationScene {
     private static let tidyEvery: Float = 0.5
     private static let streamRadius: Float = 0.0213
     private static let stampSpacing: Float = 0.04
-    private static let paintResolution = PaintLayer.defaultResolution
+    private static let paintResolution = PaintSimulation.defaultResolution
     private static let streamLift: Float = 0.12
     private static let pourStyle: BrushStyle = {
         var style = BrushStyle.oil
@@ -52,10 +53,11 @@ final class CalibrationScene {
     private static let animalScale: Float = 0.3
     private static let animalDepth: Float = 1.5
     private let buckets = (0..<CalibrationFlow.bucketCount).map { _ in CalibrationBucket() }
-    private var animals: [Critter] = []
+    private var animals: [RealityCritter] = []
+    private var unlitAnimals: [RealityCritter] = []
     private var streams: [Stream?] = []
     private var ghosts: [Ghost] = []
-    private var paintLayer: PaintLayer?
+    private var paintLayer: RealityPaintLayer?
     private var paintAspect: Float = 0
     private var stampCount: Float = 0
     private var hasPaint = false
@@ -63,8 +65,8 @@ final class CalibrationScene {
     private var tidyClock: Float = 0
 
     init() {
-        cameraNode = CalibrationStudio.prepare(scene)
-        buckets.forEach { scene.rootNode.addChildNode($0.node) }
+        studio = CalibrationStudio(in: root)
+        buckets.forEach { root.addChild($0.entity) }
     }
 
     // Moves everything one frame: `bucketBases` are in picture terms (0 to 1, y down), the animals and the fills come from the calibration flow.
@@ -105,6 +107,7 @@ final class CalibrationScene {
             }
         }
         buckets.forEach { $0.update(dt: dt) }
+        lightNewParts()
         if hasPaint && !anyPouring && ghosts.isEmpty {
             paintLayer?.clear()
             hasPaint = false
@@ -114,12 +117,25 @@ final class CalibrationScene {
 
     // MARK: Parts
 
+    // Models that came in since the last frame (an animal or a bucket whose file was read late) take the studio's soft light.
+    private func lightNewParts() {
+        for bucket in buckets where bucket.needsLight {
+            studio.light(bucket.entity)
+            bucket.needsLight = false
+        }
+        unlitAnimals.removeAll { animal in
+            guard animal.isHung else { return false }
+            studio.light(animal.root)
+            return true
+        }
+    }
+
     // The paint layer is the canvas's own (same shader and oil paint), laid over the picture just behind the animals. It holds hundreds of megabytes of textures, so it only exists while the bucket is being filled.
     private func updatePaintLayer(step: CalibrationStep, aspect: Float) {
         let needed = step == .filling || step == .releasing || hasPaint
         guard needed else {
             if paintLayer != nil {
-                paintLayer?.node.removeFromParentNode()
+                paintLayer?.entity.removeFromParent()
                 paintLayer = nil
                 hasPaint = false
             }
@@ -127,9 +143,10 @@ final class CalibrationScene {
             return
         }
         guard abs(aspect - paintAspect) > 0.005 else { return }
-        paintLayer?.node.removeFromParentNode()
-        let layer = PaintLayer(center: .zero, size: SIMD2(aspect, 1), z: -0.1, pixelsAcross: Self.paintResolution)
-        scene.rootNode.addChildNode(layer.node)
+        paintLayer?.entity.removeFromParent()
+        let layer = RealityPaintLayer(center: .zero, size: SIMD2(aspect, 1), z: -0.1, pixelsAcross: Self.paintResolution)
+        root.addChild(layer.entity)
+        studio.light(layer.entity)
         paintLayer = layer.isAvailable ? layer : nil
         paintAspect = aspect
         hasPaint = false
@@ -138,14 +155,15 @@ final class CalibrationScene {
     // One animal for each critter the flow has; a new pair replaces the old one.
     private func syncAnimals(with critters: [CalibrationCritter], aspect: Float) {
         guard animals.map(\.kind) != critters.map(\.kind) else { return }
-        animals.forEach { $0.root.removeFromParentNode() }
+        animals.forEach { $0.root.removeFromParent() }
         animals = critters.map { critter in
             let spot = CalibrationSpace.scenePoint(critter.position, aspect: aspect)
-            let animal = critter.kind.make(at: SIMD3(spot.x, spot.y, Self.animalDepth))
+            let animal = RealityCritter(kind: critter.kind, color: critter.kind.signatureColor, at: SIMD3(spot.x, spot.y, Self.animalDepth))
             animal.sizeScale = Self.animalScale
-            scene.rootNode.addChildNode(animal.root)
+            root.addChild(animal.root)
             return animal
         }
+        unlitAnimals = animals
         streams = Array(repeating: nil, count: critters.count)
         ghosts = []
         paintLayer?.clear()

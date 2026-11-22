@@ -5,62 +5,54 @@
 //  Created by Filbert Naldo Wijaya on 16/11/26.
 //
 
-import SceneKit
+import Foundation
 import os
+import RealityKit
 
-// The designer's beret and paint bucket, read once; every call gives a fresh copy that stands upright with its origin at the bottom middle.
+// The designer's beret and paint bucket, read once; every call gives a fresh copy that stands upright with its origin at the bottom middle, or nil while the files are not read yet.
+@MainActor
 final class CalibrationModels {
     static let shared = CalibrationModels()
 
-    private var beretNode: SCNNode?
-    private var bucketNode: SCNNode?
-    private var loaded = false
+    private var beretEntity: Entity?
+    private var bucketEntity: Entity?
+    private var loading: Task<Void, Never>?
     private static let log = Logger(subsystem: "LittleCrew.Lookie", category: "CalibrationModels")
 
-    func preload() {
-        guard !loaded else { return }
-        loaded = true
-        beretNode = Self.part(named: "HatGroup", in: "beret_and_net")
-        bucketNode = Self.part(named: "PaintBucket", in: "paint_bucket")
+    func preload() async {
+        if let loading { return await loading.value }
+        let task = Task { @MainActor in
+            beretEntity = await Self.part(named: "HatGroup", in: "beret_and_net")
+            bucketEntity = await Self.part(named: "PaintBucket", in: "paint_bucket")
+        }
+        loading = task
+        await task.value
     }
 
-    func beret() -> SCNNode? {
-        preload()
-        return beretNode?.clone()
-    }
+    func beret() -> Entity? { beretEntity?.clone(recursive: true) }
 
-    func bucket() -> SCNNode? {
-        preload()
-        return bucketNode?.clone()
-    }
+    func bucket() -> Entity? { bucketEntity?.clone(recursive: true) }
 
-    private static func part(named name: String, in file: String) -> SCNNode? {
+    private static func part(named name: String, in file: String) async -> Entity? {
         guard let url = Bundle.main.url(forResource: file, withExtension: "usdz", subdirectory: "calibration")
                 ?? Bundle.main.url(forResource: file, withExtension: "usdz"),
-              let scene = try? SCNScene(url: url, options: nil) else {
+              let scene = await RealityRoomKit.load(url, log: log) else {
             log.error("\(file).usdz could not be read")
             return nil
         }
-        guard let found = scene.rootNode.childNode(withName: name, recursively: true) else {
+        guard let found = scene.findEntity(named: name) else {
             log.error("\(name) is not in \(file).usdz")
             return nil
         }
-        let part = found.clone()
-        part.removeFromParentNode()
-        part.enumerateHierarchy { node, _ in
-            for key in node.animationKeys { node.removeAnimation(forKey: key) }
-            node.skinner = nil
-            node.geometry?.subdivisionLevel = 0
-        }
-        part.position = SCNVector3Zero
-        part.eulerAngles = SCNVector3(-Float.pi / 2, 0, 0)
-        let upright = SCNNode()
-        upright.addChildNode(part)
-        let (low, high) = upright.boundingBox
-        part.position = SCNVector3(-(low.x + high.x) / 2, -low.y, -(low.z + high.z) / 2)
-        let holder = SCNNode()
+        let part = found.clone(recursive: true)
+        part.transform = Transform(rotation: simd_quatf(angle: -.pi / 2, axis: SIMD3(1, 0, 0)))
+        let upright = Entity()
+        upright.addChild(part)
+        let bounds = upright.visualBounds(relativeTo: upright)
+        part.position = SIMD3(-(bounds.min.x + bounds.max.x) / 2, -bounds.min.y, -(bounds.min.z + bounds.max.z) / 2)
+        let holder = Entity()
         holder.name = name
-        holder.addChildNode(upright)
+        holder.addChild(upright)
         return holder
     }
 }

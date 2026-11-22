@@ -5,7 +5,7 @@
 //  Created by Filbert Naldo Wijaya on 08/11/26.
 //
 
-import SceneKit
+import RealityKit
 import SwiftUI
 
 // The review page: the painting hangs in the gallery's wooden frame on the baked gallery wall under a glass "Hasil Karyamu!" title, its paint on a springy sheet to grab and let go inside the frame. The back arrow (paint more), "Hapus" and "Simpan" always show. The one-painting page in the gallery leaves "Simpan" out.
@@ -85,8 +85,11 @@ struct ReviewView: View {
 
     // The 3D canvas and its springy paint, cut at the inner edge of the frame; a drag pulls the sheet.
     private func sheet(in picture: CGRect, size: CGSize) -> some View {
-        SceneView(scene: stage.scene, pointOfView: stage.cameraNode, options: [.rendersContinuously],
-                  antialiasingMode: .multisampling4X)
+        RealityView { content in
+            content.camera = .virtual
+            content.renderingEffects.antialiasing = .multisample4X
+            content.add(stage.sheetScene.root)
+        }
             .frame(width: picture.width, height: picture.height)
             .clipped()
             .accessibilityElement()

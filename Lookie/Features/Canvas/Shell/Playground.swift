@@ -7,16 +7,16 @@
 
 import Observation
 import QuartzCore
-import SceneKit
+import RealityKit
 import SwiftUI
 import simd
 
 // The whole canvas toy: the 3D scene, the two hand buddies, wet paint on the easel and the music. Camera hands and touch both steer it.
+@MainActor
 @Observable
 final class Playground {
     var hasDrawing = false
     private(set) var canUndo = false
-    var comesBack = false
     private(set) var breakIsDue = false
     private(set) var celebrationIsDue = false
     var settings = CanvasSettings() {
@@ -35,7 +35,7 @@ final class Playground {
 
     @ObservationIgnored let templateID: String?
     @ObservationIgnored let effects: Effects
-    @ObservationIgnored let easel: EaselScene
+    @ObservationIgnored let easel: RealityEasel
     @ObservationIgnored let audio = GrooveEngine()
     @ObservationIgnored private let sound: SoundBoard?
     @ObservationIgnored private var brushSteps: [BrushStep] = []
@@ -43,7 +43,7 @@ final class Playground {
     @ObservationIgnored let pointer = PointerInput()
     @ObservationIgnored private let input = HandInput()
     @ObservationIgnored private let frameDriver = FrameDriver()
-    @ObservationIgnored private let paintLayer: PaintLayer
+    @ObservationIgnored private let paintLayer: RealityPaintLayer
     @ObservationIgnored private(set) var buddies: [Buddy] = []
     @ObservationIgnored private(set) var perches: [CharacterPerch] = []
     @ObservationIgnored private var lastGurgle: [Int: Double] = [:]
@@ -64,20 +64,22 @@ final class Playground {
 
     var guideProgress: Float? { voiceGuide?.progress }
 
-    var scene: SCNScene { effects.scene }
-    var cameraNode: SCNNode { easel.cameraNode }
+    var root: Entity { easel.root }
+    var camera: Entity { easel.camera }
 
     // `lookup` finds the outline behind a template id, child-made ones included.
-    init(templateID: String?, sound: SoundBoard? = nil, pixelsAcross: Int = PaintLayer.defaultResolution,
+    init(templateID: String?, sound: SoundBoard? = nil, pixelsAcross: Int = PaintSimulation.defaultResolution,
          lookup: (String) -> TemplateDesign? = TemplateCatalog.design(id:)) {
         self.templateID = templateID
         self.sound = sound
-        let effects = Effects(scene: SCNScene())
-        let paintLayer = PaintLayer(center: CanvasLayout.canvasCenter, size: CanvasLayout.canvasSize,
-                                    z: CanvasLayout.canvasZ + 0.0015, pixelsAcross: pixelsAcross)
+        let paintLayer = RealityPaintLayer(center: CanvasLayout.canvasCenter, size: CanvasLayout.canvasSize,
+                                           z: CanvasLayout.canvasZ + 0.0015, pixelsAcross: pixelsAcross)
+        let easel = RealityEasel(paint: paintLayer.entity)
+        let effects = Effects { [studio = easel.studio] in studio.light($0) }
+        easel.root.addChild(effects.root)
         self.effects = effects
         self.paintLayer = paintLayer
-        easel = EaselScene(scene: effects.scene, paint: paintLayer.node)
+        self.easel = easel
         addBuddies()
         addPerches()
         showOutline(for: templateID.flatMap(lookup))
@@ -159,7 +161,7 @@ final class Playground {
         for slot in 0..<2 {
             let start = SIMD3<Float>(slot == 0 ? -1.2 : 1.2, -0.9, 0.5)
             let buddy = Buddy(slot: slot, tool: starting[slot], start: start)
-            scene.rootNode.addChildNode(buddy.critter.root)
+            show(buddy.critter)
             buddies.append(buddy)
         }
     }
@@ -168,9 +170,18 @@ final class Playground {
         let slots = easel.layout.characterSlots(count: PaintTool.allCases.count)
         for (tool, slot) in zip(PaintTool.allCases, slots) {
             let perch = CharacterPerch(tool: tool, at: SIMD3(slot.x, slot.y, CanvasLayout.characterZ))
-            scene.rootNode.addChildNode(perch.root)
-            scene.rootNode.addChildNode(perch.residentRoot)
+            root.addChild(perch.root)
+            show(perch.resident)
             perches.append(perch)
+        }
+    }
+
+    // Hangs a character in the scene, lit by the studio once its model is in.
+    private func show(_ critter: RealityCritter) {
+        root.addChild(critter.root)
+        critter.whenHung = { [studio = easel.studio] model in
+            studio.light(model)
+            RealityCritter.saturate(model, by: RealityEasel.characterSaturation)
         }
     }
 
@@ -185,7 +196,7 @@ final class Playground {
         guard let design else { return }
         let outline = TemplateOutline(art: design.art, canvasCenter: SIMD2(0, 0.1), canvasSize: CanvasLayout.canvasSize,
                                       z: CanvasLayout.canvasZ + 0.0008)
-        scene.rootNode.addChildNode(outline.node)
+        root.addChild(outline.entity)
         self.outline = outline
         voiceGuide = VoiceGuide(lines: outline.lines)
     }
@@ -199,7 +210,7 @@ final class Playground {
             return nil
         }
         for slot in strokeBook.activeSlots { finishStroke(slot: slot) }
-        guard let photos = paintLayer.withStudioLook({ easel.photoBooth(paint: paintLayer.node)?.photos() }) else {
+        guard let photos = paintLayer.withStudioLook({ easel.photoBooth(paint: paintLayer.entity).photos() }) else {
             audio.play(.fizzle)
             return nil
         }
@@ -266,6 +277,7 @@ final class Playground {
 
         paintLayer.update(dt: dt)
         effects.update(dt: dt)
+        outline?.update(dt: dt)
         energy = FrameTiming.energy(energy, movement: movement, dt: dt)
         audio.update(energy: energy, now: now)
         let plan = brushVoice.update(steps: isAway ? [] : brushSteps, dt: dt)
@@ -339,7 +351,7 @@ final class Playground {
     }
 
     private func isOverShelf(_ p: SIMD2<Float>) -> Bool {
-        perches.contains { CanvasLayout.touches(p, characterAt: $0.root.simdPosition) }
+        perches.contains { CanvasLayout.touches(p, characterAt: $0.position) }
     }
 
     private func lay(_ dabs: [BrushDab], color: SIMD3<Float>, seed: Float, brush: CritterKind) {
@@ -361,7 +373,7 @@ final class Playground {
         let rubs = buddies.map { (target: $0.rubbingTool, amount: $0.rubAmount) }
         for perch in perches {
             let progress = CharacterRub.progress(of: perch.tool, rubs: rubs)
-            let spot = SIMD2(perch.root.simdPosition.x, perch.root.simdPosition.y)
+            let spot = SIMD2(perch.position.x, perch.position.y)
             let nearest = buddies.map { simd_distance(SIMD2($0.toolPosition.x, $0.toolPosition.y), spot) }.min() ?? .infinity
             perch.update(dt: dt, beatPulse: beatPulse, rubProgress: min(progress, 1), buddyDistance: nearest)
         }
@@ -373,7 +385,7 @@ final class Playground {
         let rubber = CharacterRub.Rubber(idle: buddy.mode == .idle, position: SIMD2(p.x, p.y), tool: buddy.tool,
                                          speed: buddy.critter.speed)
         let step = CharacterRub.step(target: buddy.rubbingTool, amount: buddy.rubAmount, rubber: rubber,
-                                     perches: perches.map { CharacterRub.Perch(tool: $0.tool, position: $0.root.simdPosition) },
+                                     perches: perches.map { CharacterRub.Perch(tool: $0.tool, position: $0.position) },
                                      dt: dt)
         buddy.rubbingTool = step.target
         buddy.rubAmount = step.amount
@@ -388,8 +400,8 @@ final class Playground {
         bounce(perch.tool, 1.5)
         finishStroke(slot: buddy.slot)
         if let old = buddy.equip(perch.tool) {
-            old.root.removeFromParentNode()
-            scene.rootNode.addChildNode(buddy.critter.root)
+            old.root.removeFromParent()
+            show(buddy.critter)
         }
         effects.colorSplash(at: perch.position + SIMD3(0, 0.15, 0.1), color: perch.tool.color)
         audio.play(.pick, a: Float(perch.tool.colorIndex), pan: sound)

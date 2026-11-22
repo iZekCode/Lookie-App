@@ -1,11 +1,11 @@
 //
-//  PaintLayer.swift
+//  PaintSimulation.swift
 //  Lookie
 //
-//  Created by Filbert Naldo Wijaya on 07/11/26.
+//  Created by Filbert Naldo Wijaya on 21/11/26.
 //
 
-import SceneKit
+import Foundation
 import Metal
 import simd
 
@@ -30,9 +30,16 @@ private struct PaintParams {
     var shadow: SIMD4<Float>
 }
 
-// Wet oil paint on the canvas, simulated on the GPU: dabs, dragging, mixing, drying, a lit normal map and shadows under thick paint.
-final class PaintLayer {
-    let node = SCNNode()
+// The four pictures the paint is shaded into every step: colour, glow, bumps and shine. Whoever shows the paint hands them over.
+struct PaintPictures {
+    var albedo: MTLTexture
+    var glow: MTLTexture
+    var normal: MTLTexture
+    var roughness: MTLTexture
+}
+
+// Wet oil paint simulated on the GPU, without showing it: dabs, dragging, mixing, drying, undo, and the shading of the colour, a lit normal map and shadows under thick paint into the pictures of whoever shows it (the SceneKit `PaintLayer` or the RealityKit `RealityPaintLayer`).
+final class PaintSimulation {
 
     // MARK: Tuning
 
@@ -43,7 +50,6 @@ final class PaintLayer {
     private static let sagThickness: Float = 0.9
     private static let normalStrength: Float = 20
     private static let cavity: Float = 3
-    static let emission: CGFloat = 0.45
     private static let reliefHeight: Float = 0.12
     private static let bodyHeight: Float = 0.15
     private static let weaveDepth: Float = 0.012
@@ -61,22 +67,17 @@ final class PaintLayer {
     private static let shadowSoftness: Float = 2.5
     private static let dryClearCoat: Float = 0.04
 
-    private let width: Int
-    private let height: Int
+    let width: Int
+    let height: Int
     private let worldPerTexel: Float
     private let topLeft: SIMD2<Float>
     private let weaveThreadPitch: Float
-    private let device: MTLDevice?
     private let commandQueue: MTLCommandQueue?
     private let stepPipeline: MTLComputePipelineState?
     private let shadePipeline: MTLComputePipelineState?
     private var paint: [MTLTexture] = []
     private var flow: [MTLTexture] = []
     private var current = 0
-    private var albedo: MTLTexture?
-    private var glow: MTLTexture?
-    private var normalMap: MTLTexture?
-    private var roughness: MTLTexture?
     private var stamps: [PaintStamp] = []
     private var needsClear = true
     private var settleTime: Float = 0
@@ -84,38 +85,30 @@ final class PaintLayer {
     private var undoQueue: [UndoRequest] = []
     private let undoFiles = PaintUndoFiles()
     private var nextUndoID = 0
-    private let surface: SCNNode
-    private var material: SCNMaterial?
-    var surfaceMaterial: SCNMaterial? { material }
-    var emission: CGFloat = PaintLayer.emission {
-        didSet { material?.emission.intensity = emission }
-    }
+    let device: MTLDevice?
     private(set) var isAvailable = false
-    private var overCamera = false
+    private(set) var overCamera = false
 
+    // Shades the paint again on the next step even if nothing changed (after the way it is shown changed).
+    func redraw() {
+        settleTime = max(settleTime, 0.1)
+    }
+
+    // Paint over the camera picture is shaded thinner and flat; the change shows on the next step.
     func setOverCamera(_ over: Bool) {
         guard over != overCamera else { return }
         overCamera = over
-        emission = over ? 0.12 : Self.emission
-        material?.clearCoat.contents = NSNumber(value: over ? 0 : Self.dryClearCoat)
         settleTime = max(settleTime, 0.1)
     }
 
-    // Runs a photo once the GPU has caught up, with the paint shaded the normal way even while the camera shows through the canvas and thins it out.
-    func withStudioLook<T>(_ photo: () -> T) -> T {
+    // Shades the paint once more right now, the normal way (not thinned for the camera), and waits for the GPU, then puts the camera setting back.
+    func shadeForPhoto(into pictures: PaintPictures, then: (MTLCommandBuffer) -> Void = { _ in }) {
         let wasOverCamera = overCamera
         overCamera = false
-        material?.emission.intensity = Self.emission
-        material?.clearCoat.contents = NSNumber(value: Self.dryClearCoat)
         settleTime = max(settleTime, 0.1)
-        simulate(dt: 0, waiting: true)
-        defer {
-            overCamera = wasOverCamera
-            material?.emission.intensity = emission
-            material?.clearCoat.contents = NSNumber(value: wasOverCamera ? 0 : Self.dryClearCoat)
-            settleTime = max(settleTime, 0.1)
-        }
-        return photo()
+        simulate(dt: 0, into: { _ in pictures }, then: then, waiting: true)
+        overCamera = wasOverCamera
+        settleTime = max(settleTime, 0.1)
     }
 
     var undoCount: Int { undoSteps.count }
@@ -147,19 +140,13 @@ final class PaintLayer {
 
     deinit { undoFiles.removeAll() }
 
-    init(center: SIMD2<Float>, size: SIMD2<Float>, z: Float, pixelsAcross: Int = PaintLayer.defaultResolution,
-         weaveThreadPitch: Float = PaintLayer.defaultWeaveThreadPitch) {
+    init(center: SIMD2<Float>, size: SIMD2<Float>, pixelsAcross: Int = PaintSimulation.defaultResolution,
+         weaveThreadPitch: Float = PaintSimulation.defaultWeaveThreadPitch) {
         width = pixelsAcross
         height = Int((Float(pixelsAcross) * size.y / size.x).rounded())
         worldPerTexel = size.x / Float(width)
         self.weaveThreadPitch = weaveThreadPitch
         topLeft = SIMD2(center.x - size.x * 0.5, center.y + size.y * 0.5)
-
-        let plane = SCNPlane(width: CGFloat(size.x), height: CGFloat(size.y))
-        surface = SCNNode(geometry: plane)
-        surface.simdPosition = SIMD3(center.x, center.y, z)
-        surface.castsShadow = false
-        node.addChildNode(surface)
 
         let device = MTLCreateSystemDefaultDevice()
         self.device = device
@@ -167,41 +154,18 @@ final class PaintLayer {
         let library = device?.makeDefaultLibrary()
         stepPipeline = library?.makeFunction(name: "paintStep").flatMap { try? device?.makeComputePipelineState(function: $0) }
         shadePipeline = library?.makeFunction(name: "paintShade").flatMap { try? device?.makeComputePipelineState(function: $0) }
-        guard let device, stepPipeline != nil, shadePipeline != nil else {
-            surface.isHidden = true
-            return
-        }
+        guard device != nil, stepPipeline != nil, shadePipeline != nil else { return }
+        paint = (0..<2).compactMap { _ in makeTexture(.rgba16Float) }
+        flow = (0..<2).compactMap { _ in makeTexture(.rgba16Float) }
+        isAvailable = paint.count == 2 && flow.count == 2
+    }
 
-        func texture(_ format: MTLPixelFormat) -> MTLTexture? {
-            let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: width, height: height,
-                                                             mipmapped: false)
-            d.usage = [.shaderRead, .shaderWrite]
-            d.storageMode = .private
-            return device.makeTexture(descriptor: d)
-        }
-        paint = (0..<2).compactMap { _ in texture(.rgba16Float) }
-        flow = (0..<2).compactMap { _ in texture(.rgba16Float) }
-        albedo = texture(.rgba8Unorm)
-        glow = texture(.rgba8Unorm)
-        normalMap = texture(.rgba8Unorm)
-        roughness = texture(.rgba8Unorm)
-
-        let m = SCNMaterial()
-        m.lightingModel = .physicallyBased
-        m.diffuse.contents = albedo
-        m.emission.contents = glow
-        m.emission.intensity = Self.emission
-        material = m
-        m.normal.contents = normalMap
-        m.roughness.contents = roughness
-        m.metalness.contents = NSNumber(value: 0.0)
-        m.clearCoat.contents = NSNumber(value: Self.dryClearCoat)
-        m.clearCoatRoughness.contents = NSNumber(value: 0.45)
-        m.transparencyMode = .aOne
-        m.blendMode = .alpha
-        m.writesToDepthBuffer = false
-        plane.materials = [m]
-        isAvailable = true
+    // A GPU picture the size of the paint that shaders can read and write.
+    func makeTexture(_ format: MTLPixelFormat) -> MTLTexture? {
+        let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: format, width: width, height: height, mipmapped: false)
+        d.usage = [.shaderRead, .shaderWrite]
+        d.storageMode = .private
+        return device?.makeTexture(descriptor: d)
     }
 
     static let defaultResolution = 2048
@@ -393,22 +357,24 @@ final class PaintLayer {
 
     // MARK: Per frame
 
-    func update(dt: Float) {
+    // Moves the paint one step and shades it into the pictures `target` hands over for this step's commands.
+    // `then` adds more work on the same commands once the pictures are shaded, only on a step that shaded them.
+    func update(dt: Float, into target: (MTLCommandBuffer) -> PaintPictures?, then: (MTLCommandBuffer) -> Void = { _ in }) {
         lastDT = dt
-        simulate(dt: dt)
+        simulate(dt: dt, into: target, then: then)
     }
 
-    private func simulate(dt: Float, waiting: Bool = false) {
+    private func simulate(dt: Float, into target: (MTLCommandBuffer) -> PaintPictures?, then: (MTLCommandBuffer) -> Void = { _ in },
+                          waiting: Bool = false) {
         guard needsClear || !stamps.isEmpty || settleTime > 0 || !undoQueue.isEmpty else { return }
         settleTime -= dt
         guard let commandQueue, let stepPipeline, let shadePipeline, paint.count == 2, flow.count == 2,
-              let albedo, let glow, let normalMap, let roughness,
               let buffer = commandQueue.makeCommandBuffer() else { return }
         guard runUndoRequests(on: buffer) else {
             buffer.commit()
             return
         }
-        guard let encoder = buffer.makeComputeCommandEncoder() else { return }
+        guard let pictures = target(buffer), let encoder = buffer.makeComputeCommandEncoder() else { return }
 
         var params = PaintParams(
             frame: SIMD4(topLeft.x, topLeft.y, worldPerTexel, dt),
@@ -440,14 +406,15 @@ final class PaintLayer {
         encoder.setComputePipelineState(shadePipeline)
         encoder.setTexture(paint[next], index: 0)
         encoder.setTexture(flow[next], index: 1)
-        encoder.setTexture(albedo, index: 2)
-        encoder.setTexture(normalMap, index: 3)
-        encoder.setTexture(roughness, index: 4)
-        encoder.setTexture(glow, index: 5)
+        encoder.setTexture(pictures.albedo, index: 2)
+        encoder.setTexture(pictures.normal, index: 3)
+        encoder.setTexture(pictures.roughness, index: 4)
+        encoder.setTexture(pictures.glow, index: 5)
         encoder.setBytes(&params, length: MemoryLayout<PaintParams>.stride, index: 0)
         encoder.dispatchThreadgroups(groups, threadsPerThreadgroup: groupSize)
 
         encoder.endEncoding()
+        then(buffer)
         buffer.commit()
         if waiting { buffer.waitUntilCompleted() }
         current = next

@@ -5,7 +5,6 @@
 //  Created by Filbert Naldo Wijaya on 08/11/26.
 //
 
-import SceneKit
 import Testing
 import simd
 @testable import Lookie
@@ -14,8 +13,7 @@ import simd
 struct CritterKindMakeTests {
     @Test func makesTheMatchingAnimalForEveryKind() {
         for kind in CritterKind.allCases {
-            let animal = kind.make(at: .zero)
-            #expect(animal is CastCritter && animal.kind == kind)
+            #expect(kind.make(at: .zero).kind == kind)
         }
     }
 
@@ -27,6 +25,6 @@ struct CritterKindMakeTests {
     }
 
     @Test func startsAtTheGivenSpot() {
-        #expect(CritterKind.snail.make(at: SIMD3(1, 2, 3)).bodyNode.simdPosition == SIMD3(1, 2, 3))
+        #expect(CritterKind.snail.make(at: SIMD3(1, 2, 3)).position.value == SIMD3(1, 2, 3))
     }
 }

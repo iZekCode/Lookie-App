@@ -9,7 +9,6 @@ import CoreGraphics
 import Foundation
 import Observation
 import QuartzCore
-import SceneKit
 import UIKit
 import simd
 
@@ -41,16 +40,12 @@ final class ReviewStage {
     }
 
     @ObservationIgnored let draft: ReviewDraft
-    @ObservationIgnored let scene = SCNScene()
-    @ObservationIgnored let cameraNode = SCNNode()
+    @ObservationIgnored let sheetScene: ReviewSheetScene
     @ObservationIgnored let solver = SheetSolver()
     @ObservationIgnored let gestures = SheetGestures()
     @ObservationIgnored private let saver: ReviewSaver?
     @ObservationIgnored private let audio: GrooveEngine?
     @ObservationIgnored private let hands = HandInput()
-    @ObservationIgnored private let sheet = SCNNode()
-    @ObservationIgnored private let material = SCNMaterial()
-    @ObservationIgnored private let canvasMaterial = SCNMaterial()
     @ObservationIgnored private let frameDriver = FrameDriver()
     @ObservationIgnored private var ripples = SheetRipples()
     @ObservationIgnored private var elastic = ElasticSounder()
@@ -62,8 +57,6 @@ final class ReviewStage {
     @ObservationIgnored private var meshIsFlat = false
     @ObservationIgnored private var hover = HoverDwell()
     @ObservationIgnored private var saveTask: Task<Void, Never>?
-    @ObservationIgnored private lazy var texcoordSource = Self.makeTexcoords()
-    @ObservationIgnored private lazy var element = Self.makeElement()
 
     static let canvasDepth: Float = -0.3
 
@@ -72,9 +65,8 @@ final class ReviewStage {
         self.draft = draft
         self.saver = saver
         self.audio = audio
-        build()
-        canvasMaterial.diffuse.contents = draft.photos.canvas
-        material.diffuse.contents = draft.photos.paint
+        sheetScene = ReviewSheetScene(canvas: draft.photos.canvas, paint: draft.photos.paint)
+        sheetScene.layout(halfHeight: halfHeight, aspect: aspect)
         hover.requireRelease()
         frameDriver.onFrame = { [weak self] dt in self?.tick(dt: Float(dt)) }
         updateMesh()
@@ -128,7 +120,7 @@ final class ReviewStage {
         aspect = Float(size.width / size.height)
         let sheet = SheetSolver.size
         halfHeight = min(sheet.y * 0.5, sheet.x * 0.5 / aspect)
-        cameraNode.camera?.orthographicScale = Double(halfHeight)
+        sheetScene.layout(halfHeight: halfHeight, aspect: aspect)
     }
 
     func sheetPoint(fromView uv: SIMD2<Float>) -> SIMD2<Float> {
@@ -161,6 +153,7 @@ final class ReviewStage {
         playElasticSounds(hands: sheetHands, dt: dt)
         ripples.advance(dt: dt)
         updateMesh()
+        sheetScene.redraw()
 
         let next = states.filter(\.tracking).map { Cursor(slot: $0.slot, position: $0.position, fist: $0.pose == .fist) }
         if next != cursors { cursors = next }
@@ -215,145 +208,9 @@ final class ReviewStage {
         let flat = solver.isSleeping && ripples.isEmpty
         if flat && meshIsFlat { return }
         meshIsFlat = flat
-
-        let columns = SheetSolver.columns
-        let rows = SheetSolver.rows
-        let n = solver.count
-        var positions = [Float](repeating: 0, count: n * 3)
-        for i in 0..<n {
+        sheetScene.update { i in
             let p = solver.position(i)
-            positions[i * 3] = p.x
-            positions[i * 3 + 1] = p.y
-            positions[i * 3 + 2] = ripples.lift(at: solver.rest[i])
-        }
-
-        var normals = [Float](repeating: 0, count: n * 3)
-        func point(_ k: Int) -> SIMD3<Float> {
-            SIMD3(positions[k * 3], positions[k * 3 + 1], positions[k * 3 + 2])
-        }
-        for row in 0..<rows {
-            for column in 0..<columns {
-                let i = row * columns + column
-                let l = row * columns + max(column - 1, 0)
-                let r = row * columns + min(column + 1, columns - 1)
-                let u = max(row - 1, 0) * columns + column
-                let d = min(row + 1, rows - 1) * columns + column
-                var normal = simd_cross(point(d) - point(u), point(r) - point(l))
-                if simd_length(normal) < 1e-8 { normal = SIMD3(0, 0, 1) }
-                normal = simd_normalize(normal)
-                if normal.z < 0 { normal = -normal }
-                normals[i * 3] = normal.x
-                normals[i * 3 + 1] = normal.y
-                normals[i * 3 + 2] = normal.z
-            }
-        }
-
-        let geometry = SCNGeometry(sources: [Self.source(positions, semantic: .vertex, count: n),
-                                             Self.source(normals, semantic: .normal, count: n), texcoordSource],
-                                   elements: [element])
-        geometry.materials = [material]
-        sheet.geometry = geometry
-    }
-
-    private static func source(_ values: [Float], semantic: SCNGeometrySource.Semantic, count: Int) -> SCNGeometrySource {
-        let data = values.withUnsafeBufferPointer { Data(buffer: $0) }
-        return SCNGeometrySource(data: data, semantic: semantic, vectorCount: count, usesFloatComponents: true,
-                                 componentsPerVector: 3, bytesPerComponent: 4, dataOffset: 0, dataStride: 12)
-    }
-
-    private static func makeTexcoords() -> SCNGeometrySource {
-        var uv: [Float] = []
-        for row in 0..<SheetSolver.rows {
-            for column in 0..<SheetSolver.columns {
-                uv.append(Float(column) / Float(SheetSolver.columns - 1))
-                uv.append(Float(row) / Float(SheetSolver.rows - 1))
-            }
-        }
-        let data = uv.withUnsafeBufferPointer { Data(buffer: $0) }
-        return SCNGeometrySource(data: data, semantic: .texcoord, vectorCount: uv.count / 2, usesFloatComponents: true,
-                                 componentsPerVector: 2, bytesPerComponent: 4, dataOffset: 0, dataStride: 8)
-    }
-
-    private static func makeElement() -> SCNGeometryElement {
-        var indices: [UInt16] = []
-        let columns = SheetSolver.columns
-        for row in 0..<(SheetSolver.rows - 1) {
-            for column in 0..<(columns - 1) {
-                let a = UInt16(row * columns + column)
-                let b = a + 1
-                let c = a + UInt16(columns)
-                let d = c + 1
-                indices += [a, c, b, b, c, d]
-            }
-        }
-        return SCNGeometryElement(indices: indices, primitiveType: .triangles)
-    }
-
-    // MARK: - Scene
-
-    private func build() {
-        scene.background.contents = Self.backdrop()
-
-        let camera = SCNCamera()
-        camera.usesOrthographicProjection = true
-        camera.orthographicScale = Double(halfHeight)
-        camera.zNear = 0.1
-        camera.zFar = 30
-        cameraNode.camera = camera
-        cameraNode.simdPosition = SIMD3(0, 0, 10)
-        scene.rootNode.addChildNode(cameraNode)
-
-        let ambient = SCNNode()
-        ambient.light = SCNLight()
-        ambient.light?.type = .ambient
-        ambient.light?.intensity = 620
-        scene.rootNode.addChildNode(ambient)
-        let key = SCNNode()
-        key.light = SCNLight()
-        key.light?.type = .directional
-        key.light?.intensity = 420
-        key.simdLook(at: SIMD3(0.35, -0.4, -1), up: SIMD3(0, 1, 0), localFront: SIMD3(0, 0, -1))
-        scene.rootNode.addChildNode(key)
-
-        for layer in [canvasMaterial, material] {
-            layer.lightingModel = .constant
-            layer.isDoubleSided = true
-            layer.diffuse.wrapS = .clamp
-            layer.diffuse.wrapT = .clamp
-            layer.diffuse.mipFilter = .linear
-        }
-
-        let canvas = SCNNode(geometry: SCNPlane(width: CGFloat(SheetSolver.size.x), height: CGFloat(SheetSolver.size.y)))
-        canvas.geometry?.materials = [canvasMaterial]
-        canvas.simdPosition = SIMD3(0, 0, Self.canvasDepth)
-        scene.rootNode.addChildNode(canvas)
-
-        material.transparencyMode = .aOne
-        material.blendMode = .alpha
-        material.writesToDepthBuffer = false
-        material.readsFromDepthBuffer = false
-        sheet.renderingOrder = 10
-        scene.rootNode.addChildNode(sheet)
-
-        let shadow = SCNNode(geometry: SCNPlane(width: CGFloat(SheetSolver.size.x) + 0.3,
-                                                height: CGFloat(SheetSolver.size.y) + 0.3))
-        let shadowMaterial = SCNMaterial()
-        shadowMaterial.lightingModel = .constant
-        shadowMaterial.diffuse.contents = UIColor.black
-        shadowMaterial.transparency = 0.12
-        shadowMaterial.writesToDepthBuffer = false
-        shadow.geometry?.materials = [shadowMaterial]
-        shadow.simdPosition = SIMD3(0.06, -0.12, Self.canvasDepth - 0.3)
-        scene.rootNode.addChildNode(shadow)
-    }
-
-    private static func backdrop() -> CGImage? {
-        Toybox.image(width: 8, height: 256) { ctx in
-            let colors = [CGColor(red: 1, green: 0.96, blue: 0.86, alpha: 1),
-                          CGColor(red: 0.88, green: 0.97, blue: 0.84, alpha: 1)] as CFArray
-            guard let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors,
-                                            locations: [0, 1]) else { return }
-            ctx.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: 0, y: 256), options: [])
+            return SIMD3(p.x, p.y, ripples.lift(at: solver.rest[i]))
         }
     }
 }

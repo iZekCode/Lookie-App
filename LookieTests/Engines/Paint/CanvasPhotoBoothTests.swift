@@ -5,20 +5,22 @@
 //  Created by Filbert Naldo Wijaya on 07/11/26.
 //
 
-import SceneKit
+import CoreGraphics
+import RealityKit
 import Testing
 import simd
 @testable import Lookie
 
+@MainActor
 struct CanvasPhotoBoothTests {
     @Test func photographsAPaintedCanvasThreeWays() throws {
-        let paint = PaintLayer(center: CanvasLayout.canvasCenter, size: CanvasLayout.canvasSize,
-                               z: CanvasLayout.canvasZ, pixelsAcross: 256)
+        let paint = RealityPaintLayer(center: CanvasLayout.canvasCenter, size: CanvasLayout.canvasSize,
+                                      z: CanvasLayout.canvasZ, pixelsAcross: 256)
         paint.stamp(from: SIMD2(-1, 0), to: SIMD2(1, 0.3), radius: 0.2, color: PaintTool.ladybug.color,
                     speed: 1, seed: 0.5)
         for _ in 0..<10 { paint.update(dt: 1.0 / 60) }
-        let easel = EaselScene(scene: SCNScene(), paint: paint.node)
-        let booth = try #require(easel.photoBooth(paint: paint.node))
+        let easel = RealityEasel(paint: paint.entity)
+        let booth = easel.photoBooth(paint: paint.entity)
         let photos = try #require(booth.photos(pixels: 320))
         #expect(photos.whole.width == 320)
         #expect(photos.canvas.width == 320 && photos.paint.width == 320)
@@ -27,14 +29,14 @@ struct CanvasPhotoBoothTests {
     }
 
     @Test func aHiddenBoardIsStillPhotographedAsWhiteFabric() throws {
-        let paint = PaintLayer(center: CanvasLayout.canvasCenter, size: CanvasLayout.canvasSize,
-                               z: CanvasLayout.canvasZ, pixelsAcross: 256)
+        let paint = RealityPaintLayer(center: CanvasLayout.canvasCenter, size: CanvasLayout.canvasSize,
+                                      z: CanvasLayout.canvasZ, pixelsAcross: 256)
         paint.stamp(from: SIMD2(-1, 0), to: SIMD2(1, 0.3), radius: 0.2, color: PaintTool.ladybug.color,
                     speed: 1, seed: 0.5)
         for _ in 0..<10 { paint.update(dt: 1.0 / 60) }
-        let easel = EaselScene(scene: SCNScene(), paint: paint.node)
+        let easel = RealityEasel(paint: paint.entity)
         easel.setBoardVisible(false)
-        let booth = try #require(easel.photoBooth(paint: paint.node))
+        let booth = easel.photoBooth(paint: paint.entity)
         let photos = try #require(booth.photos(pixels: 320))
         let corner = try #require(Self.cornerBrightness(photos.canvas))
         #expect(corner > 200)
