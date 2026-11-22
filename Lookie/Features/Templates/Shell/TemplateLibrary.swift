@@ -35,6 +35,13 @@ final class TemplateLibrary {
         onSaved()
     }
 
+    func remove(id: String) async {
+        guard let uuid = CustomTemplate.id(fromTemplateID: id) else { return }
+        try? await repository.delete(id: uuid)
+        made.removeAll { $0.id == id }
+        onSaved()
+    }
+
     func design(id: String) -> TemplateDesign? {
         TemplateCatalog.design(id: id) ?? made.first { $0.id == id }
     }
