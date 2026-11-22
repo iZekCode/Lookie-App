@@ -21,13 +21,15 @@ struct ContentView: View {
         ZStack {
             RoomDisplayView(display: .shared)
             content
-            if !loaded {
-                Color.black.ignoresSafeArea().transition(.opacity)
-            }
+            LoadingView()
+                .opacity(loaded ? 0 : 1)
+                .allowsHitTesting(!loaded)
+                .accessibilityHidden(loaded)
+                .animation(.easeOut(duration: 0.6), value: loaded)
         }
         .task {
             await AppServices.shared.launch.finished()
-            withAnimation(.easeOut(duration: 0.4)) { loaded = true }
+            loaded = true
         }
     }
 
