@@ -21,7 +21,7 @@ struct TimeOfDayPicker: View {
                 Label("Malam", systemImage: "moon.stars.fill").tag(TimeOfDay?.some(.night))
             }
         } label: {
-            Image(systemName: icon)
+            Image(systemName: "circle.lefthalf.filled")
                 .scaledFont(size: 40, weight: .semibold)
                 .foregroundStyle(.black)
                 .frame(width: Theme.minTap, height: Theme.minTap)
@@ -29,15 +29,5 @@ struct TimeOfDayPicker: View {
         }
         .buttonStyle(.tapSound)
         .accessibilityLabel("Waktu ruangan")
-    }
-
-    private var icon: String {
-        switch selection {
-        case nil: "circle.lefthalf.filled"
-        case .morning: "sunrise.fill"
-        case .day: "sun.max.fill"
-        case .sunset: "sunset.fill"
-        case .night: "moon.stars.fill"
-        }
     }
 }
