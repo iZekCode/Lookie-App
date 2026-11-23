@@ -50,7 +50,7 @@ struct LookieLogo: View {
                     Image(decorative: piece.image)
                         .resizable()
                         .frame(width: piece.size.width * scale, height: piece.size.height * scale)
-                        .shadow(color: .black.opacity(lively ? 0.22 : 0), radius: 18 * scale, x: 0, y: 16 * scale)
+                        .shadow(color: .black.opacity(lively ? 0.38 : 0), radius: 32 * scale, x: 0, y: 34 * scale)
                         .rotationEffect(.degrees(piece.degrees + (lively && !reduceMotion ? sin(beat * 0.8) * 2 : 0)))
                         .position(x: piece.box.midX * scale, y: (piece.box.midY + (lively && !reduceMotion ? sin(beat) * 22 : 0)) * scale)
                 }
