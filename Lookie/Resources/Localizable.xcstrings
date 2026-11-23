@@ -2557,19 +2557,19 @@
         }
       }
     },
-    "Hore! Kamu Berhasil!" : {
+    "Hore!" : {
       "extractionState" : "manual",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Yay! You did it!"
+            "value" : "Yay!"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hore! Kamu Berhasil!"
+            "value" : "Hore!"
           }
         }
       }

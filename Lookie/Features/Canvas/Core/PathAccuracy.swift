@@ -8,7 +8,7 @@
 import Foundation
 import simd
 
-// How well the paint follows the outline, from 0 to 1. Each spot on the outline scores by how close a brush passed while moving the way the outline goes. The score then shrinks when much of the paint near the outline went across it or up and down over it instead of along it in long steady lines. Paint far from the outline does not count.
+// How well the paint follows the outline, from 0 to 1. Each spot on the outline scores by how close a brush passed while moving the way the outline goes. The score then shrinks when much of the paint near the outline went across it or up and down over it instead of along it in long steady lines. Paint far from the outline does not count. Each brush is smoothed first, so a little camera shake does not lower the score.
 nonisolated struct PathAccuracy: Sendable {
     static let tight: Float = 0.3
     static let reach: Float = 0.9
@@ -19,8 +19,9 @@ nonisolated struct PathAccuracy: Sendable {
     static let slip: Float = 0.3
     static let skip: Float = 0.5
     static let steadyEnough: Float = 0.7
+    static let smoothing: Float = 0.2
     static let minAlignment = Float(cos(Double.pi / 4))
-    private static let trailLimit = 24
+    private static let trailLimit = 400
 
     private struct Run {
         let part: Int
@@ -29,12 +30,14 @@ nonisolated struct PathAccuracy: Sendable {
         var offset: Float = 0
         var progress: Float = 0
         var travel: Float = 0
+        var astray: Float = 0
     }
 
     private let route: GuideRoute
     private let tangents: [SIMD2<Float>]
     private let fullRuns: [Float]
     private var nearest: [Float]
+    private var smoothed: [Int: SIMD2<Float>] = [:]
     private var trails: [Int: [SIMD2<Float>]] = [:]
     private var runs: [Int: Run] = [:]
     private var nearTravel: Float = 0
@@ -67,13 +70,16 @@ nonisolated struct PathAccuracy: Sendable {
     }
 
     // Call every frame for each camera hand; a hand that is not painting ends its stroke.
-    mutating func record(slot: Int, position: SIMD2<Float>, painting: Bool) {
+    mutating func record(slot: Int, position raw: SIMD2<Float>, painting: Bool) {
         guard painting else {
+            smoothed[slot] = nil
             trails[slot] = nil
             endRun(slot)
             return
         }
         painted = true
+        let position = smoothed[slot].map { simd_distance($0, raw) > Self.jump ? raw : $0 + (raw - $0) * Self.smoothing } ?? raw
+        smoothed[slot] = position
         var trail = trails[slot] ?? []
         var points = [position]
         if let last = trail.last {
@@ -88,6 +94,9 @@ nonisolated struct PathAccuracy: Sendable {
             trail.append(point)
             follow(point, slot: slot, trail: trail)
         }
+        if let newest = trail.last, let back = trail.dropLast().lastIndex(where: { simd_distance($0, newest) >= Self.window }), back > 0 {
+            trail.removeFirst(back)
+        }
         if trail.count > Self.trailLimit { trail.removeFirst(trail.count - Self.trailLimit) }
         trails[slot] = trail
     }
@@ -98,13 +107,17 @@ nonisolated struct PathAccuracy: Sendable {
         let travel = simd_distance(trail[trail.count - 2], point)
         nearTravel += travel
         let along = simd_dot(simd_normalize(point - trail[back]), tangents[near.index])
-        guard abs(along) >= Self.minAlignment else { return endRun(slot) }
+        guard abs(along) >= Self.minAlignment else {
+            runs[slot]?.astray += travel
+            if let run = runs[slot], run.astray > Self.window { endRun(slot) }
+            return
+        }
         nearest[near.index] = min(nearest[near.index], near.distance)
-        extendRun(slot, to: near.index, direction: along > 0 ? 1 : -1, travel: travel)
+        extendRun(slot, to: near.index, direction: along > 0 ? 1 : -1, travel: travel, distance: near.distance)
     }
 
-    // A run is one stretch of a stroke that keeps going the same way along one line of the outline.
-    private mutating func extendRun(_ slot: Int, to index: Int, direction: Int, travel: Float) {
+    // A run is one stretch of a stroke that keeps going the same way along one line of the outline. A sharp corner does not end it, but going off the line's way for longer than a corner does, and the spots it skipped over count as passed.
+    private mutating func extendRun(_ slot: Int, to index: Int, direction: Int, travel: Float, distance: Float) {
         let part = route.part(of: index)
         var run = runs[slot] ?? Run(part: part, direction: direction, last: index)
         let ahead = run.part == part
@@ -114,7 +127,13 @@ nonisolated struct PathAccuracy: Sendable {
             endRun(slot)
             run = Run(part: part, direction: direction, last: index)
         } else {
+            var passed = run.last
+            while passed != index && ahead > 0 {
+                passed = route.advance(passed, by: direction)
+                nearest[passed] = min(nearest[passed], distance)
+            }
             run.offset += ahead
+            run.astray = 0
             run.progress = max(run.progress, run.offset)
             run.last = index
         }

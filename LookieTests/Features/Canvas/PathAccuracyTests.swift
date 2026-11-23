@@ -114,8 +114,8 @@ struct PathAccuracyTests {
 
     @Test func anOutlineDrawnInTwoLongStrokesStillScoresHigh() throws {
         var accuracy = try accuracy()
-        lap(&accuracy, turns: 0.6) { 0.15 * sin(5 * $0) }
-        lap(&accuracy, from: 1.2 * .pi, turns: 0.42) { 0.2 * sin(3 * $0) }
+        lap(&accuracy, turns: 0.6, samples: Int(2 * .pi * radius * 0.6 / 0.025)) { 0.15 * sin(5 * $0) }
+        lap(&accuracy, from: 1.2 * .pi, turns: 0.42, samples: Int(2 * .pi * radius * 0.42 / 0.025)) { 0.2 * sin(3 * $0) }
         #expect(try #require(accuracy.score) > 0.9)
     }
 
@@ -149,8 +149,35 @@ struct PathAccuracyTests {
 
     @Test func aFastHandStillCountsBecauseItsPositionsAreJoined() throws {
         var accuracy = try accuracy()
-        lap(&accuracy, samples: 12)
+        lap(&accuracy, samples: Int(2 * .pi * radius / 0.1))
         #expect(try #require(accuracy.score) > 0.8)
+    }
+
+    @Test func aSlowCarefulHandStillScoresHigh() throws {
+        var accuracy = try accuracy()
+        lap(&accuracy, samples: Int(2 * .pi * radius / 0.01))
+        #expect(try #require(accuracy.score) > 0.9)
+    }
+
+    @Test func aShakyCameraHandStillScoresHigh() throws {
+        var accuracy = try accuracy()
+        let count = Int(2 * .pi * radius / 0.02)
+        for i in 0...count {
+            let angle = 2 * .pi * Float(i) / Float(count)
+            let shake = SIMD2(sin(Float(i) * 12.9898), sin(Float(i) * 78.233)) * 0.25
+            accuracy.record(slot: 0, position: circle(radius, at: angle) + shake, painting: true)
+        }
+        #expect(try #require(accuracy.score) > 0.9)
+    }
+
+    @Test func aCleanPassOverSharpCornersStillScoresHigh() throws {
+        let corners = (0...10).map { k in circle(k % 2 == 0 ? 2 : 0.9, at: .pi / 2 + .pi * Float(k) / 5) }
+        var accuracy = PathAccuracy(route: try #require(GuideRoute(lines: [corners])))
+        for (from, to) in zip(corners, corners.dropFirst()) {
+            let count = Int(simd_distance(from, to) / 0.02)
+            for i in 0..<count { accuracy.record(slot: 0, position: from + (to - from) * Float(i) / Float(count), painting: true) }
+        }
+        #expect(try #require(accuracy.score) > 0.85)
     }
 
     @Test func aHandThatJumpsFarIsTreatedAsANewStroke() throws {
