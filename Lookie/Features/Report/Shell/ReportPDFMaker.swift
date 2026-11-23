@@ -11,21 +11,23 @@ import SwiftUI
 @MainActor
 enum ReportPDFMaker {
     static func painting(_ painting: Painting, image: CGImage?, session: PaintingSession?, calendar: Calendar, now: Date = Date()) -> URL? {
-        let page = PDFPaintingPage(items: [(painting, image, session)], calendar: calendar, now: now)
+        let page = PDFPaintingPage(painting: painting, image: image, session: session, calendar: calendar, now: now)
         return write([AnyView(page)], name: ReportPDFName.painting(at: painting.paintedAt, calendar: calendar))
     }
 
-    // One sheet for all the paintings given, in the order given: their pictures together and the average of their numbers.
+    // One sheet for each painting given, in the order given, all in one file.
     static func paintings(_ items: [(painting: Painting, session: PaintingSession?)], image: (Painting.ID) async -> CGImage?,
                           day: Date, calendar: Calendar, now: Date = Date()) async -> URL? {
         guard let first = items.first else { return nil }
-        var loaded: [PDFPaintingPage.Item] = []
-        for item in items { loaded.append((item.painting, await image(item.painting.id), item.session)) }
-        let page = PDFPaintingPage(items: loaded, calendar: calendar, now: now)
+        var pages: [AnyView] = []
+        for item in items {
+            let page = PDFPaintingPage(painting: item.painting, image: await image(item.painting.id), session: item.session, calendar: calendar, now: now)
+            pages.append(AnyView(page))
+        }
         let name = items.count == 1
             ? ReportPDFName.painting(at: first.painting.paintedAt, calendar: calendar)
             : ReportPDFName.paintings(count: items.count, on: day, calendar: calendar)
-        return write([AnyView(page)], name: name)
+        return write(pages, name: name)
     }
 
     static func overall(_ overall: OverallReport, preset: ReportRange.Preset?, calendar: Calendar, today: Date, now: Date = Date()) -> URL? {

@@ -1104,23 +1104,6 @@
         }
       }
     },
-    "Belum ada data gerakan. Lukisan-lukisan ini dibuat dengan sentuhan." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "No movement data yet. These paintings were made by touch."
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Belum ada data gerakan. Lukisan-lukisan ini dibuat dengan sentuhan."
-          }
-        }
-      }
-    },
     "Belum ada data ROM di rentang ini" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3753,7 +3736,7 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paintings"
+            "value" : "Painting"
           }
         },
         "id" : {
@@ -4906,57 +4889,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Profil"
-          }
-        }
-      }
-    },
-    "Rata-rata dari %lld lukisan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average of %lld paintings"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rata-rata dari %lld lukisan"
-          }
-        }
-      }
-    },
-    "Rata-rata dari %lld lukisan yang punya data gerakan (%lld dipilih)" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average of %lld paintings with movement data (%lld chosen)"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rata-rata dari %lld lukisan yang punya data gerakan (%lld dipilih)"
-          }
-        }
-      }
-    },
-    "Rata-rata waktu bermain" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average play time"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rata-rata waktu bermain"
           }
         }
       }
@@ -6588,23 +6520,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ringkasan"
-          }
-        }
-      }
-    },
-    "Rata-rata ketepatan garis" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Average line accuracy"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rata-rata ketepatan garis"
           }
         }
       }
