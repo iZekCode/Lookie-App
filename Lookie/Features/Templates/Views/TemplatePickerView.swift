@@ -80,7 +80,7 @@ struct TemplatePickerView: View {
             PageTitle(title: title, scale: scale)
                 .padding(.top, 24 * scale)
                 .frame(width: size.width, alignment: .top)
-            GlassIconButton(symbol: "chevron.backward", label: "Kembali", action: back)
+            GlassIconButton(symbol: step == .mode ? "house.fill" : "chevron.backward", label: step == .mode ? "Home" : "Kembali", action: back)
                 .padding(.leading, 28 * scale)
                 .padding(.top, 24 * scale)
         }
