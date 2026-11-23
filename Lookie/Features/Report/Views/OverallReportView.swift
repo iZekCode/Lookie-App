@@ -36,6 +36,7 @@ struct OverallReportView: View {
                             .fixedSize(horizontal: false, vertical: true)
                         }
                         RomChartCard(points: overall.romSeries, oneDay: overall.range.dayCount(calendar: stage.calendar) == 1)
+                        ReportFootnote()
                     }
                 } else {
                     ProgressView().controlSize(.large).frame(maxWidth: .infinity).padding(.top, 80 * scale)

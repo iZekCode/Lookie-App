@@ -6439,23 +6439,6 @@
         }
       }
     },
-    "Estimasi Pengukuran" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Measurement estimate"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Estimasi Pengukuran"
-          }
-        }
-      }
-    },
     "Waktu Bermain" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6639,6 +6622,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Sudut tertinggi saat lengan diangkat ke samping"
+          }
+        }
+      }
+    },
+    "*Semua data pada laporan ini berdasarkan perkiraan kamera, bukan pengukuran klinis" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "*All data in this report is based on camera estimates, not clinical measurement"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "*Semua data pada laporan ini berdasarkan perkiraan kamera, bukan pengukuran klinis"
           }
         }
       }

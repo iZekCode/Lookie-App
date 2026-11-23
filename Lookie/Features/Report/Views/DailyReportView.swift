@@ -25,7 +25,6 @@ struct DailyReportView: View {
                     emptyDay
                 } else {
                     PaintingCarousel(stage: stage, router: router)
-                    estimateHeading
                     if stage.selectedSession == nil {
                         Text("Belum ada data gerakan. Lukisan ini dibuat dengan sentuhan.")
                             .reportFont(size: 26 * scale, weight: .regular)
@@ -34,6 +33,7 @@ struct DailyReportView: View {
                     numbers
                     RomCard(degrees: stage.selectedSession?.stats.romDegrees ?? [:])
                     HeatmapCard(session: stage.selectedSession)
+                    ReportFootnote()
                 }
             }
             .padding(.horizontal, ReportScrollFade.sideRoom * scale)
@@ -60,18 +60,6 @@ struct DailyReportView: View {
                 accuracy
                 hands
             }
-        }
-    }
-
-    private var estimateHeading: some View {
-        VStack(alignment: .leading, spacing: 12 * scale) {
-            Text("Estimasi Pengukuran")
-                .reportFont(size: 34 * scale, weight: .bold)
-                .foregroundStyle(ReportColors.ink)
-                .accessibilityAddTraits(.isHeader)
-            Text("*Pengukuran berdasarkan perkiraan kamera, bukan pengukuran klinis")
-                .reportFont(size: 20 * scale, weight: .regular)
-                .foregroundStyle(ReportColors.gray)
         }
     }
 

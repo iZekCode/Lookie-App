@@ -97,9 +97,6 @@ struct RomChartCard: View {
                         legend("Kanan", .right, isOn: $showRight, other: showLeft)
                     }
                 }
-                Text("*Pengukuran berdasarkan perkiraan kamera, bukan pengukuran klinis")
-                    .reportFont(size: 20 * scale, weight: .regular)
-                    .foregroundStyle(ReportColors.gray)
             }
         }
     }
