@@ -28,7 +28,7 @@ struct DailyReportView: View {
                     estimateHeading
                     if stage.selectedSession == nil {
                         Text("Belum ada data gerakan. Lukisan ini dibuat dengan sentuhan.")
-                            .scaledFont(size: 26 * scale, weight: .regular)
+                            .reportFont(size: 26 * scale, weight: .regular)
                             .foregroundStyle(ReportColors.gray)
                     }
                     numbers
@@ -66,11 +66,11 @@ struct DailyReportView: View {
     private var estimateHeading: some View {
         VStack(alignment: .leading, spacing: 12 * scale) {
             Text("Estimasi Pengukuran")
-                .scaledFont(size: 34 * scale, weight: .bold)
+                .reportFont(size: 34 * scale, weight: .bold)
                 .foregroundStyle(ReportColors.ink)
                 .accessibilityAddTraits(.isHeader)
             Text("*Pengukuran berdasarkan perkiraan kamera, bukan pengukuran klinis")
-                .scaledFont(size: 20 * scale, weight: .regular)
+                .reportFont(size: 20 * scale, weight: .regular)
                 .foregroundStyle(ReportColors.gray)
         }
     }
@@ -125,10 +125,10 @@ struct DailyReportView: View {
     private var emptyDay: some View {
         ReportCard {
             VStack(spacing: 8 * scale) {
-                Text("🎨").scaledFont(size: 56 * scale)
+                Text("🎨").reportFont(size: 56 * scale)
                     .accessibilityHidden(true)
                 Text("Belum ada lukisan di hari ini")
-                    .scaledFont(size: 28 * scale, weight: .medium)
+                    .reportFont(size: 28 * scale, weight: .medium)
                     .foregroundStyle(ReportColors.ink)
             }
             .frame(maxWidth: .infinity)

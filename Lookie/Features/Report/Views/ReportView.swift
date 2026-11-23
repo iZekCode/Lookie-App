@@ -49,7 +49,7 @@ struct ReportView: View {
     private func header(scale: CGFloat) -> some View {
         ZStack {
             Text(stage.mode == .daily ? "Laporan Bermain" : "Laporan Kegiatan")
-                .scaledFont(size: 52 * scale, weight: .bold)
+                .reportFont(size: 52 * scale, weight: .bold)
                 .foregroundStyle(ReportColors.ink)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.6)
@@ -71,7 +71,7 @@ struct ReportView: View {
         case .failed:
             VStack(spacing: 20) {
                 Text("Laporan belum bisa dibuka")
-                    .scaledFont(size: 26, weight: .heavy, design: .rounded)
+                    .reportFont(size: 26, weight: .heavy)
                     .foregroundStyle(.black)
                 BigButton(title: "Coba lagi", symbol: "arrow.clockwise", tint: ReportColors.blue) {
                     Task { await stage.load() }

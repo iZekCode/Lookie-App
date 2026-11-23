@@ -38,7 +38,7 @@ struct RangeCalendar: View {
             HStack(spacing: 0) {
                 ForEach(grid.weekdays, id: \.self) { name in
                     Text(name)
-                        .scaledFont(size: 18 * scale, weight: .regular)
+                        .reportFont(size: 18 * scale, weight: .regular)
                         .foregroundStyle(ReportColors.gray)
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
@@ -62,7 +62,7 @@ struct RangeCalendar: View {
             Spacer()
             Text(month, format: Date.FormatStyle(locale: .current, calendar: calendar, timeZone: calendar.timeZone)
                 .month(.wide).year())
-                .scaledFont(size: 26 * scale, weight: .semibold)
+                .reportFont(size: 26 * scale, weight: .semibold)
                 .foregroundStyle(ReportColors.ink)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
@@ -75,7 +75,7 @@ struct RangeCalendar: View {
             month = calendar.date(byAdding: .month, value: months, to: month) ?? month
         } label: {
             Image(systemName: symbol)
-                .scaledFont(size: 22 * scale, weight: .bold)
+                .reportFont(size: 22 * scale, weight: .bold)
                 .foregroundStyle(ReportColors.blueText)
                 .frame(width: 56 * scale, height: 56 * scale)
         }
@@ -91,7 +91,7 @@ struct RangeCalendar: View {
         } label: {
             VStack(spacing: 2 * scale) {
                 Text("\(calendar.component(.day, from: day))")
-                    .scaledFont(size: 22 * scale, weight: edge ? .semibold : .regular)
+                    .reportFont(size: 22 * scale, weight: edge ? .semibold : .regular)
                     .foregroundStyle(edge ? .white : ReportColors.ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)

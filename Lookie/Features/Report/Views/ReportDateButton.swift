@@ -17,12 +17,12 @@ struct ReportDateButton: View {
         Button(action: action) {
             HStack(spacing: 14 * scale) {
                 Image(systemName: "calendar")
-                    .scaledFont(size: 28 * scale, weight: .regular)
+                    .reportFont(size: 28 * scale, weight: .regular)
                 Text(title)
-                    .scaledFont(size: 28 * scale, weight: .semibold)
+                    .reportFont(size: 28 * scale, weight: .semibold)
                     .wrapsAtLargeText()
                 Image(systemName: "chevron.down")
-                    .scaledFont(size: 22 * scale, weight: .semibold)
+                    .reportFont(size: 22 * scale, weight: .semibold)
             }
             .foregroundStyle(ReportColors.blueButtonText)
             .padding(.horizontal, 24 * scale)

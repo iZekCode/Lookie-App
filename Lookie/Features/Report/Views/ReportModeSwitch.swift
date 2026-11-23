@@ -29,7 +29,7 @@ struct ReportModeSwitch: View {
             withAnimation(.easeInOut(duration: 0.2)) { onSelect(mode) }
         } label: {
             Text(title)
-                .scaledFont(size: 32 * scale, weight: selection == mode ? .semibold : .regular)
+                .reportFont(size: 32 * scale, weight: selection == mode ? .semibold : .regular)
                 .foregroundStyle(ReportColors.blueButtonText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

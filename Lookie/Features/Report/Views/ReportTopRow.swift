@@ -35,12 +35,12 @@ struct ReportTopRow<Buttons: View>: View {
     private var heading: some View {
         VStack(alignment: .leading, spacing: 4 * scale) {
             Text(title)
-                .scaledFont(size: 52 * scale, weight: .bold)
+                .reportFont(size: 52 * scale, weight: .bold)
                 .foregroundStyle(ReportColors.ink)
                 .accessibilityAddTraits(.isHeader)
             if let subtitle {
                 Text(subtitle)
-                    .scaledFont(size: 28 * scale, weight: .regular)
+                    .reportFont(size: 28 * scale, weight: .regular)
                     .foregroundStyle(ReportColors.slate)
             }
         }

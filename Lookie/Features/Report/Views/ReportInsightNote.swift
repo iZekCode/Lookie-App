@@ -17,14 +17,14 @@ struct ReportInsightNote: View {
         VStack(alignment: .leading, spacing: 12 * scale) {
             HStack(spacing: 14 * scale) {
                 Image(systemName: "lightbulb")
-                    .scaledFont(size: 30 * scale, weight: .medium)
+                    .reportFont(size: 30 * scale, weight: .medium)
                     .accessibilityHidden(true)
                 Text(title)
-                    .scaledFont(size: 30 * scale, weight: .bold)
+                    .reportFont(size: 30 * scale, weight: .bold)
             }
             .foregroundStyle(ReportColors.orangeText)
             Text(text)
-                .scaledFont(size: 26 * scale, weight: .regular)
+                .reportFont(size: 26 * scale, weight: .regular)
                 .foregroundStyle(ReportColors.orangeText)
                 .lineSpacing(6 * scale)
                 .fixedSize(horizontal: false, vertical: true)

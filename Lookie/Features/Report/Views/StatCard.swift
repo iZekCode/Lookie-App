@@ -33,10 +33,10 @@ struct StatCard: View {
             VStack(alignment: .leading, spacing: 28 * scale) {
                 HStack(spacing: 14 * scale) {
                     Image(systemName: Self.symbol(for: icon))
-                        .scaledFont(size: 28 * scale, weight: .regular)
+                        .reportFont(size: 28 * scale, weight: .regular)
                         .accessibilityHidden(true)
                     Text(title)
-                        .scaledFont(size: 34 * scale, weight: .bold)
+                        .reportFont(size: 34 * scale, weight: .bold)
                         .wrapsAtLargeText()
                         .minimumScaleFactor(0.7)
                 }
@@ -44,7 +44,7 @@ struct StatCard: View {
                 HStack(alignment: .firstTextBaseline, spacing: 20 * scale) {
                     ForEach(value) { part in
                         Text(part.text)
-                            .scaledFont(size: (part.isUnit ? 34 : 72) * scale, weight: part.isUnit ? .medium : .semibold)
+                            .reportFont(size: (part.isUnit ? 34 : 72) * scale, weight: part.isUnit ? .medium : .semibold)
                             .foregroundStyle(part.isUnit ? ReportColors.gray : ReportColors.blueText)
                     }
                 }

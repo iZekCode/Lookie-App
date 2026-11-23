@@ -84,7 +84,7 @@ struct ReportPDFDialog: View {
             } label: {
                 HStack(spacing: 14 * scale) {
                     Image(systemName: allTicked ? "checkmark.square.fill" : "square")
-                        .scaledFont(size: 40 * scale, weight: .regular)
+                        .reportFont(size: 40 * scale, weight: .regular)
                         .accessibilityHidden(true)
                     Text("Pilih semua")
                         .font(Theme.signFont(size: 36 * scale))

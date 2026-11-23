@@ -39,18 +39,18 @@ struct HeatmapCard: View {
             VStack(alignment: .leading, spacing: 24 * scale) {
                 HStack(spacing: 16 * scale) {
                     Text("Heatmap")
-                        .scaledFont(size: 34 * scale, weight: .bold)
+                        .reportFont(size: 34 * scale, weight: .bold)
                         .accessibilityAddTraits(.isHeader)
                         .foregroundStyle(ReportColors.ink)
                     Button { explaining = true } label: {
-                        Image(systemName: "info.circle").scaledFont(size: 25 * scale, weight: .regular)
+                        Image(systemName: "info.circle").reportFont(size: 25 * scale, weight: .regular)
                             .foregroundStyle(ReportColors.blueText)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Apa itu heatmap")
                     .popover(isPresented: $explaining) {
                         Text("Bagian kanvas yang paling sering dilukis")
-                            .scaledFont(size: 22 * scale)
+                            .reportFont(size: 22 * scale)
                             .padding(20 * scale)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: 420 * scale)
@@ -75,10 +75,10 @@ struct HeatmapCard: View {
         } label: {
             HStack(spacing: 10 * scale) {
                 Image(systemName: isOn.wrappedValue ? "checkmark.square.fill" : "square")
-                    .scaledFont(size: 30 * scale, weight: .regular)
+                    .reportFont(size: 30 * scale, weight: .regular)
                     .foregroundStyle(color)
                 Text(title)
-                    .scaledFont(size: 28 * scale, weight: .semibold)
+                    .reportFont(size: 28 * scale, weight: .semibold)
                     .foregroundStyle(text)
             }
             .contentShape(Rectangle())
@@ -102,7 +102,7 @@ struct HeatmapCard: View {
                     .accessibilityLabel("Peta panas gerakan tangan di kanvas")
             } else {
                 Text("Belum ada data")
-                    .scaledFont(size: 24 * scale, weight: .regular)
+                    .reportFont(size: 24 * scale, weight: .regular)
                     .foregroundStyle(ReportColors.gray)
             }
         }

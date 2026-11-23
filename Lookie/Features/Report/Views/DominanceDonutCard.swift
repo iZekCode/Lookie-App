@@ -20,17 +20,17 @@ struct DominanceDonutCard: View {
             VStack(alignment: .leading, spacing: 20 * scale) {
                 HStack(spacing: 20 * scale) {
                     Image(systemName: "hand.raised")
-                        .scaledFont(size: 40 * scale, weight: .regular)
+                        .reportFont(size: 40 * scale, weight: .regular)
                         .foregroundStyle(ReportColors.blueText)
                         .accessibilityHidden(true)
                     Text("Tangan Dominan")
-                        .scaledFont(size: 34 * scale, weight: .bold)
+                        .reportFont(size: 34 * scale, weight: .bold)
                         .accessibilityAddTraits(.isHeader)
                 }
                 .foregroundStyle(ReportColors.ink)
                 if dominance.isEmpty {
                     Text("Belum ada data")
-                        .scaledFont(size: 32 * scale, weight: .medium)
+                        .reportFont(size: 32 * scale, weight: .medium)
                         .foregroundStyle(ReportColors.gray)
                         .frame(maxWidth: .infinity, minHeight: 300 * scale)
                 } else {
@@ -99,11 +99,11 @@ struct DominanceDonutCard: View {
         VStack(alignment: .leading, spacing: 4 * scale) {
             HStack(spacing: 16 * scale) {
                 Circle().fill(dot).frame(width: 16 * scale, height: 16 * scale)
-                Text(title).scaledFont(size: 28 * scale, weight: .semibold).foregroundStyle(text)
+                Text(title).reportFont(size: 28 * scale, weight: .semibold).foregroundStyle(text)
             }
             HStack(alignment: .firstTextBaseline, spacing: 8 * scale) {
-                Text("\(value)").scaledFont(size: 72 * scale, weight: .bold)
-                Text("%").scaledFont(size: 34 * scale, weight: .semibold)
+                Text("\(value)").reportFont(size: 72 * scale, weight: .bold)
+                Text("%").reportFont(size: 34 * scale, weight: .semibold)
             }
             .foregroundStyle(text)
         }

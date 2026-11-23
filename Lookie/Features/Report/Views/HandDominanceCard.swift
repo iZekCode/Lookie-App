@@ -23,17 +23,17 @@ struct HandDominanceCard: View {
             VStack(alignment: .leading, spacing: 20 * scale) {
                 HStack(spacing: 16 * scale) {
                     Text("Aktivitas Tangan")
-                        .scaledFont(size: 28 * scale, weight: .bold)
+                        .reportFont(size: 28 * scale, weight: .bold)
                         .accessibilityAddTraits(.isHeader)
                     Button { explaining = true } label: {
-                        Image(systemName: "info.circle").scaledFont(size: 25 * scale, weight: .regular)
+                        Image(systemName: "info.circle").reportFont(size: 25 * scale, weight: .regular)
                             .foregroundStyle(ReportColors.blueText)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Apa itu tangan dominan")
                     .popover(isPresented: $explaining) {
                         Text("Tangan yang lebih sering dipakai")
-                            .scaledFont(size: 22 * scale)
+                            .reportFont(size: 22 * scale)
                             .padding(20 * scale)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: 420 * scale)
@@ -42,7 +42,7 @@ struct HandDominanceCard: View {
                 .foregroundStyle(ReportColors.ink)
                 if dominance.isEmpty {
                     Text("Belum ada data")
-                        .scaledFont(size: 32 * scale, weight: .medium)
+                        .reportFont(size: 32 * scale, weight: .medium)
                         .foregroundStyle(ReportColors.gray)
                         .frame(maxWidth: .infinity, minHeight: 100 * scale)
                 } else {
@@ -99,11 +99,11 @@ struct HandDominanceCard: View {
     private func value(_ percent: Int, label: LocalizedStringKey, color: Color, alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 6 * scale) {
-                Text("\(percent)").scaledFont(size: 52 * scale, weight: .bold)
-                Text("%").scaledFont(size: 34 * scale, weight: .semibold)
+                Text("\(percent)").reportFont(size: 52 * scale, weight: .bold)
+                Text("%").reportFont(size: 34 * scale, weight: .semibold)
             }
             Text(label)
-                .scaledFont(size: 28 * scale, weight: .semibold)
+                .reportFont(size: 28 * scale, weight: .semibold)
         }
         .foregroundStyle(color)
     }

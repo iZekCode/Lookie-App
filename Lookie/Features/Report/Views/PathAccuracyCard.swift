@@ -18,20 +18,20 @@ struct PathAccuracyCard: View {
             VStack(alignment: .leading, spacing: 24 * scale) {
                 HStack(spacing: 16 * scale) {
                     Text("Ketepatan Garis")
-                        .scaledFont(size: 28 * scale, weight: .bold)
+                        .reportFont(size: 28 * scale, weight: .bold)
                         .foregroundStyle(ReportColors.ink)
                         .wrapsAtLargeText()
                         .minimumScaleFactor(0.7)
                         .accessibilityAddTraits(.isHeader)
                     Button { explaining = true } label: {
-                        Image(systemName: "info.circle").scaledFont(size: 25 * scale, weight: .regular)
+                        Image(systemName: "info.circle").reportFont(size: 25 * scale, weight: .regular)
                             .foregroundStyle(ReportColors.blueText)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Apa itu ketepatan garis")
                     .popover(isPresented: $explaining) {
                         Text("Menunjukkan seberapa rapi anak mewarnai sesuai garis pada gambar")
-                            .scaledFont(size: 22 * scale)
+                            .reportFont(size: 22 * scale)
                             .padding(20 * scale)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: 420 * scale)
@@ -39,11 +39,11 @@ struct PathAccuracyCard: View {
                 }
                 HStack(alignment: .firstTextBaseline, spacing: 10 * scale) {
                     Text(percent)
-                        .scaledFont(size: 72 * scale, weight: .semibold)
+                        .reportFont(size: 72 * scale, weight: .semibold)
                         .foregroundStyle(ReportColors.blueText)
                     if accuracy != nil {
                         Text("%")
-                            .scaledFont(size: 28 * scale, weight: .semibold)
+                            .reportFont(size: 28 * scale, weight: .semibold)
                             .foregroundStyle(ReportColors.slate)
                     }
                 }

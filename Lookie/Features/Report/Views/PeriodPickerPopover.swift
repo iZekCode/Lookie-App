@@ -30,7 +30,7 @@ struct PeriodPickerPopover: View {
             .frame(width: RangeCalendar.width(scale: scale, growth: growth) - 40 * scale)
             .padding(.top, 20 * scale)
             Text(firstDay == nil ? "Pilih tanggal awal" : "Pilih tanggal akhir")
-                .scaledFont(size: 18 * scale, weight: .regular)
+                .reportFont(size: 18 * scale, weight: .regular)
                 .foregroundStyle(ReportColors.gray)
             RangeCalendar(calendar: stage.calendar, month: stage.range.end, marked: stage.markedDays(in:),
                           highlighted: firstDay.map { ReportRange(start: $0, end: $0, calendar: stage.calendar) } ?? stage.range) { day in
@@ -56,7 +56,7 @@ struct PeriodPickerPopover: View {
             Task { await stage.selectPreset(preset) }
         } label: {
             Text(title)
-                .scaledFont(size: 20 * scale, weight: .medium)
+                .reportFont(size: 20 * scale, weight: .medium)
                 .foregroundStyle(ReportColors.blueText)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

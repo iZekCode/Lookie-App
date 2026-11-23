@@ -41,12 +41,12 @@ struct ReportPDFButton: View {
                         ProgressView().tint(ReportColors.blueText).accessibilityHidden(true)
                     } else {
                         Image(systemName: "square.and.arrow.down")
-                            .scaledFont(size: 28 * scale, weight: .regular)
+                            .reportFont(size: 28 * scale, weight: .regular)
                     }
                 }
                 .frame(minWidth: 34 * scale, minHeight: 34 * scale)
                 Text("Unduh Laporan")
-                    .scaledFont(size: 28 * scale, weight: .semibold)
+                    .reportFont(size: 28 * scale, weight: .semibold)
                     .wrapsAtLargeText()
             }
             .foregroundStyle(ReportColors.blueButtonText)

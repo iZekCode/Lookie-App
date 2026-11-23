@@ -21,18 +21,18 @@ struct RomCard: View {
             VStack(alignment: .leading, spacing: 24 * scale) {
                 HStack(spacing: 16 * scale) {
                     Text("ROM")
-                        .scaledFont(size: 34 * scale, weight: .bold)
+                        .reportFont(size: 34 * scale, weight: .bold)
                         .accessibilityAddTraits(.isHeader)
                         .foregroundStyle(ReportColors.ink)
                     Button { explaining = true } label: {
-                        Image(systemName: "info.circle").scaledFont(size: 25 * scale, weight: .regular)
+                        Image(systemName: "info.circle").reportFont(size: 25 * scale, weight: .regular)
                             .foregroundStyle(ReportColors.blueText)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Apa itu ROM")
                     .popover(isPresented: $explaining) {
                         Text("Sudut tertinggi saat lengan diangkat ke samping")
-                            .scaledFont(size: 22 * scale)
+                            .reportFont(size: 22 * scale)
                             .padding(20 * scale)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: 420 * scale)
@@ -67,10 +67,10 @@ struct RomCard: View {
         let isLeft = side == .left
         return VStack(alignment: .leading, spacing: 6 * scale) {
             Text(isLeft ? "Kiri" : "Kanan")
-                .scaledFont(size: 28 * scale, weight: .semibold)
+                .reportFont(size: 28 * scale, weight: .semibold)
                 .foregroundStyle(ReportColors.gray)
             Text(degrees[side].map { "\(Int($0.rounded()))°" } ?? "—")
-                .scaledFont(size: 52 * scale, weight: .semibold)
+                .reportFont(size: 52 * scale, weight: .semibold)
                 .foregroundStyle(isLeft ? ReportColors.blueText : ReportColors.orangeText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
