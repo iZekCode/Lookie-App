@@ -12,7 +12,7 @@ nonisolated enum Side: String, Codable, CaseIterable, CodingKeyRepresentable, Se
     case left, right
 }
 
-// How the child moved during one painting, saved together with that painting. Painting time is in hundredths of a second per canvas cell (32 by 20, row by row from the top left); sideHeatmaps is the same split per hand, and is empty for paintings saved before it existed.
+// How the child moved during one painting, saved together with that painting. Painting time is in hundredths of a second per canvas cell (32 by 20, row by row from the top left); sideHeatmaps is the same split per hand, and is empty for paintings saved before it existed. pathAccuracy, from 0 to 1, tells how well the paint followed a picture's outline; it is nil for a painting without a picture or saved before it existed.
 nonisolated struct SessionStats: Codable, Equatable, Sendable {
     static let schemaVersion = 1
     static let heatmapColumns = 32
@@ -23,6 +23,7 @@ nonisolated struct SessionStats: Codable, Equatable, Sendable {
     var heatmap: [UInt16] = Array(repeating: 0, count: heatmapColumns * heatmapRows)
     var sideHeatmaps: [Side: [UInt16]] = [:]
     var pinchSeconds: [Side: Double] = [:]
+    var pathAccuracy: Double?
 
     init() {}
 
@@ -33,5 +34,6 @@ nonisolated struct SessionStats: Codable, Equatable, Sendable {
         heatmap = try c.decodeIfPresent([UInt16].self, forKey: .heatmap) ?? heatmap
         sideHeatmaps = try c.decodeIfPresent([Side: [UInt16]].self, forKey: .sideHeatmaps) ?? [:]
         pinchSeconds = try c.decodeIfPresent([Side: Double].self, forKey: .pinchSeconds) ?? [:]
+        pathAccuracy = try c.decodeIfPresent(Double.self, forKey: .pathAccuracy)
     }
 }
