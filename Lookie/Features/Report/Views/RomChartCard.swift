@@ -17,6 +17,7 @@ struct RomChartCard: View {
     @State private var showLeft = true
     @State private var showRight = true
     @State private var explaining = false
+    @ScaledMetric(relativeTo: .title) private var growth: CGFloat = 1
 
     private struct Entry: Identifiable {
         let at: Date
@@ -162,7 +163,7 @@ struct RomChartCard: View {
         .chartXScale(domain: xDomain)
         .chartYAxis { yAxis(ticks) }
         .chartXAxis { xAxis }
-        .frame(height: 380 * scale)
+        .frame(height: 380 * scale * Theme.grown(growth))
     }
 
     // The little box over the chosen day: the date, then the highest lift of each arm that day.
@@ -215,6 +216,7 @@ struct RomChartCard: View {
             if let date = value.as(Date.self) {
                 Text(date, format: oneDay ? .dateTime.hour().minute() : .dateTime.day().month(.abbreviated))
                     .reportFont(size: 22 * scale, weight: .regular).foregroundStyle(ReportColors.gray)
+                    .padding(.top, 18 * scale * Theme.grown(growth))
             }
         }
     }
