@@ -232,7 +232,11 @@ final class Playground {
         recorder.record(body: body, at: CACurrentMediaTime())
     }
 
-    func sessionStats() -> SessionStats? { recorder.finish() }
+    func sessionStats() -> SessionStats? {
+        guard var stats = recorder.finish() else { return nil }
+        stats.pathAccuracy = voiceGuide?.accuracy.score.map(Double.init)
+        return stats
+    }
 
     // MARK: Frame loop
 
@@ -303,6 +307,7 @@ final class Playground {
             return GuideHandInput(slot: hand.slot, position: point, tracking: hand.tracking,
                                   painting: hand.tracking && BuddyMode.mode(for: hand.pose) == .paint)
         }
+        voiceGuide?.recordAccuracy(hands: zip(hands, inputs).filter { !$0.0.isPointer }.map(\.1))
         let cue = voiceGuide?.update(dt: dt, hands: inputs, speaking: guideVoice.isSpeaking)
         if let guide = voiceGuide { outline?.showProgress(covered: guide.covered, finished: guide.isFinished) }
         if let cue { guideVoice.play(fileNames: cue.clips.map(\.fileName), pan: cue.pan) }

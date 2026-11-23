@@ -46,10 +46,12 @@ struct DailyReportView: View {
     @ViewBuilder private var details: some View {
         let heatmap = HeatmapCard(session: stage.selectedSession)
         let playTime = PlayTimeCard(seconds: stage.selectedSession?.stats.duration)
+        let accuracy = PathAccuracyCard(accuracy: stage.selectedSession?.stats.pathAccuracy)
         let rom = RomCard(degrees: stage.selectedSession?.stats.romDegrees ?? [:])
         if typeSize >= .xxLarge {
             VStack(spacing: 24 * scale) {
                 playTime
+                accuracy
                 heatmap
                 rom
             }
@@ -58,6 +60,7 @@ struct DailyReportView: View {
                 heatmap
                 VStack(spacing: 24 * scale) {
                     playTime
+                    accuracy
                     rom
                 }
                 .frame(width: 556 * scale)

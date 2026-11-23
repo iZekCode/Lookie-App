@@ -52,6 +52,16 @@ nonisolated struct GuideRoute: Sendable {
         return min(max(index + steps, range.lowerBound), range.upperBound - 1)
     }
 
+    // How many points along one line it takes to get from one point to another; on a closed line it goes the short way round, and going backwards counts below zero.
+    func steps(from start: Int, to end: Int) -> Int {
+        let part = partOf[start]
+        let gap = end - start
+        guard closed[part] else { return gap }
+        let length = parts[part].count
+        let ahead = ((gap % length) + length) % length
+        return ahead > length / 2 ? ahead - length : ahead
+    }
+
     func nearest(to point: SIMD2<Float>, where include: (Int) -> Bool = { _ in true }) -> (index: Int, distance: Float)? {
         var best: (index: Int, distance: Float)?
         for index in samples.indices where include(index) {

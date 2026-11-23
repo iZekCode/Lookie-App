@@ -47,6 +47,18 @@ struct GuideRouteTests {
         #expect(route.advance(0, by: route.count) == 0)
     }
 
+    @Test func stepsCountAlongAnOpenLine() throws {
+        let route = try #require(GuideRoute(lines: [line]))
+        #expect(route.steps(from: 3, to: 7) == 4)
+        #expect(route.steps(from: 7, to: 3) == -4)
+    }
+
+    @Test func stepsOnAClosedLineGoTheShortWayRound() throws {
+        let route = try #require(GuideRoute(lines: [square]))
+        #expect(route.steps(from: route.count - 1, to: 1) == 2)
+        #expect(route.steps(from: 1, to: route.count - 1) == -2)
+    }
+
     @Test func nearestCanSkipPointsAlreadyDone() throws {
         let route = try #require(GuideRoute(lines: [line]))
         let anywhere = try #require(route.nearest(to: SIMD2(1, 0.5)))

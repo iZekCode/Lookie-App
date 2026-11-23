@@ -13,6 +13,7 @@ nonisolated struct VoiceGuide: Sendable {
     let route: GuideRoute
     private(set) var covered: [Bool]
     private(set) var coveredCount = 0
+    private(set) var accuracy: PathAccuracy
     private(set) var leadSlot: Int?
     private var tracks = [GuideHandTrack(slot: 0), GuideHandTrack(slot: 1)]
     private var partCovered: [Int]
@@ -41,6 +42,7 @@ nonisolated struct VoiceGuide: Sendable {
     init?(lines: [[SIMD2<Float>]]) {
         guard let route = GuideRoute(lines: lines) else { return nil }
         self.route = route
+        accuracy = PathAccuracy(route: route)
         covered = Array(repeating: false, count: route.count)
         partCovered = Array(repeating: 0, count: route.parts.count)
         partFinished = Array(repeating: false, count: route.parts.count)
@@ -49,6 +51,14 @@ nonisolated struct VoiceGuide: Sendable {
     var progress: Float { Float(coveredCount) / Float(route.count) }
 
     var isFinished: Bool { announcedFinished }
+
+    // Call every frame with the camera hands only; the accuracy never counts a finger on the screen.
+    mutating func recordAccuracy(hands: [GuideHandInput]) {
+        for slot in tracks.map(\.slot) {
+            let hand = hands.first { $0.slot == slot }
+            accuracy.record(slot: slot, position: hand?.position ?? .zero, painting: (hand?.tracking ?? false) && (hand?.painting ?? false))
+        }
+    }
 
     // Call every frame; `speaking` is true while a clip is still playing. Returns clips to play now, or nil to stay quiet.
     mutating func update(dt rawDT: Float, hands: [GuideHandInput], speaking: Bool) -> GuideCue? {
