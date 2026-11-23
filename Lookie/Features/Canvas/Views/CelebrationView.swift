@@ -56,7 +56,7 @@ struct CelebrationView: View {
         }
         .opacity(shown ? 1 : 0)
         .contentShape(Rectangle())
-        .onTapGesture {}
+        .onTapGesture(perform: keepPainting)
         .accessibilityHidden(true)
     }
 
@@ -74,7 +74,7 @@ struct CelebrationView: View {
     private func card(scale: CGFloat) -> some View {
         let grown = min(Theme.grown(growth), 1.3)
         return VStack(spacing: 24 * scale * grown) {
-            Text("Hore! Kamu Berhasil!")
+            Text("Hore!")
                 .font(Theme.signFont(size: Theme.FontSize.title * scale))
                 .foregroundStyle(.black)
                 .boldened(.black, by: 1.2 * scale)
@@ -97,11 +97,13 @@ struct CelebrationView: View {
         .padding(.vertical, 44 * scale * grown)
         .frame(maxWidth: 900 * scale * grown)
         .glassPanel(cornerRadius: 52 * scale)
+        .contentShape(RoundedRectangle(cornerRadius: 52 * scale))
+        .onTapGesture {}
     }
 
     @ViewBuilder private func buttons(scale: CGFloat) -> some View {
-        GlassButton(title: "Lanjut Melukis", width: 240 * scale, action: keepPainting)
-        GlassButton(title: "Selesai", width: 240 * scale, action: finish)
+        GlassButton(title: "Lanjut Melukis", width: 320 * scale, height: 95 * scale, action: keepPainting)
+        GlassButton(title: "Selesai", width: 320 * scale, height: 95 * scale, action: finish)
     }
 
     private func sparkleLayer(size: CGSize, scale: CGFloat) -> some View {
