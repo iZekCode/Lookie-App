@@ -5,7 +5,9 @@ import { DRAW_RULES, drawFromIdea, drawFromPhoto } from "./prompts.ts";
 // Turns a child's photo or words into a new picture to trace, with Gemini. The key lives only here.
 
 const MODEL = Deno.env.get("GEMINI_MODEL") ?? "gemini-4-hydrogen";
-const DAILY_LIMIT = Number(Deno.env.get("TEMPLATE_DAILY_LIMIT") ?? "100");
+const DAILY_LIMIT = Number(Deno.env.get("TEMPLATE_DAILY_LIMIT") ?? "2");
+// The count starts again at midnight in Indonesia (WIB, UTC+7, no daylight saving).
+const DAY_OFFSET_HOURS = Number(Deno.env.get("TEMPLATE_DAY_OFFSET_HOURS") ?? "7");
 const MAX_PHOTO_BASE64 = 3_000_000;
 const MAX_WORDS = 200;
 const GEMINI_TIMEOUT_MS = Number(Deno.env.get("GEMINI_TIMEOUT_MS") ?? "120000");
@@ -47,7 +49,7 @@ Deno.serve(async (req) => {
     return new Response("Photo too large", { status: 413 });
   }
 
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const since = startOfToday(Date.now(), DAY_OFFSET_HOURS).toISOString();
   const { count, error: countError } = await admin
     .from("template_generations")
     .select("id", { count: "exact", head: true })
@@ -59,13 +61,16 @@ Deno.serve(async (req) => {
   if ((count ?? 0) >= DAILY_LIMIT) {
     return new Response("Daily limit reached", { status: 429 });
   }
-  const { error: logError } = await admin.from("template_generations").insert({ user_id: user.id });
-  if (logError) {
+  const { data: logged, error: logError } = await admin.from("template_generations").insert({ user_id: user.id }).select("id").single();
+  if (logError || !logged) {
     return new Response("Could not log the request", { status: 500 });
   }
+  // With a limit this small, a request that fails on our side or at Gemini must not use up one of the child's tries.
+  const refund = () => admin.from("template_generations").delete().eq("id", logged.id);
 
   const key = Deno.env.get("GEMINI_API_KEY");
   if (!key) {
+    await refund();
     return new Response("Server is missing GEMINI_API_KEY", { status: 500 });
   }
 
@@ -83,6 +88,7 @@ Deno.serve(async (req) => {
     return Response.json(generated);
   } catch (error) {
     const message = error instanceof Error ? error.message : "unknown";
+    await refund();
     if (error instanceof DOMException && error.name === "TimeoutError") {
       console.error(`make-template: ${kind}, Gemini took longer than ${GEMINI_TIMEOUT_MS} ms`);
       return new Response("The model took too long", { status: 504 });
@@ -91,6 +97,13 @@ Deno.serve(async (req) => {
     return new Response(`Model call failed: ${message}`, { status: 502 });
   }
 });
+
+// The moment the current day began, in a zone that is `offsetHours` ahead of UTC.
+function startOfToday(now: number, offsetHours: number): Date {
+  const shift = offsetHours * 60 * 60 * 1000;
+  const day = 24 * 60 * 60 * 1000;
+  return new Date(Math.floor((now + shift) / day) * day - shift);
+}
 
 // One generateContent call with the model's own default thinking; returns the reply text without thoughts.
 async function gemini(key: string, system: string, text: string, photo: string | null): Promise<string> {

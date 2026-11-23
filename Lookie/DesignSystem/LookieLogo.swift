@@ -7,9 +7,11 @@
 
 import SwiftUI
 
-// The app's name as a logo: six glossy pieces (L, two eyes, k, i with its beret, e), each a little tilted. `width` is the whole logo's width on screen.
+// The app's name as a logo: six glossy pieces (L, two eyes, k, i with its beret, e), each a little tilted. `width` is the whole logo's width on screen. A lively logo has a soft shadow under every piece and the pieces float up and down a little, each on its own beat (it stands still when Reduce Motion is on).
 struct LookieLogo: View {
     let width: CGFloat
+    var lively = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     // One piece: the picture, its size and tilt, and the box it sits in. All in Figma points of the 2284-point wide logo.
     private struct Piece {
@@ -39,14 +41,19 @@ struct LookieLogo: View {
 
     var body: some View {
         let scale = width / Self.figmaWidth
-        ZStack(alignment: .topLeading) {
-            ForEach(Self.pieces.indices, id: \.self) { index in
-                let piece = Self.pieces[index]
-                Image(decorative: piece.image)
-                    .resizable()
-                    .frame(width: piece.size.width * scale, height: piece.size.height * scale)
-                    .rotationEffect(.degrees(piece.degrees))
-                    .position(x: piece.box.midX * scale, y: piece.box.midY * scale)
+        TimelineView(.animation(paused: !lively || reduceMotion)) { timeline in
+            let time = timeline.date.timeIntervalSinceReferenceDate
+            ZStack(alignment: .topLeading) {
+                ForEach(Self.pieces.indices, id: \.self) { index in
+                    let piece = Self.pieces[index]
+                    let beat = time * 1.5 + Double(index) * 1.1
+                    Image(decorative: piece.image)
+                        .resizable()
+                        .frame(width: piece.size.width * scale, height: piece.size.height * scale)
+                        .shadow(color: .black.opacity(lively ? 0.38 : 0), radius: 32 * scale, x: 0, y: 34 * scale)
+                        .rotationEffect(.degrees(piece.degrees + (lively && !reduceMotion ? sin(beat * 0.8) * 2 : 0)))
+                        .position(x: piece.box.midX * scale, y: (piece.box.midY + (lively && !reduceMotion ? sin(beat) * 22 : 0)) * scale)
+                }
             }
         }
         .frame(width: width, height: Self.figmaHeight * scale, alignment: .topLeading)

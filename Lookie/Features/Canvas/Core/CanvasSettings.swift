@@ -27,5 +27,5 @@ nonisolated struct CanvasSettings: Equatable, Sendable {
     var voiceVolume: Float = 1 {
         didSet { voiceVolume = min(max(voiceVolume, Self.volumeRange.lowerBound), Self.volumeRange.upperBound) }
     }
-    var cameraMode = CameraMode.off
+    var cameraMode = CameraMode.overlay
 }

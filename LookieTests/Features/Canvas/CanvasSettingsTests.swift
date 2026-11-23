@@ -9,14 +9,14 @@ import Testing
 @testable import Lookie
 
 struct CanvasSettingsTests {
-    @Test func startsWithHalfMusicFullEffectsNormalReachAndTheCameraPictureHidden() {
+    @Test func startsWithHalfMusicFullEffectsNormalReachAndTheSeeThroughCameraPictureOn() {
         let settings = CanvasSettings()
         #expect(settings.characterSize == 1)
         #expect(settings.sensitivity == 1)
         #expect(settings.musicVolume == 0.5)
         #expect(settings.effectsVolume == 1)
         #expect(settings.voiceVolume == 1)
-        #expect(settings.cameraMode == .off)
+        #expect(settings.cameraMode == .overlay)
     }
 
     @Test func characterSizeStaysInRange() {
