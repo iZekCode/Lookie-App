@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The PDF of a whole date range, laid out like the overall page: the hand dominance ring beside the three number cards, the ROM chart, then what they mean.
+// The PDF of a whole date range, laid out like the overall page: what it means on top, the hand activity ring beside the three number cards, then the ROM chart.
 struct PDFOverallPage: View {
     let words: OverallReportWords
     let periodTitle: String
@@ -20,27 +20,29 @@ struct PDFOverallPage: View {
     }
 
     var pageContent: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Laporan Aktivitas Keseluruhan")
-                    .font(ReportFonts.font(22, .bold))
-                    .foregroundStyle(ReportColors.ink)
+        VStack(alignment: .leading, spacing: pdfPx(25)) {
+            VStack(alignment: .leading, spacing: pdfPx(8)) {
+                Text("Hasil Aktivitas")
+                    .font(ReportFonts.font(pdfPx(48), .bold))
+                    .foregroundStyle(ReportColors.navy)
                 Text(periodTitle)
-                    .font(ReportFonts.font(11))
-                    .foregroundStyle(ReportColors.gray)
+                    .font(ReportFonts.font(pdfPx(28)))
+                    .foregroundStyle(ReportColors.slate)
             }
-            HStack(alignment: .top, spacing: 10) {
+            PDFInsightBox(title: "Ringkasan", lines: ReportInsightText.lines(for: overall))
+            HStack(alignment: .top, spacing: pdfPx(30)) {
                 PDFDominanceDonutBox(dominance: overall.dominance)
-                VStack(spacing: 8) {
+                VStack(spacing: pdfPx(32)) {
                     ForEach(words.items.prefix(3)) { item in
-                        PDFStatBox(icon: item.icon, title: item.title, value: item.value)
+                        PDFStatBox(title: item.title, value: item.value)
                     }
                 }
-                .frame(width: 215)
+                .frame(width: pdfPx(347))
             }
-            .fixedSize(horizontal: false, vertical: true)
-            PDFRomChart(points: overall.romSeries, oneDay: overall.range.dayCount(calendar: words.calendar) == 1)
-            PDFInsightBox(lines: ReportInsightText.lines(for: overall))
+            VStack(alignment: .leading, spacing: pdfPx(10)) {
+                PDFRomChart(points: overall.romSeries, oneDay: overall.range.dayCount(calendar: words.calendar) == 1)
+                PDFFootnote()
+            }
         }
     }
 }

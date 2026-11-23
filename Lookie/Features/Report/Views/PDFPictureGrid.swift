@@ -11,7 +11,7 @@ import SwiftUI
 struct PDFPictureGrid: View {
     let images: [CGImage?]
 
-    private static let spacing: CGFloat = 8
+    private static let spacing = pdfPx(20)
     private static let aspect: CGFloat = 4 / 3
 
     var body: some View {
@@ -39,14 +39,13 @@ struct PDFPictureGrid: View {
                 Image(decorative: image, scale: 1).resizable().scaledToFill()
             } else {
                 Text("Gambar tidak ditemukan")
-                    .font(ReportFonts.font(10))
+                    .font(ReportFonts.font(pdfPx(24)))
                     .foregroundStyle(ReportColors.gray)
                     .multilineTextAlignment(.center)
             }
         }
         .frame(width: fitted.width, height: fitted.height)
-        .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).stroke(ReportColors.line, lineWidth: 1))
+        .clipShape(RoundedRectangle(cornerRadius: pdfPx(10), style: .continuous))
         .frame(width: size.width, height: size.height)
     }
 

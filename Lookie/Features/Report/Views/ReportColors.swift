@@ -12,6 +12,7 @@ enum ReportColors {
     static let page = rgb(251, 246, 238)
     static let pageOverall = rgb(255, 252, 245)
     static let ink = rgb(41, 44, 41)
+    static let navy = rgb(38, 51, 64)
     static let gray = rgb(96, 101, 94)
     static let slate = rgb(99, 113, 125)
     static let line = rgb(220, 229, 236)

@@ -20,7 +20,7 @@ extension ReportInsightText {
     static func lines(for summary: ActivitySummary) -> [Line] {
         var lines: [Line] = []
         if let insight = DominanceInsight(dominance: summary.dominance) {
-            lines.append(Line(title: String(localized: "Tangan Dominan"), text: dominance(insight)))
+            lines.append(Line(title: String(localized: "Aktivitas Tangan"), text: dominance(insight)))
         }
         if !summary.sideHeatmaps.isEmpty {
             let text = HeatmapInsight(cells: summary.sideHeatmaps, dominance: summary.dominance).map(heatmap)
@@ -37,7 +37,7 @@ extension ReportInsightText {
     static func lines(for overall: OverallReport) -> [Line] {
         var lines: [Line] = []
         if let insight = DominanceInsight(dominance: overall.dominance) {
-            lines.append(Line(title: String(localized: "Tangan Dominan"), text: dominance(insight)))
+            lines.append(Line(title: String(localized: "Aktivitas Tangan"), text: dominance(insight)))
         }
         guard let best = RomInsight(degrees: OverallReport.bestRom(of: overall.romSeries)) else { return lines }
         lines.append(Line(title: String(localized: "Jangkauan lengan"), text: rom(best)))

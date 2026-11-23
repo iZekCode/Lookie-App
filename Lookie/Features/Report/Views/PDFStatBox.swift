@@ -7,33 +7,20 @@
 
 import SwiftUI
 
-// One number in a PDF report on a soft blue box, like the screen's number cards: a title with its icon and a big value.
+// One number of the overall PDF on a soft blue box, like the screen's number cards: a title over a big value with its unit.
 struct PDFStatBox: View {
-    let icon: String?
     let title: LocalizedStringKey
     let value: [StatCard.Part]
 
     var body: some View {
-        PDFBox(tint: .blue, stretches: true) {
-            HStack(spacing: 6) {
-                if let icon {
-                    Image(systemName: StatCard.symbol(for: icon))
-                        .font(ReportFonts.font(12))
-                        .accessibilityHidden(true)
-                }
-                Text(title)
-                    .font(ReportFonts.font(12, .semibold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-            }
-            .foregroundStyle(ReportColors.ink)
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
+        PDFBox(title: title, tint: .blue, radius: 32, padding: 16, spacing: 10, stretches: true) {
+            HStack(alignment: .firstTextBaseline, spacing: pdfPx(20)) {
                 ForEach(value) { part in
                     Text(part.text)
-                        .font(ReportFonts.font(part.isUnit ? 11 : 26, part.isUnit ? .regular : .medium))
+                        .font(ReportFonts.font(pdfPx(part.isUnit ? 28 : 46), .semibold))
+                        .foregroundStyle(part.isUnit ? ReportColors.gray : ReportColors.blueText)
                 }
             }
-            .foregroundStyle(ReportColors.blueText)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
         }

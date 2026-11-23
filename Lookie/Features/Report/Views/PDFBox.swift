@@ -15,23 +15,26 @@ struct PDFBox<Content: View>: View {
 
     var title: LocalizedStringKey?
     var tint = Tint.white
+    var radius: CGFloat = 20
+    var padding: CGFloat = 22.5
+    var spacing: CGFloat = 24
     var stretches = false
     @ViewBuilder let content: Content
 
     var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-        VStack(alignment: .leading, spacing: 6) {
+        let shape = RoundedRectangle(cornerRadius: pdfPx(radius), style: .continuous)
+        VStack(alignment: .leading, spacing: pdfPx(spacing)) {
             if let title {
                 Text(title)
-                    .font(ReportFonts.font(13, .semibold))
+                    .font(ReportFonts.font(pdfPx(28), .bold))
                     .foregroundStyle(tint == .orange ? ReportColors.orangeText : ReportColors.ink)
             }
             content
         }
-        .padding(10)
+        .padding(pdfPx(padding))
         .frame(maxWidth: .infinity, maxHeight: stretches ? .infinity : nil, alignment: .topLeading)
         .background(shape.fill(fill))
-        .overlay(shape.stroke(edge, lineWidth: 1))
+        .overlay(shape.stroke(edge, lineWidth: pdfPx(1.5)))
     }
 
     private var fill: Color {
