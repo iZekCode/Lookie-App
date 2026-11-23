@@ -6507,23 +6507,6 @@
         }
       }
     },
-    "ROM" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ROM"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ROM"
-          }
-        }
-      }
-    },
     "Lukisan sebelumnya" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6639,6 +6622,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "*Semua data pada laporan ini berdasarkan perkiraan kamera, bukan pengukuran klinis"
+          }
+        }
+      }
+    },
+    "Range of Motion (ROM)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Range of Motion (ROM)"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Range of Motion (ROM)"
+          }
+        }
+      }
+    },
+    "Perkembangan Range of Motion (ROM)" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Range of Motion (ROM) progress"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perkembangan Range of Motion (ROM)"
           }
         }
       }

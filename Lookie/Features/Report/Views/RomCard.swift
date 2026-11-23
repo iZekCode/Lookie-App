@@ -20,7 +20,7 @@ struct RomCard: View {
         ReportCard(padding: 36) {
             VStack(alignment: .leading, spacing: 24 * scale) {
                 HStack(spacing: 16 * scale) {
-                    Text("ROM")
+                    Text("Range of Motion (ROM)")
                         .reportFont(size: 34 * scale, weight: .bold)
                         .accessibilityAddTraits(.isHeader)
                         .foregroundStyle(ReportColors.ink)

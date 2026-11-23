@@ -65,7 +65,7 @@ struct RomChartCard: View {
                         .reportFont(size: 34 * scale, weight: .regular)
                         .foregroundStyle(ReportColors.blueText)
                         .accessibilityHidden(true)
-                    Text("Grafik ROM")
+                    Text("Perkembangan Range of Motion (ROM)")
                         .reportFont(size: 34 * scale, weight: .bold)
                         .accessibilityAddTraits(.isHeader)
                     Button { explaining = true } label: {
@@ -83,7 +83,7 @@ struct RomChartCard: View {
                     }
                 }
                 .foregroundStyle(ReportColors.ink)
-                if let note { ReportInsightNote(text: note) }
+                if let note { ReportInsightNote(text: note).padding(.bottom, 20 * scale) }
                 if allEntries.isEmpty {
                     Text("Belum ada data ROM di rentang ini")
                         .reportFont(size: 24 * scale, weight: .regular)
