@@ -114,8 +114,8 @@ struct PathAccuracyTests {
 
     @Test func anOutlineDrawnInTwoLongStrokesStillScoresHigh() throws {
         var accuracy = try accuracy()
-        lap(&accuracy, turns: 0.6) { 0.15 * sin(5 * $0) }
-        lap(&accuracy, from: 1.2 * .pi, turns: 0.42) { 0.2 * sin(3 * $0) }
+        lap(&accuracy, turns: 0.6, samples: Int(2 * .pi * radius * 0.6 / 0.025)) { 0.15 * sin(5 * $0) }
+        lap(&accuracy, from: 1.2 * .pi, turns: 0.42, samples: Int(2 * .pi * radius * 0.42 / 0.025)) { 0.2 * sin(3 * $0) }
         #expect(try #require(accuracy.score) > 0.9)
     }
 
@@ -149,7 +149,7 @@ struct PathAccuracyTests {
 
     @Test func aFastHandStillCountsBecauseItsPositionsAreJoined() throws {
         var accuracy = try accuracy()
-        lap(&accuracy, samples: 12)
+        lap(&accuracy, samples: Int(2 * .pi * radius / 0.1))
         #expect(try #require(accuracy.score) > 0.8)
     }
 
