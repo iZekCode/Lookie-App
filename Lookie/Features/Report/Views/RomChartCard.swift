@@ -63,14 +63,14 @@ struct RomChartCard: View {
                 HStack(spacing: 20 * scale) {
                     Image(systemName: "chart.xyaxis.line")
                         .reportFont(size: 34 * scale, weight: .regular)
-                        .foregroundStyle(ReportColors.blueText)
+                        .foregroundStyle(ReportColors.ink)
                         .accessibilityHidden(true)
                     Text("Perkembangan Range of Motion (ROM)")
                         .reportFont(size: 34 * scale, weight: .bold)
                         .accessibilityAddTraits(.isHeader)
                     Button { explaining = true } label: {
                         Image(systemName: "info.circle").reportFont(size: 25 * scale, weight: .regular)
-                            .foregroundStyle(ReportColors.blueText)
+                            .foregroundStyle(ReportColors.ink)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Apa itu ROM")

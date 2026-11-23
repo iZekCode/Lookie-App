@@ -30,7 +30,7 @@ struct HandDominanceCard: View {
                             .foregroundStyle(ReportColors.blueText)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Apa itu tangan dominan")
+                    .accessibilityLabel("Apa itu aktivitas tangan")
                     .popover(isPresented: $explaining) {
                         Text("Tangan yang lebih sering dipakai")
                             .reportFont(size: 22 * scale)

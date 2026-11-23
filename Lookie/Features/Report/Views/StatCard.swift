@@ -31,9 +31,10 @@ struct StatCard: View {
     var body: some View {
         ReportCard(padding: 28, radius: 32, tinted: true) {
             VStack(alignment: .leading, spacing: 28 * scale) {
-                HStack(spacing: 14 * scale) {
+                HStack(spacing: 20 * scale) {
                     Image(systemName: Self.symbol(for: icon))
                         .reportFont(size: 28 * scale, weight: .regular)
+                        .frame(width: 44 * scale)
                         .accessibilityHidden(true)
                     Text(title)
                         .reportFont(size: 34 * scale, weight: .bold)

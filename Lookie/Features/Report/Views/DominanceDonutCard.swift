@@ -12,6 +12,7 @@ struct DominanceDonutCard: View {
     @Environment(\.reportScale) private var scale
     let dominance: [Side: Double]
     @State private var shown: Side?
+    @State private var explaining = false
 
     private var percent: DominancePercent { DominancePercent(dominance: dominance) }
 
@@ -21,11 +22,24 @@ struct DominanceDonutCard: View {
                 HStack(spacing: 20 * scale) {
                     Image(systemName: "hand.raised")
                         .reportFont(size: 40 * scale, weight: .regular)
-                        .foregroundStyle(ReportColors.blueText)
+                        .foregroundStyle(ReportColors.ink)
                         .accessibilityHidden(true)
-                    Text("Tangan Dominan")
+                    Text("Aktivitas Tangan")
                         .reportFont(size: 34 * scale, weight: .bold)
                         .accessibilityAddTraits(.isHeader)
+                    Button { explaining = true } label: {
+                        Image(systemName: "info.circle").reportFont(size: 25 * scale, weight: .regular)
+                            .foregroundStyle(ReportColors.ink)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Apa itu aktivitas tangan")
+                    .popover(isPresented: $explaining) {
+                        Text("Tangan yang lebih sering dipakai")
+                            .reportFont(size: 22 * scale)
+                            .padding(20 * scale)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: 420 * scale)
+                    }
                 }
                 .foregroundStyle(ReportColors.ink)
                 if dominance.isEmpty {

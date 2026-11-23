@@ -696,23 +696,6 @@
         }
       }
     },
-    "Apa itu tangan dominan" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "What is the dominant hand"
-          }
-        },
-        "id" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Apa itu tangan dominan"
-          }
-        }
-      }
-    },
     "Apel" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -6656,6 +6639,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Perkembangan Range of Motion (ROM)"
+          }
+        }
+      }
+    },
+    "Apa itu aktivitas tangan" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "What is hand activity"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Apa itu aktivitas tangan"
           }
         }
       }
