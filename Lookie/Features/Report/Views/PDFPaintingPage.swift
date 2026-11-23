@@ -7,29 +7,26 @@
 
 import SwiftUI
 
-// The one-page PDF of a painting, or of several paintings: the pictures beside the heatmap, then the numbers and what they mean; with several paintings the numbers are the average of them.
+// The one-page PDF of one painting: the picture beside the heatmap, then the numbers and what they mean. Several paintings give several pages, one each.
 struct PDFPaintingPage: View {
-    typealias Item = (painting: Painting, image: CGImage?, session: PaintingSession?)
-
-    let items: [Item]
+    let painting: Painting
+    let image: CGImage?
+    let session: PaintingSession?
     let calendar: Calendar
     let now: Date
-
-    private var sessions: [PaintingSession] { items.compactMap(\.session) }
-    private var several: Bool { items.count > 1 }
 
     var body: some View {
         PDFPage(now: now, calendar: calendar) { pageContent }
     }
 
     var pageContent: some View {
-        let summary = ActivitySummary(sessions: sessions)
+        let summary = ActivitySummary(sessions: [session].compactMap { $0 })
         return VStack(alignment: .leading, spacing: 0) {
             titleBlock
                 .padding(.top, pdfPx(8))
             HStack(spacing: pdfPx(32)) {
                 PDFBox(title: "Lukisan", spacing: 12, stretches: true) {
-                    PDFPictureGrid(images: items.map(\.image))
+                    picture
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                 }
                 .frame(width: pdfPx(594), height: pdfPx(370))
@@ -37,10 +34,10 @@ struct PDFPaintingPage: View {
                     .frame(width: pdfPx(639), height: pdfPx(370))
             }
             .padding(.top, pdfPx(28))
-            if !sessions.isEmpty {
+            if session != nil {
                 HStack(alignment: .top, spacing: pdfPx(25)) {
-                    PDFNumberBox(title: several ? "Rata-rata waktu bermain" : "Waktu Bermain", value: duration(summary.duration))
-                    PDFNumberBox(title: several ? "Rata-rata ketepatan garis" : "Ketepatan Garis", value: accuracy(summary.pathAccuracy))
+                    PDFNumberBox(title: "Waktu Bermain", value: duration(summary.duration))
+                    PDFNumberBox(title: "Ketepatan Garis", value: accuracy(summary.pathAccuracy))
                     PDFRomBox(degrees: summary.romDegrees)
                 }
                 .frame(height: pdfPx(200))
@@ -54,7 +51,7 @@ struct PDFPaintingPage: View {
                     .padding(.top, pdfPx(20))
             } else {
                 PDFBox {
-                    Text(several ? "Belum ada data gerakan. Lukisan-lukisan ini dibuat dengan sentuhan." : "Belum ada data gerakan. Lukisan ini dibuat dengan sentuhan.")
+                    Text("Belum ada data gerakan. Lukisan ini dibuat dengan sentuhan.")
                         .font(ReportFonts.font(pdfPx(28)))
                         .foregroundStyle(ReportColors.gray)
                 }
@@ -94,13 +91,22 @@ struct PDFPaintingPage: View {
     }
 
     private var subtitle: String {
-        guard let first = items.first?.painting else { return "" }
-        let date = PDFFormat.date(first.paintedAt, calendar: calendar)
-        guard several else { return "\(date) · \(PDFFormat.time(first.paintedAt, calendar: calendar))" }
-        let average = sessions.count == items.count
-            ? String(localized: "Rata-rata dari \(items.count) lukisan")
-            : String(localized: "Rata-rata dari \(sessions.count) lukisan yang punya data gerakan (\(items.count) dipilih)")
-        return "\(average) · \(date)"
+        "\(PDFFormat.date(painting.paintedAt, calendar: calendar)) · \(PDFFormat.time(painting.paintedAt, calendar: calendar))"
+    }
+
+    // The painting keeps its own shape inside its card.
+    @ViewBuilder private var picture: some View {
+        if let image {
+            Image(decorative: image, scale: 1)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: pdfPx(10), style: .continuous))
+        } else {
+            Text("Gambar tidak ditemukan")
+                .font(ReportFonts.font(pdfPx(24)))
+                .foregroundStyle(ReportColors.gray)
+                .multilineTextAlignment(.center)
+        }
     }
 
     private func accuracy(_ share: Double?) -> [StatCard.Part] {
