@@ -31,9 +31,9 @@ struct DailyQuestSourceTests {
     }
 
     private static let golden: [Int: String] = [
-        0: "tpl-gurita", 1: "tpl-hati", 2: "tpl-awan",
-        20765: "turtle", 20766: "reach", 20767: "quest-ice-cream", 20768: "tpl-istana",
-        20769: "tpl-apel", 20770: "zigzag", 21000: "tpl-matahari", 25000: "tpl-gurita",
+        0: "tpl-31-cat", 1: "tpl-20-rabbit-2", 2: "tpl-21-rabbit",
+        20765: "tpl-04-geo-rhombus", 20766: "tpl-07-flower-outline", 20767: "tpl-14-geo-trefoil", 20768: "tpl-36-flower-blue-1",
+        20769: "tpl-22-butterfly", 20770: "tpl-09-heart", 21000: "tpl-25-cloud-2", 25000: "tpl-31-cat",
     ]
 
     // MARK: Determinism
@@ -126,8 +126,8 @@ struct DailyQuestSourceTests {
         let source = DailyQuestSource(calendar: calendar)
         var counts: [String: Int] = [:]
         for offset in 0..<3_900 { counts[source.questID(on: QuestDay(ordinal: launch.ordinal + offset)), default: 0] += 1 }
-        #expect(counts.count == 59)
-        #expect(counts.values.allSatisfy { (33...100).contains($0) })
+        #expect(counts.count == 39)
+        #expect(counts.values.allSatisfy { (60...150).contains($0) })
     }
 
     // MARK: Pool grows by appending

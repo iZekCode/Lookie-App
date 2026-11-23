@@ -13,30 +13,30 @@ struct TemplateCatalogTests {
     private var all: [TemplateDesign] { TemplateCatalog.all }
 
     @Test func catalogRunsEasyToHardWithoutDuplicates() {
-        #expect(all.count == 59)
-        #expect(TemplateKind.allCases.count + TemplateDesign.firstPictures.count + TemplateDesign.pictures.count
-                + TemplateDesign.svgPictures.count == 59)
+        #expect(all.count == 39)
+        #expect(TemplateDesign.svgPictures.count == 39)
         #expect(Set(all.map(\.id)).count == all.count)
         #expect(all.map(\.level) == all.map(\.level).sorted())
         #expect(TemplateCatalog.levels == [1, 2, 3, 4])
-        #expect(TemplateDesign.pictures.count == 20)
-        for level in 1...4 {
-            #expect(TemplateDesign.pictures.filter { $0.level == level }.count == 5, "level \(level)")
-        }
     }
 
-    @Test func authoredOrderHoldsTheSameTemplatesAsTheSortedList() {
-        #expect(TemplateCatalog.authored.count == all.count)
-        #expect(Set(TemplateCatalog.authored.map(\.id)) == Set(all.map(\.id)))
+    @Test func listKeepsTheFigmaOrder() {
+        #expect(all.map(\.id) == TemplateCatalog.authored.map(\.id))
+        #expect(all.first?.id == "tpl-01-geo-ellipse")
+        #expect(all.last?.id == "tpl-40-dog")
     }
 
-    @Test func existingPaintingIDsStillResolve() {
-        #expect(TemplateCatalog.kind(id: "fish") == .pebble)
-        #expect(TemplateCatalog.kind(id: "turtle") == .bumpy)
-        #expect(TemplateCatalog.design(id: "duck")?.title == TemplateKind.bean.title)
-        #expect(TemplateCatalog.design(id: "quest-rocket")?.title == "Roket")
-        #expect(TemplateCatalog.design(id: "quest-house")?.art.paths.isEmpty == false)
-        #expect(TemplateCatalog.design(id: "tpl-hati")?.title == "Hati")
+    @Test func levelsFollowTheFileNumbersTenAtATime() {
+        #expect(TemplateCatalog.design(id: "tpl-10-star-outline")?.level == 1)
+        #expect(TemplateCatalog.design(id: "tpl-11-flower-yellow")?.level == 2)
+        #expect(TemplateCatalog.design(id: "tpl-29-apple")?.level == 3)
+        #expect(TemplateCatalog.design(id: "tpl-33-bear")?.level == 4)
+    }
+
+    @Test func templatesAreFoundByIDAndUnknownIDsAreNot() {
+        #expect(TemplateCatalog.design(id: "tpl-29-apple")?.title == "Apel")
+        #expect(TemplateCatalog.design(id: "tpl-40-dog")?.title == "Anjing")
+        #expect(TemplateCatalog.design(id: "tpl-hati") == nil)
         #expect(TemplateCatalog.design(id: "nope") == nil)
     }
 
@@ -50,40 +50,15 @@ struct TemplateCatalogTests {
         }
     }
 
-    @Test func harderPicturesHaveMoreLinesAndSpreadWider() {
-        func average(_ level: Int, _ value: (TemplateDesign) -> Float) -> Float {
-            let designs = TemplateDesign.pictures.filter { $0.level == level }
-            return designs.map(value).reduce(0, +) / Float(designs.count)
+    @Test func laterPicturesAskForAWiderSweepWithoutLeavingTheCanvas() {
+        func average(_ level: Int) -> Float {
+            let spreads = all.filter { $0.level == level }.map(\.art.spread)
+            return spreads.reduce(0, +) / Float(spreads.count)
         }
-        for level in 1...3 {
-            #expect(average(level) { Float($0.art.paths.count) } < average(level + 1) { Float($0.art.paths.count) })
-            #expect(average(level) { $0.art.spread } < average(level + 1) { $0.art.spread })
-        }
-    }
-
-    @Test func hardShapesReachTheCorners() {
-        for kind in TemplateKind.allCases where kind.difficulty == .hard {
-            #expect(kind.art.spread > 1, "\(kind.id) is not drawn bigger")
-            let points = kind.art.shape(center: .zero, size: SIMD2(2, 1.5)).lines.flatMap { $0 }
-            #expect(points.contains { $0.x < -0.7 && $0.y > 0.45 }, "\(kind.id) misses top left")
-            #expect(points.contains { $0.x > 0.7 && $0.y > 0.45 }, "\(kind.id) misses top right")
-            #expect(points.contains { $0.x < -0.7 && $0.y < -0.45 }, "\(kind.id) misses bottom left")
-            #expect(points.contains { $0.x > 0.7 && $0.y < -0.45 }, "\(kind.id) misses bottom right")
-        }
-    }
-
-    @Test func shapesAreAbstractWithoutEyes() {
-        #expect(TemplateKind.allCases.allSatisfy { $0.art.eyes.isEmpty })
-    }
-
-    @Test func figmaPicturesAreTenEasyAndTenMediumWithFileNameIDs() {
-        let designs = TemplateDesign.svgPictures
-        #expect(designs.count == 20)
-        #expect(designs.filter { $0.level == 1 }.count == 10)
-        #expect(designs.filter { $0.level == 2 }.count == 10)
-        #expect(designs.allSatisfy { $0.id.hasPrefix("tpl-easy-") == ($0.level == 1) })
-        #expect(TemplateCatalog.design(id: "tpl-easy-01-daun")?.title == "Daun")
-        #expect(TemplateCatalog.design(id: "tpl-medium-04-beruang")?.title == "Beruang")
+        for level in 1...3 { #expect(average(level) < average(level + 1), "level \(level)") }
+        #expect(all.first?.art.spread == 1)
+        #expect(average(4) > 1.15)
+        #expect(all.allSatisfy { $0.art.spread <= 1.25 })
     }
 
     @Test func noTemplateIsLockedBehindAnother() {

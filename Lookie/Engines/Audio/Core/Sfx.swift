@@ -24,4 +24,5 @@ nonisolated enum Sfx: UInt8, Sendable, CaseIterable {
     case stretch
     case squish
     case snap
+    case swirl
 }

@@ -38,7 +38,6 @@ nonisolated struct QuestPool: Sendable {
         ids: TemplateCatalog.authored.map(\.id),
         releases: [
             Release(version: 1, firstDay: QuestDay(ordinal: 0), count: 39),
-            Release(version: 2, firstDay: QuestDay(year: 2026, month: 11, day: 20), count: 59),
         ]
     )
 }

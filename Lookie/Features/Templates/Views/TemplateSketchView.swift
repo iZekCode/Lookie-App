@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// A small drawing of a template's outline, in the colour its author picked.
+// A small drawing of a template's outline as a dashed line, in the colour its author picked.
 struct TemplateSketchView: View {
     let sketch: TemplateSketch
     let color: Color
@@ -29,7 +29,7 @@ struct TemplateSketchView: View {
                 path.move(to: place(first))
                 for point in line.dropFirst() { path.addLine(to: place(point)) }
             }
-            context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+            context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round, dash: [14, 11]))
             for eye in sketch.eyes {
                 let p = place(eye)
                 context.fill(Path(ellipseIn: CGRect(x: p.x - 5, y: p.y - 5, width: 10, height: 10)), with: .color(Theme.ink))

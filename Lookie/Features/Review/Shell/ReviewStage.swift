@@ -81,7 +81,7 @@ final class ReviewStage {
         hands.reset()
         pointer = nil
         gestures.reset(solver: solver)
-        for event in elastic.reset() { audio?.play(event) }
+        elastic.reset()
         cursors = []
         dwell = nil
     }
@@ -163,7 +163,8 @@ final class ReviewStage {
         let pulling = gestures.state == .grabbing || gestures.state == .stretching
         let fists = hands.filter { $0.tracking && $0.pose == .fist }
         let middle = fists.isEmpty ? 0 : fists.reduce(0) { $0 + $1.position.x } / Float(fists.count)
-        for event in elastic.update(pulling: pulling, stretch: solver.maxDisplacement, pan: pan(ofX: middle), dt: dt) {
+        let handSpeed = fists.isEmpty ? 0 : fists.reduce(0) { $0 + simd_length($1.velocity) } / Float(fists.count)
+        for event in elastic.update(pulling: pulling, stretch: solver.maxDisplacement, pan: pan(ofX: middle), dt: dt, handSpeed: handSpeed) {
             audio?.play(event)
         }
     }

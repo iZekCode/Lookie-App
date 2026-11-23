@@ -99,12 +99,20 @@ nonisolated enum SfxVoicing {
                 bubble(bank, 350 + 1100 * unit(bank) + 150 * s, peak: 0.04, decay: 0.07, at: Int(unit(bank) * 0.1 * sampleRate), pan: pan + 0.3 * bank.noise())
             }
         case .stretch:
-            if e.a < 0 {
-                bank.releaseHeld()
-            } else {
-                let reach = min(max(e.a, 0), 1)
-                let speed = min(abs(e.c), 1)
-                bank.hold(pitch: 210 * pow(2, reach * 1.2), level: speed.squareRoot(), brightness: speed, pan: pan)
+            let step = min(max(Int(e.a * Float(Self.stretchNotes.count)), 0), Self.stretchNotes.count - 1)
+            let speed = min(abs(e.c), 1)
+            let hard = speed * speed
+            let f = Pitch.hz(Self.stretchNotes[step])
+            bank.start(.sine, f, peak: 0.12 + 0.2 * hard, decay: 0.14 + 0.12 * hard, at: 0, pan: pan, attack: 0.004,
+                       glideFrom: f * 0.8, glideTime: 0.04)
+            bank.start(.fm, f * 2, peak: 0.03 + 0.08 * hard, decay: 0.12, at: 0, pan: pan, fm: (2, 1, 0.05))
+        case .swirl:
+            let i = min(max(Int(e.a), 0), Self.swirlNotes.count - 1)
+            let f = Pitch.hz(Self.swirlNotes[i])
+            let s = min(max(e.c, 0), 1)
+            for k in 0..<3 {
+                bank.start(.triangle, f, peak: 0.035 + 0.05 * s, decay: 0.03, at: Int(Float(k) * 0.03 * sampleRate), pan: pan,
+                           attack: 0.004, glideFrom: f * 1.15, glideTime: 0.02, cutoff: 900)
             }
         case .squish:
             let strength = min(max(e.a, 0), 1)
@@ -139,6 +147,8 @@ nonisolated enum SfxVoicing {
     }
 
     private static let stretchScale: [Float] = [72, 74, 76, 79, 81, 84, 86, 88, 91, 93]
+    private static let swirlNotes: [Float] = [48, 50, 52, 55, 57, 60]
+    private static let stretchNotes: [Float] = [67, 69, 72, 74, 76, 79, 81, 84, 86, 88]
 
     private static func unit(_ bank: VoiceBank) -> Float { (bank.noise() + 1) / 2 }
 

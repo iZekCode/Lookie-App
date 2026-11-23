@@ -17,7 +17,7 @@ struct CustomTemplateTests {
     }
 
     @Test func authoredIDsAreNotCustom() {
-        #expect(CustomTemplate.id(fromTemplateID: "tpl-easy-02-apel") == nil)
+        #expect(CustomTemplate.id(fromTemplateID: "tpl-29-apple") == nil)
         #expect(CustomTemplate.id(fromTemplateID: "custom-not-a-uuid") == nil)
     }
 
