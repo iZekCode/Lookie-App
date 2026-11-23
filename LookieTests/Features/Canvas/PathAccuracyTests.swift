@@ -153,6 +153,12 @@ struct PathAccuracyTests {
         #expect(try #require(accuracy.score) > 0.8)
     }
 
+    @Test func aSlowCarefulHandStillScoresHigh() throws {
+        var accuracy = try accuracy()
+        lap(&accuracy, samples: Int(2 * .pi * radius / 0.01))
+        #expect(try #require(accuracy.score) > 0.9)
+    }
+
     @Test func aHandThatJumpsFarIsTreatedAsANewStroke() throws {
         var accuracy = try accuracy()
         accuracy.record(slot: 0, position: circle(radius, at: 0), painting: true)

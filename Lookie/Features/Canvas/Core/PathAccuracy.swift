@@ -20,7 +20,7 @@ nonisolated struct PathAccuracy: Sendable {
     static let skip: Float = 0.5
     static let steadyEnough: Float = 0.7
     static let minAlignment = Float(cos(Double.pi / 4))
-    private static let trailLimit = 24
+    private static let trailLimit = 400
 
     private struct Run {
         let part: Int
@@ -87,6 +87,9 @@ nonisolated struct PathAccuracy: Sendable {
         for point in points {
             trail.append(point)
             follow(point, slot: slot, trail: trail)
+        }
+        if let newest = trail.last, let back = trail.dropLast().lastIndex(where: { simd_distance($0, newest) >= Self.window }), back > 0 {
+            trail.removeFirst(back)
         }
         if trail.count > Self.trailLimit { trail.removeFirst(trail.count - Self.trailLimit) }
         trails[slot] = trail
