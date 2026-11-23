@@ -61,6 +61,8 @@ final class RealityCritter {
         didSet { if isHung { whenHung?(holder) } }
     }
 
+    func appearAtOnce() { motion.appearAtOnce() }
+
     func react(_ mood: Mood, for seconds: Float) {
         motion.react(mood, for: seconds)
         if mood == .surprised { flare(0.8) }

@@ -33,6 +33,24 @@ final class Playground {
         }
     }
 
+    private(set) var parade: CelebrationParade?
+    var isCelebrating = false {
+        didSet {
+            guard isCelebrating != oldValue else { return }
+            cheerWait = (0..<BrushVoiceDirector.slotCount).map { CelebrationFlight.cheerDelay(slot: $0) }
+            if isCelebrating {
+                let starts = buddies.map { CelebrationParade.Start(tool: $0.tool, position: $0.toolPosition, sleepiness: 0, size: bigness) }
+                    + perches.map { CelebrationParade.Start(tool: $0.tool, position: $0.resident.position.value,
+                                                            sleepiness: $0.resident.sleepiness, size: CanvasLayout.characterScale) }
+                parade = CelebrationParade(layout: easel.layout, starts: starts)
+            } else {
+                parade?.startLanding()
+                sound?.updateCritters((0..<BrushVoiceDirector.slotCount).map { CritterVoiceCommand(slot: $0, action: .fadeOut) }, dt: 0)
+            }
+        }
+    }
+
+    @ObservationIgnored private var cheerWait: [Float] = []
     @ObservationIgnored let templateID: String?
     @ObservationIgnored let effects: Effects
     @ObservationIgnored let easel: RealityEasel
@@ -258,7 +276,8 @@ final class Playground {
             buddy.critter.sizeScale = size
             let target = hand.map { easel.layout.worldPoint($0.position, z: buddyZ) }
                 ?? easel.layout.idleTarget(slot: buddy.slot, clock: clock, z: buddyZ)
-            buddy.critter.update(dt: dt, target: target, visible: true, painting: mode == .paint, beatPulse: beatPulse)
+            buddy.critter.update(dt: dt, target: target, visible: true, painting: mode == .paint && !isCelebrating, beatPulse: beatPulse)
+            if isCelebrating { continue }
 
             movement += min(buddy.toolSpeed, 4) * (hand == nil ? 0 : 1)
             if mode == .paint { paint(with: buddy, now: now) }
@@ -274,6 +293,7 @@ final class Playground {
         }
         speakGuidance(hands: hands, dt: dt)
         updatePerches(dt: dt, beatPulse: beatPulse)
+        stepParade(dt: dt, beatPulse: beatPulse)
 
         paintLayer.update(dt: dt)
         effects.update(dt: dt)
@@ -282,7 +302,7 @@ final class Playground {
         audio.update(energy: energy, now: now)
         let plan = brushVoice.update(steps: isAway ? [] : brushSteps, dt: dt)
         for event in plan.effects { audio.play(event) }
-        sound?.updateCritters(plan.voices, dt: dt)
+        sound?.updateCritters(plan.voices + cheers(dt: dt), dt: dt)
         brushSteps.removeAll(keepingCapacity: true)
 
         let drawingExists = !strokeBook.isEmpty
@@ -314,6 +334,41 @@ final class Playground {
     }
 
     func celebrationSeen() { celebrationIsDue = false }
+
+    // MARK: Celebration
+
+    private var bigness: Float { CanvasLayout.characterScale * settings.characterSize }
+
+    // Moves the flying twins; while they are on screen the real characters hide, and they come back the moment the twins have landed on them.
+    private func stepParade(dt: Float, beatPulse: Float) {
+        guard let parade else { return }
+        let homes = buddies.map { CelebrationParade.Home(position: $0.toolPosition, sleepiness: 0, size: bigness) }
+            + perches.map { CelebrationParade.Home(position: $0.resident.position.value, sleepiness: $0.resident.sleepiness,
+                                                   size: CanvasLayout.characterScale) }
+        parade.step(dt: dt, beatPulse: beatPulse, homes: homes)
+        if parade.hasLanded {
+            self.parade = nil
+            return
+        }
+        guard parade.isOnScreen else { return }
+        for buddy in buddies { buddy.critter.root.isEnabled = false }
+        for perch in perches { perch.resident.root.isEnabled = false }
+    }
+
+    // Now and then each character shouts its happy "wiii" or "wohoo", from the side of the screen where it flies.
+    private func cheers(dt: Float) -> [CritterVoiceCommand] {
+        guard isCelebrating, let parade else { return [] }
+        var commands: [CritterVoiceCommand] = []
+        for slot in cheerWait.indices {
+            cheerWait[slot] -= dt
+            guard cheerWait[slot] <= 0, let cheerer = parade.randomCheerer() else { continue }
+            let clip = Bool.random() ? CritterClip.pull(for: cheerer.tool) : CritterClip.hello(for: cheerer.tool)
+            cheerWait[slot] = max(CelebrationFlight.cheerEvery, clip.seconds) + Float.random(in: 0...0.6)
+            commands.append(CritterVoiceCommand(slot: slot, action: .start(clip), rate: CritterClip.baseRate(for: cheerer.tool) * 1.15,
+                                                volume: 1, pan: cheerer.pan))
+        }
+        return commands
+    }
 
     // MARK: Painting
 

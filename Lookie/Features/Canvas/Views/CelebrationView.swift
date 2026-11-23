@@ -7,14 +7,13 @@
 
 import SwiftUI
 
-// The reward when a child has traced the whole picture: the painting dims, confetti pops from the corners, a glass card bounces in with a party popper, and two big choices follow: keep painting, or finish and see the painting.
+// The reward when a child has traced the whole picture: the painting dims, confetti pops from the corners, a glass card bounces in while the characters fly up and circle round it, and two big choices follow: keep painting, or finish and see the painting.
 struct CelebrationView: View {
     let keepPainting: () -> Void
     let finish: () -> Void
 
     @State private var shown = false
     @State private var twinkle = false
-    @State private var wiggle = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
@@ -45,7 +44,6 @@ struct CelebrationView: View {
             withAnimation(reduceMotion ? .easeOut(duration: 0.3) : .spring(response: 0.7, dampingFraction: 0.55)) { shown = true }
             guard !reduceMotion else { return }
             withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { twinkle = true }
-            withAnimation(.easeInOut(duration: 0.7).repeatForever(autoreverses: true)) { wiggle = true }
         }
     }
 
@@ -76,7 +74,6 @@ struct CelebrationView: View {
     private func card(scale: CGFloat) -> some View {
         let grown = min(Theme.grown(growth), 1.3)
         return VStack(spacing: 24 * scale * grown) {
-            popper(scale: scale)
             Text("Hore! Kamu Berhasil!")
                 .font(Theme.signFont(size: Theme.FontSize.title * scale))
                 .foregroundStyle(.black)
@@ -105,16 +102,6 @@ struct CelebrationView: View {
     @ViewBuilder private func buttons(scale: CGFloat) -> some View {
         GlassButton(title: "Lanjut Melukis", width: 240 * scale, action: keepPainting)
         GlassButton(title: "Selesai", width: 240 * scale, action: finish)
-    }
-
-    private func popper(scale: CGFloat) -> some View {
-        Text("🎉")
-            .font(.system(size: (typeSize.isAccessibilitySize ? 70 : 110) * scale))
-            .minimumScaleFactor(0.5)
-            .rotationEffect(.degrees(wiggle ? 8 : -8))
-            .scaleEffect(wiggle ? 1.08 : 0.95)
-            .shadow(color: Self.gold.opacity(0.6), radius: 18 * scale)
-            .accessibilityHidden(true)
     }
 
     private func sparkleLayer(size: CGSize, scale: CGFloat) -> some View {
