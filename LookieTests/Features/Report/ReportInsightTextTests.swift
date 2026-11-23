@@ -52,15 +52,30 @@ struct ReportInsightTextTests {
         #expect(!text.hasPrefix(String(localized: "Bagus!")))
     }
 
+    @Test func leftHandAloneAsksForTheRight() throws {
+        let insight = try #require(HeatmapInsight(cells: [.left: everywhere], dominance: [:]))
+        let text = ReportInsightText.heatmap(insight)
+        #expect(text.contains(String(localized: "Tangan kanan").lowercased()))
+    }
+
     @Test func theTextNeverStartsWithAHandLabel() throws {
         let insight = try #require(HeatmapInsight(cells: [.left: everywhere, .right: everywhere], dominance: [:]))
         let text = ReportInsightText.heatmap(insight)
         #expect(!text.hasPrefix(String(localized: "Tangan kanan") + ":"))
     }
 
-    @Test func aStrongHandIsNormalAndNeverAskedToTrainTheOther() {
-        #expect(ReportInsightText.dominance(.strong(.right)) == String(localized: "Anak hampir selalu melukis dengan tangan kanan. Ini wajar karena kebanyakan anak punya tangan dominan. Sesekali ajak ia mencoba tangan kiri juga."))
-        #expect(ReportInsightText.dominance(.strong(.left)) == String(localized: "Anak hampir selalu melukis dengan tangan kiri. Ini wajar karena kebanyakan anak punya tangan dominan. Sesekali ajak ia mencoba tangan kanan juga."))
+    @Test func aStrongHandSuggestsTheOtherHand() {
+        #expect(ReportInsightText.dominance(.strong(.right)) == String(localized: "Anak lebih sering menggunakan tangan kanan saat melukis. Selanjutnya, bisa ajak anak mencoba melukis dengan tangan kiri juga ya."))
+        #expect(ReportInsightText.dominance(.strong(.left)) == String(localized: "Anak lebih sering menggunakan tangan kiri saat melukis. Selanjutnya, bisa ajak anak mencoba melukis dengan tangan kanan juga ya."))
+    }
+
+    @Test func balancedHandsStartWithBagus() {
+        #expect(ReportInsightText.dominance(.balanced).hasPrefix(String(localized: "Bagus!")))
+    }
+
+    @Test func noHandSaysNothingWasRecorded() {
+        let lines = ReportInsightText.lines(for: overall(rom: []))
+        #expect(lines.first?.text == ReportInsightText.dominanceNoActivity)
     }
 
     @Test func everyArmLevelHasItsOwnSentence() throws {
@@ -81,7 +96,7 @@ struct ReportInsightTextTests {
         let apart = try #require(RomInsight(degrees: [.left: 100, .right: 140]))
         let alone = try #require(RomInsight(degrees: [.right: 140]))
         #expect(ReportInsightText.rom(apart) != ReportInsightText.rom(alone))
-        #expect(ReportInsightText.rom(apart) == String(localized: "Lengan kanan terangkat lebih tinggi daripada lengan kiri. Ajak anak melukis di bagian atas dengan lengan kiri juga."))
+        #expect(ReportInsightText.rom(apart) == String(localized: "Lengan kanan anak terangkat lebih tinggi dibandingkan lengan kiri. Yuk, ajak anak melukis di bagian atas kanvas menggunakan lengan kiri juga."))
     }
 
     // MARK: Overall lines

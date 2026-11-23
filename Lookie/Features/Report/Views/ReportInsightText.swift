@@ -14,52 +14,51 @@ enum ReportInsightText {
     static func dominance(_ insight: DominanceInsight) -> String {
         switch insight {
         case .balanced:
-            String(localized: "Anak memakai tangan kiri dan kanan hampir sama banyak. Bagus, artinya kedua tangannya aktif.")
+            String(localized: "Bagus! Anak menggunakan tangan kiri dan kanannya dengan seimbang.")
         case .leaning(.left):
-            String(localized: "Anak lebih sering melukis dengan tangan kiri, tapi tangan kanannya juga ikut bergerak. Ini wajar.")
+            String(localized: "Anak lebih sering melukis dengan tangan kiri, tetapi tangan kanannya juga ikut bergerak. Ini merupakan hal yang wajar.")
         case .leaning(.right):
-            String(localized: "Anak lebih sering melukis dengan tangan kanan, tapi tangan kirinya juga ikut bergerak. Ini wajar.")
+            String(localized: "Anak lebih sering melukis dengan tangan kanan, tetapi tangan kirinya juga ikut bergerak. Ini merupakan hal yang wajar.")
         case .strong(.left):
-            String(localized: "Anak hampir selalu melukis dengan tangan kiri. Ini wajar karena kebanyakan anak punya tangan dominan. Sesekali ajak ia mencoba tangan kanan juga.")
+            String(localized: "Anak lebih sering menggunakan tangan kiri saat melukis. Selanjutnya, bisa ajak anak mencoba melukis dengan tangan kanan juga ya.")
         case .strong(.right):
-            String(localized: "Anak hampir selalu melukis dengan tangan kanan. Ini wajar karena kebanyakan anak punya tangan dominan. Sesekali ajak ia mencoba tangan kiri juga.")
+            String(localized: "Anak lebih sering menggunakan tangan kanan saat melukis. Selanjutnya, bisa ajak anak mencoba melukis dengan tangan kiri juga ya.")
         }
     }
 
+    static let dominanceNoActivity = String(localized: "Saat ini, belum ada aktivitas yang tercatat.")
+
     // MARK: Heatmap
 
-    // A short story about the whole painting, the same whatever Semua, Kiri or Kanan is chosen: how the hands were used and where, then the one thing worth a note. It starts with "Bagus!" only when the hands were used evenly (45 to 55 percent each) and neither stayed in one area.
+    // A short story about the whole painting, the same whatever Semua, Kiri or Kanan is chosen: which hand was used more, then the one thing worth a note. It starts with "Bagus!" only when the hands were used evenly and neither stayed in one area.
     static func heatmap(_ insight: HeatmapInsight) -> String {
         guard let right = insight.hands[.right], let left = insight.hands[.left] else { return "" }
-        let rightName = String(localized: "Tangan kanan").lowercased()
-        let leftName = String(localized: "Tangan kiri").lowercased()
 
-        if let area = right.area, left.area == nil {
-            return String(localized: "Anak melukis hampir hanya dengan \(rightName), paling banyak di \(zone(area.zone)) kanvas. Coba ajak anak memakai \(leftName) juga supaya kedua tangannya terlatih.")
+        if right.area != nil, left.area == nil {
+            return String(localized: "Anak lebih banyak melukis menggunakan tangan kanan. Sesekali, ajak anak menggunakan tangan kiri juga ya agar kedua tangannya mendapat kesempatan untuk bergerak.")
         }
-        if let area = left.area, right.area == nil {
-            return String(localized: "Anak melukis hampir hanya dengan \(leftName), paling banyak di \(zone(area.zone)) kanvas. Coba ajak anak memakai \(rightName) juga supaya kedua tangannya terlatih.")
+        if left.area != nil, right.area == nil {
+            return String(localized: "Anak lebih banyak melukis menggunakan tangan kiri. Sesekali, ajak anak menggunakan tangan kanan juga ya agar kedua tangannya mendapat kesempatan untuk bergerak.")
         }
         guard let rightArea = right.area, let leftArea = left.area else { return "" }
 
-        let rightZone = zone(rightArea.zone), leftZone = zone(leftArea.zone)
         var story: String
         switch (right.use, left.use) {
         case (.more, _):
-            story = String(localized: "Anak lebih banyak memakai \(rightName), paling banyak di \(rightZone) kanvas, sementara \(leftName) paling banyak di \(leftZone) kanvas.")
+            story = String(localized: "Anak lebih banyak menggunakan tangan kanan daripada tangan kiri. Selanjutnya bisa ajak anak lebih sering menggunakan tangan kirinya agar kedua tangannya mendapat kesempatan untuk bergerak.")
         case (_, .more):
-            story = String(localized: "Anak lebih banyak memakai \(leftName), paling banyak di \(leftZone) kanvas, sementara \(rightName) paling banyak di \(rightZone) kanvas.")
+            story = String(localized: "Anak lebih banyak menggunakan tangan kiri daripada tangan kanan. Selanjutnya bisa ajak anak untuk lebih sering menggunakan tangan kanan ya agar kedua tangannya mendapat kesempatan untuk bergerak.")
         default:
-            story = String(localized: "Anak memakai kedua tangannya dengan seimbang. Tangan kanan paling banyak di \(rightZone) kanvas, tangan kiri di \(leftZone) kanvas.")
+            story = String(localized: "Anak menggunakan kedua tangannya dengan seimbang.")
         }
 
         let focused = (rightArea.reach == .focused, leftArea.reach == .focused)
         if focused == (false, false), right.use == .equal, left.use == .equal { story = String(localized: "Bagus!") + " " + story }
 
         let note: String? = switch focused {
-        case (true, true): String(localized: "Gerakan kedua tangan masih terkumpul di satu area. Ajak anak melukis di bagian kanvas yang lain.")
-        case (true, false): String(localized: "Gerakan \(rightName) masih terkumpul di satu area. Ajak anak melukis di bagian kanvas yang lain.")
-        case (false, true): String(localized: "Gerakan \(leftName) masih terkumpul di satu area. Ajak anak melukis di bagian kanvas yang lain.")
+        case (true, true): String(localized: "Gerakan kedua tangan masih terkumpul di satu area. Yuk, ajak anak melukis di bagian kanvas yang lain!")
+        case (true, false): String(localized: "Gerakan tangan kanan masih terkumpul di satu area. Yuk, ajak anak mencoba melukis di bagian kanvas yang lain!")
+        case (false, true): String(localized: "Gerakan tangan kiri masih terkumpul di satu area. Yuk, ajak anak mencoba melukis di bagian kanvas yang lain!")
         case (false, false): crossingNote(rightArea, leftArea)
         }
         return [story, note].compactMap { $0 }.joined(separator: "\n")
@@ -67,28 +66,14 @@ enum ReportInsightText {
 
     private static func crossingNote(_ right: HeatmapInsight.Area, _ left: HeatmapInsight.Area) -> String? {
         switch (right.crossesMiddle, left.crossesMiddle) {
-        case (true, true): String(localized: "Kedua tangannya bahkan sampai menjangkau sisi seberang kanvas, bagus untuk kerja sama kedua sisi tubuh.")
-        case (true, false): String(localized: "Tangan kanannya bahkan sampai menjangkau sisi kiri kanvas, bagus untuk kerja sama kedua sisi tubuh.")
-        case (false, true): String(localized: "Tangan kirinya bahkan sampai menjangkau sisi kanan kanvas, bagus untuk kerja sama kedua sisi tubuh.")
-        case (false, false): right.reach == .wide && left.reach == .wide ? String(localized: "Gerakannya pun menyebar luas ke seluruh kanvas.") : nil
+        case (true, true): String(localized: "Kedua tangan anak sudah menjangkau sisi seberang kanvas. Bagus! Ini menunjukkan kedua sisi tubuh ikut terlibat dalam aktivitas melukis.")
+        case (true, false): String(localized: "Bagus! Tangan kanan anak sudah menjangkau hingga ke sisi kiri kanvas. Ini dapat melatih koordinasi antara kedua sisi tubuh.")
+        case (false, true): String(localized: "Bagus! Tangan kiri anak sudah menjangkau hingga ke sisi kanan kanvas. Ini dapat melatih koordinasi antara kedua sisi tubuh.")
+        case (false, false): right.reach == .wide && left.reach == .wide ? String(localized: "Kedua tangan tidak melewati garis tengah, tetapi jangkauan anak sudah meluas ke berbagai area kanvas.") : nil
         }
     }
 
-    private static func zone(_ zone: HeatmapInsight.Zone) -> String {
-        switch zone {
-        case .topLeft: String(localized: "bagian kiri atas")
-        case .top: String(localized: "bagian atas")
-        case .topRight: String(localized: "bagian kanan atas")
-        case .left: String(localized: "sisi kiri")
-        case .center: String(localized: "bagian tengah")
-        case .right: String(localized: "sisi kanan")
-        case .bottomLeft: String(localized: "bagian kiri bawah")
-        case .bottom: String(localized: "bagian bawah")
-        case .bottomRight: String(localized: "bagian kanan bawah")
-        }
-    }
-
-    static let heatmapTooShort = String(localized: "Lukisannya terlalu singkat, jadi pola geraknya belum bisa dibaca.")
+    static let heatmapTooShort = String(localized: "Durasi melukis masih terlalu singkat. Coba ajak anak melukis sedikit lebih lama ya.")
 
     // MARK: Arm lift
 
@@ -98,31 +83,31 @@ enum ReportInsightText {
         case (.limited, _):
             String(localized: "Lengan anak belum banyak terangkat ke samping. Coba pilih template dengan gambar yang tinggi supaya anak mau menjangkau lebih tinggi.")
         case (_, .left?):
-            String(localized: "Lengan kiri terangkat lebih tinggi daripada lengan kanan. Ajak anak melukis di bagian atas dengan lengan kanan juga.")
+            String(localized: "Lengan kiri anak terangkat lebih tinggi dibandingkan lengan kanan. Yuk, ajak anak melukis di bagian atas kanvas menggunakan lengan kanan juga.")
         case (_, .right?):
-            String(localized: "Lengan kanan terangkat lebih tinggi daripada lengan kiri. Ajak anak melukis di bagian atas dengan lengan kiri juga.")
+            String(localized: "Lengan kanan anak terangkat lebih tinggi dibandingkan lengan kiri. Yuk, ajak anak melukis di bagian atas kanvas menggunakan lengan kiri juga.")
         case (.fair, nil):
-            String(localized: "Lengan anak sudah terangkat cukup baik. Coba pilih template dengan gambar yang tinggi supaya anak menjangkau lebih tinggi lagi.")
+            String(localized: "Lengan anak sudah terangkat cukup baik.")
         case (.functional, nil):
-            String(localized: "Lengan anak terangkat setinggi yang dibutuhkan untuk kegiatan sehari-hari.")
+            String(localized: "Lengan anak sudah dapat terangkat hingga kisaran yang dibutuhkan untuk aktivitas sehari-hari.")
         case (.high, nil):
-            String(localized: "Lengan anak terangkat tinggi sekali ke samping. Jangkauan lengannya sangat baik.")
+            String(localized: "Lengan anak sudah dapat terangkat tinggi ke samping.")
         }
     }
 
     static let romNotMeasured = String(localized: "Sudut lengan belum terukur. Pastikan bahu dan lengan anak terlihat kamera, misalnya dengan duduk agak jauh dari iPad.")
 
-    static let romTrendTooShort = String(localized: "Data belum cukup untuk melihat perkembangan tinggi angkatan lengan. Coba lagi setelah beberapa hari melukis.")
+    static let romTrendTooShort = String(localized: "Data belum cukup untuk melihat perkembangan tinggi jangkauan lengan anak.")
 
     static func romTrend(_ insight: RomTrendInsight, side: Side) -> String {
         let degrees = insight.degrees
         switch (side, insight.direction) {
-        case (.right, .up): return String(localized: "Lengan kanan anak makin tinggi: naik sekitar \(degrees)° dari awal periode. Perkembangan yang bagus!")
-        case (.right, .steady): return String(localized: "Tinggi angkatan lengan kanan anak stabil sepanjang periode ini.")
-        case (.right, .down): return String(localized: "Tinggi angkatan lengan kanan anak turun sekitar \(degrees)° dari awal periode. Ajak anak melukis lebih tinggi lagi.")
-        case (.left, .up): return String(localized: "Lengan kiri anak makin tinggi: naik sekitar \(degrees)° dari awal periode. Perkembangan yang bagus!")
-        case (.left, .steady): return String(localized: "Tinggi angkatan lengan kiri anak stabil sepanjang periode ini.")
-        case (.left, .down): return String(localized: "Tinggi angkatan lengan kiri anak turun sekitar \(degrees)° dari awal periode. Ajak anak melukis lebih tinggi lagi.")
+        case (.right, .up): return String(localized: "Lengan kanan anak semakin tinggi saat melukis, meningkat sekitar \(degrees)° dibandingkan awal periode.")
+        case (.right, .steady): return String(localized: "Tinggi jangkauan lengan kanan anak relatif stabil sepanjang periode ini.")
+        case (.right, .down): return String(localized: "Tinggi jangkauan lengan kanan anak menurun sekitar \(degrees)° dibandingkan awal periode. Yuk, ajak anak mencoba melukis dengan jangkauan yang lebih tinggi lagi.")
+        case (.left, .up): return String(localized: "Lengan kiri anak semakin tinggi saat melukis, meningkat sekitar \(degrees)° dibandingkan awal periode.")
+        case (.left, .steady): return String(localized: "Tinggi jangkauan lengan kiri anak relatif stabil sepanjang periode ini.")
+        case (.left, .down): return String(localized: "Tinggi jangkauan lengan kiri anak menurun sekitar \(degrees)° dibandingkan awal periode. Yuk, ajak anak mencoba melukis dengan jangkauan yang lebih tinggi lagi.")
         }
     }
 }
