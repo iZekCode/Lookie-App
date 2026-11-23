@@ -40,6 +40,7 @@ final class ReportStage {
     @ObservationIgnored private var sessions: [Painting.ID: SessionStats] = [:]
     @ObservationIgnored private var statsChecked: Set<Painting.ID> = []
     @ObservationIgnored private var thumbnails: [Painting.ID: CGImage] = [:]
+    @ObservationIgnored private var pages: [Painting.ID: CGImage] = [:]
 
     init(gallery: any GalleryRepository, stats: any StatsRepository, calendar: Calendar = .indonesian, today: Date = Date()) {
         self.gallery = gallery
@@ -145,6 +146,14 @@ final class ReportStage {
         guard let data = try? await gallery.imageData(for: id) else { return nil }
         let image = await Task.detached(priority: .utility) { Self.decode(data, maxPixels: 640) }.value
         if let image { thumbnails[id] = image }
+        return image
+    }
+
+    func pageImage(for id: Painting.ID) async -> CGImage? {
+        if let cached = pages[id] { return cached }
+        guard let data = try? await gallery.imageData(for: id) else { return nil }
+        let image = await Task.detached(priority: .utility) { Self.decode(data, maxPixels: 1600) }.value
+        if let image { pages[id] = image }
         return image
     }
 

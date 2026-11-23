@@ -17,47 +17,47 @@ struct RomCard: View {
     private var note: String? { RomInsight(degrees: degrees).map(ReportInsightText.rom) }
 
     var body: some View {
-        ReportCard(padding: 22, stretches: true) {
-            VStack(alignment: .leading, spacing: 18 * scale) {
-                HStack(spacing: 10 * scale) {
-                    Text("ROM tertinggi")
-                        .scaledFont(size: 32 * scale, weight: .semibold)
+        ReportCard(padding: 36) {
+            VStack(alignment: .leading, spacing: 24 * scale) {
+                HStack(spacing: 16 * scale) {
+                    Text("ROM")
+                        .scaledFont(size: 34 * scale, weight: .bold)
                         .accessibilityAddTraits(.isHeader)
                         .foregroundStyle(ReportColors.ink)
                     Button { explaining = true } label: {
-                        Image(systemName: "info.circle").scaledFont(size: 24 * scale, weight: .regular)
-                            .foregroundStyle(ReportColors.gray)
+                        Image(systemName: "info.circle").scaledFont(size: 25 * scale, weight: .regular)
+                            .foregroundStyle(ReportColors.blueText)
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("Apa itu ROM")
                     .popover(isPresented: $explaining) {
-                        Text("Sudut tertinggi saat lengan diangkat ke samping.")
+                        Text("Sudut tertinggi saat lengan diangkat ke samping")
                             .scaledFont(size: 22 * scale)
                             .padding(20 * scale)
-                            .frame(width: 420 * scale)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: 420 * scale)
                     }
                 }
-                ReportInsightNote(text: note ?? ReportInsightText.romNotMeasured)
                 let figure = Image(decorative: "reportRomFigure").resizable().scaledToFit()
+                let insight = ReportInsightNote(title: "Jangkauan gerak anak", text: note ?? ReportInsightText.romNotMeasured)
                 if typeSize >= .xxLarge {
-                    VStack(spacing: 14 * scale) {
-                        figure.frame(maxWidth: 430 * scale)
-                        tile(.left)
-                        tile(.right)
+                    VStack(spacing: 24 * scale) {
+                        figure.frame(maxWidth: 600 * scale)
+                        insight
+                        HStack(spacing: 18 * scale) { tile(.left); tile(.right) }
                     }
                 } else {
-                    HStack(spacing: 14 * scale) {
-                        figure.frame(maxWidth: .infinity)
-                        VStack(spacing: 12 * scale) {
-                            tile(.left)
-                            tile(.right)
+                    HStack(spacing: 24 * scale) {
+                        figure
+                            .frame(maxWidth: 540 * scale)
+                            .frame(maxWidth: .infinity)
+                        VStack(spacing: 24 * scale) {
+                            insight
+                            HStack(spacing: 18 * scale) { tile(.left); tile(.right) }
                         }
-                        .frame(width: 190 * scale)
+                        .frame(maxWidth: .infinity)
                     }
                 }
-                Text("*Pengukuran berdasarkan perkiraan kamera, bukan pengukuran klinis")
-                    .scaledFont(size: 16 * scale, weight: .regular)
-                    .foregroundStyle(ReportColors.gray)
             }
         }
     }
@@ -65,18 +65,22 @@ struct RomCard: View {
     // A soft tile: blue for the left arm, orange for the right, with the side and the angle.
     private func tile(_ side: Side) -> some View {
         let isLeft = side == .left
-        return VStack(alignment: .leading, spacing: 2 * scale) {
+        return VStack(alignment: .leading, spacing: 6 * scale) {
             Text(isLeft ? "Kiri" : "Kanan")
-                .scaledFont(size: 22 * scale, weight: .regular)
+                .scaledFont(size: 28 * scale, weight: .semibold)
+                .foregroundStyle(ReportColors.gray)
             Text(degrees[side].map { "\(Int($0.rounded()))°" } ?? "—")
-                .scaledFont(size: 54 * scale, weight: .medium)
+                .scaledFont(size: 52 * scale, weight: .semibold)
+                .foregroundStyle(isLeft ? ReportColors.blueText : ReportColors.orangeText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
+                .frame(maxWidth: .infinity)
         }
-        .foregroundStyle(isLeft ? ReportColors.blueText : ReportColors.orangeText)
-        .padding(14 * scale)
+        .padding(.horizontal, 16 * scale)
+        .padding(.top, 8 * scale)
+        .padding(.bottom, 14 * scale)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(isLeft ? ReportColors.blueSoft : ReportColors.orangeSoft, in: RoundedRectangle(cornerRadius: 14 * scale, style: .continuous))
+        .background(isLeft ? ReportColors.blueSoft : ReportColors.orangeTile, in: RoundedRectangle(cornerRadius: 20 * scale, style: .continuous))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(isLeft ? "Kiri" : "Kanan")
         .accessibilityValue(degrees[side].map { "\(Int($0.rounded())) derajat" } ?? "Belum ada data")

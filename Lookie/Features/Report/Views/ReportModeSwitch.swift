@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-// The two-way switch under the title: one painting at a time ("Harian"), or a whole date range ("Keseluruhan").
+// The two-way switch under the title: one painting at a time ("Per Lukisan"), or a whole date range ("Keseluruhan").
 struct ReportModeSwitch: View {
     @Environment(\.reportScale) private var scale
     let selection: ReportStage.Mode
@@ -15,7 +15,7 @@ struct ReportModeSwitch: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            option("Harian", mode: .daily)
+            option("Per Lukisan", mode: .daily)
             option("Keseluruhan", mode: .overall)
         }
         .padding(3 * scale)

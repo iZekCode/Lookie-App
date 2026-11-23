@@ -31,7 +31,7 @@ struct ReportView: View {
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     content
                 }
-                .padding(.horizontal, 24 * scale)
+                .padding(.horizontal, 64 * scale)
                 .padding(.top, 28 * scale)
             }
             .ignoresSafeArea(.container, edges: .bottom)
@@ -43,21 +43,21 @@ struct ReportView: View {
     }
 
     private var background: some View {
-        ReportColors.page.ignoresSafeArea()
+        (stage.mode == .daily ? ReportColors.page : ReportColors.pageOverall).ignoresSafeArea()
     }
 
     private func header(scale: CGFloat) -> some View {
         ZStack {
-            Text("Laporan kegiatan")
-                .scaledFont(size: 56 * scale, weight: .semibold)
+            Text(stage.mode == .daily ? "Laporan Bermain" : "Laporan Kegiatan")
+                .scaledFont(size: 52 * scale, weight: .bold)
                 .foregroundStyle(ReportColors.ink)
                 .multilineTextAlignment(.center)
                 .minimumScaleFactor(0.6)
                 .padding(.horizontal, Theme.minTap + 12 * scale)
                 .accessibilityAddTraits(.isHeader)
             HStack {
-                GlassIconButton(symbol: "chevron.backward", label: "Beranda", action: router.home)
-                    .padding(.leading, 4 * scale)
+                GlassIconButton(symbol: "house.fill", label: "Home", action: router.home)
+                    .padding(.leading, -36 * scale)
                     .offset(y: -4 * scale)
                 Spacer()
             }

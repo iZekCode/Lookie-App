@@ -11,39 +11,31 @@ import SwiftUI
 struct PlayTimeCard: View {
     @Environment(\.reportScale) private var scale
     let seconds: TimeInterval?
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        ReportCard(padding: 24, tinted: true) {
-            VStack(alignment: .leading, spacing: 14 * scale) {
-                HStack(spacing: 12 * scale) {
-                    Image(systemName: "clock")
-                        .scaledFont(size: 32 * scale, weight: .regular)
-                        .accessibilityHidden(true)
-                    Text("Total waktu bermain")
-                        .scaledFont(size: 32 * scale, weight: .semibold)
-                        .wrapsAtLargeText()
-                        .minimumScaleFactor(0.7)
-                }
-                .foregroundStyle(ReportColors.ink)
-                HStack(alignment: .firstTextBaseline, spacing: 16 * scale) {
+        ReportCard(padding: 22, radius: 20, stretches: true) {
+            VStack(alignment: .leading, spacing: 24 * scale) {
+                Text("Waktu Bermain")
+                    .scaledFont(size: 28 * scale, weight: .bold)
+                    .foregroundStyle(ReportColors.ink)
+                    .wrapsAtLargeText()
+                    .minimumScaleFactor(0.7)
+                    .accessibilityAddTraits(.isHeader)
+                HStack(alignment: .firstTextBaseline, spacing: 10 * scale) {
                     Text(minutes)
-                        .scaledFont(size: 76 * scale, weight: .medium)
+                        .scaledFont(size: 72 * scale, weight: .semibold)
+                        .foregroundStyle(ReportColors.blueText)
                     Text("Menit")
-                        .scaledFont(size: 30 * scale, weight: .regular)
-                    Spacer(minLength: 0)
-                    if !typeSize.isAccessibilitySize {
-                        Image(systemName: "gamecontroller")
-                            .scaledFont(size: 54 * scale, weight: .regular)
-                            .foregroundStyle(ReportColors.blue)
-                            .accessibilityHidden(true)
-                    }
+                        .scaledFont(size: 28 * scale, weight: .semibold)
+                        .foregroundStyle(ReportColors.slate)
                 }
-                .foregroundStyle(ReportColors.blueText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Total waktu bermain")
+        .accessibilityLabel("Waktu Bermain")
         .accessibilityValue(minutes == "—" ? "Belum ada" : "\(minutes) menit")
     }
 

@@ -16,14 +16,15 @@ struct DominanceDonutCard: View {
     private var percent: DominancePercent { DominancePercent(dominance: dominance) }
 
     var body: some View {
-        ReportCard(padding: 28, stretches: true) {
+        ReportCard(padding: 28, radius: 32, stretches: true) {
             VStack(alignment: .leading, spacing: 20 * scale) {
-                HStack(spacing: 12 * scale) {
+                HStack(spacing: 20 * scale) {
                     Image(systemName: "hand.raised")
-                        .scaledFont(size: 34 * scale, weight: .regular)
+                        .scaledFont(size: 40 * scale, weight: .regular)
+                        .foregroundStyle(ReportColors.blueText)
                         .accessibilityHidden(true)
-                    Text("Tangan dominan")
-                        .scaledFont(size: 34 * scale, weight: .semibold)
+                    Text("Tangan Dominan")
+                        .scaledFont(size: 34 * scale, weight: .bold)
                         .accessibilityAddTraits(.isHeader)
                 }
                 .foregroundStyle(ReportColors.ink)
@@ -37,7 +38,7 @@ struct DominanceDonutCard: View {
                         HStack(spacing: 40 * scale) { ring; legends }
                         VStack(spacing: 28 * scale) { ring; legends }
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(Text("Kiri \(percent.left)%, kanan \(percent.right)%"))
                 }
@@ -53,7 +54,7 @@ struct DominanceDonutCard: View {
     }
 
     private var ring: some View {
-        let width = 56 * scale
+        let width = 40 * scale
         let size = 380 * scale
         let left = dominance[.left] ?? 0, right = dominance[.right] ?? 0
         let total = max(left + right, 0.0001)
@@ -96,13 +97,13 @@ struct DominanceDonutCard: View {
 
     private func legend(_ title: LocalizedStringKey, _ value: Int, dot: Color, text: Color) -> some View {
         VStack(alignment: .leading, spacing: 4 * scale) {
-            HStack(spacing: 10 * scale) {
-                Circle().fill(dot).frame(width: 18 * scale, height: 18 * scale)
-                Text(title).scaledFont(size: 30 * scale, weight: .regular).foregroundStyle(ReportColors.ink)
+            HStack(spacing: 16 * scale) {
+                Circle().fill(dot).frame(width: 16 * scale, height: 16 * scale)
+                Text(title).scaledFont(size: 28 * scale, weight: .semibold).foregroundStyle(text)
             }
-            HStack(alignment: .firstTextBaseline, spacing: 4 * scale) {
-                Text("\(value)").scaledFont(size: 64 * scale, weight: .medium)
-                Text("%").scaledFont(size: 34 * scale, weight: .medium)
+            HStack(alignment: .firstTextBaseline, spacing: 8 * scale) {
+                Text("\(value)").scaledFont(size: 72 * scale, weight: .bold)
+                Text("%").scaledFont(size: 34 * scale, weight: .semibold)
             }
             .foregroundStyle(text)
         }

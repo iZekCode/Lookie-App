@@ -15,7 +15,7 @@ struct PDFDominanceBox: View {
     private var percent: DominancePercent { DominancePercent(dominance: dominance) }
 
     var body: some View {
-        PDFBox(title: "Tangan dominan", stretches: stretches) {
+        PDFBox(title: "Tangan Dominan", stretches: stretches) {
             if dominance.isEmpty {
                 Text("Belum ada data")
                     .font(.system(size: 12))

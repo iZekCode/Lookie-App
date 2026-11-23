@@ -16,6 +16,7 @@ struct RomChartCard: View {
     @State private var touched: Date?
     @State private var showLeft = true
     @State private var showRight = true
+    @State private var explaining = false
 
     private struct Entry: Identifiable {
         let at: Date
@@ -57,15 +58,29 @@ struct RomChartCard: View {
     private func color(_ side: Side) -> Color { side == .left ? ReportColors.blue : ReportColors.orange }
 
     var body: some View {
-        ReportCard(padding: 28) {
-            VStack(alignment: .leading, spacing: 22 * scale) {
-                HStack(spacing: 12 * scale) {
+        ReportCard(padding: 36, radius: 32) {
+            VStack(alignment: .leading, spacing: 24 * scale) {
+                HStack(spacing: 20 * scale) {
                     Image(systemName: "chart.xyaxis.line")
-                        .scaledFont(size: 32 * scale, weight: .regular)
+                        .scaledFont(size: 34 * scale, weight: .regular)
+                        .foregroundStyle(ReportColors.blueText)
                         .accessibilityHidden(true)
                     Text("Grafik ROM")
-                        .scaledFont(size: 34 * scale, weight: .semibold)
+                        .scaledFont(size: 34 * scale, weight: .bold)
                         .accessibilityAddTraits(.isHeader)
+                    Button { explaining = true } label: {
+                        Image(systemName: "info.circle").scaledFont(size: 25 * scale, weight: .regular)
+                            .foregroundStyle(ReportColors.blueText)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Apa itu ROM")
+                    .popover(isPresented: $explaining) {
+                        Text("Sudut tertinggi saat lengan diangkat ke samping")
+                            .scaledFont(size: 22 * scale)
+                            .padding(20 * scale)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: 420 * scale)
+                    }
                 }
                 .foregroundStyle(ReportColors.ink)
                 if let note { ReportInsightNote(text: note) }
@@ -83,7 +98,7 @@ struct RomChartCard: View {
                     }
                 }
                 Text("*Pengukuran berdasarkan perkiraan kamera, bukan pengukuran klinis")
-                    .scaledFont(size: 16 * scale, weight: .regular)
+                    .scaledFont(size: 20 * scale, weight: .regular)
                     .foregroundStyle(ReportColors.gray)
             }
         }
@@ -101,7 +116,7 @@ struct RomChartCard: View {
                     .scaledFont(size: 28 * scale, weight: .regular)
                     .foregroundStyle(color(side))
                     .accessibilityHidden(true)
-                Text(title).scaledFont(size: 28 * scale, weight: .medium).foregroundStyle(ReportColors.ink)
+                Text(title).scaledFont(size: 28 * scale, weight: .semibold).foregroundStyle(side == .left ? ReportColors.blueText : ReportColors.orangeText)
             }
             .contentShape(Rectangle())
         }
