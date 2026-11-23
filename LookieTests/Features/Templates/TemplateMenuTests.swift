@@ -15,12 +15,12 @@ struct TemplateMenuTests {
         func quest(on date: Date) -> Quest { Quest(id: id, title: id) }
     }
 
-    private let anyQuest = Quest(id: "tpl-apel", title: "Apel")
+    private let anyQuest = Quest(id: "tpl-29-apple", title: "Apel")
 
     @Test func showsTodaysQuestFirstAsATemplate() {
         let menu = TemplateMenu(quest: anyQuest)
-        #expect(menu.quest?.id == "tpl-apel")
-        #expect(menu.quest == TemplateCatalog.design(id: "tpl-apel"))
+        #expect(menu.quest?.id == "tpl-29-apple")
+        #expect(menu.quest == TemplateCatalog.design(id: "tpl-29-apple"))
     }
 
     @Test func questComesFromTheSourceForTheDate() {
@@ -39,8 +39,8 @@ struct TemplateMenuTests {
     @Test func listsAllThirtyNineTemplatesOnceInFourLevels() {
         let menu = TemplateMenu(quest: anyQuest)
         let ids = menu.levels.flatMap(\.designs).map(\.id)
-        #expect(ids.count == 59)
-        #expect(Set(ids).count == 59)
+        #expect(ids.count == 39)
+        #expect(Set(ids).count == 39)
         #expect(menu.levels.map(\.number) == [1, 2, 3, 4])
     }
 
@@ -66,8 +66,8 @@ struct TemplateMenuTests {
     }
 
     @Test func aFixedSourceIsUsedAsItIs() {
-        let menu = TemplateMenu(date: Date(), source: FixedQuest(id: "zigzag"))
-        #expect(menu.quest?.id == "zigzag")
+        let menu = TemplateMenu(date: Date(), source: FixedQuest(id: "tpl-39-sun"))
+        #expect(menu.quest?.id == "tpl-39-sun")
     }
 
     private var utc: Calendar {

@@ -18,14 +18,20 @@ SOURCE = ROOT / "Lookie/Resources/template-svg"
 TARGET = ROOT / "Lookie/Features/Templates/Core/TemplateDesign+SVGPictures.swift"
 
 TITLES = {
-    "daun": "Daun", "apel": "Apel", "jamur": "Jamur", "biji-ek": "Biji Ek", "bunga": "Bunga",
-    "kepik": "Kepik", "burung": "Burung", "pohon-kecil": "Pohon Kecil", "kayu-gelondong": "Kayu Gelondong",
-    "rumah-burung": "Rumah Burung", "burung-hantu": "Burung Hantu", "tupai": "Tupai",
-    "kupu-kupu": "Kupu-kupu", "beruang": "Beruang", "pohon-pinus": "Pohon Pinus",
-    "tangga-tali": "Tangga Tali", "ayunan-ban": "Ayunan Ban", "sarang-burung": "Sarang Burung",
-    "kelinci": "Kelinci", "rumah-pohon-kecil": "Rumah Pohon Kecil",
+    "geo-ellipse": "Elips", "balloon-outline": "Balon", "geo-kite": "Layang-layang", "geo-rhombus": "Belah Ketupat",
+    "circle": "Lingkaran", "geo-octagon": "Segi Delapan", "flower-outline": "Bunga", "geo-triangle": "Segitiga",
+    "heart": "Hati", "star-outline": "Bintang", "flower-yellow": "Bunga Kuning", "geo-square": "Persegi",
+    "geo-star": "Bintang Lima", "geo-trefoil": "Daun Tiga", "tube": "Tabung", "geo-semicircle": "Setengah Lingkaran",
+    "note": "Not Musik", "geo-trapeze": "Trapesium", "bow-2": "Pita", "rabbit-2": "Kelinci Manis",
+    "rabbit": "Kelinci", "butterfly": "Kupu-kupu", "mochi": "Mochi", "star-yellow": "Bintang Kuning",
+    "cloud-2": "Awan", "frog": "Katak", "flower-pink": "Bunga Merah Muda", "heart-orange": "Hati Oranye",
+    "apple": "Apel", "chick": "Anak Ayam", "cat": "Kucing", "bear": "Beruang", "strawberry-2": "Stroberi",
+    "hamster": "Hamster", "flower-blue-1": "Bunga Biru", "bear-2": "Beruang Kecil", "flower-small": "Bunga Kecil",
+    "sun": "Matahari", "dog": "Anjing",
 }
-LEVELS = {"easy": 1, "medium": 2}
+
+# Ten pictures per level, in the order of the file numbers (tpl-01 to tpl-10 are level 1, and so on).
+PER_LEVEL = 10
 
 # Dashes further apart than this (in SVG units) are separate lines, not one line with a gap.
 APART = 80
@@ -147,27 +153,33 @@ def main():
         "import simd",
         "",
         "extension TemplateDesign {",
-        "    // The twenty pictures drawn in Figma (Resources/template-svg), made by tools/svg-templates/make_templates.py; do not edit by hand.",
+        "    // The pictures drawn in Figma (Resources/template-svg), made by tools/svg-templates/make_templates.py; do not edit by hand.",
         "    static let svgPictures: [TemplateDesign] = [",
     ]
     for number, file in enumerate(sorted(SOURCE.glob("tpl-*.svg"))):
-        match = re.fullmatch(r"tpl-(easy|medium)-\d+-(.+)", file.stem)
+        match = re.fullmatch(r"tpl-(\d+)-(.+)", file.stem)
         if not match:
             sys.exit(f"unexpected file name {file.name}")
-        level, slug = LEVELS[match.group(1)], match.group(2)
+        level, slug = (int(match.group(1)) - 1) // PER_LEVEL + 1, match.group(2)
         text = file.read_text()
         strings = []
-        for d in re.findall(r' d="([^"]*)"', text):
+        for tag in re.findall(r"<path[^>]*>", text):
+            if 'fill="white"' in tag:
+                continue
+            d = re.search(r' d="([^"]*)"', tag).group(1)
             string, widest, closes = path_string(parse_dashes(d))
             strings.append(string)
             print(f"{file.stem}: {d.count('M')} dashes, widest bridge {widest:.0f}, {'closed' if closes else 'open'}")
+        spread = float(re.search(r'data-spread="([\d.]+)"', text).group(1)) if "data-spread" in text else 1.0
         joined = ",\n                                      ".join(f'"{s}"' for s in strings)
         lines.append(f'        TemplateDesign(id: "{file.stem}", title: "{TITLES[slug]}", level: {level},')
         lines.append(f"                       art: OutlineArt(paths: [{joined}],")
-        lines.append(f"                                       eyes: [], color: Paint.colors[{number % 6}])),")
+        lines.append(f"                                       eyes: [], color: Paint.colors[{number % 6}], spread: {spread:g})),")
     lines += ["    ]", "}", ""]
     TARGET.write_text("\n".join(lines))
     print("wrote", TARGET.relative_to(ROOT))
 
 
-main()
+
+if __name__ == "__main__":
+    main()

@@ -14,13 +14,7 @@ struct QuestPoolTests {
 
     @Test func currentPoolIsTheWholeCatalogInAuthoredOrder() {
         #expect(QuestPool.current.ids == TemplateCatalog.authored.map(\.id))
-        #expect(QuestPool.current.size(on: QuestDay(year: 2026, month: 11, day: 20)) == TemplateCatalog.authored.count)
-    }
-
-    @Test func theFigmaPicturesJoinTheQuestsOnlyFromTheirReleaseDay() {
-        #expect(QuestPool.current.size(on: QuestDay(year: 2026, month: 11, day: 8)) == 39)
-        #expect(QuestPool.current.size(on: QuestDay(year: 2026, month: 11, day: 19)) == 39)
-        #expect(QuestPool.current.size(on: QuestDay(year: 2026, month: 11, day: 20)) == 59)
+        #expect(QuestPool.current.size(on: QuestDay(year: 2026, month: 11, day: 20)) == 39)
     }
 
     @Test func currentPoolCoversEveryTemplateSoNoneWasAppendedWithoutARelease() {
@@ -30,15 +24,16 @@ struct QuestPoolTests {
 
     @Test func authoredIDsNeverReorderOrChange() {
         let pinned = [
-            "fish", "duck", "puddle", "turtle", "wiggle", "peanut", "reach", "sprawl", "zigzag",
-            "quest-rocket", "quest-house", "quest-tree", "quest-flower", "quest-ice-cream", "quest-moon",
-            "quest-boat", "quest-rainbow", "quest-balloon", "quest-cupcake",
-            "tpl-hati", "tpl-awan", "tpl-apel", "tpl-daun", "tpl-payung",
-            "tpl-matahari", "tpl-ikan", "tpl-wajah-kucing", "tpl-mobil", "tpl-jamur",
-            "tpl-kupu-kupu", "tpl-gurita", "tpl-kereta", "tpl-kura-kura", "tpl-taman-bunga",
-            "tpl-istana", "tpl-dinosaurus", "tpl-pemandangan-gunung", "tpl-pemandangan-laut", "tpl-luar-angkasa",
+            "tpl-01-geo-ellipse", "tpl-02-balloon-outline", "tpl-03-geo-kite", "tpl-04-geo-rhombus", "tpl-05-circle",
+            "tpl-06-geo-octagon", "tpl-07-flower-outline", "tpl-08-geo-triangle", "tpl-09-heart", "tpl-10-star-outline",
+            "tpl-11-flower-yellow", "tpl-12-geo-square", "tpl-13-geo-star", "tpl-14-geo-trefoil", "tpl-15-tube",
+            "tpl-16-geo-semicircle", "tpl-17-note", "tpl-18-geo-trapeze", "tpl-19-bow-2", "tpl-20-rabbit-2",
+            "tpl-21-rabbit", "tpl-22-butterfly", "tpl-23-mochi", "tpl-24-star-yellow", "tpl-25-cloud-2",
+            "tpl-26-frog", "tpl-27-flower-pink", "tpl-28-heart-orange", "tpl-29-apple", "tpl-30-chick",
+            "tpl-31-cat", "tpl-33-bear", "tpl-34-strawberry-2", "tpl-35-hamster", "tpl-36-flower-blue-1",
+            "tpl-37-bear-2", "tpl-38-flower-small", "tpl-39-sun", "tpl-40-dog",
         ]
-        #expect(Array(QuestPool.current.ids.prefix(pinned.count)) == pinned)
+        #expect(QuestPool.current.ids == pinned)
     }
 
     @Test func sizeFollowsTheReleaseInForceOnThatDay() {

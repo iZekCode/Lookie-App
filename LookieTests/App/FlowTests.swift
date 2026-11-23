@@ -19,16 +19,16 @@ struct FlowTests {
         router.go(Flow.paint)
         #expect(router.route == .templates)
 
-        router.go(Flow.picked(.template(id: "tpl-apel")))
-        #expect(router.route == .instruction(templateID: "tpl-apel"))
+        router.go(Flow.picked(.template(id: "tpl-29-apple")))
+        #expect(router.route == .instruction(templateID: "tpl-29-apple"))
 
-        router.go(Flow.ready(templateID: "tpl-apel"))
-        #expect(router.route == .canvas(templateID: "tpl-apel"))
+        router.go(Flow.ready(templateID: "tpl-29-apple"))
+        #expect(router.route == .canvas(templateID: "tpl-29-apple"))
 
         router.go(Flow.saved(draftID: draftID))
         #expect(router.route == .review(draftID: draftID))
 
-        router.go(Flow.afterReview(.saved(draftID), templateID: "tpl-apel"))
+        router.go(Flow.afterReview(.saved(draftID), templateID: "tpl-29-apple"))
         #expect(router.route == .gallery3D(start: 0, justHung: true))
 
         router.home()
@@ -45,7 +45,7 @@ struct FlowTests {
     }
 
     @Test func againStartsANewCanvasOfTheSamePicture() {
-        #expect(Flow.afterReview(.again, templateID: "tpl-apel") == .canvas(templateID: "tpl-apel"))
+        #expect(Flow.afterReview(.again, templateID: "tpl-29-apple") == .canvas(templateID: "tpl-29-apple"))
         #expect(Flow.afterReview(.again, templateID: nil) == .canvas(templateID: nil))
     }
 
@@ -123,7 +123,7 @@ struct FlowTests {
     }
 
     @Test func aPictureFromThePickerGetsAStarInTheGallery() {
-        let menu = TemplateMenu(quest: Quest(id: "tpl-apel", title: "Apel"))
+        let menu = TemplateMenu(quest: Quest(id: "tpl-29-apple", title: "Apel"))
         for design in menu.levels.flatMap(\.designs) {
             let painting = Painting(templateID: TemplateChoice.template(id: design.id).templateID, paintedAt: Date())
             #expect(GalleryTile(painting).hasStar, "\(design.id)")
@@ -156,9 +156,9 @@ struct FlowTests {
     }
 
     @Test func theTemplateIdSurvivesTheCanvasAndTheReviewDraft() {
-        let choice = TemplateChoice.template(id: "tpl-apel")
+        let choice = TemplateChoice.template(id: "tpl-29-apple")
         let draft = ReviewDraft.sample(templateID: choice.templateID)
-        #expect(draft.painting.templateID == "tpl-apel")
-        #expect(Flow.afterReview(.again, templateID: draft.templateID) == .canvas(templateID: "tpl-apel"))
+        #expect(draft.painting.templateID == "tpl-29-apple")
+        #expect(Flow.afterReview(.again, templateID: draft.templateID) == .canvas(templateID: "tpl-29-apple"))
     }
 }
