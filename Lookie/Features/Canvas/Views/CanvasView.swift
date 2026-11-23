@@ -55,6 +55,9 @@ struct CanvasView: View {
                     CelebrationView(keepPainting: keepPainting, finish: finishCelebrating)
                         .transition(.opacity)
                 }
+                if let parade = playground.parade {
+                    CelebrationParadeView(parade: parade)
+                }
                 if showingSettings {
                     settingsBoard(scale: scale)
                         .transition(.opacity)
@@ -210,16 +213,19 @@ struct CanvasView: View {
         guard !onBreak, !showingSettings else { return }
         reveal.hide()
         playground.isAway = true
+        playground.isCelebrating = true
         celebrating = true
     }
 
     private func keepPainting() {
         celebrating = false
+        playground.isCelebrating = false
         playground.isAway = showingSettings || onBreak
     }
 
     private func finishCelebrating() {
         celebrating = false
+        playground.isCelebrating = false
         saveImage()
     }
 

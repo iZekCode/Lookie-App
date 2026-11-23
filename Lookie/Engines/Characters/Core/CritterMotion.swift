@@ -64,6 +64,9 @@ nonisolated struct CritterMotion: Sendable {
     var speed: Float { simd_length(position.velocity) }
     var currentScale: Float { max(presence.value, 0.001) * sizeScale }
 
+    // Shows the character at full size straight away, instead of growing in.
+    mutating func appearAtOnce() { presence = Spring1(1) }
+
     mutating func react(_ mood: Mood, for seconds: Float) {
         reaction = (mood, clock + seconds)
     }
