@@ -25,6 +25,7 @@ struct DailyReportView: View {
                     emptyDay
                 } else {
                     PaintingCarousel(stage: stage, router: router)
+                        .padding(.bottom, 20 * scale)
                     if stage.selectedSession == nil {
                         Text("Belum ada data gerakan. Lukisan ini dibuat dengan sentuhan.")
                             .reportFont(size: 26 * scale, weight: .regular)
