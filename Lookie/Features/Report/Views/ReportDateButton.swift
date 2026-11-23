@@ -26,7 +26,7 @@ struct ReportDateButton: View {
             }
             .foregroundStyle(ReportColors.blueButtonText)
             .padding(.horizontal, 24 * scale)
-            .frame(minHeight: 80 * scale)
+            .frame(minHeight: 68 * scale)
             .background(ReportColors.blueSoft, in: Capsule())
             .overlay(Capsule().stroke(ReportColors.blueEdge, lineWidth: 2))
         }

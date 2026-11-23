@@ -51,7 +51,7 @@ struct ReportPDFButton: View {
             }
             .foregroundStyle(ReportColors.blueButtonText)
             .padding(.horizontal, 24 * scale)
-            .frame(minHeight: 80 * scale)
+            .frame(minHeight: 68 * scale)
             .background(ReportColors.blueButton, in: Capsule())
         }
         .buttonStyle(.tapSound)
