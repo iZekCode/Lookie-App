@@ -19,9 +19,7 @@ extension ReportInsightText {
     // For one painting or one day: how the hands were shared, where they painted, how high the arms went.
     static func lines(for summary: ActivitySummary) -> [Line] {
         var lines: [Line] = []
-        if let insight = DominanceInsight(dominance: summary.dominance) {
-            lines.append(Line(title: String(localized: "Aktivitas Tangan"), text: dominance(insight)))
-        }
+        lines.append(dominanceLine(summary.dominance))
         if !summary.sideHeatmaps.isEmpty {
             let text = HeatmapInsight(cells: summary.sideHeatmaps, dominance: summary.dominance).map(heatmap)
                 ?? ((summary.heatmap ?? []).reduce(0, +) > 0 ? heatmapTooShort : nil)
@@ -35,10 +33,7 @@ extension ReportInsightText {
 
     // For a date range: how the hands were shared, the highest arm lift of the range, and how each arm's lift changed over the days.
     static func lines(for overall: OverallReport) -> [Line] {
-        var lines: [Line] = []
-        if let insight = DominanceInsight(dominance: overall.dominance) {
-            lines.append(Line(title: String(localized: "Aktivitas Tangan"), text: dominance(insight)))
-        }
+        var lines: [Line] = [dominanceLine(overall.dominance)]
         guard let best = RomInsight(degrees: OverallReport.bestRom(of: overall.romSeries)) else { return lines }
         lines.append(Line(title: String(localized: "Jangkauan lengan"), text: rom(best)))
         var trends = 0
@@ -50,5 +45,10 @@ extension ReportInsightText {
         }
         if trends == 0 { lines.append(Line(title: String(localized: "Perkembangan lengan"), text: romTrendTooShort)) }
         return lines
+    }
+
+    private static func dominanceLine(_ shares: [Side: Double]) -> Line {
+        let text = DominanceInsight(dominance: shares).map(dominance) ?? dominanceNoActivity
+        return Line(title: String(localized: "Aktivitas Tangan"), text: text)
     }
 }
