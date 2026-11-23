@@ -24,7 +24,7 @@ struct ReportDateButton: View {
                 Image(systemName: "chevron.down")
                     .scaledFont(size: 22 * scale, weight: .semibold)
             }
-            .foregroundStyle(ReportColors.blueText)
+            .foregroundStyle(ReportColors.blueButtonText)
             .padding(.horizontal, 24 * scale)
             .frame(minHeight: 80 * scale)
             .background(ReportColors.blueSoft, in: Capsule())

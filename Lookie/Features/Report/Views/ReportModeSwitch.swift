@@ -30,7 +30,7 @@ struct ReportModeSwitch: View {
         } label: {
             Text(title)
                 .scaledFont(size: 32 * scale, weight: selection == mode ? .semibold : .regular)
-                .foregroundStyle(selection == mode ? ReportColors.blueText : ReportColors.ink)
+                .foregroundStyle(ReportColors.blueButtonText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .frame(maxWidth: .infinity, minHeight: 62 * scale)

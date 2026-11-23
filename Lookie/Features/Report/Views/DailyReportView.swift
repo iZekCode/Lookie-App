@@ -55,12 +55,11 @@ struct DailyReportView: View {
                 hands
             }
         } else {
-            HStack(alignment: .top, spacing: 25 * scale) {
-                playTime.frame(width: 382 * scale)
-                accuracy.frame(width: 382 * scale)
+            ProportionalRow(weights: [1, 1, 2], spacing: 25 * scale) {
+                playTime
+                accuracy
                 hands
             }
-            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
