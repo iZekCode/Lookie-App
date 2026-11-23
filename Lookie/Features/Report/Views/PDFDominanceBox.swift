@@ -7,21 +7,20 @@
 
 import SwiftUI
 
-// Which hand did more of the painting, as two big percentages over one bar split between left (blue) and right (orange).
+// Which hand did more of the painting: under the title, two big percentages with their names over one bar split between left (blue) and right (orange).
 struct PDFDominanceBox: View {
     let dominance: [Side: Double]
-    var stretches = true
 
     private var percent: DominancePercent { DominancePercent(dominance: dominance) }
 
     var body: some View {
-        PDFBox(title: "Tangan dominan", stretches: stretches) {
+        PDFBox(title: "Aktivitas Tangan", spacing: 10, stretches: true) {
             if dominance.isEmpty {
                 Text("Belum ada data")
-                    .font(.system(size: 12))
+                    .font(ReportFonts.font(pdfPx(28)))
                     .foregroundStyle(ReportColors.gray)
             } else {
-                HStack(alignment: .firstTextBaseline) {
+                HStack(alignment: .bottom) {
                     value(percent.left, label: "Kiri", color: ReportColors.blueText, alignment: .leading)
                     Spacer()
                     value(percent.right, label: "Kanan", color: ReportColors.orangeText, alignment: .trailing)
@@ -34,29 +33,25 @@ struct PDFDominanceBox: View {
     private var bar: some View {
         let left = dominance[.left] ?? 0, right = dominance[.right] ?? 0
         return GeometryReader { proxy in
-            let room = max(0, proxy.size.width - 5)
-            HStack(spacing: 5) {
-                Capsule().fill(ReportColors.blue).frame(width: max(left > 0 ? 4 : 0, room * left))
-                Capsule().fill(ReportColors.orange).frame(width: max(right > 0 ? 4 : 0, room * right))
+            let gap = pdfPx(8)
+            let room = max(0, proxy.size.width - gap)
+            HStack(spacing: gap) {
+                Capsule().fill(ReportColors.blue).frame(width: max(left > 0 ? pdfPx(8) : 0, room * left))
+                Capsule().fill(ReportColors.orange).frame(width: max(right > 0 ? pdfPx(8) : 0, room * right))
             }
         }
-        .frame(height: 8)
+        .frame(height: pdfPx(8))
         .accessibilityHidden(true)
     }
 
     private func value(_ percent: Int, label: LocalizedStringKey, color: Color, alignment: HorizontalAlignment) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 4) {
-            if alignment == .leading { name(label) }
-            Text("\(percent)%")
-                .font(.system(size: 22, weight: .medium))
-                .foregroundStyle(color)
-            if alignment == .trailing { name(label) }
+        VStack(alignment: alignment, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: pdfPx(6)) {
+                Text("\(percent)").font(ReportFonts.font(pdfPx(52), .bold))
+                Text("%").font(ReportFonts.font(pdfPx(34), .semibold))
+            }
+            Text(label).font(ReportFonts.font(pdfPx(28), .semibold))
         }
-    }
-
-    private func name(_ label: LocalizedStringKey) -> some View {
-        Text(label)
-            .font(.system(size: 11))
-            .foregroundStyle(ReportColors.gray)
+        .foregroundStyle(color)
     }
 }

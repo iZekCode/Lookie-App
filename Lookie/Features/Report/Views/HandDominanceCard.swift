@@ -19,32 +19,30 @@ struct HandDominanceCard: View {
     private var percent: DominancePercent { DominancePercent(dominance: dominance) }
 
     var body: some View {
-        ReportCard(padding: 28) {
+        ReportCard(padding: 22, radius: 20, stretches: true) {
             VStack(alignment: .leading, spacing: 20 * scale) {
-                HStack(spacing: 12 * scale) {
-                    Image(systemName: "hand.raised")
-                        .scaledFont(size: 34 * scale, weight: .regular)
-                        .accessibilityHidden(true)
-                    Text("Tangan dominan")
-                        .scaledFont(size: 34 * scale, weight: .semibold)
+                HStack(spacing: 16 * scale) {
+                    Text("Aktivitas Tangan")
+                        .reportFont(size: 28 * scale, weight: .bold)
                         .accessibilityAddTraits(.isHeader)
                     Button { explaining = true } label: {
-                        Image(systemName: "info.circle").scaledFont(size: 26 * scale, weight: .regular)
-                            .foregroundStyle(ReportColors.gray)
+                        Image(systemName: "info.circle").reportFont(size: 25 * scale, weight: .regular)
+                            .foregroundStyle(ReportColors.blueText)
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("Apa itu tangan dominan")
+                    .accessibilityLabel("Apa itu aktivitas tangan")
                     .popover(isPresented: $explaining) {
                         Text("Tangan yang lebih sering dipakai")
-                            .scaledFont(size: 22 * scale)
+                            .reportFont(size: 22 * scale)
                             .padding(20 * scale)
-                            .frame(width: 420 * scale)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: 420 * scale)
                     }
                 }
                 .foregroundStyle(ReportColors.ink)
                 if dominance.isEmpty {
                     Text("Belum ada data")
-                        .scaledFont(size: 32 * scale, weight: .medium)
+                        .reportFont(size: 32 * scale, weight: .medium)
                         .foregroundStyle(ReportColors.gray)
                         .frame(maxWidth: .infinity, minHeight: 100 * scale)
                 } else {
@@ -68,7 +66,7 @@ struct HandDominanceCard: View {
                     segment(.right, share: right, room: room)
                 }
             }
-            .frame(height: 16 * scale)
+            .frame(height: 8 * scale)
             .accessibilityHidden(true)
         }
         .accessibilityElement(children: .combine)
@@ -101,13 +99,12 @@ struct HandDominanceCard: View {
     private func value(_ percent: Int, label: LocalizedStringKey, color: Color, alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 6 * scale) {
-                Text("\(percent)").scaledFont(size: 84 * scale, weight: .medium)
-                Text("%").scaledFont(size: 46 * scale, weight: .medium)
+                Text("\(percent)").reportFont(size: 52 * scale, weight: .bold)
+                Text("%").reportFont(size: 34 * scale, weight: .semibold)
             }
-            .foregroundStyle(color)
             Text(label)
-                .scaledFont(size: 32 * scale, weight: .regular)
-                .foregroundStyle(ReportColors.ink)
+                .reportFont(size: 28 * scale, weight: .semibold)
         }
+        .foregroundStyle(color)
     }
 }

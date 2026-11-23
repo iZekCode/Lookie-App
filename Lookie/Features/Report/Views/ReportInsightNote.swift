@@ -2,37 +2,39 @@
 //  ReportInsightNote.swift
 //  Lookie
 //
-//  Created by Rizki Laeli on 12/11/26.
+//  Created by Filbert Naldo Wijaya on 10/11/26.
 //
 
 import SwiftUI
 
-// A short "Catatan" under a report card that tells a parent what the numbers mean.
+// A short note under a report title that tells a parent what the numbers mean; its heading is "Catatan" unless the card names it.
 struct ReportInsightNote: View {
     @Environment(\.reportScale) private var scale
+    var title: LocalizedStringKey = "Catatan"
     let text: String
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 8 * scale) {
-            HStack(spacing: 10 * scale) {
+        VStack(alignment: .leading, spacing: 12 * scale) {
+            HStack(spacing: 14 * scale) {
                 Image(systemName: "lightbulb")
-                    .scaledFont(size: 28 * scale, weight: .medium)
+                    .reportFont(size: 30 * scale, weight: .medium)
                     .accessibilityHidden(true)
-                Text("Catatan")
-                    .scaledFont(size: 32 * scale, weight: .semibold)
+                Text(title)
+                    .reportFont(size: 30 * scale, weight: .bold)
             }
             .foregroundStyle(ReportColors.orangeText)
             Text(text)
-                .scaledFont(size: 28 * scale, weight: .regular)
+                .reportFont(size: 26 * scale, weight: .regular)
                 .foregroundStyle(ReportColors.orangeText)
-                .lineSpacing(4 * scale)
+                .lineSpacing(6 * scale)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(18 * scale)
+        .padding(.horizontal, 28 * scale)
+        .padding(.vertical, 22 * scale)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ReportColors.orangeSoft, in: RoundedRectangle(cornerRadius: 16 * scale, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16 * scale, style: .continuous).stroke(ReportColors.orangeEdge, lineWidth: 1))
+        .background(ReportColors.orangeSoft, in: RoundedRectangle(cornerRadius: 20 * scale, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20 * scale, style: .continuous).stroke(ReportColors.orangeEdge, lineWidth: 1.5))
         .accessibilityElement(children: .combine)
     }
 }

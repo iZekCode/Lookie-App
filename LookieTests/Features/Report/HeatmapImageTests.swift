@@ -18,6 +18,15 @@ struct HeatmapImageTests {
         #expect(HeatmapImage.make(cells: Array(repeating: 0, count: count), tint: nil) == nil)
     }
 
+    @Test func smoothPictureIsTheTinyOneMadeBiggerAndNothingPaintedGivesNone() throws {
+        var cells = Array(repeating: 0.0, count: count)
+        cells[40] = 3
+        let image = try #require(HeatmapImage.smooth(cells: cells, tint: nil, scale: 4))
+        #expect(image.width == SessionStats.heatmapColumns * 4)
+        #expect(image.height == SessionStats.heatmapRows * 4)
+        #expect(HeatmapImage.smooth(cells: Array(repeating: 0, count: count), tint: nil, scale: 4) == nil)
+    }
+
     @Test func wrongSizeGivesNoPicture() {
         #expect(HeatmapImage.rgba(cells: [1, 2, 3], tint: nil) == nil)
     }

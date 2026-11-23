@@ -23,6 +23,14 @@ struct ActivitySummaryTests {
         #expect(summary.romDegrees.isEmpty)
         #expect(summary.heatmap == nil)
         #expect(summary.sideHeatmaps.isEmpty)
+        #expect(summary.pathAccuracy == nil)
+    }
+
+    @Test func lineAccuracyIsTheAverageOverThePaintingsThatHaveOne() {
+        let summary = ActivitySummary(sessions: [session { $0.pathAccuracy = 0.6 }, session { $0.pathAccuracy = 0.8 }, session { $0.duration = 30 }])
+        let accuracy = summary.pathAccuracy ?? -1
+        #expect(abs(accuracy - 0.7) < 0.0001)
+        #expect(ActivitySummary(sessions: [session { $0.duration = 30 }]).pathAccuracy == nil)
     }
 
     @Test func durationIsTheAverageOfThePaintings() {

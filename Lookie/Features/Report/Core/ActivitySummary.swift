@@ -14,6 +14,7 @@ nonisolated struct ActivitySummary: Equatable, Sendable {
     let romDegrees: [Side: Double]
     let heatmap: [Double]?
     let sideHeatmaps: [Side: [Double]]
+    let pathAccuracy: Double?
 
     // Paintings made by touch have no stats and are simply not in `sessions`.
     init(sessions: [PaintingSession]) {
@@ -27,6 +28,7 @@ nonisolated struct ActivitySummary: Equatable, Sendable {
             if let degrees = Self.mean(sessions.compactMap { $0.stats.romDegrees[side] }) { result[side] = degrees }
         }
 
+        pathAccuracy = Self.mean(sessions.compactMap(\.stats.pathAccuracy))
         heatmap = Self.averaged(sessions.compactMap { $0.heatmap(side: nil) })
         sideHeatmaps = Side.allCases.reduce(into: [:]) { result, side in
             result[side] = Self.averaged(sessions.compactMap { $0.stats.sideHeatmaps[side] != nil ? $0.heatmap(side: side) : nil })

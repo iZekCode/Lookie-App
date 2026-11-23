@@ -7,28 +7,42 @@
 
 import SwiftUI
 
-// What the numbers mean for a parent, on a soft orange box like the screen's "Catatan": a few short paragraphs each under its own small heading.
+// What the numbers mean for a parent, on a soft orange box like the screen's note: a bulb and a title, then a few short paragraphs each under its own small heading.
 struct PDFInsightBox: View {
+    let title: LocalizedStringKey
+    var radius: CGFloat = 20
     let lines: [ReportInsightText.Line]
 
     var body: some View {
-        PDFBox(title: "Insight untuk orang tua", tint: .orange) {
+        let shape = RoundedRectangle(cornerRadius: pdfPx(radius), style: .continuous)
+        VStack(alignment: .leading, spacing: pdfPx(20)) {
+            HStack(spacing: pdfPx(14)) {
+                Image(systemName: "lightbulb")
+                    .font(ReportFonts.font(pdfPx(32), .medium))
+                    .accessibilityHidden(true)
+                Text(title).font(ReportFonts.font(pdfPx(32), .bold))
+            }
             if lines.isEmpty {
                 Text("Belum ada data gerakan untuk dibaca.")
-                    .font(.system(size: 10.5))
-                    .foregroundStyle(ReportColors.orangeText)
+                    .font(ReportFonts.font(pdfPx(28)))
             }
-            ForEach(lines) { line in
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(line.title)
-                        .font(.system(size: 11, weight: .semibold))
-                    Text(line.text)
-                        .font(.system(size: 10))
-                        .lineSpacing(2)
-                        .fixedSize(horizontal: false, vertical: true)
+            VStack(alignment: .leading, spacing: pdfPx(24)) {
+                ForEach(lines) { line in
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(line.title).font(ReportFonts.font(pdfPx(28), .semibold))
+                        Text(line.text)
+                            .font(ReportFonts.font(pdfPx(28)))
+                            .lineSpacing(pdfPx(6))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
-                .foregroundStyle(ReportColors.orangeText)
             }
         }
+        .foregroundStyle(ReportColors.orangeText)
+        .padding(.horizontal, pdfPx(32))
+        .padding(.vertical, pdfPx(24))
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .background(shape.fill(ReportColors.orangeSoft))
+        .overlay(shape.stroke(ReportColors.orangeEdge, lineWidth: pdfPx(1.5)))
     }
 }

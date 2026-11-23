@@ -16,6 +16,8 @@ struct RomChartCard: View {
     @State private var touched: Date?
     @State private var showLeft = true
     @State private var showRight = true
+    @State private var explaining = false
+    @ScaledMetric(relativeTo: .title) private var growth: CGFloat = 1
 
     private struct Entry: Identifiable {
         let at: Date
@@ -57,21 +59,35 @@ struct RomChartCard: View {
     private func color(_ side: Side) -> Color { side == .left ? ReportColors.blue : ReportColors.orange }
 
     var body: some View {
-        ReportCard(padding: 28) {
-            VStack(alignment: .leading, spacing: 22 * scale) {
-                HStack(spacing: 12 * scale) {
+        ReportCard(padding: 36, radius: 32) {
+            VStack(alignment: .leading, spacing: 24 * scale) {
+                HStack(spacing: 20 * scale) {
                     Image(systemName: "chart.xyaxis.line")
-                        .scaledFont(size: 32 * scale, weight: .regular)
+                        .reportFont(size: 34 * scale, weight: .regular)
+                        .foregroundStyle(ReportColors.ink)
                         .accessibilityHidden(true)
-                    Text("Grafik ROM")
-                        .scaledFont(size: 34 * scale, weight: .semibold)
+                    Text("Perkembangan Range of Motion (ROM)")
+                        .reportFont(size: 34 * scale, weight: .bold)
                         .accessibilityAddTraits(.isHeader)
+                    Button { explaining = true } label: {
+                        Image(systemName: "info.circle").reportFont(size: 25 * scale, weight: .regular)
+                            .foregroundStyle(ReportColors.ink)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Apa itu ROM")
+                    .popover(isPresented: $explaining) {
+                        Text("Sudut tertinggi saat lengan diangkat ke samping")
+                            .reportFont(size: 22 * scale)
+                            .padding(20 * scale)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: 420 * scale)
+                    }
                 }
                 .foregroundStyle(ReportColors.ink)
-                if let note { ReportInsightNote(text: note) }
+                if let note { ReportInsightNote(text: note).padding(.bottom, 20 * scale) }
                 if allEntries.isEmpty {
                     Text("Belum ada data ROM di rentang ini")
-                        .scaledFont(size: 24 * scale, weight: .regular)
+                        .reportFont(size: 24 * scale, weight: .regular)
                         .foregroundStyle(ReportColors.gray)
                         .frame(maxWidth: .infinity, minHeight: 320 * scale)
                 } else {
@@ -82,9 +98,6 @@ struct RomChartCard: View {
                         legend("Kanan", .right, isOn: $showRight, other: showLeft)
                     }
                 }
-                Text("*Pengukuran berdasarkan perkiraan kamera, bukan pengukuran klinis")
-                    .scaledFont(size: 16 * scale, weight: .regular)
-                    .foregroundStyle(ReportColors.gray)
             }
         }
     }
@@ -98,10 +111,10 @@ struct RomChartCard: View {
         } label: {
             HStack(spacing: 10 * scale) {
                 Image(systemName: isOn.wrappedValue ? "checkmark.square.fill" : "square")
-                    .scaledFont(size: 28 * scale, weight: .regular)
+                    .reportFont(size: 28 * scale, weight: .regular)
                     .foregroundStyle(color(side))
                     .accessibilityHidden(true)
-                Text(title).scaledFont(size: 28 * scale, weight: .medium).foregroundStyle(ReportColors.ink)
+                Text(title).reportFont(size: 28 * scale, weight: .semibold).foregroundStyle(side == .left ? ReportColors.blueText : ReportColors.orangeText)
             }
             .contentShape(Rectangle())
         }
@@ -150,23 +163,23 @@ struct RomChartCard: View {
         .chartXScale(domain: xDomain)
         .chartYAxis { yAxis(ticks) }
         .chartXAxis { xAxis }
-        .frame(height: 380 * scale)
+        .frame(height: 380 * scale * Theme.grown(growth))
     }
 
     // The little box over the chosen day: the date, then the highest lift of each arm that day.
     private func info(for day: Date) -> some View {
         VStack(alignment: .leading, spacing: 6 * scale) {
             Text(day, format: oneDay ? .dateTime.hour().minute() : .dateTime.day().month(.abbreviated).year())
-                .scaledFont(size: 22 * scale, weight: .semibold)
+                .reportFont(size: 22 * scale, weight: .semibold)
                 .foregroundStyle(ReportColors.ink)
             ForEach(Side.allCases, id: \.self) { side in
                 if let degrees = entries.first(where: { $0.side == side && $0.at == day })?.degrees {
                     HStack(spacing: 8 * scale) {
                         Circle().fill(color(side)).frame(width: 14 * scale, height: 14 * scale)
                         Text(side == .left ? "Kiri" : "Kanan")
-                            .scaledFont(size: 22 * scale, weight: .regular)
+                            .reportFont(size: 22 * scale, weight: .regular)
                         Text("\(Int(degrees.rounded()))°")
-                            .scaledFont(size: 22 * scale, weight: .semibold)
+                            .reportFont(size: 22 * scale, weight: .semibold)
                     }
                     .foregroundStyle(side == .left ? ReportColors.blueText : ReportColors.orangeText)
                 }
@@ -184,7 +197,7 @@ struct RomChartCard: View {
             AxisGridLine().foregroundStyle(gridColor)
             AxisValueLabel {
                 if let degrees = value.as(Double.self) {
-                    Text("\(Int(degrees))°").scaledFont(size: 22 * scale, weight: .regular).foregroundStyle(ReportColors.gray)
+                    Text("\(Int(degrees))°").reportFont(size: 22 * scale, weight: .regular).foregroundStyle(ReportColors.gray)
                 }
             }
         }
@@ -202,7 +215,8 @@ struct RomChartCard: View {
         AxisValueLabel(anchor: .top, collisionResolution: .disabled) {
             if let date = value.as(Date.self) {
                 Text(date, format: oneDay ? .dateTime.hour().minute() : .dateTime.day().month(.abbreviated))
-                    .scaledFont(size: 22 * scale, weight: .regular).foregroundStyle(ReportColors.gray)
+                    .reportFont(size: 22 * scale, weight: .regular).foregroundStyle(ReportColors.gray)
+                    .padding(.top, 18 * scale * Theme.grown(growth))
             }
         }
     }

@@ -41,19 +41,18 @@ struct ReportPDFButton: View {
                         ProgressView().tint(ReportColors.blueText).accessibilityHidden(true)
                     } else {
                         Image(systemName: "square.and.arrow.down")
-                            .scaledFont(size: 30 * scale, weight: .regular)
+                            .reportFont(size: 28 * scale, weight: .regular)
                     }
                 }
                 .frame(minWidth: 34 * scale, minHeight: 34 * scale)
-                Text("Unduh laporan")
-                    .scaledFont(size: 30 * scale, weight: .semibold)
+                Text("Unduh Laporan")
+                    .reportFont(size: 28 * scale, weight: .semibold)
                     .wrapsAtLargeText()
             }
-            .foregroundStyle(ReportColors.blueText)
-            .padding(.horizontal, 26 * scale)
-            .frame(minHeight: 72 * scale)
+            .foregroundStyle(ReportColors.blueButtonText)
+            .padding(.horizontal, 24 * scale)
+            .frame(minHeight: 68 * scale)
             .background(ReportColors.blueButton, in: Capsule())
-            .overlay(Capsule().stroke(ReportColors.blueEdge, lineWidth: 1))
         }
         .buttonStyle(.tapSound)
         .disabled(busy)

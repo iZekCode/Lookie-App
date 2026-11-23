@@ -29,25 +29,26 @@ struct StatCard: View {
     let caption: String
 
     var body: some View {
-        ReportCard(padding: 22, tinted: true) {
-            VStack(alignment: .leading, spacing: 8 * scale) {
-                HStack(spacing: 10 * scale) {
+        ReportCard(padding: 28, radius: 32, tinted: true) {
+            VStack(alignment: .leading, spacing: 28 * scale) {
+                HStack(spacing: 20 * scale) {
                     Image(systemName: Self.symbol(for: icon))
-                        .scaledFont(size: 28 * scale, weight: .regular)
+                        .reportFont(size: 28 * scale, weight: .regular)
+                        .frame(width: 44 * scale)
                         .accessibilityHidden(true)
                     Text(title)
-                        .scaledFont(size: 30 * scale, weight: .semibold)
+                        .reportFont(size: 34 * scale, weight: .bold)
                         .wrapsAtLargeText()
                         .minimumScaleFactor(0.7)
                 }
                 .foregroundStyle(ReportColors.ink)
-                HStack(alignment: .firstTextBaseline, spacing: 10 * scale) {
+                HStack(alignment: .firstTextBaseline, spacing: 20 * scale) {
                     ForEach(value) { part in
                         Text(part.text)
-                            .scaledFont(size: (part.isUnit ? 28 : 66) * scale, weight: part.isUnit ? .regular : .medium)
+                            .reportFont(size: (part.isUnit ? 34 : 72) * scale, weight: part.isUnit ? .medium : .semibold)
+                            .foregroundStyle(part.isUnit ? ReportColors.gray : ReportColors.blueText)
                     }
                 }
-                .foregroundStyle(ReportColors.blueText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
             }

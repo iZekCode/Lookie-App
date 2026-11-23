@@ -36,7 +36,7 @@ struct ReportPDFDialog: View {
                     .contentShape(Rectangle())
                     .onTapGesture {}
                 VStack(spacing: 36 * scale * grown) {
-                    Text(step == .options ? "Unduh laporan" : "Pilih lukisan")
+                    Text(step == .options ? "Unduh Laporan" : "Pilih lukisan")
                         .font(Theme.signFont(size: Theme.FontSize.title * scale))
                         .foregroundStyle(.black)
                         .boldened(.black, by: 1.2 * scale)
@@ -84,7 +84,7 @@ struct ReportPDFDialog: View {
             } label: {
                 HStack(spacing: 14 * scale) {
                     Image(systemName: allTicked ? "checkmark.square.fill" : "square")
-                        .scaledFont(size: 40 * scale, weight: .regular)
+                        .reportFont(size: 40 * scale, weight: .regular)
                         .accessibilityHidden(true)
                     Text("Pilih semua")
                         .font(Theme.signFont(size: 36 * scale))

@@ -12,24 +12,39 @@ struct DominanceDonutCard: View {
     @Environment(\.reportScale) private var scale
     let dominance: [Side: Double]
     @State private var shown: Side?
+    @State private var explaining = false
 
     private var percent: DominancePercent { DominancePercent(dominance: dominance) }
 
     var body: some View {
-        ReportCard(padding: 28, stretches: true) {
+        ReportCard(padding: 28, radius: 32, stretches: true) {
             VStack(alignment: .leading, spacing: 20 * scale) {
-                HStack(spacing: 12 * scale) {
+                HStack(spacing: 20 * scale) {
                     Image(systemName: "hand.raised")
-                        .scaledFont(size: 34 * scale, weight: .regular)
+                        .reportFont(size: 40 * scale, weight: .regular)
+                        .foregroundStyle(ReportColors.ink)
                         .accessibilityHidden(true)
-                    Text("Tangan dominan")
-                        .scaledFont(size: 34 * scale, weight: .semibold)
+                    Text("Aktivitas Tangan")
+                        .reportFont(size: 34 * scale, weight: .bold)
                         .accessibilityAddTraits(.isHeader)
+                    Button { explaining = true } label: {
+                        Image(systemName: "info.circle").reportFont(size: 25 * scale, weight: .regular)
+                            .foregroundStyle(ReportColors.ink)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Apa itu aktivitas tangan")
+                    .popover(isPresented: $explaining) {
+                        Text("Tangan yang lebih sering dipakai")
+                            .reportFont(size: 22 * scale)
+                            .padding(20 * scale)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: 420 * scale)
+                    }
                 }
                 .foregroundStyle(ReportColors.ink)
                 if dominance.isEmpty {
                     Text("Belum ada data")
-                        .scaledFont(size: 32 * scale, weight: .medium)
+                        .reportFont(size: 32 * scale, weight: .medium)
                         .foregroundStyle(ReportColors.gray)
                         .frame(maxWidth: .infinity, minHeight: 300 * scale)
                 } else {
@@ -37,7 +52,7 @@ struct DominanceDonutCard: View {
                         HStack(spacing: 40 * scale) { ring; legends }
                         VStack(spacing: 28 * scale) { ring; legends }
                     }
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .accessibilityElement(children: .combine)
                     .accessibilityLabel(Text("Kiri \(percent.left)%, kanan \(percent.right)%"))
                 }
@@ -53,7 +68,7 @@ struct DominanceDonutCard: View {
     }
 
     private var ring: some View {
-        let width = 56 * scale
+        let width = 40 * scale
         let size = 380 * scale
         let left = dominance[.left] ?? 0, right = dominance[.right] ?? 0
         let total = max(left + right, 0.0001)
@@ -96,13 +111,13 @@ struct DominanceDonutCard: View {
 
     private func legend(_ title: LocalizedStringKey, _ value: Int, dot: Color, text: Color) -> some View {
         VStack(alignment: .leading, spacing: 4 * scale) {
-            HStack(spacing: 10 * scale) {
-                Circle().fill(dot).frame(width: 18 * scale, height: 18 * scale)
-                Text(title).scaledFont(size: 30 * scale, weight: .regular).foregroundStyle(ReportColors.ink)
+            HStack(spacing: 16 * scale) {
+                Circle().fill(dot).frame(width: 16 * scale, height: 16 * scale)
+                Text(title).reportFont(size: 28 * scale, weight: .semibold).foregroundStyle(text)
             }
-            HStack(alignment: .firstTextBaseline, spacing: 4 * scale) {
-                Text("\(value)").scaledFont(size: 64 * scale, weight: .medium)
-                Text("%").scaledFont(size: 34 * scale, weight: .medium)
+            HStack(alignment: .firstTextBaseline, spacing: 8 * scale) {
+                Text("\(value)").reportFont(size: 72 * scale, weight: .bold)
+                Text("%").reportFont(size: 34 * scale, weight: .semibold)
             }
             .foregroundStyle(text)
         }

@@ -16,7 +16,7 @@ struct OverallReportView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28 * scale) {
+            VStack(alignment: .leading, spacing: 32 * scale) {
                 topRow
                 if let overall = stage.overall, stage.isRangeReady {
                     if overall.sessionCount == 0 {
@@ -31,11 +31,12 @@ struct OverallReportView: View {
                             HStack(alignment: .top, spacing: 28 * scale) {
                                 DominanceDonutCard(dominance: overall.dominance)
                                 cards(overall)
-                                    .frame(width: 560 * scale)
+                                    .frame(width: 545 * scale)
                             }
                             .fixedSize(horizontal: false, vertical: true)
                         }
                         RomChartCard(points: overall.romSeries, oneDay: overall.range.dayCount(calendar: stage.calendar) == 1)
+                        ReportFootnote()
                     }
                 } else {
                     ProgressView().controlSize(.large).frame(maxWidth: .infinity).padding(.top, 80 * scale)
@@ -43,14 +44,14 @@ struct OverallReportView: View {
             }
             .padding(.horizontal, ReportScrollFade.sideRoom * scale)
             .padding(.top, ReportScrollFade.height * scale)
-            .padding(.bottom, 40 * scale)
+            .padding(.bottom, 64 * scale)
         }
         .scrollIndicators(.hidden)
         .reportScrollFade()
     }
 
     private var topRow: some View {
-        ReportTopRow(title: "Ringkasan aktivitas") {
+        ReportTopRow(title: "Hasil Aktivitas") {
             ReportDateButton(title: periodTitle) { choosingPeriod = true }
                 .popover(isPresented: $choosingPeriod) {
                     PeriodPickerPopover(stage: stage) { choosingPeriod = false }
@@ -64,7 +65,7 @@ struct OverallReportView: View {
     }
 
     private func cards(_ overall: OverallReport) -> some View {
-        VStack(spacing: 20 * scale) {
+        VStack(spacing: 24 * scale) {
             ForEach(OverallReportWords(overall: overall, calendar: stage.calendar, today: stage.today).items.prefix(3)) { item in
                 StatCard(icon: item.icon, title: item.title, value: item.value, note: item.note, trend: item.trend, caption: item.caption)
             }
@@ -78,9 +79,9 @@ struct OverallReportView: View {
     private var emptyRange: some View {
         ReportCard {
             VStack(spacing: 8 * scale) {
-                Text("🎨").scaledFont(size: 56 * scale).accessibilityHidden(true)
+                Text("🎨").reportFont(size: 56 * scale).accessibilityHidden(true)
                 Text("Belum ada lukisan di rentang ini")
-                    .scaledFont(size: 28 * scale, weight: .medium)
+                    .reportFont(size: 28 * scale, weight: .medium)
                     .foregroundStyle(ReportColors.ink)
             }
             .frame(maxWidth: .infinity)

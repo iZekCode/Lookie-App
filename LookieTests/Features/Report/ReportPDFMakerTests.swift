@@ -70,22 +70,22 @@ struct ReportPDFMakerTests {
         try expectA4Pages(document(ReportPDFMaker.painting(painting, image: nil, session: nil, calendar: calendar)))
     }
 
-    @Test func severalPaintingsGiveOneA4PageWithAllTheirPictures() async throws {
+    @Test func severalPaintingsGiveOneA4PageEachInOneFile() async throws {
         let first = Painting(paintedAt: day), second = Painting(paintedAt: day.addingTimeInterval(600)), third = Painting(paintedAt: day.addingTimeInterval(1200))
         let items: [(painting: Painting, session: PaintingSession?)] = [
             (first, PaintingSession(painting: first, stats: stats())), (second, nil), (third, PaintingSession(painting: third, stats: stats())),
         ]
         var asked: [Painting.ID] = []
         let url = await ReportPDFMaker.paintings(items, image: { id in asked.append(id); return picture() }, day: day, calendar: calendar)
-        try expectA4Pages(document(url), count: 1)
+        try expectA4Pages(document(url), count: 3)
         #expect(asked == [first.id, second.id, third.id])
         #expect(url?.lastPathComponent == ReportPDFName.paintings(count: 3, on: day, calendar: calendar))
     }
 
-    @Test func paintingsMadeByTouchAloneStillGetAPage() async throws {
+    @Test func paintingsMadeByTouchAloneStillGetAPageEach() async throws {
         let a = Painting(paintedAt: day), b = Painting(paintedAt: day.addingTimeInterval(600))
         let url = await ReportPDFMaker.paintings([(a, nil), (b, nil)], image: { _ in picture() }, day: day, calendar: calendar)
-        try expectA4Pages(document(url))
+        try expectA4Pages(document(url), count: 2)
     }
 
     @Test func onePaintingGetsTheNameOfASinglePaintingReport() async throws {
@@ -123,13 +123,11 @@ struct ReportPDFMakerTests {
 
     @Test func everyPageFitsTheSheet() {
         let budget = PDFPage<EmptyView>.contentHeight
-        for count in [1, 2, 3, 5, 9, 30] {
-            let paintings = (0..<count).map { Painting(paintedAt: day.addingTimeInterval(Double($0) * 600)) }
-            let items: [PDFPaintingPage.Item] = paintings.map { ($0, picture(), PaintingSession(painting: $0, stats: stats())) }
-            #expect(height(of: PDFPaintingPage(items: items, calendar: calendar, now: day).pageContent) <= budget)
-        }
+        let painted = Painting(paintedAt: day)
+        let page = PDFPaintingPage(painting: painted, image: picture(), session: PaintingSession(painting: painted, stats: stats()), calendar: calendar, now: day)
+        #expect(height(of: page.pageContent) <= budget)
         let touch = Painting(paintedAt: day)
-        #expect(height(of: PDFPaintingPage(items: [(touch, nil, nil)], calendar: calendar, now: day).pageContent) <= budget)
+        #expect(height(of: PDFPaintingPage(painting: touch, image: nil, session: nil, calendar: calendar, now: day).pageContent) <= budget)
 
         let many = (0..<30).map { Painting(paintedAt: day.addingTimeInterval(Double($0) * 600)) }
         var all: [Painting.ID: SessionStats] = [:]

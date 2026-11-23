@@ -19,11 +19,11 @@ struct DominanceTip: View {
             HStack(spacing: 8 * scale) {
                 Circle().fill(isLeft ? ReportColors.blue : ReportColors.orange).frame(width: 14 * scale, height: 14 * scale)
                 Text(isLeft ? "Tangan kiri" : "Tangan kanan")
-                    .scaledFont(size: 22 * scale, weight: .regular)
+                    .reportFont(size: 22 * scale, weight: .regular)
                     .foregroundStyle(ReportColors.ink)
             }
             Text("\(percent)%")
-                .scaledFont(size: 34 * scale, weight: .semibold)
+                .reportFont(size: 34 * scale, weight: .semibold)
                 .foregroundStyle(isLeft ? ReportColors.blueText : ReportColors.orangeText)
         }
         .padding(.horizontal, 16 * scale).padding(.vertical, 10 * scale)

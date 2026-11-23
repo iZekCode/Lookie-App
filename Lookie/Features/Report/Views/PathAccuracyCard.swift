@@ -11,41 +11,49 @@ import SwiftUI
 struct PathAccuracyCard: View {
     @Environment(\.reportScale) private var scale
     let accuracy: Double?
-    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var explaining = false
 
     var body: some View {
-        ReportCard(padding: 24, tinted: true) {
-            VStack(alignment: .leading, spacing: 14 * scale) {
-                HStack(spacing: 12 * scale) {
-                    Image(systemName: "scribble")
-                        .scaledFont(size: 32 * scale, weight: .regular)
-                        .accessibilityHidden(true)
-                    Text("Ketepatan garis")
-                        .scaledFont(size: 32 * scale, weight: .semibold)
+        ReportCard(padding: 22, radius: 20, stretches: true) {
+            VStack(alignment: .leading, spacing: 24 * scale) {
+                HStack(spacing: 16 * scale) {
+                    Text("Ketepatan Garis")
+                        .reportFont(size: 28 * scale, weight: .bold)
+                        .foregroundStyle(ReportColors.ink)
                         .wrapsAtLargeText()
                         .minimumScaleFactor(0.7)
+                        .accessibilityAddTraits(.isHeader)
+                    Button { explaining = true } label: {
+                        Image(systemName: "info.circle").reportFont(size: 25 * scale, weight: .regular)
+                            .foregroundStyle(ReportColors.blueText)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("Apa itu ketepatan garis")
+                    .popover(isPresented: $explaining) {
+                        Text("Menunjukkan seberapa rapi anak mewarnai sesuai garis pada gambar")
+                            .reportFont(size: 22 * scale)
+                            .padding(20 * scale)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: 420 * scale)
+                    }
                 }
-                .foregroundStyle(ReportColors.ink)
-                HStack(alignment: .firstTextBaseline, spacing: 16 * scale) {
+                HStack(alignment: .firstTextBaseline, spacing: 10 * scale) {
                     Text(percent)
-                        .scaledFont(size: 76 * scale, weight: .medium)
+                        .reportFont(size: 72 * scale, weight: .semibold)
+                        .foregroundStyle(ReportColors.blueText)
                     if accuracy != nil {
                         Text("%")
-                            .scaledFont(size: 30 * scale, weight: .regular)
-                    }
-                    Spacer(minLength: 0)
-                    if !typeSize.isAccessibilitySize {
-                        Image(systemName: "scope")
-                            .scaledFont(size: 54 * scale, weight: .regular)
-                            .foregroundStyle(ReportColors.blue)
-                            .accessibilityHidden(true)
+                            .reportFont(size: 28 * scale, weight: .semibold)
+                            .foregroundStyle(ReportColors.slate)
                     }
                 }
-                .foregroundStyle(ReportColors.blueText)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(maxWidth: .infinity)
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Ketepatan garis")
+        .accessibilityLabel("Ketepatan Garis")
         .accessibilityValue(accuracy == nil ? "Belum ada" : "\(percent) persen")
     }
 

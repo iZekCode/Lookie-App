@@ -17,63 +17,51 @@ struct DailyReportView: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 28 * scale) {
+            VStack(alignment: .leading, spacing: 32 * scale) {
                 topRow
                 if !stage.isDayReady {
                     ProgressView().controlSize(.large).frame(maxWidth: .infinity).padding(.top, 80 * scale)
                 } else if stage.dayPaintings.isEmpty {
                     emptyDay
                 } else {
-                    PaintingPickerStrip(stage: stage, router: router)
+                    PaintingCarousel(stage: stage, router: router)
+                        .padding(.bottom, 20 * scale)
                     if stage.selectedSession == nil {
                         Text("Belum ada data gerakan. Lukisan ini dibuat dengan sentuhan.")
-                            .scaledFont(size: 26 * scale, weight: .regular)
+                            .reportFont(size: 26 * scale, weight: .regular)
                             .foregroundStyle(ReportColors.gray)
                     }
-                    sectionTitle("Detail")
-                    HandDominanceCard(dominance: stage.selectedSession?.dominance ?? [:])
-                    details
+                    numbers
+                    RomCard(degrees: stage.selectedSession?.stats.romDegrees ?? [:])
+                    HeatmapCard(session: stage.selectedSession)
+                    ReportFootnote()
                 }
             }
             .padding(.horizontal, ReportScrollFade.sideRoom * scale)
             .padding(.top, ReportScrollFade.height * scale)
-            .padding(.bottom, 40 * scale)
+            .padding(.bottom, 64 * scale)
         }
         .scrollIndicators(.hidden)
         .reportScrollFade()
     }
 
-    @ViewBuilder private var details: some View {
-        let heatmap = HeatmapCard(session: stage.selectedSession)
+    @ViewBuilder private var numbers: some View {
         let playTime = PlayTimeCard(seconds: stage.selectedSession?.stats.duration)
         let accuracy = PathAccuracyCard(accuracy: stage.selectedSession?.stats.pathAccuracy)
-        let rom = RomCard(degrees: stage.selectedSession?.stats.romDegrees ?? [:])
+        let hands = HandDominanceCard(dominance: stage.selectedSession?.dominance ?? [:])
         if typeSize >= .xxLarge {
             VStack(spacing: 24 * scale) {
                 playTime
                 accuracy
-                heatmap
-                rom
+                hands
             }
         } else {
-            HStack(alignment: .top, spacing: 34 * scale) {
-                heatmap
-                VStack(spacing: 24 * scale) {
-                    playTime
-                    accuracy
-                    rom
-                }
-                .frame(width: 556 * scale)
+            ProportionalRow(weights: [1, 1, 2], spacing: 25 * scale) {
+                playTime
+                accuracy
+                hands
             }
-            .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    private func sectionTitle(_ title: LocalizedStringKey) -> some View {
-        Text(title)
-            .scaledFont(size: 36 * scale, weight: .semibold)
-            .foregroundStyle(ReportColors.ink)
-            .accessibilityAddTraits(.isHeader)
     }
 
     private var topRow: some View {
@@ -85,7 +73,7 @@ struct DailyReportView: View {
                     Task { await stage.selectDay(day) }
                 }
             }
-        return ReportTopRow(title: "Hasil kegiatan") {
+        return ReportTopRow(title: "Hasil Lukisan", subtitle: paintedTitle) {
             dateButton
             if !stage.dayPaintings.isEmpty {
                 ReportPDFButton(choices: pdfChoices, picker: pdfPicker)
@@ -110,6 +98,14 @@ struct DailyReportView: View {
         return ReportPDFMaker.painting(painting, image: image, session: stage.selectedSession, calendar: stage.calendar)
     }
 
+    private var paintedTitle: String? {
+        guard let painting = stage.dayPaintings.first(where: { $0.id == stage.selectedPaintingID }) else { return nil }
+        let style = Date.FormatStyle(locale: .current, calendar: stage.calendar, timeZone: stage.calendar.timeZone)
+        let date = painting.paintedAt.formatted(style.day(.twoDigits).month(.wide).year())
+        let time = painting.paintedAt.formatted(style.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits))
+        return "\(date) · \(time)"
+    }
+
     private var dateTitle: String {
         stage.day.formatted(Date.FormatStyle(locale: .current, calendar: stage.calendar, timeZone: stage.calendar.timeZone)
             .day(.twoDigits).month(.wide).year())
@@ -118,10 +114,10 @@ struct DailyReportView: View {
     private var emptyDay: some View {
         ReportCard {
             VStack(spacing: 8 * scale) {
-                Text("🎨").scaledFont(size: 56 * scale)
+                Text("🎨").reportFont(size: 56 * scale)
                     .accessibilityHidden(true)
                 Text("Belum ada lukisan di hari ini")
-                    .scaledFont(size: 28 * scale, weight: .medium)
+                    .reportFont(size: 28 * scale, weight: .medium)
                     .foregroundStyle(ReportColors.ink)
             }
             .frame(maxWidth: .infinity)

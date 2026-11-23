@@ -30,14 +30,14 @@ struct OverallReportWords {
         let days = overall.range.dayCount(calendar: calendar)
         let reviewed = String(localized: "Ditinjau dalam \(days) hari terakhir")
         return [
-            OverallStatItem(icon: "reportController32", title: "Total aktivitas",
+            OverallStatItem(icon: "reportController32", title: "Total Aktivitas",
                             value: [.init(text: "\(overall.sessionCount)"), .init(text: String(localized: "Sesi"), isUnit: true)],
                             note: percent(overall.sessionChange), trend: trend(overall.sessionChange), caption: reviewed),
-            OverallStatItem(icon: "reportCalendarCard", title: "Hari aktif",
+            OverallStatItem(icon: "reportCalendarCard", title: "Hari Aktif",
                             value: [.init(text: "\(overall.activeDays)"), .init(text: String(localized: "Hari"), isUnit: true)],
                             note: overall.streak >= 2 ? String(localized: "\(overall.streak) kali berturut-turut") : nil,
                             caption: overall.streakStart.map { String(localized: "Dari tanggal \(dayName($0))") } ?? reviewed),
-            OverallStatItem(icon: "reportClock", title: "Total durasi", value: duration(overall.totalDuration),
+            OverallStatItem(icon: "reportClock", title: "Total Durasi", value: duration(overall.totalDuration),
                             note: percent(overall.durationChange), trend: trend(overall.durationChange), caption: reviewed),
             OverallStatItem(icon: "reportEye", title: "Aktivitas terakhir", value: [.init(text: lastActivity)], caption: reviewed),
         ]

@@ -2,15 +2,16 @@
 //  ReportTopRow.swift
 //  Lookie
 //
-//  Created by Rizki Laeli on 17/11/26.
+//  Created by Filbert Naldo Wijaya on 10/11/26.
 //
 
 import SwiftUI
 
-// A section title with its buttons on the right; when Larger Text leaves no room, the buttons drop under the title.
+// A section title (with an optional line under it) and its buttons on the right; when Larger Text leaves no room, the buttons drop under the title.
 struct ReportTopRow<Buttons: View>: View {
     @Environment(\.reportScale) private var scale
     let title: LocalizedStringKey
+    var subtitle: String?
     @ViewBuilder let buttons: Buttons
 
     var body: some View {
@@ -32,9 +33,16 @@ struct ReportTopRow<Buttons: View>: View {
     }
 
     private var heading: some View {
-        Text(title)
-            .scaledFont(size: 36 * scale, weight: .semibold)
-            .foregroundStyle(ReportColors.ink)
-            .accessibilityAddTraits(.isHeader)
+        VStack(alignment: .leading, spacing: 4 * scale) {
+            Text(title)
+                .reportFont(size: 52 * scale, weight: .bold)
+                .foregroundStyle(ReportColors.ink)
+                .accessibilityAddTraits(.isHeader)
+            if let subtitle {
+                Text(subtitle)
+                    .reportFont(size: 28 * scale, weight: .regular)
+                    .foregroundStyle(ReportColors.slate)
+            }
+        }
     }
 }

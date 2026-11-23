@@ -7,13 +7,19 @@
 
 import SwiftUI
 
-// One A4 sheet of a PDF report: plain white paper with the Lookie logo and name on top and a small footer.
+// A length from the Figma sheet (1425 wide) turned into points on the A4 sheet.
+func pdfPx(_ value: CGFloat) -> CGFloat {
+    value * PDFPage<EmptyView>.unit
+}
+
+// One A4 sheet of a PDF report: white paper with the Lookie logo, name and date on top and a small footer.
 struct PDFPage<Content: View>: View {
     static var width: CGFloat { 595.28 }
     static var height: CGFloat { 841.89 }
+    static var unit: CGFloat { width / 1425 }
 
-    static var contentHeight: CGFloat { 680 }
-    static var contentWidth: CGFloat { width - 80 }
+    static var contentHeight: CGFloat { 1627 * unit }
+    static var contentWidth: CGFloat { width - 160 * unit }
 
     let now: Date
     let calendar: Calendar
@@ -22,13 +28,17 @@ struct PDFPage<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             letterhead
+                .padding(.bottom, pdfPx(32))
+                .overlay(alignment: .bottom) { Rectangle().fill(ReportColors.line).frame(height: 1) }
             content
-                .padding(.top, 12)
+                .padding(.top, pdfPx(32))
+                .padding(.bottom, pdfPx(8))
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             footer
         }
-        .padding(.horizontal, 40)
-        .padding(.vertical, 34)
+        .padding(.horizontal, pdfPx(80))
+        .padding(.top, pdfPx(72))
+        .padding(.bottom, pdfPx(68))
         .frame(width: Self.width, height: Self.height, alignment: .topLeading)
         .background(Color.white)
         .environment(\.colorScheme, .light)
@@ -36,33 +46,32 @@ struct PDFPage<Content: View>: View {
     }
 
     private var letterhead: some View {
-        HStack(alignment: .center, spacing: 10) {
+        HStack(alignment: .center, spacing: pdfPx(24)) {
             Image(decorative: "reportLogo")
                 .resizable().scaledToFit()
-                .frame(width: 36, height: 36)
+                .frame(width: pdfPx(120), height: pdfPx(120))
             VStack(alignment: .leading, spacing: 0) {
                 Text("Lookie")
-                    .font(.system(size: 26, weight: .bold))
-                    .foregroundStyle(ReportColors.ink)
-                Text("Laporan aktivitas menggambar anak")
-                    .font(.system(size: 9))
-                    .foregroundStyle(ReportColors.gray)
+                    .font(ReportFonts.font(pdfPx(72), .bold))
+                    .foregroundStyle(ReportColors.navy)
+                Text("Laporan bermain anak")
+                    .font(ReportFonts.font(pdfPx(28)))
+                    .foregroundStyle(ReportColors.slate)
             }
             Spacer()
-            Text("Dibuat pada \(PDFFormat.date(now, calendar: calendar))")
-                .font(.system(size: 9))
-                .foregroundStyle(ReportColors.gray)
+            Text("dibuat pada \(PDFFormat.date(now, calendar: calendar))")
+                .font(ReportFonts.font(pdfPx(28)))
+                .foregroundStyle(ReportColors.slate)
         }
-        .padding(.bottom, 8)
-        .overlay(alignment: .bottom) { Rectangle().fill(ReportColors.blue).frame(height: 1.5) }
+        .frame(height: pdfPx(120))
     }
 
     private var footer: some View {
-        Text("*Pengukuran berdasarkan perkiraan kamera, bukan pengukuran klinis")
-            .font(.system(size: 8))
-            .foregroundStyle(ReportColors.gray)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.top, 6)
-            .overlay(alignment: .top) { Rectangle().fill(ReportColors.line).frame(height: 0.5) }
+        VStack(alignment: .leading, spacing: pdfPx(20)) {
+            Rectangle().fill(ReportColors.line).frame(height: 1)
+            Text("Lookie · Laporan aktivitas menggambar anak")
+                .font(ReportFonts.font(pdfPx(28)))
+                .foregroundStyle(ReportColors.slate)
+        }
     }
 }

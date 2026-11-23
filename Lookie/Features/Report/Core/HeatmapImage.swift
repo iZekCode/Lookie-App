@@ -32,6 +32,19 @@ nonisolated enum HeatmapImage {
         return pixels
     }
 
+    // The same picture drawn smoothly at a bigger size (each cell becomes `scale` pixels wide and tall) on white, for paper where the tiny picture would show as blocks.
+    static func smooth(cells: [Double], tint: Side?, scale: Int) -> CGImage? {
+        guard let small = make(cells: cells, tint: tint), scale > 0 else { return nil }
+        let width = small.width * scale, height = small.height * scale
+        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0,
+                                      space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return nil }
+        context.setFillColor(CGColor(red: 1, green: 1, blue: 1, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        context.interpolationQuality = .high
+        context.draw(small, in: CGRect(x: 0, y: 0, width: width, height: height))
+        return context.makeImage()
+    }
+
     static func make(cells: [Double], tint: Side?) -> CGImage? {
         guard var pixels = rgba(cells: cells, tint: tint) else { return nil }
         let columns = SessionStats.heatmapColumns, rows = SessionStats.heatmapRows

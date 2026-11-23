@@ -7,30 +7,30 @@
 
 import SwiftUI
 
-// The highest the child lifted each arm to the side, in degrees, on a soft blue tile for the left arm and a soft orange one for the right, like the screen's.
+// The highest the child lifted each arm to the side, in degrees: left in blue and right in orange, side by side on a white box.
 struct PDFRomBox: View {
     let degrees: [Side: Double]
 
     var body: some View {
-        PDFBox(title: "ROM tertinggi", stretches: true) {
-            HStack(spacing: 8) {
-                tile(.left)
-                tile(.right)
+        PDFBox(title: "ROM Tertinggi", spacing: 4, stretches: true) {
+            Spacer(minLength: 0)
+            HStack(alignment: .top, spacing: pdfPx(24)) {
+                column(.left)
+                column(.right)
             }
         }
     }
 
-    private func tile(_ side: Side) -> some View {
+    private func column(_ side: Side) -> some View {
         let isLeft = side == .left
-        return VStack(alignment: .leading, spacing: 2) {
+        return VStack(alignment: .leading, spacing: 0) {
             Text(isLeft ? "Kiri" : "Kanan")
-                .font(.system(size: 11))
+                .font(ReportFonts.font(pdfPx(28), .semibold))
+                .foregroundStyle(ReportColors.slate)
             Text(degrees[side].map { "\(Int($0.rounded()))°" } ?? "—")
-                .font(.system(size: 24, weight: .medium))
+                .font(ReportFonts.font(pdfPx(52), .semibold))
+                .foregroundStyle(isLeft ? ReportColors.blueText : ReportColors.orangeText)
         }
-        .foregroundStyle(isLeft ? ReportColors.blueText : ReportColors.orangeText)
-        .padding(.horizontal, 10).padding(.vertical, 6)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(isLeft ? ReportColors.blueSoft : ReportColors.orangeSoft, in: RoundedRectangle(cornerRadius: 8, style: .continuous))
     }
 }
