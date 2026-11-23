@@ -8,7 +8,7 @@
 import Foundation
 import simd
 
-// How well the paint follows the outline, from 0 to 1. Each spot on the outline scores by how close a brush passed while moving the way the outline goes. The score then shrinks when much of the paint near the outline went across it or up and down over it instead of along it in long steady lines. Paint far from the outline does not count.
+// How well the paint follows the outline, from 0 to 1. Each spot on the outline scores by how close a brush passed while moving the way the outline goes. The score then shrinks when much of the paint near the outline went across it or up and down over it instead of along it in long steady lines. Paint far from the outline does not count. Each brush is smoothed first, so a little camera shake does not lower the score.
 nonisolated struct PathAccuracy: Sendable {
     static let tight: Float = 0.3
     static let reach: Float = 0.9
@@ -19,6 +19,7 @@ nonisolated struct PathAccuracy: Sendable {
     static let slip: Float = 0.3
     static let skip: Float = 0.5
     static let steadyEnough: Float = 0.7
+    static let smoothing: Float = 0.2
     static let minAlignment = Float(cos(Double.pi / 4))
     private static let trailLimit = 400
 
@@ -35,6 +36,7 @@ nonisolated struct PathAccuracy: Sendable {
     private let tangents: [SIMD2<Float>]
     private let fullRuns: [Float]
     private var nearest: [Float]
+    private var smoothed: [Int: SIMD2<Float>] = [:]
     private var trails: [Int: [SIMD2<Float>]] = [:]
     private var runs: [Int: Run] = [:]
     private var nearTravel: Float = 0
@@ -67,13 +69,16 @@ nonisolated struct PathAccuracy: Sendable {
     }
 
     // Call every frame for each camera hand; a hand that is not painting ends its stroke.
-    mutating func record(slot: Int, position: SIMD2<Float>, painting: Bool) {
+    mutating func record(slot: Int, position raw: SIMD2<Float>, painting: Bool) {
         guard painting else {
+            smoothed[slot] = nil
             trails[slot] = nil
             endRun(slot)
             return
         }
         painted = true
+        let position = smoothed[slot].map { simd_distance($0, raw) > Self.jump ? raw : $0 + (raw - $0) * Self.smoothing } ?? raw
+        smoothed[slot] = position
         var trail = trails[slot] ?? []
         var points = [position]
         if let last = trail.last {

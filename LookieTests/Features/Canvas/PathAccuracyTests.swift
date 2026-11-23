@@ -159,6 +159,17 @@ struct PathAccuracyTests {
         #expect(try #require(accuracy.score) > 0.9)
     }
 
+    @Test func aShakyCameraHandStillScoresHigh() throws {
+        var accuracy = try accuracy()
+        let count = Int(2 * .pi * radius / 0.02)
+        for i in 0...count {
+            let angle = 2 * .pi * Float(i) / Float(count)
+            let shake = SIMD2(sin(Float(i) * 12.9898), sin(Float(i) * 78.233)) * 0.25
+            accuracy.record(slot: 0, position: circle(radius, at: angle) + shake, painting: true)
+        }
+        #expect(try #require(accuracy.score) > 0.9)
+    }
+
     @Test func aHandThatJumpsFarIsTreatedAsANewStroke() throws {
         var accuracy = try accuracy()
         accuracy.record(slot: 0, position: circle(radius, at: 0), painting: true)
