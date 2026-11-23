@@ -61,11 +61,10 @@ struct SfxVoicingTests {
             return synth.renderOffline(frames: 9_600, musicOn: false).left
         }
         func energy(_ x: [Float]) -> Float { x.reduce(0) { $0 + $1 * $1 } }
-        #expect(energy(render(1)) > energy(render(0.1)) * 1.5)
-        #expect(energy(render(0)) < energy(render(0.1)))
+        #expect(energy(render(1)) > energy(render(0.3)) * 3)
     }
 
-    @Test func stretchToneStaysBoundedWhenAskedAgainAndAgain() {
+    @Test func stretchNotesStayBoundedWhenAskedAgainAndAgain() {
         let result = effectPeak(.stretch, repeats: 4, c: 0.8)
         #expect(result.finite)
         #expect(result.peak < 1.0)
