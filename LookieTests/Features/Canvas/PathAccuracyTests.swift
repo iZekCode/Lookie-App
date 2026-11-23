@@ -170,6 +170,16 @@ struct PathAccuracyTests {
         #expect(try #require(accuracy.score) > 0.9)
     }
 
+    @Test func aCleanPassOverSharpCornersStillScoresHigh() throws {
+        let corners = (0...10).map { k in circle(k % 2 == 0 ? 2 : 0.9, at: .pi / 2 + .pi * Float(k) / 5) }
+        var accuracy = PathAccuracy(route: try #require(GuideRoute(lines: [corners])))
+        for (from, to) in zip(corners, corners.dropFirst()) {
+            let count = Int(simd_distance(from, to) / 0.02)
+            for i in 0..<count { accuracy.record(slot: 0, position: from + (to - from) * Float(i) / Float(count), painting: true) }
+        }
+        #expect(try #require(accuracy.score) > 0.85)
+    }
+
     @Test func aHandThatJumpsFarIsTreatedAsANewStroke() throws {
         var accuracy = try accuracy()
         accuracy.record(slot: 0, position: circle(radius, at: 0), painting: true)

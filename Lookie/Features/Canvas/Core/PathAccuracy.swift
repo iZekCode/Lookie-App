@@ -30,6 +30,7 @@ nonisolated struct PathAccuracy: Sendable {
         var offset: Float = 0
         var progress: Float = 0
         var travel: Float = 0
+        var astray: Float = 0
     }
 
     private let route: GuideRoute
@@ -106,13 +107,17 @@ nonisolated struct PathAccuracy: Sendable {
         let travel = simd_distance(trail[trail.count - 2], point)
         nearTravel += travel
         let along = simd_dot(simd_normalize(point - trail[back]), tangents[near.index])
-        guard abs(along) >= Self.minAlignment else { return endRun(slot) }
+        guard abs(along) >= Self.minAlignment else {
+            runs[slot]?.astray += travel
+            if let run = runs[slot], run.astray > Self.window { endRun(slot) }
+            return
+        }
         nearest[near.index] = min(nearest[near.index], near.distance)
-        extendRun(slot, to: near.index, direction: along > 0 ? 1 : -1, travel: travel)
+        extendRun(slot, to: near.index, direction: along > 0 ? 1 : -1, travel: travel, distance: near.distance)
     }
 
-    // A run is one stretch of a stroke that keeps going the same way along one line of the outline.
-    private mutating func extendRun(_ slot: Int, to index: Int, direction: Int, travel: Float) {
+    // A run is one stretch of a stroke that keeps going the same way along one line of the outline. A sharp corner does not end it, but going off the line's way for longer than a corner does, and the spots it skipped over count as passed.
+    private mutating func extendRun(_ slot: Int, to index: Int, direction: Int, travel: Float, distance: Float) {
         let part = route.part(of: index)
         var run = runs[slot] ?? Run(part: part, direction: direction, last: index)
         let ahead = run.part == part
@@ -122,7 +127,13 @@ nonisolated struct PathAccuracy: Sendable {
             endRun(slot)
             run = Run(part: part, direction: direction, last: index)
         } else {
+            var passed = run.last
+            while passed != index && ahead > 0 {
+                passed = route.advance(passed, by: direction)
+                nearest[passed] = min(nearest[passed], distance)
+            }
             run.offset += ahead
+            run.astray = 0
             run.progress = max(run.progress, run.offset)
             run.last = index
         }
