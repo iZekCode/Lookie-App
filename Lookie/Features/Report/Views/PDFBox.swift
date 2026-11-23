@@ -23,7 +23,7 @@ struct PDFBox<Content: View>: View {
         VStack(alignment: .leading, spacing: 6) {
             if let title {
                 Text(title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(ReportFonts.font(13, .semibold))
                     .foregroundStyle(tint == .orange ? ReportColors.orangeText : ReportColors.ink)
             }
             content

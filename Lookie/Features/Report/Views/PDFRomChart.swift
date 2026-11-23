@@ -22,7 +22,7 @@ struct PDFRomChart: View {
         PDFBox(title: "Grafik ROM") {
             if values.isEmpty {
                 Text("Belum ada data ROM di rentang ini")
-                    .font(.system(size: 12))
+                    .font(ReportFonts.font(12))
                     .foregroundStyle(ReportColors.gray)
             } else {
                 legend
@@ -42,7 +42,7 @@ struct PDFRomChart: View {
     private func key(_ title: LocalizedStringKey, color: Color) -> some View {
         HStack(spacing: 4) {
             Circle().fill(color).frame(width: 7, height: 7)
-            Text(title).font(.system(size: 9.5)).foregroundStyle(ReportColors.ink)
+            Text(title).font(ReportFonts.font(9.5)).foregroundStyle(ReportColors.ink)
         }
     }
 
@@ -75,14 +75,14 @@ struct PDFRomChart: View {
 
             ForEach(lines, id: \.self) { line in
                 Text("\(Int(line))°")
-                    .font(.system(size: 8.5))
+                    .font(ReportFonts.font(8.5))
                     .foregroundStyle(ReportColors.gray)
                     .frame(width: Self.labelWidth - 4, alignment: .trailing)
                     .position(x: (Self.labelWidth - 4) / 2, y: y(line))
             }
             ForEach(labelDates(dates), id: \.self) { date in
                 Text(date, format: oneDay ? .dateTime.hour().minute() : .dateTime.day().month(.abbreviated))
-                    .font(.system(size: 8.5))
+                    .font(ReportFonts.font(8.5))
                     .foregroundStyle(ReportColors.gray)
                     .fixedSize()
                     .position(x: min(max(x(date), plot.minX + 14), plot.maxX - 14), y: plot.maxY + 9)

@@ -15,15 +15,15 @@ struct PDFInsightBox: View {
         PDFBox(title: "Insight untuk orang tua", tint: .orange) {
             if lines.isEmpty {
                 Text("Belum ada data gerakan untuk dibaca.")
-                    .font(.system(size: 10.5))
+                    .font(ReportFonts.font(10.5))
                     .foregroundStyle(ReportColors.orangeText)
             }
             ForEach(lines) { line in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(line.title)
-                        .font(.system(size: 11, weight: .semibold))
+                        .font(ReportFonts.font(11, .semibold))
                     Text(line.text)
-                        .font(.system(size: 10))
+                        .font(ReportFonts.font(10))
                         .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }

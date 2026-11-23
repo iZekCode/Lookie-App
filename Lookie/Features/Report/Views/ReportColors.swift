@@ -31,7 +31,7 @@ enum ReportColors {
     static let shadow = rgb(91, 70, 50)
 
     static func font(_ size: CGFloat, _ weight: Font.Weight = .medium) -> Font {
-        Font.system(size: size, weight: weight)
+        ReportFonts.font(size, weight)
     }
 
     private static func rgb(_ r: Double, _ g: Double, _ b: Double) -> Color {

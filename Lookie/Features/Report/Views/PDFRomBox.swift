@@ -24,9 +24,9 @@ struct PDFRomBox: View {
         let isLeft = side == .left
         return VStack(alignment: .leading, spacing: 2) {
             Text(isLeft ? "Kiri" : "Kanan")
-                .font(.system(size: 11))
+                .font(ReportFonts.font(11))
             Text(degrees[side].map { "\(Int($0.rounded()))°" } ?? "—")
-                .font(.system(size: 24, weight: .medium))
+                .font(ReportFonts.font(24, .medium))
         }
         .foregroundStyle(isLeft ? ReportColors.blueText : ReportColors.orangeText)
         .padding(.horizontal, 10).padding(.vertical, 6)

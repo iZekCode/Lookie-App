@@ -17,7 +17,7 @@ struct PDFDominanceDonutBox: View {
         PDFBox(title: "Tangan Dominan", stretches: true) {
             if dominance.isEmpty {
                 Text("Belum ada data")
-                    .font(.system(size: 12))
+                    .font(ReportFonts.font(12))
                     .foregroundStyle(ReportColors.gray)
             } else {
                 HStack(spacing: 18) {
@@ -51,10 +51,10 @@ struct PDFDominanceDonutBox: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 5) {
                 Circle().fill(dot).frame(width: 8, height: 8)
-                Text(title).font(.system(size: 11)).foregroundStyle(ReportColors.gray)
+                Text(title).font(ReportFonts.font(11)).foregroundStyle(ReportColors.gray)
             }
             Text("\(value)%")
-                .font(.system(size: 24, weight: .medium))
+                .font(ReportFonts.font(24, .medium))
                 .foregroundStyle(text)
         }
     }

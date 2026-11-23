@@ -43,7 +43,7 @@ struct PDFPaintingPage: View {
             } else {
                 PDFBox {
                     Text(several ? "Belum ada data gerakan. Lukisan-lukisan ini dibuat dengan sentuhan." : "Belum ada data gerakan. Lukisan ini dibuat dengan sentuhan.")
-                        .font(.system(size: 10.5))
+                        .font(ReportFonts.font(10.5))
                         .foregroundStyle(ReportColors.gray)
                 }
             }
@@ -53,10 +53,10 @@ struct PDFPaintingPage: View {
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("Laporan Lukisan")
-                .font(.system(size: 24, weight: .bold))
+                .font(ReportFonts.font(24, .bold))
                 .foregroundStyle(ReportColors.ink)
             Text(verbatim: subtitle)
-                .font(.system(size: 11))
+                .font(ReportFonts.font(11))
                 .foregroundStyle(ReportColors.gray)
         }
     }

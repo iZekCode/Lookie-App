@@ -23,10 +23,10 @@ struct PDFOverallPage: View {
         VStack(alignment: .leading, spacing: 10) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Laporan Aktivitas Keseluruhan")
-                    .font(.system(size: 22, weight: .bold))
+                    .font(ReportFonts.font(22, .bold))
                     .foregroundStyle(ReportColors.ink)
                 Text(periodTitle)
-                    .font(.system(size: 11))
+                    .font(ReportFonts.font(11))
                     .foregroundStyle(ReportColors.gray)
             }
             HStack(alignment: .top, spacing: 10) {

@@ -18,7 +18,7 @@ struct PDFDominanceBox: View {
         PDFBox(title: "Tangan Dominan", stretches: stretches) {
             if dominance.isEmpty {
                 Text("Belum ada data")
-                    .font(.system(size: 12))
+                    .font(ReportFonts.font(12))
                     .foregroundStyle(ReportColors.gray)
             } else {
                 HStack(alignment: .firstTextBaseline) {
@@ -48,7 +48,7 @@ struct PDFDominanceBox: View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             if alignment == .leading { name(label) }
             Text("\(percent)%")
-                .font(.system(size: 22, weight: .medium))
+                .font(ReportFonts.font(22, .medium))
                 .foregroundStyle(color)
             if alignment == .trailing { name(label) }
         }
@@ -56,7 +56,7 @@ struct PDFDominanceBox: View {
 
     private func name(_ label: LocalizedStringKey) -> some View {
         Text(label)
-            .font(.system(size: 11))
+            .font(ReportFonts.font(11))
             .foregroundStyle(ReportColors.gray)
     }
 }

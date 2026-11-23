@@ -18,11 +18,11 @@ struct PDFStatBox: View {
             HStack(spacing: 6) {
                 if let icon {
                     Image(systemName: StatCard.symbol(for: icon))
-                        .font(.system(size: 12))
+                        .font(ReportFonts.font(12))
                         .accessibilityHidden(true)
                 }
                 Text(title)
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(ReportFonts.font(12, .semibold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }
@@ -30,7 +30,7 @@ struct PDFStatBox: View {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 ForEach(value) { part in
                     Text(part.text)
-                        .font(.system(size: part.isUnit ? 11 : 26, weight: part.isUnit ? .regular : .medium))
+                        .font(ReportFonts.font(part.isUnit ? 11 : 26, part.isUnit ? .regular : .medium))
                 }
             }
             .foregroundStyle(ReportColors.blueText)

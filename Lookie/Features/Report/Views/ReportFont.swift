@@ -8,7 +8,19 @@
 import CoreText
 import SwiftUI
 
-// The report's own letters, Plus Jakarta Sans from the Figma design; it grows with the Larger Text setting like the rest of the app.
+// The report's own letters, Plus Jakarta Sans from the Figma design. The PDF pages ask for a fixed size; the screens go through reportFont and grow with the Larger Text setting.
+enum ReportFonts {
+    static func font(_ size: CGFloat, _ weight: Font.Weight = .regular) -> Font {
+        _ = registered
+        return .custom("Plus Jakarta Sans", size: size).weight(weight)
+    }
+
+    private static let registered: Void = {
+        guard let url = Bundle.main.url(forResource: "PlusJakartaSans", withExtension: "ttf") else { return }
+        CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    }()
+}
+
 private struct ReportFont: ViewModifier {
     @ScaledMetric private var size: CGFloat
     let weight: Font.Weight
@@ -19,14 +31,8 @@ private struct ReportFont: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        _ = Self.registered
-        return content.font(.custom("Plus Jakarta Sans", size: size).weight(weight))
+        content.font(ReportFonts.font(size, weight))
     }
-
-    private static let registered: Void = {
-        guard let url = Bundle.main.url(forResource: "PlusJakartaSans", withExtension: "ttf") else { return }
-        CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
-    }()
 }
 
 extension View {

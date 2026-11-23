@@ -42,15 +42,15 @@ struct PDFPage<Content: View>: View {
                 .frame(width: 36, height: 36)
             VStack(alignment: .leading, spacing: 0) {
                 Text("Lookie")
-                    .font(.system(size: 26, weight: .bold))
+                    .font(ReportFonts.font(26, .bold))
                     .foregroundStyle(ReportColors.ink)
                 Text("Laporan aktivitas menggambar anak")
-                    .font(.system(size: 9))
+                    .font(ReportFonts.font(9))
                     .foregroundStyle(ReportColors.gray)
             }
             Spacer()
             Text("Dibuat pada \(PDFFormat.date(now, calendar: calendar))")
-                .font(.system(size: 9))
+                .font(ReportFonts.font(9))
                 .foregroundStyle(ReportColors.gray)
         }
         .padding(.bottom, 8)
@@ -59,7 +59,7 @@ struct PDFPage<Content: View>: View {
 
     private var footer: some View {
         Text("*Pengukuran berdasarkan perkiraan kamera, bukan pengukuran klinis")
-            .font(.system(size: 8))
+            .font(ReportFonts.font(8))
             .foregroundStyle(ReportColors.gray)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 6)

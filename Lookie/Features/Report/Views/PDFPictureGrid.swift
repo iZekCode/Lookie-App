@@ -39,7 +39,7 @@ struct PDFPictureGrid: View {
                 Image(decorative: image, scale: 1).resizable().scaledToFill()
             } else {
                 Text("Gambar tidak ditemukan")
-                    .font(.system(size: 10))
+                    .font(ReportFonts.font(10))
                     .foregroundStyle(ReportColors.gray)
                     .multilineTextAlignment(.center)
             }
