@@ -20,13 +20,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lookie uses the front camera to see your hand and arm so you can paint in the air. Pictures never leave this iPad."
+            "value" : "Lookie uses the camera to see your hand moves and to take photos. Camera video never leaves this iPad."
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lookie memakai kamera depan untuk melihat tangan dan lenganmu supaya kamu bisa melukis di udara. Gambar tidak pernah keluar dari iPad ini."
+            "value" : "Lookie memakai kamera untuk melihat gerakan tanganmu dan untuk memotret gambar. Video kamera tidak keluar dari iPad."
           }
         }
       }
