@@ -9,10 +9,10 @@ import Foundation
 
 // The privacy policy and the terms of use on the website; the app only links to them.
 nonisolated enum LegalLinks {
-    static let indonesianPrivacyPolicy = URL(string: "https://izekcode.github.io/lookie-site/privacy/")!
-    static let indonesianTermsOfUse = URL(string: "https://izekcode.github.io/lookie-site/terms/")!
-    static let englishPrivacyPolicy = URL(string: "https://izekcode.github.io/lookie-site/en/privacy/")!
-    static let englishTermsOfUse = URL(string: "https://izekcode.github.io/lookie-site/en/terms/")!
+    static let indonesianPrivacyPolicy = URL(string: "https://playwithlookie.com/privacy/")!
+    static let indonesianTermsOfUse = URL(string: "https://playwithlookie.com/terms/")!
+    static let englishPrivacyPolicy = URL(string: "https://playwithlookie.com/en/privacy/")!
+    static let englishTermsOfUse = URL(string: "https://playwithlookie.com/en/terms/")!
 
     static var privacyPolicy: URL { privacyPolicy(language: Bundle.main.preferredLocalizations.first) }
     static var termsOfUse: URL { termsOfUse(language: Bundle.main.preferredLocalizations.first) }
