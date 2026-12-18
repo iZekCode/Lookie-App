@@ -17,3 +17,5 @@ tools/nca/**/*.pt
 tools/nca/**/*.pth
 
 Lookie/Resources/GeminiKey.plist
+
+docs/
