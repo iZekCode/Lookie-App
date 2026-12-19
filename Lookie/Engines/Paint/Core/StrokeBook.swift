@@ -27,9 +27,15 @@ nonisolated struct StrokeBook: Sendable {
     private var lastStamp: [Int: SIMD2<Float>] = [:]
     private var blipDistance: [Int: Float] = [:]
     private var nextID = 0
+    private var earlierStrokes = 0
 
-    var isEmpty: Bool { strokes.isEmpty }
-    var count: Int { strokes.count }
+    // A painting that goes on after the app was closed knows only how many strokes it had.
+    init(earlierStrokes: Int = 0) {
+        self.earlierStrokes = earlierStrokes
+    }
+
+    var isEmpty: Bool { count == 0 }
+    var count: Int { earlierStrokes + strokes.count }
     var activeSlots: [Int] { Array(active.keys) }
 
     func stampStart(slot: Int, at p: SIMD2<Float>) -> SIMD2<Float> { lastStamp[slot] ?? p }
@@ -91,6 +97,7 @@ nonisolated struct StrokeBook: Sendable {
 
     mutating func clear() {
         strokes.removeAll()
+        earlierStrokes = 0
         active = [:]
         lastBead = [:]
         lastStamp = [:]

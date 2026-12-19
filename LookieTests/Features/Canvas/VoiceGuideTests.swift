@@ -328,4 +328,28 @@ struct VoiceGuideTests {
             #expect(guide.progress >= 0.95, "\(design.id) stops at \(guide.progress)")
         }
     }
+
+    @Test func theGuideGoesOnFromWhatWasTraced() throws {
+        let line: [SIMD2<Float>] = [SIMD2(0, 0), SIMD2(3, 0)]
+        var guide = try #require(VoiceGuide(lines: [line]))
+        for k in 0..<60 {
+            let hand = GuideHandInput(slot: 0, position: SIMD2(Float(k) / 40, 0), tracking: true, painting: true)
+            _ = guide.update(dt: 0.1, hands: [hand], speaking: false)
+        }
+        #expect(guide.progress > 0.2)
+        var again = try #require(VoiceGuide(lines: [line]))
+        again.restore(guide.memory)
+        #expect(again.progress == guide.progress)
+        #expect(again.covered == guide.covered)
+        #expect(again.memory == guide.memory)
+    }
+
+    @Test func aMemoryOfAnotherPictureIsLeftOut() throws {
+        let long = try #require(VoiceGuide(lines: [[SIMD2(0, 0), SIMD2(5, 0)]]))
+        var memory = long.memory
+        memory.covered = memory.covered.map { _ in true }
+        var short = try #require(VoiceGuide(lines: [[SIMD2(0, 0), SIMD2(2, 0)]]))
+        short.restore(memory)
+        #expect(short.progress == 0)
+    }
 }

@@ -6,7 +6,7 @@
 //
 
 // What the settings board and the camera button on the canvas change; every slider stays in its allowed range.
-nonisolated struct CanvasSettings: Equatable, Sendable {
+nonisolated struct CanvasSettings: Codable, Equatable, Sendable {
     static let sensitivityRange: ClosedRange<Float> = 1...3
     static let volumeRange: ClosedRange<Float> = 0...1
     static let defaultMusicVolume: Float = 0.5

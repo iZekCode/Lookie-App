@@ -8,7 +8,10 @@
 import Foundation
 
 // The best value seen for each side, taken over a short running median so one bad camera frame cannot set a record.
-nonisolated struct PeakTracker: Sendable {
+nonisolated struct PeakTracker: Codable, Sendable {
+    // Only the records are kept on disk: the short window runs on a clock that starts over when the iPad restarts.
+    private enum CodingKeys: String, CodingKey { case peaks }
+
     static let window: Double = 0.3
 
     private var windows: [Side: [(time: Double, value: Double)]] = [:]

@@ -8,7 +8,7 @@
 import simd
 
 // The four paint characters. Each has one colour, one name and its own way of painting.
-nonisolated enum PaintTool: Int, CaseIterable, Equatable, Sendable {
+nonisolated enum PaintTool: Int, CaseIterable, Codable, Equatable, Sendable {
     case ladybug, butterfly, bee, snail
 
     var name: String {

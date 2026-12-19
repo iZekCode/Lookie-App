@@ -6,7 +6,7 @@
 //
 
 // How the child sees the camera while painting: just the fabric, or the see-through camera picture over the whole fabric.
-nonisolated enum CameraMode: CaseIterable, Equatable, Sendable {
+nonisolated enum CameraMode: String, CaseIterable, Codable, Equatable, Sendable {
     case off
     case overlay
 

@@ -85,6 +85,8 @@ final class PaintSimulation {
     private var undoQueue: [UndoRequest] = []
     private let undoFiles = PaintUndoFiles()
     private var nextUndoID = 0
+    private var resumed: PaintCopy?
+    private(set) var revision = 0
     let device: MTLDevice?
     private(set) var isAvailable = false
     private(set) var overCamera = false
@@ -168,7 +170,7 @@ final class PaintSimulation {
         return device?.makeTexture(descriptor: d)
     }
 
-    static let defaultResolution = 2048
+    nonisolated static let defaultResolution = 2048
     static let defaultWeaveThreadPitch: Float = 0.2 / 32
 
     // MARK: Painting
@@ -212,6 +214,7 @@ final class PaintSimulation {
 
     func clear() {
         needsClear = true
+        resumed = nil
         stamps.removeAll()
         undoQueue.removeAll()
         undoSteps.removeAll()
@@ -338,9 +341,48 @@ final class PaintSimulation {
             return
         }
         guard !load.failed, let staging = load.buffer else { return }
-        let length = undoTextureLength
+        fill(live, from: staging, with: blit)
+    }
+
+    // MARK: Keeping the paint for later
+
+    // Asks the GPU for a copy of the paint as it is now and hands it over, off the main thread, once it is ready (nil when the GPU failed). False when there is nothing to copy, or an undo is still on its way.
+    func copyPaint(_ done: @escaping @Sendable (PaintCopy?) -> Void) -> Bool {
+        guard !needsClear, resumed == nil, undoQueue.isEmpty, let live = liveState(),
+              let copy = PaintCopy(width: width, height: height, device: device),
+              let commands = commandQueue?.makeCommandBuffer(), let blit = commands.makeBlitCommandEncoder() else { return false }
         for (index, texture) in live.enumerated() {
-            blit.copy(from: staging, sourceOffset: index * length, sourceBytesPerRow: width * 8,
+            blit.copy(from: texture, sourceSlice: 0, sourceLevel: 0, sourceOrigin: MTLOrigin(x: 0, y: 0, z: 0),
+                      sourceSize: MTLSize(width: width, height: height, depth: 1), to: copy.buffer,
+                      destinationOffset: index * copy.textureLength, destinationBytesPerRow: width * 8,
+                      destinationBytesPerImage: copy.textureLength)
+        }
+        blit.endEncoding()
+        commands.addCompletedHandler { finished in done(finished.status == .completed ? copy : nil) }
+        commands.commit()
+        return true
+    }
+
+    // Puts earlier paint on an empty canvas; it lands there with the next step. False when it is of another size.
+    func resume(_ copy: PaintCopy) -> Bool {
+        guard isAvailable, copy.width == width, copy.height == height else { return false }
+        resumed = copy
+        settleTime = max(settleTime, 1)
+        return true
+    }
+
+    private func layResumedPaint(on commands: MTLCommandBuffer) {
+        guard let copy = resumed, let live = liveState(), let blit = commands.makeBlitCommandEncoder() else { return }
+        fill(live, from: copy.buffer, with: blit)
+        blit.endEncoding()
+        resumed = nil
+        needsClear = false
+    }
+
+    private func fill(_ textures: [MTLTexture], from buffer: MTLBuffer, with blit: MTLBlitCommandEncoder) {
+        let length = undoTextureLength
+        for (index, texture) in textures.enumerated() {
+            blit.copy(from: buffer, sourceOffset: index * length, sourceBytesPerRow: width * 8,
                       sourceBytesPerImage: length, sourceSize: MTLSize(width: width, height: height, depth: 1),
                       to: texture, destinationSlice: 0, destinationLevel: 0,
                       destinationOrigin: MTLOrigin(x: 0, y: 0, z: 0))
@@ -370,6 +412,7 @@ final class PaintSimulation {
         settleTime -= dt
         guard let commandQueue, let stepPipeline, let shadePipeline, paint.count == 2, flow.count == 2,
               let buffer = commandQueue.makeCommandBuffer() else { return }
+        layResumedPaint(on: buffer)
         guard runUndoRequests(on: buffer) else {
             buffer.commit()
             return
@@ -418,6 +461,7 @@ final class PaintSimulation {
         buffer.commit()
         if waiting { buffer.waitUntilCompleted() }
         current = next
+        revision += 1
         stamps.removeAll(keepingCapacity: true)
         needsClear = false
     }

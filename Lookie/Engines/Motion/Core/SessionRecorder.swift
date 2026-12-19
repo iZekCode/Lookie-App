@@ -9,7 +9,7 @@ import Foundation
 import simd
 
 // Collects one painting's movement numbers: time and heatmap per hand, fist time, and the highest arm lift from the body pose. Fed every frame, read once at the end.
-nonisolated struct SessionRecorder: Sendable {
+nonisolated struct SessionRecorder: Codable, Sendable {
     // One camera hand this frame; touch never gets here.
     struct Hand: Sendable {
         var slot: Int
@@ -32,6 +32,12 @@ nonisolated struct SessionRecorder: Sendable {
 
     init(mirrored: Bool) {
         self.mirrored = mirrored
+    }
+
+    // False when the heatmaps read from disk are not the size this app paints into.
+    var fitsHeatmap: Bool {
+        let cells = SessionStats.heatmapColumns * SessionStats.heatmapRows
+        return heat.count == cells && sideHeat.values.allSatisfy { $0.count == cells }
     }
 
     private func side(ofScreenSlot slot: Int) -> Side {
