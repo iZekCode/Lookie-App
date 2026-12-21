@@ -89,11 +89,12 @@ struct CanvasView: View {
             startBreak()
         }
         .onChange(of: scenePhase) { _, phase in
+            if phase == .inactive, !covered { playground.saveDraft() }
             guard phase == .active, camera.status.isBlocked else { return }
             camera.start()
         }
         .glassDialog("Ulangi kanvas?", isPresented: $confirmingRestart, onConfirm: playground.restartCanvas)
-        .glassDialog("Keluar tanpa menyimpan?", isPresented: $confirmingQuit, onConfirm: router.home)
+        .glassDialog("Keluar tanpa menyimpan?", isPresented: $confirmingQuit, onConfirm: leave)
     }
 
     // The slices at the top left and the "Selesai" sign at the top right; they only show, and only take touches, while revealed.
@@ -139,7 +140,12 @@ struct CanvasView: View {
     }
 
     private func quit() {
-        if playground.hasDrawing { confirmingQuit = true } else { router.home() }
+        if playground.hasDrawing { confirmingQuit = true } else { leave() }
+    }
+
+    private func leave() {
+        playground.dropDraft()
+        router.home()
     }
 
     private var cameraOverFabric: Bool {
@@ -250,7 +256,8 @@ struct CanvasView: View {
     private func saveImage() {
         guard let draft = playground.finishPainting() else { return }
         ReviewDraftShelf.shared.put(draft)
-        playground.draftID = UUID()
+        playground.saveDraft()
+        playground.startNextDraft()
         playground.endBreak()
         keepsCamera = true
         router.go(Flow.saved(draftID: draft.id))

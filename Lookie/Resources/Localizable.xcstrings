@@ -2383,6 +2383,23 @@
         }
       }
     },
+    "Hapus lukisan sebelumnya?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Delete the previous painting?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hapus lukisan sebelumnya?"
+          }
+        }
+      }
+    },
     "Hapus lukisan ini?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -4235,6 +4252,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Mulai"
+          }
+        }
+      }
+    },
+    "Mulai Baru" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Start New"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mulai Baru"
           }
         }
       }

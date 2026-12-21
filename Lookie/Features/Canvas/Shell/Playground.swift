@@ -73,10 +73,14 @@ final class Playground {
     @ObservationIgnored private var clock: Float = 0
     @ObservationIgnored private var energy: Float = 0
     @ObservationIgnored private var recorder = SessionRecorder(mirrored: PoseTracker.mirrored)
-    @ObservationIgnored let startedAt = Date()
+    @ObservationIgnored let startedAt: Date
     @ObservationIgnored private var breakClock = BreakClock()
     @ObservationIgnored private var celebrationTimer = CelebrationTimer()
-    @ObservationIgnored var draftID = UUID()
+    @ObservationIgnored private(set) var draftID = UUID()
+    @ObservationIgnored private let drafts: CanvasDraftShelf?
+    @ObservationIgnored private var keepsDraft = true
+    @ObservationIgnored private var autosave = AutosaveClock()
+    @ObservationIgnored private var savesRunning = 0
 
     private(set) var handFrame: HandFrame?
 
@@ -85,11 +89,14 @@ final class Playground {
     var root: Entity { easel.root }
     var camera: Entity { easel.camera }
 
-    // `lookup` finds the outline behind a template id, child-made ones included.
+    // `lookup` finds the outline behind a template id, child-made ones included. `drafts` is where the unfinished painting is kept, and `resuming` is one to go on with.
     init(templateID: String?, sound: SoundBoard? = nil, pixelsAcross: Int = PaintSimulation.defaultResolution,
-         lookup: (String) -> TemplateDesign? = TemplateCatalog.design(id:)) {
+         lookup: (String) -> TemplateDesign? = TemplateCatalog.design(id:),
+         drafts: CanvasDraftShelf? = nil, resuming opened: OpenedCanvasDraft? = nil) {
         self.templateID = templateID
         self.sound = sound
+        self.drafts = drafts
+        startedAt = opened?.draft.startedAt ?? Date()
         let paintLayer = RealityPaintLayer(center: CanvasLayout.canvasCenter, size: CanvasLayout.canvasSize,
                                            z: CanvasLayout.canvasZ + 0.0015, pixelsAcross: pixelsAcross)
         let easel = RealityEasel(paint: paintLayer.entity)
@@ -98,14 +105,16 @@ final class Playground {
         self.effects = effects
         self.paintLayer = paintLayer
         self.easel = easel
-        addBuddies()
+        addBuddies(opened?.draft.tools ?? [])
         addPerches()
         showOutline(for: templateID.flatMap(lookup))
+        if let opened { goOn(with: opened) }
         frameDriver.onFrame = { [weak self] dt in self?.step(dt: Float(dt)) }
     }
 
     func start() {
         audio.start()
+        audio.setVolume(settings.effectsVolume)
         sound?.setMusicVolume(settings.musicVolume)
         sound?.setEffectsVolume(settings.effectsVolume)
         guideVoice.setVolume(settings.voiceVolume)
@@ -156,6 +165,7 @@ final class Playground {
         audio.play(.pop)
         hasDrawing = !strokeBook.isEmpty
         canUndo = paintLayer.undoCount > 0
+        if !hasDrawing { drafts?.discard() }
     }
 
     func endBreak() {
@@ -165,6 +175,7 @@ final class Playground {
 
     func restartCanvas() {
         strokeBook.clear()
+        drafts?.discard()
         undoMemory.removeAll()
         canUndo = false
         paintLayer.clear()
@@ -174,8 +185,8 @@ final class Playground {
         audio.play(.pop)
     }
 
-    private func addBuddies() {
-        let starting: [PaintTool] = [.ladybug, .butterfly]
+    private func addBuddies(_ tools: [PaintTool]) {
+        let starting: [PaintTool] = tools.count == 2 ? tools : [.ladybug, .butterfly]
         for slot in 0..<2 {
             let start = SIMD3<Float>(slot == 0 ? -1.2 : 1.2, -0.9, 0.5)
             let buddy = Buddy(slot: slot, tool: starting[slot], start: start)
@@ -236,6 +247,73 @@ final class Playground {
         for buddy in buddies { buddy.critter.react(.happy, for: 1.2) }
         return ReviewDraft(id: draftID, photos: photos, stats: sessionStats(), templateID: templateID, startedAt: startedAt, endedAt: now)
     }
+
+    // MARK: Draft
+
+    // Puts an unfinished painting back as it was: the paint, what was traced, the movement numbers and the settings.
+    private func goOn(with opened: OpenedCanvasDraft) {
+        guard paintLayer.resume(opened.paint) else { return }
+        let draft = opened.draft
+        draftID = draft.id
+        strokeBook = StrokeBook(earlierStrokes: draft.strokeCount)
+        hasDrawing = true
+        recorder = draft.recorder
+        settings = draft.settings
+        celebrationTimer = CelebrationTimer(shown: draft.celebrated)
+        guard let guide = draft.guide else { return }
+        voiceGuide?.restore(guide)
+        if let voiceGuide { outline?.showProgress(covered: voiceGuide.covered, finished: voiceGuide.isFinished) }
+    }
+
+    private var draftNow: CanvasDraft {
+        CanvasDraft(id: draftID, templateID: templateID, startedAt: startedAt, strokeCount: strokeBook.count,
+                    tools: buddies.map(\.tool), settings: settings, recorder: recorder, guide: voiceGuide?.memory,
+                    celebrated: celebrationTimer.shown)
+    }
+
+    // Keeps the painting on disk without a sound or a wait: the GPU copies the paint and the rest happens off the main thread. Paint that is on disk already is not written again, only what goes with it.
+    func saveDraft() {
+        guard let drafts, keepsDraft, !strokeBook.isEmpty else { return }
+        let revision = paintLayer.revision
+        let draft = draftNow
+        let ticket = drafts.takeTicket()
+        let time = BackgroundTime()
+        if savesRunning == 0, autosave.savedRevision == revision {
+            Task {
+                await drafts.save(draft, paint: nil, ticket: ticket)
+                time.end()
+            }
+            return
+        }
+        savesRunning += 1
+        autosave.started(revision: revision)
+        let copying = paintLayer.copyPaint { [weak self] copy in
+            Task(priority: .utility) { @MainActor in
+                var saved = false
+                if let copy { saved = await drafts.save(draft, paint: copy, ticket: ticket) }
+                self?.draftSaveEnded(saved)
+                time.end()
+            }
+        }
+        if !copying {
+            draftSaveEnded(false)
+            time.end()
+        }
+    }
+
+    private func draftSaveEnded(_ saved: Bool) {
+        savesRunning -= 1
+        if !saved { autosave.failed() }
+    }
+
+    // The painting was saved in the gallery or thrown away, so this canvas must not bring its draft back.
+    func dropDraft() {
+        keepsDraft = false
+        drafts?.discard()
+    }
+
+    // The review page saves the painting under the id it had; what is painted after that is a new one.
+    func startNextDraft() { draftID = UUID() }
 
     // MARK: Camera
 
@@ -311,6 +389,7 @@ final class Playground {
 
         let drawingExists = !strokeBook.isEmpty
         if drawingExists != hasDrawing { hasDrawing = drawingExists }
+        if autosave.advance(by: dt, revision: paintLayer.revision, busy: savesRunning > 0) { saveDraft() }
     }
 
     private func pan(forX x: Float) -> Float { easel.layout.pan(forX: x) }
