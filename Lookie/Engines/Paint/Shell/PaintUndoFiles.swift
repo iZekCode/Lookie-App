@@ -5,7 +5,6 @@
 //  Created by Filbert Naldo Wijaya on 16/11/26.
 //
 
-import Compression
 import Foundation
 
 // Keeps the canvas copies for undo as squeezed files in the temporary folder, so the number of undo steps is limited by disk space, not by memory.
@@ -48,15 +47,7 @@ nonisolated final class PaintUndoFiles: @unchecked Sendable {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         DispatchQueue.concurrentPerform(iterations: count) { index in
             let source = UnsafeRawBufferPointer(start: bytes.pointer + index * textureLength, count: textureLength)
-            let capacity = textureLength + textureLength / 16 + 1024
-            var packed = Data(count: capacity)
-            let size = packed.withUnsafeMutableBytes { target in
-                compression_encode_buffer(target.bindMemory(to: UInt8.self).baseAddress!, capacity,
-                                          source.bindMemory(to: UInt8.self).baseAddress!, textureLength,
-                                          nil, COMPRESSION_LZFSE)
-            }
-            guard size > 0 else { return }
-            try? packed.prefix(size).write(to: url(step: step, texture: index))
+            try? PaintPacker.pack(source)?.write(to: url(step: step, texture: index))
         }
     }
 
@@ -68,12 +59,8 @@ nonisolated final class PaintUndoFiles: @unchecked Sendable {
                 failures.add()
                 return
             }
-            let size = packed.withUnsafeBytes { source in
-                compression_decode_buffer((bytes.pointer + index * textureLength).bindMemory(to: UInt8.self, capacity: textureLength),
-                                          textureLength, source.bindMemory(to: UInt8.self).baseAddress!, packed.count,
-                                          nil, COMPRESSION_LZFSE)
-            }
-            if size != textureLength { failures.add() }
+            let target = UnsafeMutableRawBufferPointer(start: bytes.pointer + index * textureLength, count: textureLength)
+            if !PaintPacker.unpack(packed, into: target) { failures.add() }
         }
         return failures.value == 0
     }

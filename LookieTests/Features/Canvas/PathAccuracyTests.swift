@@ -195,4 +195,25 @@ struct PathAccuracyTests {
         }
         #expect(try #require(guide.accuracy.score) > 0.1)
     }
+
+    @Test func theScoreGoesOnFromAnEarlierPart() throws {
+        var whole = try accuracy()
+        lap(&whole, turns: 0.5)
+        var resumed = try accuracy()
+        let restored = resumed.restore(whole.memory)
+        #expect(restored)
+        #expect(resumed.score == whole.score)
+        lap(&whole, from: .pi, turns: 0.5)
+        lap(&resumed, from: .pi, turns: 0.5)
+        #expect(resumed.score == whole.score)
+    }
+
+    @Test func aScoreOfAnotherOutlineIsLeftOut() throws {
+        var accuracy = try accuracy()
+        var memory = accuracy.memory
+        memory.nearest.removeLast()
+        let restored = accuracy.restore(memory)
+        #expect(!restored)
+        #expect(accuracy.score == nil)
+    }
 }

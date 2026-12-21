@@ -15,6 +15,8 @@ struct ContentView: View {
     @State private var consent = ConsentStore()
     @State private var loaded = false
     @State private var canvas: CanvasSession?
+    @State private var resuming: OpenedCanvasDraft?
+    @State private var opening = false
     @Environment(\.scenePhase) private var scenePhase
 
     var body: some View {
@@ -72,7 +74,9 @@ struct ContentView: View {
     @ViewBuilder private var page: some View {
         switch router.route {
         case .home:
-            HomeView(router: router, roomLoader: AppServices.shared.homeRoom, clock: AppServices.shared.roomClock).transition(.opacity)
+            HomeView(router: router, roomLoader: AppServices.shared.homeRoom, clock: AppServices.shared.roomClock,
+                     hasDraft: drafts.hasDraft, carryOn: carryOn, dropDraft: { drafts.discard() })
+                .transition(.opacity)
         case .gallery3D(let start, let justHung):
             GallerySlidesView(router: router, repository: AppServices.shared.localStore, camera: AppServices.shared.camera,
                               clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom,
@@ -110,9 +114,27 @@ struct ContentView: View {
             }
             if case .review(let draftID) = router.route {
                 ReviewHost(router: router, draftID: draftID, clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom,
-                           sync: sync, relay: AppServices.shared.camera.hands)
+                           sync: sync, relay: AppServices.shared.camera.hands,
+                           dropDraft: { canvas?.playground.dropDraft() })
                     .transition(.opacity)
             }
+        }
+    }
+
+    private var drafts: CanvasDraftShelf { AppServices.shared.drafts }
+
+    // Reads the unfinished painting and goes straight to the canvas with it; one that cannot be read is gone, and the child stays on Home. A copy saved by the break reminder and then deleted from the gallery stays deleted: the painting goes on under a new id, because a delete always wins in the backup.
+    private func carryOn() {
+        guard !opening else { return }
+        opening = true
+        Task {
+            defer { opening = false }
+            guard var opened = await drafts.open() else { return }
+            let saved = (try? await AppServices.shared.localStore.allPaintings()) ?? []
+            opened.draft.id = CanvasDraft.freshID(opened.draft.id, saved: saved)
+            guard router.route == .home, !router.showsProfile, drafts.hasDraft else { return }
+            resuming = opened
+            router.go(Flow.resumed(templateID: opened.draft.templateID))
         }
     }
 
@@ -122,7 +144,9 @@ struct ContentView: View {
         case .canvas(let templateID):
             if old.isReview, let canvas, canvas.templateID == templateID { return }
             canvas = CanvasSession(templateID: templateID, playground: Playground(
-                templateID: templateID, sound: AppServices.shared.sound, lookup: AppServices.shared.templates.design(id:)))
+                templateID: templateID, sound: AppServices.shared.sound, lookup: AppServices.shared.templates.design(id:),
+                drafts: drafts, resuming: resuming))
+            resuming = nil
         case .review:
             break
         default:

@@ -28,6 +28,7 @@ final class RealityPaintLayer {
 
     var isAvailable: Bool { material != nil }
     var undoCount: Int { simulation.undoCount }
+    var revision: Int { simulation.revision }
 
     init(center: SIMD2<Float>, size: SIMD2<Float>, z: Float, pixelsAcross: Int = PaintSimulation.defaultResolution,
          look: PaintLook = .canvas) {
@@ -93,6 +94,11 @@ final class RealityPaintLayer {
 
     @discardableResult
     func undo() -> Bool { isAvailable && simulation.undo() }
+
+    // See `PaintSimulation.copyPaint`.
+    func copyPaint(_ done: @escaping @Sendable (PaintCopy?) -> Void) -> Bool { isAvailable && simulation.copyPaint(done) }
+
+    func resume(_ copy: PaintCopy) -> Bool { isAvailable && simulation.resume(copy) }
 
     func update(dt: Float) {
         guard let pictures else { return }

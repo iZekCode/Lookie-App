@@ -15,6 +15,8 @@ nonisolated enum Flow {
 
     static func ready(templateID: String?) -> Route { .canvas(templateID: templateID) }
 
+    static func resumed(templateID: String?) -> Route { .canvas(templateID: templateID) }
+
     static func saved(draftID: UUID) -> Route { .review(draftID: draftID) }
 
     static func afterReview(_ outcome: ReviewOutcome, templateID: String?) -> Route {

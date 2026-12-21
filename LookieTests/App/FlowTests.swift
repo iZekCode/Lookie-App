@@ -161,4 +161,9 @@ struct FlowTests {
         #expect(draft.painting.templateID == "tpl-29-apple")
         #expect(Flow.afterReview(.again, templateID: draft.templateID) == .canvas(templateID: "tpl-29-apple"))
     }
+
+    @Test func goingOnWithAPaintingSkipsCalibration() {
+        #expect(Flow.resumed(templateID: "tpl-29-apple") == .canvas(templateID: "tpl-29-apple"))
+        #expect(Flow.resumed(templateID: nil) == .canvas(templateID: nil))
+    }
 }

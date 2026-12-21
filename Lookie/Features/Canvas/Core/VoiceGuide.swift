@@ -48,6 +48,39 @@ nonisolated struct VoiceGuide: Sendable {
         partFinished = Array(repeating: false, count: route.parts.count)
     }
 
+    // What the child has traced and already heard, small enough to keep on disk.
+    struct Memory: Codable, Equatable, Sendable {
+        var covered: [Bool]
+        var partFinished: [Bool]
+        var accuracy: PathAccuracy.Memory
+        var goalSaid: Bool
+        var announcedAlmost: Bool
+        var announcedFinished: Bool
+        var strayRatio: Float
+        var movingSpeed: Float
+    }
+
+    var memory: Memory {
+        Memory(covered: covered, partFinished: partFinished, accuracy: accuracy.memory, goalSaid: goalSaid,
+               announcedAlmost: announcedAlmost, announcedFinished: announcedFinished,
+               strayRatio: strayRatio, movingSpeed: movingSpeed)
+    }
+
+    // Goes on from where an earlier guide stopped; a memory of another outline changes nothing.
+    mutating func restore(_ memory: Memory) {
+        guard memory.covered.count == covered.count, memory.partFinished.count == partFinished.count,
+              accuracy.restore(memory.accuracy) else { return }
+        covered = memory.covered
+        coveredCount = covered.count { $0 }
+        partCovered = route.parts.map { part in covered[part].count { $0 } }
+        partFinished = memory.partFinished
+        goalSaid = memory.goalSaid
+        announcedAlmost = memory.announcedAlmost
+        announcedFinished = memory.announcedFinished
+        strayRatio = memory.strayRatio
+        movingSpeed = memory.movingSpeed
+    }
+
     var progress: Float { Float(coveredCount) / Float(route.count) }
 
     var isFinished: Bool { announcedFinished }

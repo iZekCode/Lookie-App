@@ -55,6 +55,29 @@ nonisolated struct PathAccuracy: Sendable {
         fullRuns = route.parts.map { min(Self.fullRun, Float($0.count) * GuideRoute.spacing / 2) }
     }
 
+    // What has been scored so far, small enough to keep on disk; strokes still going on count as ended.
+    struct Memory: Codable, Equatable, Sendable {
+        var nearest: [Float]
+        var nearTravel: Float
+        var steadyTravel: Float
+        var painted: Bool
+    }
+
+    var memory: Memory {
+        Memory(nearest: nearest, nearTravel: nearTravel,
+               steadyTravel: runs.values.reduce(steadyTravel) { $0 + steadyTravel(of: $1) }, painted: painted)
+    }
+
+    // Goes on from an earlier score; false, with nothing changed, when it belongs to another outline.
+    mutating func restore(_ memory: Memory) -> Bool {
+        guard memory.nearest.count == nearest.count else { return false }
+        nearest = memory.nearest
+        nearTravel = memory.nearTravel
+        steadyTravel = memory.steadyTravel
+        painted = memory.painted
+        return true
+    }
+
     // Nil until a brush has painted at all.
     var score: Float? {
         guard painted else { return nil }

@@ -110,4 +110,12 @@ struct StrokeBookTests {
         book.clear()
         #expect(book.isEmpty && book.activeSlots.isEmpty)
     }
+
+    @Test func aPaintingThatGoesOnRemembersItHadStrokes() {
+        var book = StrokeBook(earlierStrokes: 3)
+        #expect(!book.isEmpty)
+        #expect(book.count == 3)
+        book.clear()
+        #expect(book.isEmpty)
+    }
 }

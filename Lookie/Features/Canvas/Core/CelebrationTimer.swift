@@ -13,7 +13,12 @@ nonisolated struct CelebrationTimer: Sendable {
     static let patience: Float = 5
 
     private var waited: Float = 0
-    private var shown = false
+    private(set) var shown = false
+
+    // `shown` is true for a painting that had its pop-up before the app was closed.
+    init(shown: Bool = false) {
+        self.shown = shown
+    }
 
     // Call every frame. Returns true on the one frame the pop-up should appear.
     mutating func update(dt: Float, finished: Bool, voiceSpeaking: Bool) -> Bool {

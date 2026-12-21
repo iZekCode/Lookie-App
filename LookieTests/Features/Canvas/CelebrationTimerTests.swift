@@ -54,4 +54,10 @@ struct CelebrationTimerTests {
         let r10 = timer.update(dt: 2, finished: true, voiceSpeaking: false)
         #expect(r10)
     }
+
+    @Test func aPictureCelebratedBeforeTheAppClosedIsNotCelebratedAgain() {
+        var timer = CelebrationTimer(shown: true)
+        let due1 = timer.update(dt: 10, finished: true, voiceSpeaking: false)
+        #expect(!due1)
+    }
 }

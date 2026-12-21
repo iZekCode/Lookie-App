@@ -7,13 +7,14 @@
 
 import SwiftUI
 
-// Finds the unsaved painting for the review page and sends the child on when they choose; "Hapus" asks on the glass yes or no panel before throwing it away. With no painting it offers home.
+// Finds the unsaved painting for the review page and sends the child on when they choose; `dropDraft` runs once the painting is in the gallery or thrown away; "Hapus" asks on the glass yes or no panel before throwing it away. With no painting it offers home.
 struct ReviewHost: View {
     let router: AppRouter
     let draftID: UUID
     let clock: RoomClock
     let loader: GalleryRoomLoader
     var sync: SyncEngine?
+    let dropDraft: @MainActor @Sendable () -> Void
 
     @State private var relay: HandFrameRelay
     @State private var audio: GrooveEngine
@@ -21,12 +22,13 @@ struct ReviewHost: View {
     @State private var confirmingDiscard = false
 
     init(router: AppRouter, draftID: UUID, clock: RoomClock, loader: GalleryRoomLoader, sync: SyncEngine? = nil, relay: HandFrameRelay = HandFrameRelay(),
-         audio: GrooveEngine = GrooveEngine()) {
+         audio: GrooveEngine = GrooveEngine(), dropDraft: @escaping @MainActor @Sendable () -> Void = {}) {
         self.router = router
         self.draftID = draftID
         self.clock = clock
         self.loader = loader
         self.sync = sync
+        self.dropDraft = dropDraft
         _relay = State(initialValue: relay)
         _audio = State(initialValue: audio)
     }
@@ -50,12 +52,17 @@ struct ReviewHost: View {
         guard let draft = ReviewDraftShelf.shared.draft(for: draftID) else { return nil }
         let store = AppServices.shared.localStore
         let sync = sync
+        let dropDraft = dropDraft
         let saver = ReviewSaver(gallery: store, stats: store, layers: store,
-                            afterSave: { await sync?.run() })
+                            afterSave: {
+                                dropDraft()
+                                await sync?.run()
+                            })
         let stage = ReviewStage(draft: draft, saver: saver, audio: audio)
         let router = router
         stage.onFinish = { outcome in
             ReviewDraftShelf.shared.remove(draft.id)
+            if outcome == .discarded { dropDraft() }
             router.go(Flow.afterReview(outcome, templateID: draft.templateID))
         }
         return stage

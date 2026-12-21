@@ -15,6 +15,7 @@ final class AppServices {
 
     let auth: AuthStage
     let localStore: LocalGalleryStore
+    let drafts: CanvasDraftShelf
     let uploader: BackgroundImageUploader
     let sync: SyncEngine
     let templateStore: LocalTemplateStore
@@ -35,6 +36,8 @@ final class AppServices {
         let service = SupabaseAuthService(client: client)
         let store = LocalGalleryStore()
         localStore = store
+        let drafts = CanvasDraftShelf()
+        self.drafts = drafts
         let imageUploader = BackgroundImageUploader(baseURL: SupabaseConfig.url, apiKey: SupabaseConfig.key) {
             try await service.uploadCredentials()
         }
@@ -64,6 +67,7 @@ final class AppServices {
             clearLocalData: {
                 await engine.disable()
                 await imageUploader.cancelAll()
+                await drafts.discard().value
                 try? await store.deleteAll()
                 try? await templateStore.deleteAll()
                 await library.reload()
@@ -79,6 +83,8 @@ final class AppServices {
         launch.add { [galleryRoom] in _ = await galleryRoom.ready() }
         launch.add { await CalibrationModels.shared.preload() }
         launch.add { await RealityCastModels.shared.preload() }
+        launch.add { await library.reload() }
+        launch.add { await drafts.load() }
         Task { await bootstrap() }
     }
 

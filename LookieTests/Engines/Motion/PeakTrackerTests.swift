@@ -5,6 +5,7 @@
 //  Created by Filbert Naldo Wijaya on 08/11/26.
 //
 
+import Foundation
 import Testing
 @testable import Lookie
 
@@ -35,5 +36,15 @@ struct PeakTrackerTests {
         for i in 0..<3 { tracker.add(20, at: 5 + Double(i) * 0.05, key: .left) }
         #expect(tracker.peaks[.left] == 100)
         #expect(tracker.add(20, at: 5.2, key: .left) == 20)
+    }
+
+    @Test func onlyTheRecordsComeBackFromDisk() throws {
+        var tracker = PeakTracker()
+        for k in 0..<3 { tracker.add(120, at: 1000 + Double(k) * 0.05, key: .left) }
+        var again = try PropertyListDecoder().decode(PeakTracker.self, from: PropertyListEncoder().encode(tracker))
+        #expect(again.peaks == [.left: 120])
+        let median = again.add(90, at: 2, key: .left)
+        #expect(median == nil)
+        #expect(again.peaks == [.left: 120])
     }
 }
