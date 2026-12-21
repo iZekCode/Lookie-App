@@ -38,19 +38,26 @@ struct RealityPaintLayerTests {
                           pixelsAcross: 256)
     }
 
+    // Only two undo copies are written at a time, so on a busy Mac the next one has to wait for its turn.
+    private func saveUndoPoint(on paint: RealityPaintLayer) async throws -> Bool {
+        for _ in 0..<3000 {
+            if paint.saveUndoPoint() { return true }
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        return false
+    }
+
     @Test func undoGoesBackOneStrokeAtATimeWithNoLimit() async throws {
         let paint = canvas()
         paint.update(dt: 1.0 / 60)
-        var saved = 0
-        for _ in 0..<12 {
-            if paint.saveUndoPoint() { saved += 1 }
+        let strokes = 12
+        for _ in 0..<strokes {
+            try #require(await saveUndoPoint(on: paint))
             paint.stamp(from: SIMD2(0, 0), to: SIMD2(0.3, 0.1), radius: 0.1, color: PaintTool.ladybug.color, speed: 1, seed: 0.5)
             paint.update(dt: 1.0 / 60)
-            try await Task.sleep(for: .milliseconds(150))
         }
-        #expect(saved > 3)
-        #expect(paint.undoCount == saved)
-        for _ in 0..<saved { #expect(paint.undo()) }
+        #expect(paint.undoCount == strokes)
+        for _ in 0..<strokes { #expect(paint.undo()) }
         #expect(paint.undoCount == 0)
         #expect(!paint.undo())
         for _ in 0..<200 {
