@@ -23,8 +23,9 @@ struct PlaygroundDraftTests {
         files = CanvasDraftFiles(folder: folder, pixelsAcross: 256)
     }
 
-    private func playground(_ drafts: CanvasDraftShelf?, resuming opened: OpenedCanvasDraft? = nil) -> Playground {
-        let playground = Playground(templateID: template, pixelsAcross: 256, drafts: drafts, resuming: opened)
+    private func playground(_ drafts: CanvasDraftShelf?, resuming opened: OpenedCanvasDraft? = nil,
+                            settings: SettingsStore? = nil) -> Playground {
+        let playground = Playground(templateID: template, settings: settings, pixelsAcross: 256, drafts: drafts, resuming: opened)
         playground.layout(size: CGSize(width: 1600, height: 1000))
         return playground
     }
@@ -67,6 +68,7 @@ struct PlaygroundDraftTests {
         let drafts = CanvasDraftShelf(files: files)
         let before = playground(drafts)
         before.settings.characterSize = 1.2
+        before.cameraMode = .off
         paint(before)
         let picture = try #require(before.finishPainting())
         before.saveDraft()
@@ -76,13 +78,17 @@ struct PlaygroundDraftTests {
         await reopened.load()
         #expect(reopened.hasDraft)
         let opened = await reopened.open()
-        let after = playground(reopened, resuming: try #require(opened))
+        let newer = SettingsStore.temporary()
+        newer.values.sensitivity = 2.5
+        let after = playground(reopened, resuming: try #require(opened), settings: newer)
         #expect(after.hasDrawing)
         #expect(!after.canUndo)
         #expect(after.draftID == before.draftID)
         #expect(after.startedAt == before.startedAt)
         #expect(after.guideProgress == before.guideProgress)
-        #expect(after.settings == before.settings)
+        #expect(after.settings == newer.values)
+        #expect(after.settings.characterSize == 1)
+        #expect(after.cameraMode == .off)
         #expect(after.buddies.map(\.tool) == before.buddies.map(\.tool))
         let again = try #require(after.finishPainting())
         #expect(again.templateID == template)

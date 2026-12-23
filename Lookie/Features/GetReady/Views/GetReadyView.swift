@@ -13,6 +13,7 @@ struct GetReadyView: View {
     let templateID: String?
     let clock: RoomClock
     let loader: GalleryRoomLoader
+    let voiceVolume: Float
     @State private var stage: GetReadyStage
     @State private var eyeOpen = false
     @State private var scene3D = CalibrationScene()
@@ -25,11 +26,12 @@ struct GetReadyView: View {
     @Environment(\.scenePhase) private var scenePhase
 
     init(router: AppRouter, camera: CameraStage, sound: SoundBoard? = nil, templateID: String?,
-         clock: RoomClock, loader: GalleryRoomLoader) {
+         clock: RoomClock, loader: GalleryRoomLoader, voiceVolume: Float = 1) {
         self.router = router
         self.templateID = templateID
         self.clock = clock
         self.loader = loader
+        self.voiceVolume = voiceVolume
         let voice = GuideVoice()
         _voice = State(initialValue: voice)
         _stage = State(initialValue: GetReadyStage(camera: camera, onCue: { _ in sound?.tap() },
@@ -50,6 +52,7 @@ struct GetReadyView: View {
         }
         .ignoresSafeArea()
         .onAppear {
+            voice.setVolume(voiceVolume)
             stage.begin()
             withAnimation(.easeInOut(duration: CalibrationFlow.openDuration)) { eyeOpen = true }
             driver.onFrame = { dt in tick(dt: Float(dt)) }

@@ -79,7 +79,10 @@ struct CanvasView: View {
         .onChange(of: covered) { _, covered in covered ? pause() : resume() }
         .animation(.easeInOut(duration: 0.6), value: onBreak)
         .animation(.easeInOut(duration: 0.4), value: celebrating)
-        .onChange(of: showingSettings) { _, showing in playground.isAway = showing || onBreak || celebrating }
+        .onChange(of: showingSettings) { _, showing in
+            playground.isAway = showing || onBreak || celebrating
+            if !showing { playground.saveSettings() }
+        }
         .onChange(of: playground.celebrationIsDue) { _, due in
             guard due else { return }
             startCelebration()
@@ -89,6 +92,7 @@ struct CanvasView: View {
             startBreak()
         }
         .onChange(of: scenePhase) { _, phase in
+            if phase == .inactive { playground.saveSettings() }
             if phase == .inactive, !covered { playground.saveDraft() }
             guard phase == .active, camera.status.isBlocked else { return }
             camera.start()
@@ -131,9 +135,9 @@ struct CanvasView: View {
     }
 
     private func cameraButton(scale: CGFloat) -> some View {
-        let on = playground.settings.cameraMode == .overlay
+        let on = playground.cameraMode == .overlay
         return GlassIconButton(symbol: on ? "video.fill" : "video.slash.fill", label: "Kamera", size: 86 * scale) {
-            playground.settings.cameraMode = playground.settings.cameraMode.toggled
+            playground.cameraMode = playground.cameraMode.toggled
             reveal.keepUp(at: Date())
         }
         .accessibilityValue(on ? Text("Nyala") : Text("Mati"))
@@ -149,7 +153,7 @@ struct CanvasView: View {
     }
 
     private var cameraOverFabric: Bool {
-        playground.settings.cameraMode.showsOverlay(cameraRunning: camera.status.isRunning)
+        playground.cameraMode.showsOverlay(cameraRunning: camera.status.isRunning)
     }
 
     // The fabric with the see-through camera picture over it, both filling the window; the 3D view with the paint sits on top of them.
@@ -168,15 +172,14 @@ struct CanvasView: View {
 
     private func settingsBoard(scale: CGFloat) -> some View {
         @Bindable var playground = playground
-        return CanvasSettingsBoard(
-            settings: $playground.settings,
-            scale: scale,
-            hasVoice: playground.templateID != nil,
-            restart: {
+        return SettingsBoard(settings: $playground.settings, scale: scale, hasVoice: playground.templateID != nil,
+                             dismiss: { showingSettings = false }) {
+            GlassButton(title: "Mulai Ulang", width: 280 * scale) {
                 showingSettings = false
                 confirmingRestart = true
-            },
-            resume: { showingSettings = false })
+            }
+            GlassButton(title: "Lanjutkan", width: 280 * scale) { showingSettings = false }
+        }
     }
 
     @ViewBuilder private var cameraNote: some View {

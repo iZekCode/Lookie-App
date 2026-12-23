@@ -75,7 +75,7 @@ struct ContentView: View {
         switch router.route {
         case .home:
             HomeView(router: router, roomLoader: AppServices.shared.homeRoom, clock: AppServices.shared.roomClock,
-                     hasDraft: drafts.hasDraft, carryOn: carryOn, dropDraft: { drafts.discard() })
+                     settings: AppServices.shared.settings, hasDraft: drafts.hasDraft, carryOn: carryOn, dropDraft: { drafts.discard() })
                 .transition(.opacity)
         case .gallery3D(let start, let justHung):
             GallerySlidesView(router: router, repository: AppServices.shared.localStore, camera: AppServices.shared.camera,
@@ -88,7 +88,8 @@ struct ContentView: View {
                                clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom).transition(.opacity)
         case .instruction(let templateID):
             GetReadyView(router: router, camera: AppServices.shared.camera, sound: AppServices.shared.sound,
-                         templateID: templateID, clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom)
+                         templateID: templateID, clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom,
+                         voiceVolume: AppServices.shared.settings.values.voiceVolume)
                 .transition(.opacity)
         case .canvas, .review:
             canvasAndReview.transition(.opacity)
@@ -98,7 +99,8 @@ struct ContentView: View {
         case .viewPainting(let id, let origin):
             PaintingView(router: router, repository: AppServices.shared.localStore, layers: AppServices.shared.localStore,
                          camera: AppServices.shared.camera, clock: AppServices.shared.roomClock,
-                         loader: AppServices.shared.galleryRoom, id: id, origin: origin)
+                         loader: AppServices.shared.galleryRoom, id: id, origin: origin,
+                         effectsVolume: AppServices.shared.settings.values.effectsVolume)
                 .id(id)
                 .transition(.opacity)
         }
@@ -115,6 +117,7 @@ struct ContentView: View {
             if case .review(let draftID) = router.route {
                 ReviewHost(router: router, draftID: draftID, clock: AppServices.shared.roomClock, loader: AppServices.shared.galleryRoom,
                            sync: sync, relay: AppServices.shared.camera.hands,
+                           effectsVolume: AppServices.shared.settings.values.effectsVolume,
                            dropDraft: { canvas?.playground.dropDraft() })
                     .transition(.opacity)
             }
@@ -133,6 +136,7 @@ struct ContentView: View {
             let saved = (try? await AppServices.shared.localStore.allPaintings()) ?? []
             opened.draft.id = CanvasDraft.freshID(opened.draft.id, saved: saved)
             guard router.route == .home, !router.showsProfile, drafts.hasDraft else { return }
+            AppServices.shared.settings.revert()
             resuming = opened
             router.go(Flow.resumed(templateID: opened.draft.templateID))
         }
@@ -144,7 +148,8 @@ struct ContentView: View {
         case .canvas(let templateID):
             if old.isReview, let canvas, canvas.templateID == templateID { return }
             canvas = CanvasSession(templateID: templateID, playground: Playground(
-                templateID: templateID, sound: AppServices.shared.sound, lookup: AppServices.shared.templates.design(id:),
+                templateID: templateID, sound: AppServices.shared.sound, settings: AppServices.shared.settings,
+                lookup: AppServices.shared.templates.design(id:),
                 drafts: drafts, resuming: resuming))
             resuming = nil
         case .review:

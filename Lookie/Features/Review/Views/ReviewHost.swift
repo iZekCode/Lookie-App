@@ -14,6 +14,7 @@ struct ReviewHost: View {
     let clock: RoomClock
     let loader: GalleryRoomLoader
     var sync: SyncEngine?
+    let effectsVolume: Float
     let dropDraft: @MainActor @Sendable () -> Void
 
     @State private var relay: HandFrameRelay
@@ -22,12 +23,13 @@ struct ReviewHost: View {
     @State private var confirmingDiscard = false
 
     init(router: AppRouter, draftID: UUID, clock: RoomClock, loader: GalleryRoomLoader, sync: SyncEngine? = nil, relay: HandFrameRelay = HandFrameRelay(),
-         audio: GrooveEngine = GrooveEngine(), dropDraft: @escaping @MainActor @Sendable () -> Void = {}) {
+         audio: GrooveEngine = GrooveEngine(), effectsVolume: Float = 1, dropDraft: @escaping @MainActor @Sendable () -> Void = {}) {
         self.router = router
         self.draftID = draftID
         self.clock = clock
         self.loader = loader
         self.sync = sync
+        self.effectsVolume = effectsVolume
         self.dropDraft = dropDraft
         _relay = State(initialValue: relay)
         _audio = State(initialValue: audio)
@@ -45,7 +47,10 @@ struct ReviewHost: View {
                 }
             }
         }
-        .onAppear { if stage == nil { stage = makeStage() } }
+        .onAppear {
+            audio.setVolume(effectsVolume)
+            if stage == nil { stage = makeStage() }
+        }
     }
 
     private func makeStage() -> ReviewStage? {

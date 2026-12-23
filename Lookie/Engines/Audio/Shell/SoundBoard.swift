@@ -17,8 +17,8 @@ final class SoundBoard {
     private let taps: [AVAudioPlayer]
     private let tadaa: AVAudioPlayer?
     private var nextTap = 0
-    private var musicVolume = CanvasSettings.defaultMusicVolume
-    private var effectsVolume = CanvasSettings.defaultEffectsVolume
+    private var musicVolume = AppSettings.defaultMusicVolume
+    private var effectsVolume = AppSettings.defaultEffectsVolume
     private var isActive = true
 
     private static let musicGain: Float = 0.25
@@ -54,6 +54,12 @@ final class SoundBoard {
         music = player
         if isActive { player.play() }
         player.setVolume(Self.musicGain * musicVolume, fadeDuration: Self.songFade)
+    }
+
+    // Sets the music and the effects as loud as the settings say.
+    func follow(_ settings: AppSettings) {
+        setMusicVolume(settings.musicVolume)
+        setEffectsVolume(settings.effectsVolume)
     }
 
     func setMusicVolume(_ level: Float) {

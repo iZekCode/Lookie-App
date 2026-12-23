@@ -24,6 +24,7 @@ final class AppServices {
     let camera = CameraStage(source: PoseTracker())
     let quests: any QuestSource = DailyQuestSource()
     let sound = SoundBoard()
+    let settings = SettingsStore()
     let launch = LaunchLoader()
     let homeRoom = HomeRoomLoader()
     let roomClock = RoomClock()
@@ -75,6 +76,8 @@ final class AppServices {
         imageUploader.setOnFinish { id, success in
             Task { await engine.imageUploadFinished(id, success: success) }
         }
+        sound.follow(settings.values)
+        settings.onChange = { [sound] in sound.follow($0) }
         monitor.pathUpdateHandler = { path in
             if path.status == .satisfied { Task { await engine.run() } }
         }
