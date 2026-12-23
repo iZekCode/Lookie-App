@@ -71,6 +71,7 @@ final class GrooveEngine {
 
     func setVolume(_ level: Float) {
         volume = min(max(level, 0), 1)
+        guard dsp != nil else { return }
         engine.mainMixerNode.outputVolume = Self.baseVolume * volume
     }
 

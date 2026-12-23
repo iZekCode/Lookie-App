@@ -9,6 +9,11 @@ import Foundation
 
 // Everything about an unfinished painting except the paint itself, kept on the iPad so the child can go on after the app was closed.
 nonisolated struct CanvasDraft: Codable, Sendable {
+    // What belongs to this painting alone. Older drafts also hold the volumes and the like here; those are skipped, since they live in the settings of the iPad now.
+    struct Settings: Codable, Equatable, Sendable {
+        var cameraMode = CameraMode.overlay
+    }
+
     static let currentVersion = 1
 
     var version = CanvasDraft.currentVersion
@@ -17,7 +22,7 @@ nonisolated struct CanvasDraft: Codable, Sendable {
     var startedAt: Date
     var strokeCount: Int
     var tools: [PaintTool]
-    var settings: CanvasSettings
+    var settings: Settings
     var recorder: SessionRecorder
     var guide: VoiceGuide.Memory?
     var celebrated: Bool

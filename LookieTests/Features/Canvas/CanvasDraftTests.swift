@@ -17,11 +17,8 @@ struct CanvasDraftTests {
 
     private func draft(_ recorder: SessionRecorder = SessionRecorder(mirrored: true),
                        guide: VoiceGuide.Memory? = nil) -> CanvasDraft {
-        var settings = CanvasSettings()
-        settings.sensitivity = 2
-        settings.cameraMode = .off
         return CanvasDraft(id: UUID(), templateID: "tpl-29-apple", startedAt: Date(timeIntervalSince1970: 100), strokeCount: 4,
-                           tools: [.bee, .snail], settings: settings, recorder: recorder, guide: guide, celebrated: true)
+                           tools: [.bee, .snail], settings: CanvasDraft.Settings(cameraMode: .off), recorder: recorder, guide: guide, celebrated: true)
     }
 
     private func reopened(_ draft: CanvasDraft) throws -> CanvasDraft {
@@ -65,5 +62,17 @@ struct CanvasDraftTests {
     @Test func aDraftBeforeAnyTracingStillFitsOnDisk() throws {
         let guide = try #require(VoiceGuide(lines: [[SIMD2(0, 0), SIMD2(3, 0)]]))
         #expect(try reopened(draft(guide: guide.memory)).guide == guide.memory)
+    }
+
+    @Test func aDraftFromBeforeTheSettingsMovedStillOpens() throws {
+        let format = PropertyListSerialization.PropertyListFormat.binary
+        let data = try PropertyListEncoder().encode(draft())
+        var plist = try #require(try PropertyListSerialization.propertyList(from: data, format: nil) as? [String: Any])
+        plist["settings"] = ["characterSize": 1.2, "sensitivity": 2.0, "musicVolume": 0.5, "effectsVolume": 1.0,
+                             "voiceVolume": 1.0, "cameraMode": "off"] as [String: Any]
+        let old = try PropertyListSerialization.data(fromPropertyList: plist, format: format, options: 0)
+        let opened = try PropertyListDecoder().decode(CanvasDraft.self, from: old)
+        #expect(opened.isUsable)
+        #expect(opened.settings.cameraMode == .off)
     }
 }

@@ -17,7 +17,7 @@ struct CanvasDraftFilesTests {
 
     private func draft(strokes: Int = 1) -> CanvasDraft {
         CanvasDraft(id: UUID(), templateID: nil, startedAt: Date(timeIntervalSince1970: 0), strokeCount: strokes, tools: [.bee, .snail],
-                    settings: CanvasSettings(), recorder: SessionRecorder(mirrored: true), guide: nil, celebrated: false)
+                    settings: CanvasDraft.Settings(), recorder: SessionRecorder(mirrored: true), guide: nil, celebrated: false)
     }
 
     private func paint(_ value: UInt8) throws -> PaintCopy {

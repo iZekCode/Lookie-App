@@ -1,5 +1,5 @@
 //
-//  CanvasSettingsBoard.swift
+//  SettingsBoard.swift
 //  Lookie
 //
 //  Created by Filbert Naldo Wijaya on 09/11/26.
@@ -7,19 +7,19 @@
 
 import SwiftUI
 
-// The settings board over the canvas, a glass panel (a tap on the dim area around it carries on painting): voice command volume (only on a template, since a free canvas has no spoken guide), music, sound effects, how far the hand reaches and brush size, all in black Schoolbell, then two glass buttons the size of "Mulai melukis" (280): start over (left) and carry on (right). Leaving, undo and the camera picture sit on the canvas itself. Sizes follow the Figma frame, with `scale` the screen width over 1561 points.
-struct CanvasSettingsBoard: View {
-    @Binding var settings: CanvasSettings
+// The settings board over Home and the canvas, a glass panel: voice command volume (left out on a free canvas, which has no spoken guide), music, sound effects, how far the hand reaches and brush size, all in black Schoolbell. A tap on the dim area around it runs `dismiss`; each page brings its own buttons for the bottom edge. Sizes follow the Figma frame, with `scale` the screen width over 1561 points.
+struct SettingsBoard<Buttons: View>: View {
+    @Binding var settings: AppSettings
     let scale: CGFloat
     var hasVoice = true
-    let restart: () -> Void
-    let resume: () -> Void
+    let dismiss: () -> Void
+    @ViewBuilder let buttons: Buttons
 
     @ScaledMetric(relativeTo: .largeTitle) private var growth: CGFloat = 1
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    private static let ink = Color.black
-    private static let pixelsPerSize: Float = 12
+    private static var ink: Color { .black }
+    private static var pixelsPerSize: Float { 12 }
 
     private var base: CGFloat { scale * 0.8 }
     private var unit: CGFloat { base * min(Theme.grown(growth), 1.3) }
@@ -29,11 +29,11 @@ struct CanvasSettingsBoard: View {
         ZStack {
             Color.black.opacity(0.25)
                 .contentShape(Rectangle())
-                .onTapGesture(perform: resume)
+                .onTapGesture(perform: dismiss)
                 .accessibilityHidden(true)
             VStack(spacing: -55 * scale) {
                 panel
-                buttons
+                HStack(spacing: 33 * unit) { buttons }
             }
             .frame(width: 1384 * unit)
             .padding(.vertical, 16 * scale)
@@ -41,7 +41,7 @@ struct CanvasSettingsBoard: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isModal)
-        .accessibilityAction(.escape, resume)
+        .accessibilityAction(.escape, dismiss)
         .onAppear { AccessibilityNotification.ScreenChanged(nil).post() }
     }
 
@@ -67,16 +67,18 @@ struct CanvasSettingsBoard: View {
         .padding(.bottom, 132 * unit)
         .frame(maxWidth: .infinity)
         .glassPanel(cornerRadius: 120 * unit)
+        .contentShape(RoundedRectangle(cornerRadius: 120 * unit, style: .continuous))
+        .onTapGesture {}
     }
 
     private var rows: some View {
         VStack(spacing: 16 * unit) {
             if hasVoice {
-                percentRow("Perintah Suara", symbol: "speaker.wave.2", value: $settings.voiceVolume, range: CanvasSettings.volumeRange)
+                percentRow("Perintah Suara", symbol: "speaker.wave.2", value: $settings.voiceVolume, range: AppSettings.volumeRange)
             }
-            percentRow("Musik", symbol: "music.note", value: $settings.musicVolume, range: CanvasSettings.volumeRange)
-            percentRow("Efek Suara", symbol: "speaker.wave.2", value: $settings.effectsVolume, range: CanvasSettings.volumeRange)
-            percentRow("Sensitivitas", symbol: "dot.scope", value: $settings.sensitivity, range: CanvasSettings.sensitivityRange)
+            percentRow("Musik", symbol: "music.note", value: $settings.musicVolume, range: AppSettings.volumeRange)
+            percentRow("Efek Suara", symbol: "speaker.wave.2", value: $settings.effectsVolume, range: AppSettings.volumeRange)
+            percentRow("Sensitivitas", symbol: "dot.scope", value: $settings.sensitivity, range: AppSettings.sensitivityRange)
             row("Ukuran Kuas", symbol: "paintbrush.pointed", value: $settings.characterSize, range: CanvasLayout.brushSizeRange) { brushPill }
         }
     }
@@ -160,23 +162,16 @@ struct CanvasSettingsBoard: View {
             .background(.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 22 * unit, style: .continuous))
             .accessibilityHidden(true)
     }
-
-    // MARK: - Buttons
-
-    private var buttons: some View {
-        HStack(spacing: 33 * unit) {
-            GlassButton(title: "Mulai Ulang", width: 280 * scale, action: restart)
-            GlassButton(title: "Lanjutkan", width: 280 * scale, action: resume)
-        }
-    }
 }
 
 #Preview(traits: .landscapeLeft) {
-    @Previewable @State var settings = CanvasSettings()
+    @Previewable @State var settings = AppSettings()
     GeometryReader { proxy in
         ZStack {
             Color.gray
-            CanvasSettingsBoard(settings: $settings, scale: proxy.size.width / 1561, restart: {}, resume: {})
+            SettingsBoard(settings: $settings, scale: proxy.size.width / 1561, dismiss: {}) {
+                GlassButton(title: "Simpan", width: 280 * proxy.size.width / 1561) {}
+            }
         }
     }
 }

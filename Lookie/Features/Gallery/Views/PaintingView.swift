@@ -19,13 +19,15 @@ struct PaintingView: View {
     @State private var audio: GrooveEngine
 
     init(router: AppRouter, repository: any GalleryRepository, layers: (any PaintingLayerStore)? = nil,
-         camera: CameraStage, clock: RoomClock, loader: GalleryRoomLoader, id: Painting.ID, origin: ViewOrigin) {
+         camera: CameraStage, clock: RoomClock, loader: GalleryRoomLoader, id: Painting.ID, origin: ViewOrigin,
+         effectsVolume: Float = 1) {
         self.router = router
         self.origin = origin
         self.camera = camera
         self.clock = clock
         self.loader = loader
         let audio = GrooveEngine()
+        audio.setVolume(effectsVolume)
         _audio = State(initialValue: audio)
         _stage = State(initialValue: PaintingStage(id: id, repository: repository, layers: layers, audio: audio))
     }

@@ -19,8 +19,17 @@ final class Playground {
     private(set) var canUndo = false
     private(set) var breakIsDue = false
     private(set) var celebrationIsDue = false
-    var settings = CanvasSettings() {
-        didSet { apply(settings, was: oldValue) }
+    // The settings of this iPad, shared with Home; a change here counts at once and is saved by itself.
+    var settings: AppSettings {
+        get { settingsStore.values }
+        set {
+            settingsStore.values = newValue
+            applyVolumes()
+            settingsStore.saveSoon()
+        }
+    }
+    var cameraMode = CameraMode.overlay {
+        didSet { if cameraMode != .overlay { handFrame = nil } }
     }
     var isAway = false {
         didSet {
@@ -56,6 +65,7 @@ final class Playground {
     @ObservationIgnored let easel: RealityEasel
     @ObservationIgnored let audio = GrooveEngine()
     @ObservationIgnored private let sound: SoundBoard?
+    @ObservationIgnored private let settingsStore: SettingsStore
     @ObservationIgnored private var brushSteps: [BrushStep] = []
     @ObservationIgnored private var brushVoice = BrushVoiceDirector()
     @ObservationIgnored let pointer = PointerInput()
@@ -90,11 +100,12 @@ final class Playground {
     var camera: Entity { easel.camera }
 
     // `lookup` finds the outline behind a template id, child-made ones included. `drafts` is where the unfinished painting is kept, and `resuming` is one to go on with.
-    init(templateID: String?, sound: SoundBoard? = nil, pixelsAcross: Int = PaintSimulation.defaultResolution,
+    init(templateID: String?, sound: SoundBoard? = nil, settings: SettingsStore? = nil, pixelsAcross: Int = PaintSimulation.defaultResolution,
          lookup: (String) -> TemplateDesign? = TemplateCatalog.design(id:),
          drafts: CanvasDraftShelf? = nil, resuming opened: OpenedCanvasDraft? = nil) {
         self.templateID = templateID
         self.sound = sound
+        settingsStore = settings ?? .temporary()
         self.drafts = drafts
         startedAt = opened?.draft.startedAt ?? Date()
         let paintLayer = RealityPaintLayer(center: CanvasLayout.canvasCenter, size: CanvasLayout.canvasSize,
@@ -114,10 +125,7 @@ final class Playground {
 
     func start() {
         audio.start()
-        audio.setVolume(settings.effectsVolume)
-        sound?.setMusicVolume(settings.musicVolume)
-        sound?.setEffectsVolume(settings.effectsVolume)
-        guideVoice.setVolume(settings.voiceVolume)
+        applyVolumes()
         frameDriver.start()
     }
 
@@ -127,8 +135,7 @@ final class Playground {
         audio.stop()
         brushVoice.silence()
         sound?.silenceCritters()
-        sound?.setMusicVolume(CanvasSettings.defaultMusicVolume)
-        sound?.setEffectsVolume(CanvasSettings.defaultEffectsVolume)
+        settingsStore.save()
     }
 
     func layout(size: CGSize) {
@@ -141,18 +148,11 @@ final class Playground {
         paintLayer.setOverCamera(!visible)
     }
 
-    private func apply(_ settings: CanvasSettings, was old: CanvasSettings) {
-        if settings.musicVolume != old.musicVolume {
-            sound?.setMusicVolume(settings.musicVolume)
-        }
-        if settings.effectsVolume != old.effectsVolume {
-            audio.setVolume(settings.effectsVolume)
-            sound?.setEffectsVolume(settings.effectsVolume)
-        }
-        if settings.voiceVolume != old.voiceVolume {
-            guideVoice.setVolume(settings.voiceVolume)
-        }
-        if settings.cameraMode != .overlay { handFrame = nil }
+    func saveSettings() { settingsStore.save() }
+
+    private func applyVolumes() {
+        audio.setVolume(settings.effectsVolume)
+        guideVoice.setVolume(settings.voiceVolume)
     }
 
     // Takes back the last stroke (or the two hands' strokes laid together) and puts the canvas and the dotted guide as they were.
@@ -250,7 +250,7 @@ final class Playground {
 
     // MARK: Draft
 
-    // Puts an unfinished painting back as it was: the paint, what was traced, the movement numbers and the settings.
+    // Puts an unfinished painting back as it was: the paint, what was traced, the movement numbers and the camera picture. The sliders keep what they are now.
     private func goOn(with opened: OpenedCanvasDraft) {
         guard paintLayer.resume(opened.paint) else { return }
         let draft = opened.draft
@@ -258,7 +258,7 @@ final class Playground {
         strokeBook = StrokeBook(earlierStrokes: draft.strokeCount)
         hasDrawing = true
         recorder = draft.recorder
-        settings = draft.settings
+        cameraMode = draft.settings.cameraMode
         celebrationTimer = CelebrationTimer(shown: draft.celebrated)
         guard let guide = draft.guide else { return }
         voiceGuide?.restore(guide)
@@ -267,7 +267,7 @@ final class Playground {
 
     private var draftNow: CanvasDraft {
         CanvasDraft(id: draftID, templateID: templateID, startedAt: startedAt, strokeCount: strokeBook.count,
-                    tools: buddies.map(\.tool), settings: settings, recorder: recorder, guide: voiceGuide?.memory,
+                    tools: buddies.map(\.tool), settings: CanvasDraft.Settings(cameraMode: cameraMode), recorder: recorder, guide: voiceGuide?.memory,
                     celebrated: celebrationTimer.shown)
     }
 
@@ -319,7 +319,7 @@ final class Playground {
 
     func ingest(_ frame: HandFrame) {
         guard !isAway else { return }
-        if settings.cameraMode == .overlay { handFrame = frame }
+        if cameraMode == .overlay { handFrame = frame }
         input.ingest(frame)
     }
 
