@@ -32,6 +32,7 @@ struct ContentView: View {
         .task {
             await AppServices.shared.launch.finished()
             loaded = true
+            await AppServices.shared.reminder.askOnce()
         }
     }
 
@@ -64,6 +65,7 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, phase in
             AppServices.shared.sound.setActive(phase == .active)
             guard phase == .active else { return }
+            Task { await AppServices.shared.reminder.refresh() }
             Task {
                 await auth.start(agreement: consent.agreement)
                 await sync?.run()
