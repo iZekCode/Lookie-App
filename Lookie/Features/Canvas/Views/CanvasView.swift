@@ -207,7 +207,11 @@ struct CanvasView: View {
         guard playground.hasDrawing, let draft = playground.finishPainting() else { return }
         let store = AppServices.shared.localStore
         let sync = AppServices.shared.sync
-        let saver = ReviewSaver(gallery: store, stats: store, layers: store, afterSave: { await sync.run() })
+        let reminder = AppServices.shared.reminder
+        let saver = ReviewSaver(gallery: store, stats: store, layers: store, afterSave: {
+            await reminder.refresh()
+            await sync.run()
+        })
         Task { try? await saver.save(draft) }
     }
 

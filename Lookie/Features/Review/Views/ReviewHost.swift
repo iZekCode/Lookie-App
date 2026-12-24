@@ -57,10 +57,12 @@ struct ReviewHost: View {
         guard let draft = ReviewDraftShelf.shared.draft(for: draftID) else { return nil }
         let store = AppServices.shared.localStore
         let sync = sync
+        let reminder = AppServices.shared.reminder
         let dropDraft = dropDraft
         let saver = ReviewSaver(gallery: store, stats: store, layers: store,
                             afterSave: {
                                 dropDraft()
+                                await reminder.refresh()
                                 await sync?.run()
                             })
         let stage = ReviewStage(draft: draft, saver: saver, audio: audio)

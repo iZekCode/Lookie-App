@@ -26,6 +26,7 @@ final class AppServices {
     let sound = SoundBoard()
     let settings = SettingsStore()
     let launch = LaunchLoader()
+    let reminder: DailyReminder
     let homeRoom = HomeRoomLoader()
     let roomClock = RoomClock()
     lazy var galleryRoom = GalleryRoomLoader(clock: roomClock)
@@ -37,6 +38,7 @@ final class AppServices {
         let service = SupabaseAuthService(client: client)
         let store = LocalGalleryStore()
         localStore = store
+        reminder = DailyReminder(paintings: { (try? await store.allPaintings()) ?? [] })
         let drafts = CanvasDraftShelf()
         self.drafts = drafts
         let imageUploader = BackgroundImageUploader(baseURL: SupabaseConfig.url, apiKey: SupabaseConfig.key) {

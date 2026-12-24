@@ -777,6 +777,23 @@
         }
       }
     },
+    "Ada tantangan baru hari ini. Siap melukis?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "There's a new challenge today. Ready to paint?"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ada tantangan baru hari ini. Siap melukis?"
+          }
+        }
+      }
+    },
     "Aktivitas harian" : {
       "extractionState" : "manual",
       "localizations" : {
