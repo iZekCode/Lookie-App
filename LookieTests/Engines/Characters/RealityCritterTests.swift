@@ -35,6 +35,13 @@ struct RealityCritterTests {
         #expect(!critter.root.isEnabled)
     }
 
+    @Test(arguments: CritterKind.allCases)
+    func hasARestingAndATravellingClip(kind: CritterKind) async throws {
+        await RealityCastModels.shared.preload()
+        let animal = try #require(RealityCastModels.shared.animal(for: kind))
+        #expect(animal.resting != nil && animal.moving != nil)
+    }
+
     @Test func eachAnimalIsItsOwnCopy() async {
         await RealityCastModels.shared.preload()
         let a = RealityCastModels.shared.animal(for: .snail), b = RealityCastModels.shared.animal(for: .snail)

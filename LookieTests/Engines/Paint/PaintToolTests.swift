@@ -22,7 +22,7 @@ struct PaintToolTests {
     }
 
     @Test func castFollowsToolOrder() {
-        #expect(CritterKind.gardenCast == PaintTool.allCases.map(\.critterKind))
+        #expect(CritterKind.painters == PaintTool.allCases.map(\.critterKind))
     }
 
     @Test func snailPaintsBroaderThanLadybug() {

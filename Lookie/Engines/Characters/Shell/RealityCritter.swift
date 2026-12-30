@@ -10,11 +10,11 @@ import RealityKit
 import UIKit
 import simd
 
-// One of the four Blender characters drawn with RealityKit: `CritterMotion` moves it (follow, lean, squash, sleep) and `CastMotion` says when its travel clip takes over from its calm clip and turns it towards the way it goes. The model hangs in as soon as the files are read.
+// One of the five Blender characters drawn with RealityKit: `CritterMotion` moves it (follow, lean, squash, sleep) and `CastMotion` says when its travel clip takes over from its calm clip and turns it towards the way it goes. The model hangs in as soon as the files are read.
 @MainActor
 final class RealityCritter {
     let kind: CritterKind
-    let color: SIMD3<Float>
+    let color: SIMD3<Float>?
     let root = Entity()
     private let bodyEntity = Entity()
     private let leanEntity = Entity()
@@ -40,7 +40,7 @@ final class RealityCritter {
     var position: Spring3 { motion.position }
     var speed: Float { motion.speed }
 
-    init(kind: CritterKind, color: SIMD3<Float>, at start: SIMD3<Float>) {
+    init(kind: CritterKind, color: SIMD3<Float>?, at start: SIMD3<Float>) {
         self.kind = kind
         self.color = color
         look = CastLook.look(for: kind)

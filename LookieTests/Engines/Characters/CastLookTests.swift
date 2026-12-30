@@ -19,6 +19,15 @@ struct CastLookTests {
         }
     }
 
+    @Test func onlyTheFrogComesFromItsOwnFiles() {
+        for kind in CritterKind.allCases {
+            let look = CastLook.look(for: kind)
+            let name = kind == .frog ? "frog" : "animal"
+            #expect(look.restingFile == "\(name)_idle")
+            #expect(look.movingFile == "\(name)_move")
+        }
+    }
+
     @Test func theSnailFollowsMoreSlowlyThanTheOthers() {
         let snail = CastLook.look(for: .snail).followStiffness
         for kind in CritterKind.allCases where kind != .snail {
