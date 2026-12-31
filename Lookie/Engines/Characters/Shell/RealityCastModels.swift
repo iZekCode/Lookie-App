@@ -9,7 +9,7 @@ import Foundation
 import os
 import RealityKit
 
-// The four Blender characters for RealityKit, read once from the designer's resting and moving files; every animal on screen gets its own copy.
+// The five Blender characters for RealityKit, read once from the resting and moving files (the frog has its own pair); every animal on screen gets its own copy.
 @MainActor
 final class RealityCastModels {
     static let shared = RealityCastModels()
@@ -22,18 +22,19 @@ final class RealityCastModels {
         let moving: AnimationResource?
     }
 
-    private var restingRoot: Entity?
-    private var movingRoot: Entity?
+    private var roots: [String: Entity] = [:]
     private var loading: Task<Void, Never>?
     private static let log = Logger(subsystem: "LittleCrew.Lookie", category: "RealityCastModels")
 
-    var isLoaded: Bool { restingRoot != nil }
+    var isLoaded: Bool { !roots.isEmpty }
 
     func preload() async {
         if let loading { return await loading.value }
         let task = Task { @MainActor in
-            restingRoot = await Self.root(of: "animal_idle")
-            movingRoot = await Self.root(of: "animal_move")
+            let looks = CritterKind.allCases.map(CastLook.look)
+            for file in Set(looks.flatMap { [$0.restingFile, $0.movingFile] }) {
+                roots[file] = await Self.root(of: file)
+            }
         }
         loading = task
         await task.value
@@ -41,8 +42,9 @@ final class RealityCastModels {
 
     // A fresh copy of one character with its two clips, or nil while the files are not read yet or when they are missing.
     func animal(for kind: CritterKind) -> Animal? {
-        let name = CastLook.look(for: kind).partName
-        guard let restingRoot else { return nil }
+        let look = CastLook.look(for: kind)
+        let name = look.partName
+        guard let restingRoot = roots[look.restingFile] else { return nil }
         guard let restingPart = restingRoot.children.first(where: { $0.name == name }) else {
             Self.log.error("the \(name) character is not in the designer's files")
             return nil
@@ -52,7 +54,7 @@ final class RealityCastModels {
         copy.position = SIMD3(-restingPart.position.x, 0, -restingPart.position.z)
         Self.showBothSides(copy)
         guard let part = copy.children.first(where: { $0.name == name }) else { return nil }
-        let movingPart = movingRoot?.children.first { $0.name == name }
+        let movingPart = roots[look.movingFile]?.children.first { $0.name == name }
         return Animal(entity: copy, animated: part, resting: Self.clip(of: restingPart), moving: movingPart.flatMap(Self.clip(of:)))
     }
 

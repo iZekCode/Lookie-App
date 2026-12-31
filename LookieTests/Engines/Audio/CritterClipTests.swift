@@ -19,6 +19,12 @@ struct CritterClipTests {
         }
     }
 
+    @Test func theFrogSoundsLikeNoOther() {
+        for tool in PaintTool.allCases where tool != .frog {
+            #expect(CritterClip.baseRate(for: tool) != CritterClip.baseRate(for: .frog))
+        }
+    }
+
     @Test func everyAnimalHasAHelloAndAPullVoiceAndAPositiveBaseRate() {
         for tool in PaintTool.allCases {
             #expect(CritterClip.hello(for: tool).seconds > 0)

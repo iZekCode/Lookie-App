@@ -22,10 +22,10 @@ struct RealityPaintLayerTests {
 
     @Test func paintsClearsAndKeepsGoing() {
         let layer = RealityPaintLayer(center: .zero, size: SIMD2(1, 1), z: 0, pixelsAcross: 128)
-        layer.stamp(from: .zero, to: SIMD2(0.2, 0), radius: 0.05, color: PaintTool.ladybug.color, speed: 1, seed: 1)
+        layer.stamp(from: .zero, to: SIMD2(0.2, 0), radius: 0.05, color: Paint.colors[0], speed: 1, seed: 1)
         layer.update(dt: 1.0 / 60)
         layer.erase(at: .zero, radius: 0.1, dt: 0.1)
-        layer.recolor(at: .zero, radius: 0.1, color: PaintTool.bee.color)
+        layer.recolor(at: .zero, radius: 0.1, color: Paint.colors[3])
         layer.update(dt: 1.0 / 60)
         layer.clear()
         layer.update(dt: 1.0 / 60)
@@ -53,7 +53,7 @@ struct RealityPaintLayerTests {
         let strokes = 12
         for _ in 0..<strokes {
             try #require(await saveUndoPoint(on: paint))
-            paint.stamp(from: SIMD2(0, 0), to: SIMD2(0.3, 0.1), radius: 0.1, color: PaintTool.ladybug.color, speed: 1, seed: 0.5)
+            paint.stamp(from: SIMD2(0, 0), to: SIMD2(0.3, 0.1), radius: 0.1, color: Paint.colors[0], speed: 1, seed: 0.5)
             paint.update(dt: 1.0 / 60)
         }
         #expect(paint.undoCount == strokes)
@@ -89,7 +89,7 @@ struct RealityPaintLayerTests {
 
     @Test func bundleCarriesTheShaders() {
         let library = MTLCreateSystemDefaultDevice()?.makeDefaultLibrary()
-        for name in ["paintStep", "paintShade", "paintLook"] {
+        for name in ["paintStep", "paintShade", "paintMap", "paintLook"] {
             #expect(library?.makeFunction(name: name) != nil)
         }
     }

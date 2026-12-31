@@ -8,7 +8,7 @@
 import RealityKit
 import simd
 
-// A second set of all the characters (the two painting ones and the four sleeping ones) that flies in a see-through layer above the "you did it" message. Each one starts exactly where its twin stands, wakes up and hops up into the loop, and when the message goes it hops back to its twin before the twin takes over again.
+// A second set of all the characters (the two painting ones and the five sleeping ones) that flies in a see-through layer above the "you did it" message. Each one starts exactly where its twin stands, wakes up and hops up into the loop, and when the message goes it hops back to its twin before the twin takes over again.
 @MainActor
 final class CelebrationParade {
     struct Start {
@@ -63,6 +63,8 @@ final class CelebrationParade {
             fliers.append(Flier(start: start, critter: critter))
         }
     }
+
+    var tools: [PaintTool] { fliers.map(\.start.tool) }
 
     var hasLanded: Bool {
         guard let landingClock else { return false }

@@ -9,7 +9,7 @@ import RealityKit
 import UIKit
 import simd
 
-// One of the four characters floating along the bottom edge: fast asleep until a buddy comes near, with a ring that fills while a buddy rubs over it.
+// One of the five characters floating along the bottom edge: fast asleep until a buddy comes near, with a ring that fills while a buddy rubs over it.
 @MainActor
 final class CharacterPerch {
     let root = Entity()

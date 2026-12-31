@@ -7,8 +7,9 @@
 
 import simd
 
-// How one of the four Blender characters is placed in the app: the name of its part in the designer's files, how big it is drawn, and how it moves.
+// How one of the five Blender characters is placed in the app: the files it comes from, the name of its part in them, how big it is drawn, and how it moves.
 nonisolated struct CastLook: Equatable, Sendable {
+    var files = "animal"
     let partName: String
     let scale: Float
     let centre: SIMD3<Float>
@@ -16,6 +17,9 @@ nonisolated struct CastLook: Equatable, Sendable {
     let followDamping: Float
     let bobHeight: Float
     let bobRate: Float
+
+    var restingFile: String { files + "_idle" }
+    var movingFile: String { files + "_move" }
 
     static func look(for kind: CritterKind) -> CastLook {
         switch kind {
@@ -31,6 +35,9 @@ nonisolated struct CastLook: Equatable, Sendable {
         case .bee:
             return CastLook(partName: "Bee_Root", scale: 0.18, centre: SIMD3(0, 1.0, 0),
                             followStiffness: 80, followDamping: 16, bobHeight: 0.04, bobRate: 2.8)
+        case .frog:
+            return CastLook(files: "frog", partName: "Frog_Root", scale: 0.18, centre: SIMD3(0, 0.85, 0),
+                            followStiffness: 90, followDamping: 19, bobHeight: 0.01, bobRate: 1.8)
         }
     }
 

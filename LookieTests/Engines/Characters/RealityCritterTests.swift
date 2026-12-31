@@ -35,6 +35,24 @@ struct RealityCritterTests {
         #expect(!critter.root.isEnabled)
     }
 
+    @Test(arguments: CritterKind.allCases)
+    func hasARestingAndATravellingClip(kind: CritterKind) async throws {
+        await RealityCastModels.shared.preload()
+        let animal = try #require(RealityCastModels.shared.animal(for: kind))
+        #expect(animal.resting != nil && animal.moving != nil)
+    }
+
+    @Test func theFrogFlattensAndWidensOnlyWhileItWipes() {
+        let frog = RealityCritter(kind: .frog, color: nil, at: .zero), bee = RealityCritter(kind: .bee, color: nil, at: .zero)
+        for critter in [frog, bee] { critter.appearAtOnce() }
+        for critter in [frog, bee] { run(critter, frames: 200) }
+        let frogAtRest = frog.drawnScale, beeAtRest = bee.drawnScale
+        for critter in [frog, bee] {
+            for _ in 0..<200 { critter.update(dt: 1.0 / 60, target: .zero, visible: true, painting: true, beatPulse: 0) }
+        }
+        #expect(frog.drawnScale / frogAtRest > bee.drawnScale / beeAtRest * 1.05)
+    }
+
     @Test func eachAnimalIsItsOwnCopy() async {
         await RealityCastModels.shared.preload()
         let a = RealityCastModels.shared.animal(for: .snail), b = RealityCastModels.shared.animal(for: .snail)

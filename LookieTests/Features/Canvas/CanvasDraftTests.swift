@@ -25,6 +25,12 @@ struct CanvasDraftTests {
         try PropertyListDecoder().decode(CanvasDraft.self, from: PropertyListEncoder().encode(draft))
     }
 
+    @Test func theFrogInAHandComesBack() throws {
+        var before = draft()
+        before.tools = [.frog, .ladybug]
+        #expect(try reopened(before).tools == [.frog, .ladybug])
+    }
+
     @Test func everythingComesBackFromDisk() throws {
         let before = draft()
         let after = try reopened(before)

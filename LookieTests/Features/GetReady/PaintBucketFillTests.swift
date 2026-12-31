@@ -45,7 +45,7 @@ struct PaintBucketFillTests {
         var fill = PaintBucketFill()
         fill.pour(.butterfly, dt: 1)
         #expect(fill.kind == .butterfly)
-        #expect(simd_length(fill.pigment - Paint.pigment(CritterKind.butterfly.colorIndex)) < 0.0001)
+        #expect(fill.pigment == CritterKind.butterfly.pigment)
     }
 
     @Test func coloursDoNotMixTheLastAnimalToPourWins() {
@@ -53,8 +53,14 @@ struct PaintBucketFillTests {
         fill.pour(.ladybug, dt: 0.5)
         fill.pour(.butterfly, dt: 0.5)
         #expect(fill.kind == .butterfly)
-        #expect(simd_length(fill.pigment - Paint.pigment(CritterKind.butterfly.colorIndex)) < 0.0001)
+        #expect(fill.pigment == CritterKind.butterfly.pigment)
         #expect(abs(fill.level - 1.0 / 3) < 0.001)
+    }
+
+    @Test func anAnimalWithoutPaintFillsNothing() {
+        var fill = PaintBucketFill()
+        fill.pour(.frog, dt: 1)
+        #expect(fill == PaintBucketFill())
     }
 
     @Test func emptyBucketHasNoColour() {

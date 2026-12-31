@@ -7,7 +7,7 @@
 
 import simd
 
-// The character that follows one hand and paints with it; rubbing it over a sleeping character turns it into that one.
+// The character that follows one hand and paints or wipes with it; rubbing it over a sleeping character turns it into that one.
 @MainActor
 final class Buddy {
     let slot: Int
@@ -31,8 +31,7 @@ final class Buddy {
 
     var toolSpeed: Float { critter.speed }
 
-    var color: SIMD3<Float> { tool.color }
-    var colorIndex: Int { tool.colorIndex }
+    var wipes: Bool { tool.wipes }
 
     func equip(_ newTool: PaintTool) -> RealityCritter? {
         guard newTool != tool else { return nil }

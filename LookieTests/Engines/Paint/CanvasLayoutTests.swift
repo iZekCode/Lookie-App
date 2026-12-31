@@ -30,9 +30,9 @@ struct CanvasLayoutTests {
     @Test func charactersStandInARowAlongTheBottom() {
         for (w, h) in [(1600, 1000), (1000, 1000), (2400, 1000), (1000, 1600)] as [(Float, Float)] {
             let layout = fitted(w, h)
-            let slots = layout.characterSlots(count: 4)
+            let slots = layout.characterSlots(count: 5)
             let view = layout.visibleHalfSize(atZ: CanvasLayout.characterZ)
-            #expect(slots.count == 4)
+            #expect(slots.count == 5)
             #expect(Set(slots.map(\.y)).count == 1)
             #expect(slots.map(\.x) == slots.map(\.x).sorted())
             #expect(abs(slots.map(\.x).reduce(0, +)) < 1e-4)
@@ -42,6 +42,25 @@ struct CanvasLayoutTests {
                 #expect(slot.y - CanvasLayout.characterRadius >= CanvasLayout.cameraY - view.y)
             }
         }
+    }
+
+    @Test func fiveRubAreasNeverOverlapOnAnyIPad() {
+        for (w, h) in [(1133, 744), (1080, 810), (1180, 820), (1210, 834), (1366, 1024), (1376, 1032)] as [(Float, Float)] {
+            let xs = fitted(w, h).characterSlots(count: PaintTool.allCases.count).map(\.x)
+            for (left, right) in zip(xs, xs.dropFirst()) { #expect(right - left >= CanvasLayout.characterRadius * 2) }
+        }
+    }
+
+    @Test func aThingInFrontOfTheCanvasCoversASpotFurtherOut() {
+        let layout = fitted(1600, 1000)
+        let flat = layout.onCanvas(SIMD3(1, 1, CanvasLayout.canvasZ))
+        #expect(abs(flat.magnification - 1) < 1e-5 && simd_distance(flat.point, SIMD2(1, 1)) < 1e-5)
+        let near = layout.onCanvas(SIMD3(1, CanvasLayout.cameraY, 0.6))
+        #expect(near.magnification > 1 && near.point.x > 1)
+        #expect(abs(near.point.y - CanvasLayout.cameraY) < 1e-5)
+        let uv = SIMD2<Float>(0.9, 0.2)
+        let a = layout.onCanvas(layout.worldPoint(uv, z: 0.6)).point, b = layout.worldPoint(uv, z: CanvasLayout.canvasZ)
+        #expect(simd_distance(a, SIMD2(b.x, b.y)) < 1e-4)
     }
 
     @Test func emptyWindowKeepsTheLastFit() {

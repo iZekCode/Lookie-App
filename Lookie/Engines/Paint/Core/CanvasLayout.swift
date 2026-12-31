@@ -47,6 +47,12 @@ nonisolated struct CanvasLayout: Sendable {
         return SIMD3((uv.x * 2 - 1) * h.x, Self.cameraY + (1 - uv.y * 2) * h.y, z)
     }
 
+    // The point of the canvas that the camera sees behind this one, and how much bigger things look here than on the canvas.
+    func onCanvas(_ p: SIMD3<Float>) -> (point: SIMD2<Float>, magnification: Float) {
+        let k = (cameraDistance - Self.canvasZ) / max(cameraDistance - p.z, 0.1)
+        return (SIMD2(p.x * k, Self.cameraY + (p.y - Self.cameraY) * k), k)
+    }
+
     func pan(forX x: Float) -> Float {
         max(-1, min(1, x / max(visibleHalfSize(atZ: 0.5).x, 0.1)))
     }

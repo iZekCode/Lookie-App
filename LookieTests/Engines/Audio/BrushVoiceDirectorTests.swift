@@ -50,6 +50,15 @@ struct BrushVoiceDirectorTests {
         #expect(plan.effects.first?.kind == .spurt)
     }
 
+    @Test func theFrogOnlyUsesItsVoice() {
+        var director = BrushVoiceDirector()
+        let wiping = stroke(&director, tool: .frog, seconds: 6)
+        let holding = stroke(&director, tool: .frog, speed: 0, seconds: 2)
+        let after = lift(&director)
+        #expect(starts(in: wiping).first == CritterClip.hello(for: .frog))
+        #expect(wiping.effects.isEmpty && holding.effects.isEmpty && after.effects.isEmpty)
+    }
+
     @Test func aMovingBrushLaysASoftStreamAndAStillOneMakesNone() {
         var moving = BrushVoiceDirector()
         #expect(count(.flow, in: stroke(&moving, seconds: 2)) > 8)

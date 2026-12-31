@@ -11,7 +11,7 @@ import simd
 
 struct PaintTests {
     @Test func theOrangePaintsADeepYellow() {
-        #expect(Paint.pigment(PaintTool.bee.colorIndex) == Paint.deepYellow)
+        #expect(PaintTool.bee.pigment == Paint.deepYellow)
     }
 
     @Test func theOtherColoursPaintAsThemselves() {

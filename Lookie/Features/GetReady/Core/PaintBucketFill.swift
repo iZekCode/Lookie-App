@@ -18,7 +18,7 @@ nonisolated struct PaintBucketFill: Equatable, Sendable {
     var isFull: Bool { level >= 0.9999 }
 
     var pigment: SIMD3<Float> {
-        kind.map { Paint.pigment($0.colorIndex) } ?? .zero
+        kind?.pigment ?? .zero
     }
 
     var color: SIMD3<Float> {
@@ -26,6 +26,7 @@ nonisolated struct PaintBucketFill: Equatable, Sendable {
     }
 
     mutating func pour(_ kind: CritterKind, dt: Float) {
+        guard kind.pigment != nil else { return }
         let amount = min(dt / Self.secondsForOneFist, 1 - level)
         guard amount > 0 else { return }
         level += amount
