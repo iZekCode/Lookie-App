@@ -27,6 +27,9 @@ final class RealityCritter {
     private var animal: RealityCastModels.Animal?
     private var playing: AnimationPlaybackController?
     private var showsTravel = false
+    private var press = Spring1(0)
+    // How big one unit of the model is drawn right now, sideways, with every squash counted in.
+    private(set) var drawnScale: Float = 0
     private static let crossFade: TimeInterval = 0.25
 
     var sizeScale: Float {
@@ -89,11 +92,13 @@ final class RealityCritter {
         bodyEntity.scale = SIMD3(repeating: pose.bodyScale)
         let lean = CritterMotion.orientation(euler: pose.lean)
         leanEntity.orientation = pose.heading.map { $0 * lean } ?? lean
-        squashEntity.scale = pose.squashScale
+        press.step(to: kind == .frog && painting ? 1 : 0, stiffness: 180, damping: 26, dt: dt)
+        squashEntity.scale = pose.squashScale * (SIMD3(repeating: 1) + (WipeShape.press - 1) * press.value)
+        drawnScale = pose.bodyScale * squashEntity.scale.x * look.scale
         root.isEnabled = !pose.hidden
 
         cast.update(dt: pose.dt, painting: painting, hidden: pose.hidden, speed: motion.speed, velocityX: motion.position.velocity.x)
-        let travels = showsTravel ? cast.moveBlend > 0.45 : cast.moveBlend > 0.55
+        let travels = (kind == .frog && painting) || (showsTravel ? cast.moveBlend > 0.45 : cast.moveBlend > 0.55)
         if travels != showsTravel {
             showsTravel = travels
             play(fade: Self.crossFade)

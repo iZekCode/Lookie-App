@@ -28,6 +28,7 @@ nonisolated enum CritterClip: String, Sendable, CaseIterable {
         case .butterfly: .wihi
         case .bee: .wii2
         case .snail: .woo
+        case .frog: .woo
         }
     }
 
@@ -37,6 +38,7 @@ nonisolated enum CritterClip: String, Sendable, CaseIterable {
         case .butterfly: .wii
         case .bee: .wohoo
         case .snail: .wohoo
+        case .frog: .wihi2
         }
     }
 
@@ -46,6 +48,7 @@ nonisolated enum CritterClip: String, Sendable, CaseIterable {
         case .butterfly: 0.88
         case .bee: 1.05
         case .snail: 0.68
+        case .frog: 0.8
         }
     }
 }

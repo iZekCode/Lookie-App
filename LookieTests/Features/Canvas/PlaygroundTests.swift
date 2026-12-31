@@ -32,11 +32,11 @@ struct PlaygroundTests {
         for _ in 0..<Int(seconds / frame) { playground.step(dt: frame) }
     }
 
-    @Test func fourCharactersSleepInARowAlongTheBottom() {
+    @Test func fiveCharactersSleepInARowAlongTheBottom() {
         let playground = playground()
         #expect(playground.perches.map(\.tool) == PaintTool.allCases)
         #expect(playground.perches.allSatisfy { $0.isAsleep })
-        let slots = playground.easel.layout.characterSlots(count: 4)
+        let slots = playground.easel.layout.characterSlots(count: 5)
         for (perch, slot) in zip(playground.perches, slots) {
             #expect(perch.position == SIMD3(slot.x, slot.y, CanvasLayout.characterZ))
         }
@@ -49,8 +49,8 @@ struct PlaygroundTests {
         let before = playground.perches[0].position
         playground.layout(size: CGSize(width: 1000, height: 1000))
         #expect(playground.perches[0].position != before)
-        let slots = playground.easel.layout.characterSlots(count: 4)
-        #expect(playground.perches[3].position.x == slots[3].x)
+        let slots = playground.easel.layout.characterSlots(count: 5)
+        #expect(playground.perches[4].position.x == slots[4].x)
     }
 
     @Test func aTemplateGuideFollowsTheHandAcrossTheCanvasAndAFreeCanvasHasNone() {
@@ -199,6 +199,16 @@ struct PlaygroundTests {
         #expect(stats.pinchSeconds[.left] == nil)
         #expect(stats.heatmap.reduce(0) { $0 + Int($1) } > 50)
         #expect(stats.sideHeatmaps[.right]?.reduce(0) { $0 + Int($1) } == stats.heatmap.reduce(0) { $0 + Int($1) })
+    }
+
+    @Test func wipingInTheCameraCountsInTheMovementStats() throws {
+        let playground = playground()
+        for buddy in playground.buddies { _ = buddy.equip(.frog) }
+        feedCamera(playground, fist: true, palm: SIMD2(0.7, 0.45), seconds: 3)
+        let stats = try #require(playground.sessionStats())
+        #expect((stats.pinchSeconds[.right] ?? 0) > 0.5)
+        #expect(stats.heatmap.reduce(0) { $0 + Int($1) } > 50)
+        #expect(stats.pathAccuracy == nil)
     }
 
     @Test func bodyFramesFillTheArmNumbers() throws {

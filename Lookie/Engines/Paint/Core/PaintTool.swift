@@ -7,9 +7,9 @@
 
 import simd
 
-// The four paint characters. Each has one colour, one name and its own way of painting.
+// The characters a hand can hold: four that each paint in one colour, and the frog that wipes paint off. Unfinished paintings keep the number of the character, so new ones go last.
 nonisolated enum PaintTool: Int, CaseIterable, Codable, Equatable, Sendable {
-    case ladybug, butterfly, bee, snail
+    case ladybug, butterfly, bee, snail, frog
 
     var name: String {
         switch self {
@@ -17,6 +17,7 @@ nonisolated enum PaintTool: Int, CaseIterable, Codable, Equatable, Sendable {
         case .butterfly: return "Kupu-kupu"
         case .bee: return "Lebah"
         case .snail: return "Siput"
+        case .frog: return "Katak"
         }
     }
 
@@ -26,19 +27,15 @@ nonisolated enum PaintTool: Int, CaseIterable, Codable, Equatable, Sendable {
         case .butterfly: return .butterfly
         case .bee: return .bee
         case .snail: return .snail
+        case .frog: return .frog
         }
     }
 
-    var colorIndex: Int {
-        switch self {
-        case .ladybug: return 0
-        case .butterfly: return 1
-        case .bee: return 3
-        case .snail: return 4
-        }
-    }
+    var wipes: Bool { self == .frog }
 
-    var color: SIMD3<Float> { Paint.colors[colorIndex] }
+    var colorIndex: Int? { critterKind.colorIndex }
+    var color: SIMD3<Float>? { critterKind.signatureColor }
+    var pigment: SIMD3<Float>? { critterKind.pigment }
 
     // The paint for one frame's step from a to b along the character's path.
     func dabs(from a: SIMD2<Float>, to b: SIMD2<Float>, radius: Float, speed: Float) -> [BrushDab] {
@@ -49,6 +46,8 @@ nonisolated enum PaintTool: Int, CaseIterable, Codable, Equatable, Sendable {
             return [BrushDab(from: a, to: b, radius: radius * 1.15, speed: speed, style: .oil)]
         case .snail:
             return [BrushDab(from: a, to: b, radius: radius * 1.3, speed: speed, style: .oil)]
+        case .frog:
+            return []
         }
     }
 }

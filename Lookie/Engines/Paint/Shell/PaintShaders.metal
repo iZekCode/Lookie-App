@@ -22,6 +22,9 @@ struct PaintParams {
     float4 shadow;
 };
 
+// Paint thinner than this cannot be seen; a wipe takes it off completely and the map does not count it.
+constant float leastSeen = 0.012;
+
 static float hash21(int2 p) {
     uint h = uint(p.x) * 374761393u + uint(p.y) * 668265263u;
     h = (h ^ (h >> 13)) * 1274126177u;
@@ -134,6 +137,24 @@ kernel void paintStep(texture2d<float, access::sample> paintIn [[texture(0)]],
             if (dist > radius * 1.5) continue;
         }
 
+        if (st.color.w > 2.5) {
+            // The frog's wipe: how much goes depends on how much of the way across the body passed over this texel, and a little on the time it stayed, so neither the speed nor the frame rate matters.
+            float len = sqrt(len2);
+            float2 dir = len > 1e-5 ? seg / len : float2(1, 0);
+            float s = dot(world - a, dir);
+            float side = length(world - a - dir * s);
+            if (len <= 1e-5) { side = dist; s = 0.0; }
+            float edge = 1.0 - smoothstep(radius * 0.92, radius, side);
+            float chord = sqrt(max(radius * radius - side * side, 1e-8));
+            float overlap = max(min(len, s + chord) - max(0.0, s - chord), 0.0);
+            float stay = len > 1e-5 ? overlap / len : (dist < radius ? 1.0 : 0.0);
+            float gone = st.motion.x * overlap / (2.0 * chord) + st.motion.y * stay;
+            float keep = exp(-gone * edge);
+            thickness *= keep;
+            relief *= keep;
+            if (keep < 0.9999 && thickness < leastSeen) { thickness = 0.0; relief = 0.0; }
+            continue;
+        }
         if (st.color.w > 1.5) {
             if (thickness > 0.002) color = mix(color, st.color.rgb, 1.0 - smoothstep(radius * 0.9, radius, dist));
             continue;
@@ -338,4 +359,19 @@ kernel void paintShade(texture2d<float, access::read> paint [[texture(0)]],
     normalMap.write(float4(n * 0.5 + 0.5, 1), gid);
     float sheen = mix(kDrySheen, kWetSheen, wet);
     roughness.write(float4(float3(mix(1.0, sheen, sqrt(coverage) * smoothstep(0.03, 0.2, p.a))), 1), gid);
+}
+
+/// Marks each square of a small map that still has paint a child can see.
+kernel void paintMap(texture2d<float, access::read> paint [[texture(0)]],
+                     device uchar *map [[buffer(0)]],
+                     constant uint4 &shape [[buffer(1)]],
+                     uint2 gid [[thread_position_in_grid]]) {
+    if (gid.x >= shape.x || gid.y >= shape.y) return;
+    const uint2 start = gid * shape.z;
+    const uint2 end = min(start + shape.z, uint2(paint.get_width(), paint.get_height()));
+    float most = 0.0;
+    for (uint y = start.y; y < end.y; y++) {
+        for (uint x = start.x; x < end.x; x++) most = max(most, paint.read(uint2(x, y)).a);
+    }
+    map[gid.y * shape.x + gid.x] = most >= leastSeen ? 1 : 0;
 }

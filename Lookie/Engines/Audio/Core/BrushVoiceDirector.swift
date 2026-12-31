@@ -7,7 +7,7 @@
 
 import Foundation
 
-// Decides which sounds the two brush animals and their paint make, and when: a spurt of paint with the animal's recorded hello right after it, a long "wiii" whenever the hand speeds up or slows down a lot (it plays faster and higher the faster the hand goes), a soft stream while the hand moves, now and then a bubble, and gluk gluk of ink when the brush is held still for a while. It keeps the sounds sparse so a long painting stays pleasant.
+// Decides which sounds the two brush animals and their paint make, and when: a spurt of paint with the animal's recorded hello right after it, a long "wiii" whenever the hand speeds up or slows down a lot (it plays faster and higher the faster the hand goes), a soft stream while the hand moves, now and then a bubble, and gluk gluk of ink when the brush is held still for a while. It keeps the sounds sparse so a long painting stays pleasant. The frog lays no paint, so it only uses its voice.
 nonisolated struct BrushVoiceDirector: Sendable {
     static let slotCount = 2
     static let voiceCooldown: Float = 0.6
@@ -50,7 +50,9 @@ nonisolated struct BrushVoiceDirector: Sendable {
                 hands[slot].pan = step.pan
             }
             let reading = hands[slot].motion.update(step: step.map { ($0.from, $0.to) }, dt: dt)
+            let before = plan.effects.count
             advance(slot, reading: reading, painting: step != nil, dt: dt, into: &plan)
+            if hands[slot].tool.wipes { plan.effects.removeSubrange(before...) }
         }
         return plan
     }

@@ -11,7 +11,7 @@ import RealityKit
 import SwiftUI
 import simd
 
-// The whole canvas toy: the 3D scene, the two hand buddies, wet paint on the easel and the music. Camera hands and touch both steer it.
+// The whole canvas toy: the 3D scene, the two hand buddies, wet paint on the easel, the frog that wipes it off and the music. Camera hands and touch both steer it.
 @MainActor
 @Observable
 final class Playground {
@@ -38,7 +38,7 @@ final class Playground {
             input.reset()
             pointer.liftAll()
             guideVoice.stop()
-            for slot in strokeBook.activeSlots { finishStroke(slot: slot) }
+            finishStrokes()
         }
     }
 
@@ -76,7 +76,9 @@ final class Playground {
     @ObservationIgnored private(set) var perches: [CharacterPerch] = []
     @ObservationIgnored private var lastGurgle: [Int: Double] = [:]
     @ObservationIgnored private var strokeBook = StrokeBook()
-    @ObservationIgnored private var undoMemory: [(book: StrokeBook, guide: VoiceGuide?)] = []
+    @ObservationIgnored private var wipeBook = WipeBook()
+    @ObservationIgnored private var presence = PaintPresence()
+    @ObservationIgnored private var undoMemory: [(book: StrokeBook, guide: VoiceGuide?, presence: PaintPresence)] = []
     @ObservationIgnored private var outline: TemplateOutline?
     @ObservationIgnored private var voiceGuide: VoiceGuide?
     @ObservationIgnored private let guideVoice = GuideVoice()
@@ -157,15 +159,16 @@ final class Playground {
 
     // Takes back the last stroke (or the two hands' strokes laid together) and puts the canvas and the dotted guide as they were.
     func undoStroke() {
-        for slot in strokeBook.activeSlots { finishStroke(slot: slot) }
+        finishStrokes()
         guard paintLayer.undo(), let before = undoMemory.popLast() else { return }
         strokeBook = before.book
+        presence.restore(before.presence, revision: paintLayer.revision)
         voiceGuide = before.guide
         if let guide = voiceGuide { outline?.showProgress(covered: guide.covered, finished: false) }
         audio.play(.pop)
-        hasDrawing = !strokeBook.isEmpty
+        hasDrawing = hasPaint
         canUndo = paintLayer.undoCount > 0
-        if !hasDrawing { drafts?.discard() }
+        if !hasDrawing { discardDraft() }
     }
 
     func endBreak() {
@@ -175,7 +178,9 @@ final class Playground {
 
     func restartCanvas() {
         strokeBook.clear()
-        drafts?.discard()
+        wipeBook = WipeBook()
+        presence = PaintPresence()
+        discardDraft()
         undoMemory.removeAll()
         canUndo = false
         paintLayer.clear()
@@ -234,11 +239,11 @@ final class Playground {
 
     // Photographs the finished painting into an unsaved draft for the review page. The paint stays on the easel. Nil when nothing is painted yet.
     func finishPainting(now: Date = Date()) -> ReviewDraft? {
-        guard !strokeBook.isEmpty else {
+        guard hasPaint else {
             audio.play(.swap)
             return nil
         }
-        for slot in strokeBook.activeSlots { finishStroke(slot: slot) }
+        finishStrokes()
         guard let photos = paintLayer.withStudioLook({ easel.photoBooth(paint: paintLayer.entity).photos() }) else {
             audio.play(.fizzle)
             return nil
@@ -256,6 +261,7 @@ final class Playground {
         let draft = opened.draft
         draftID = draft.id
         strokeBook = StrokeBook(earlierStrokes: draft.strokeCount)
+        presence.painted(revision: paintLayer.revision)
         hasDrawing = true
         recorder = draft.recorder
         cameraMode = draft.settings.cameraMode
@@ -273,7 +279,7 @@ final class Playground {
 
     // Keeps the painting on disk without a sound or a wait: the GPU copies the paint and the rest happens off the main thread. Paint that is on disk already is not written again, only what goes with it.
     func saveDraft() {
-        guard let drafts, keepsDraft, !strokeBook.isEmpty else { return }
+        guard let drafts, keepsDraft, hasPaint else { return }
         let revision = paintLayer.revision
         let draft = draftNow
         let ticket = drafts.takeTicket()
@@ -304,6 +310,12 @@ final class Playground {
     private func draftSaveEnded(_ saved: Bool) {
         savesRunning -= 1
         if !saved { autosave.failed() }
+    }
+
+    // Nothing is left to go on with; what is painted or brought back after this is saved afresh.
+    private func discardDraft() {
+        drafts?.discard()
+        autosave.failed()
     }
 
     // The painting was saved in the gallery or thrown away, so this canvas must not bring its draft back.
@@ -354,7 +366,7 @@ final class Playground {
             if mode != .paint { finishStroke(slot: buddy.slot) }
 
             let size = CanvasLayout.characterScale * settings.characterSize
-            let buddyZ = CanvasLayout.buddyZ(painting: mode == .paint, brushSize: size)
+            let buddyZ = height(of: buddy, size: size)
             buddy.critter.sizeScale = size
             let target = hand.map { easel.layout.worldPoint($0.position, z: buddyZ) }
                 ?? easel.layout.idleTarget(slot: buddy.slot, clock: clock, z: buddyZ)
@@ -362,7 +374,7 @@ final class Playground {
             if isCelebrating { continue }
 
             movement += min(buddy.toolSpeed, 4) * (hand == nil ? 0 : 1)
-            if mode == .paint { paint(with: buddy, now: now) }
+            if mode == .paint { buddy.wipes ? wipe(with: buddy, dt: dt) : paint(with: buddy, now: now) }
             rubPerches(buddy, dt: dt, now: now)
             if let hand, !hand.isPointer {
                 recorded.append(SessionRecorder.Hand(slot: hand.slot, pose: hand.pose, painting: mode == .paint,
@@ -378,6 +390,7 @@ final class Playground {
         stepParade(dt: dt, beatPulse: beatPulse)
 
         paintLayer.update(dt: dt)
+        lookForPaint()
         effects.update(dt: dt)
         outline?.update(dt: dt)
         energy = FrameTiming.energy(energy, movement: movement, dt: dt)
@@ -387,8 +400,7 @@ final class Playground {
         sound?.updateCritters(plan.voices + cheers(dt: dt), dt: dt)
         brushSteps.removeAll(keepingCapacity: true)
 
-        let drawingExists = !strokeBook.isEmpty
-        if drawingExists != hasDrawing { hasDrawing = drawingExists }
+        if hasPaint != hasDrawing { hasDrawing = hasPaint }
         if autosave.advance(by: dt, revision: paintLayer.revision, busy: savesRunning > 0) { saveDraft() }
     }
 
@@ -396,10 +408,13 @@ final class Playground {
 
     // MARK: Voice guide
 
-    // Feeds both hands to the guide (the tip of each brush, and whether it is painting) and plays what it picks; the dashes light up from the same data.
-    private func speakGuidance(hands: [HandState], dt: Float) {
+    // Feeds the painting hands to the guide, never one that holds the frog (the tip of each brush, and whether it is painting) and plays what it picks; the dashes light up from the same data.
+    private func speakGuidance(hands everyHand: [HandState], dt: Float) {
         guard voiceGuide != nil, !isAway else { return }
         guideVoice.advance()
+        let wipers = Set(buddies.filter(\.wipes).map(\.slot))
+        let hands = everyHand.filter { !wipers.contains($0.slot) }
+        let onlyWiping = !hands.contains { $0.tracking } && everyHand.contains { $0.tracking }
         let inputs = hands.map { hand in
             let tip = buddies.first { $0.slot == hand.slot }?.toolPosition
             let point = tip.map { SIMD2($0.x, $0.y) } ?? { let world = easel.layout.worldPoint(hand.position, z: CanvasLayout.canvasZ); return SIMD2(world.x, world.y) }()
@@ -407,7 +422,7 @@ final class Playground {
                                   painting: hand.tracking && BuddyMode.mode(for: hand.pose) == .paint)
         }
         voiceGuide?.recordAccuracy(hands: zip(hands, inputs).filter { !$0.0.isPointer }.map(\.1))
-        let cue = voiceGuide?.update(dt: dt, hands: inputs, speaking: guideVoice.isSpeaking)
+        let cue = onlyWiping ? nil : voiceGuide?.update(dt: dt, hands: inputs, speaking: guideVoice.isSpeaking)
         if let guide = voiceGuide { outline?.showProgress(covered: guide.covered, finished: guide.isFinished) }
         if let cue { guideVoice.play(fileNames: cue.clips.map(\.fileName), pan: cue.pan) }
         let finished = voiceGuide?.isFinished ?? false
@@ -460,21 +475,22 @@ final class Playground {
         let slot = buddy.slot
         let p3 = buddy.critter.position.value
         let raw = SIMD2(p3.x, p3.y)
-        guard let p = CanvasLayout.brushPoint(raw), !isOverShelf(raw) else {
+        guard let p = CanvasLayout.brushPoint(raw), !isOverShelf(raw), let pigment = buddy.tool.pigment, let color = buddy.tool.color else {
             finishStroke(slot: slot)
             return
         }
 
-        if strokeBook.activeSlots.isEmpty { rememberForUndo() }
+        if handsAreUp { rememberForUndo() }
         let from = strokeBook.stampStart(slot: slot, at: p)
         let radius = CanvasLayout.strokeRadius * settings.characterSize
         let dabs = buddy.tool.dabs(from: from, to: p, radius: radius, speed: buddy.critter.speed)
             + buddy.critter.holdDabs(at: p, radius: radius)
-        lay(dabs, color: Paint.pigment(buddy.colorIndex),
+        lay(dabs, color: pigment,
             seed: Float(slot) * 13.7 + Float(strokeBook.count) * 2.3, brush: buddy.critter.kind)
         strokeBook.stamped(slot: slot, at: p)
+        presence.painted(revision: paintLayer.revision)
         brushSteps.append(BrushStep(slot: slot, from: from, to: p, pan: pan(forX: p.x), tool: buddy.tool))
-        switch strokeBook.paint(slot: slot, at: p, now: now, color: buddy.color, brush: buddy.critter.kind,
+        switch strokeBook.paint(slot: slot, at: p, now: now, color: color, brush: buddy.critter.kind,
                                 spacing: CanvasLayout.strokeRadius * 0.6) {
         case .started:
             buddy.critter.gulp()
@@ -483,10 +499,63 @@ final class Playground {
         }
     }
 
-    private func rememberForUndo() {
-        guard paintLayer.saveUndoPoint() else { return }
-        undoMemory.append((strokeBook, voiceGuide))
+    @discardableResult
+    private func rememberForUndo() -> Bool {
+        guard paintLayer.saveUndoPoint() else { return false }
+        undoMemory.append((strokeBook, voiceGuide, presence))
         canUndo = true
+        return true
+    }
+
+    private var handsAreUp: Bool { strokeBook.activeSlots.isEmpty && wipeBook.activeSlots.isEmpty }
+
+    // MARK: Wiping
+
+    // True while there is paint to see, however much was painted before.
+    private var hasPaint: Bool { !strokeBook.isEmpty && !presence.isBlank }
+
+    private func height(of buddy: Buddy, size: Float) -> Float {
+        guard buddy.wipes, buddy.mode == .paint else {
+            return CanvasLayout.buddyZ(painting: buddy.mode == .paint, brushSize: size)
+        }
+        return WipeShape.height(bodyScale: size * CastLook.look(for: .frog).scale)
+    }
+
+    // Takes off the paint under the frog's body. The wipe waits until it first reaches paint and the canvas before it is remembered for undo.
+    private func wipe(with buddy: Buddy, dt: Float) {
+        let slot = buddy.slot
+        let p3 = buddy.critter.position.value
+        let spot = WipeShape.spot(at: p3, bodyScale: buddy.critter.drawnScale, layout: easel.layout)
+        guard let p = CanvasLayout.brushPoint(spot.point), !isOverShelf(SIMD2(p3.x, p3.y)) else {
+            finishStroke(slot: slot)
+            return
+        }
+        let from = wipeBook.from(slot: slot, at: p)
+        guard wipeBook.hold(slot: slot, dt: dt) else {
+            wipeBook.moved(slot: slot, to: from)
+            return
+        }
+        if !wipeBook.isWiping(slot: slot) {
+            guard let map = paintLayer.paintMap, map.touches(from: from, to: p, radius: spot.radius) else {
+                wipeBook.moved(slot: slot, to: p)
+                return
+            }
+            guard !handsAreUp || (!presence.needsMap && rememberForUndo()) else {
+                wipeBook.moved(slot: slot, to: from)
+                return
+            }
+            wipeBook.start(slot: slot)
+        }
+        paintLayer.wipe(from: from, to: p, radius: spot.radius, dt: dt)
+        wipeBook.moved(slot: slot, to: p)
+        presence.wiped(revision: paintLayer.revision)
+        brushSteps.append(BrushStep(slot: slot, from: from, to: p, pan: pan(forX: p.x), tool: buddy.tool))
+    }
+
+    // Keeps the map of the paint coming while the frog is out, and throws the draft away the moment the last paint is gone.
+    private func lookForPaint() {
+        paintLayer.makesMap = presence.needsMap || buddies.contains(where: \.wipes)
+        if let map = paintLayer.paintMap, presence.read(map) { discardDraft() }
     }
 
     private func isOverShelf(_ p: SIMD2<Float>) -> Bool {
@@ -500,8 +569,13 @@ final class Playground {
         }
     }
 
+    private func finishStrokes() {
+        for buddy in buddies { finishStroke(slot: buddy.slot) }
+    }
+
     private func finishStroke(slot: Int) {
-        if strokeBook.finish(slot: slot), slot < buddies.count {
+        let wiped = wipeBook.finish(slot: slot)
+        if strokeBook.finish(slot: slot) || wiped, slot < buddies.count {
             buddies[slot].critter.react(.happy, for: 0.7)
         }
     }
@@ -542,8 +616,8 @@ final class Playground {
             old.root.removeFromParent()
             show(buddy.critter)
         }
-        effects.colorSplash(at: perch.position + SIMD3(0, 0.15, 0.1), color: perch.tool.color)
-        audio.play(.pick, a: Float(perch.tool.colorIndex), pan: sound)
+        if let color = perch.tool.color { effects.colorSplash(at: perch.position + SIMD3(0, 0.15, 0.1), color: color) }
+        audio.play(.pick, a: Float(perch.tool.colorIndex ?? 5), pan: sound)
     }
 
     private func bounce(_ tool: PaintTool, _ strength: Float) {

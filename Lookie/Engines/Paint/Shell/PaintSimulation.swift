@@ -57,6 +57,9 @@ final class PaintSimulation {
     private static let maxStamps = 256
     private static let drySpeed: ClosedRange<Float> = 2.5...7
     private static let maxDryness: Float = 0
+    // How much one full pass of the frog takes (as a power of e), and how much a second of standing still takes.
+    private static let wipePerPass: Float = 6
+    private static let wipePerSecond: Float = 12
 
     // MARK: Shadow under thick paint (the key light shines from above the canvas, see EaselScene.keyPosition)
 
@@ -75,6 +78,7 @@ final class PaintSimulation {
     private let commandQueue: MTLCommandQueue?
     private let stepPipeline: MTLComputePipelineState?
     private let shadePipeline: MTLComputePipelineState?
+    private let mapPipeline: MTLComputePipelineState?
     private var paint: [MTLTexture] = []
     private var flow: [MTLTexture] = []
     private var current = 0
@@ -90,6 +94,17 @@ final class PaintSimulation {
     let device: MTLDevice?
     private(set) var isAvailable = false
     private(set) var overCamera = false
+    // Turned on while someone needs `paintMap`; the map then follows every step, a moment later.
+    var makesMap = false {
+        didSet {
+            guard makesMap, !oldValue else { return }
+            forgetMaps()
+            redraw()
+        }
+    }
+    private var mapsOnTheWay: [MapOnTheWay] = []
+    private var newestMap: PaintMap?
+    private var mapsCountAfter = -1
 
     // Shades the paint again on the next step even if nothing changed (after the way it is shown changed).
     func redraw() {
@@ -156,6 +171,7 @@ final class PaintSimulation {
         let library = device?.makeDefaultLibrary()
         stepPipeline = library?.makeFunction(name: "paintStep").flatMap { try? device?.makeComputePipelineState(function: $0) }
         shadePipeline = library?.makeFunction(name: "paintShade").flatMap { try? device?.makeComputePipelineState(function: $0) }
+        mapPipeline = library?.makeFunction(name: "paintMap").flatMap { try? device?.makeComputePipelineState(function: $0) }
         guard device != nil, stepPipeline != nil, shadePipeline != nil else { return }
         paint = (0..<2).compactMap { _ in makeTexture(.rgba16Float) }
         flow = (0..<2).compactMap { _ in makeTexture(.rgba16Float) }
@@ -202,6 +218,17 @@ final class PaintSimulation {
         settleTime = max(settleTime, 5)
     }
 
+    // Takes paint off along the whole way from a to b, evenly over the full width.
+    func wipe(from a: SIMD2<Float>, to b: SIMD2<Float>, radius: Float, dt: Float) {
+        guard stamps.count < Self.maxStamps else { return }
+        stamps.append(PaintStamp(segment: SIMD4(a.x, a.y, b.x, b.y),
+                                 color: SIMD4(0, 0, 0, 3),
+                                 brush: SIMD4(radius, 0, 0, 0),
+                                 motion: SIMD4(Self.wipePerPass, Self.wipePerSecond * dt, 0, 0),
+                                 shape: SIMD4(0, 1, 0, 0), extra: .zero))
+        settleTime = max(settleTime, 5)
+    }
+
     func recolor(at center: SIMD2<Float>, radius: Float, color paint: SIMD3<Float>) {
         guard stamps.count < Self.maxStamps else { return }
         stamps.append(PaintStamp(segment: SIMD4(center.x, center.y, center.x, center.y),
@@ -215,6 +242,7 @@ final class PaintSimulation {
     func clear() {
         needsClear = true
         resumed = nil
+        forgetMaps()
         stamps.removeAll()
         undoQueue.removeAll()
         undoSteps.removeAll()
@@ -237,6 +265,7 @@ final class PaintSimulation {
     func undo() -> Bool {
         guard isAvailable, let step = undoSteps.popLast() else { return false }
         undoQueue.append(.restore(step, UndoLoad()))
+        forgetMaps()
         return true
     }
 
@@ -367,6 +396,7 @@ final class PaintSimulation {
     func resume(_ copy: PaintCopy) -> Bool {
         guard isAvailable, copy.width == width, copy.height == height else { return false }
         resumed = copy
+        forgetMaps()
         settleTime = max(settleTime, 1)
         return true
     }
@@ -395,6 +425,53 @@ final class PaintSimulation {
         let speed = simd_length(v)
         if speed > 900 { v *= 900 / speed }
         return v
+    }
+
+    // MARK: Where paint is left
+
+    private struct MapOnTheWay {
+        var revision: Int
+        var buffer: MTLBuffer
+        var commands: MTLCommandBuffer
+    }
+
+    private var mapTile: Int { max(width / 128, 1) }
+    private var mapColumns: Int { (width + mapTile - 1) / mapTile }
+    private var mapRows: Int { (height + mapTile - 1) / mapTile }
+
+    // The newest map the GPU has finished; nil until the first one is there, and again after an undo or a clear until the paint is back in place.
+    var paintMap: PaintMap? {
+        while let next = mapsOnTheWay.first, next.commands.status == .completed || next.commands.status == .error {
+            mapsOnTheWay.removeFirst()
+            guard next.commands.status == .completed, next.revision > mapsCountAfter else { continue }
+            let bytes = UnsafeRawBufferPointer(start: next.buffer.contents(), count: mapColumns * mapRows)
+            newestMap = PaintMap(revision: next.revision, columns: mapColumns, painted: bytes.map { $0 != 0 },
+                                 topLeft: topLeft, tile: Float(mapTile) * worldPerTexel)
+        }
+        return newestMap
+    }
+
+    private func forgetMaps() {
+        newestMap = nil
+        mapsCountAfter = revision
+    }
+
+    private func makeMap(of texture: MTLTexture, with encoder: MTLComputeCommandEncoder, on commands: MTLCommandBuffer) {
+        guard makesMap else { return }
+        guard mapsOnTheWay.count < 3 else {
+            settleTime = max(settleTime, 0.1)
+            return
+        }
+        guard let mapPipeline,
+              let buffer = device?.makeBuffer(length: mapColumns * mapRows, options: .storageModeShared) else { return }
+        var shape = SIMD4<UInt32>(UInt32(mapColumns), UInt32(mapRows), UInt32(mapTile), 0)
+        encoder.setComputePipelineState(mapPipeline)
+        encoder.setTexture(texture, index: 0)
+        encoder.setBuffer(buffer, offset: 0, index: 0)
+        encoder.setBytes(&shape, length: MemoryLayout<SIMD4<UInt32>>.stride, index: 1)
+        encoder.dispatchThreadgroups(MTLSize(width: (mapColumns + 7) / 8, height: (mapRows + 7) / 8, depth: 1),
+                                     threadsPerThreadgroup: MTLSize(width: 8, height: 8, depth: 1))
+        mapsOnTheWay.append(MapOnTheWay(revision: revision + 1, buffer: buffer, commands: commands))
     }
 
     // MARK: Per frame
@@ -456,6 +533,7 @@ final class PaintSimulation {
         encoder.setBytes(&params, length: MemoryLayout<PaintParams>.stride, index: 0)
         encoder.dispatchThreadgroups(groups, threadsPerThreadgroup: groupSize)
 
+        makeMap(of: paint[next], with: encoder, on: buffer)
         encoder.endEncoding()
         then(buffer)
         buffer.commit()

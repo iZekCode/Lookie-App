@@ -29,6 +29,10 @@ final class RealityPaintLayer {
     var isAvailable: Bool { material != nil }
     var undoCount: Int { simulation.undoCount }
     var revision: Int { simulation.revision }
+    var makesMap: Bool {
+        get { simulation.makesMap }
+        set { simulation.makesMap = newValue }
+    }
 
     init(center: SIMD2<Float>, size: SIMD2<Float>, z: Float, pixelsAcross: Int = PaintSimulation.defaultResolution,
          look: PaintLook = .canvas) {
@@ -81,6 +85,15 @@ final class RealityPaintLayer {
 
     func erase(at center: SIMD2<Float>, radius: Float, dt: Float) {
         simulation.erase(at: center, radius: radius, dt: dt)
+    }
+
+    // See `PaintSimulation.wipe`.
+    func wipe(from a: SIMD2<Float>, to b: SIMD2<Float>, radius: Float, dt: Float) {
+        simulation.wipe(from: a, to: b, radius: radius, dt: dt)
+    }
+
+    var paintMap: PaintMap? {
+        simulation.paintMap
     }
 
     func recolor(at center: SIMD2<Float>, radius: Float, color paint: SIMD3<Float>) {
